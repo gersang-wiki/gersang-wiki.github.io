@@ -386,7 +386,7 @@ const NAVG=[
  ['管理',[['edit','編輯資料']]]];
 const NDESC={monsters:'能力、掉落、技能、出沒地點',mercs:'主角、傭兵、將帥、天王',spirits:'進化線、效果、材料',skills:'說明、公式、射程',items:'能力、製作、掉落、用途',npcs:'位置、任務、可以做咩',places:'有怪同冇怪嘅地圖',towns:'人口同市場特產',combos:'入戰鬥後出現嘅怪物',tmap:'碎片同尋寶地圖',quests:'任務線、需求、獎勵、修練書',jobs:'由傭兵一路到傳說將帥',ach:'成就同官品',titles:'稱號能力',soul:'祝福、共鳴、祖先、繼承',craft:'NPC、設施、專業技能配方',pro:'鍛造、煉金、珠寶、採藥、採礦',ench:'詞綴同正宗冶煉',upg:'+1～+5 強化同裝備進化',trade:'兌換同分解',black:'材料同機率',stars:'五方七宿每級效果',mounts:'坐騎能力同騎術',relic:'遺物同收集獎勵',attend:'每月出席獎勵',statue:'石像同神獸之根源',cinta:'龍寶珠強化數值',rand:'均衡碎片隨機能力',gskill:'商團升級技能',bonus:'合成紅利，一鍵最大',damage:'技能傷害，計扣抗同增益',mats:'一路拆到原材料',exp:'打幾多場先升到目標',farm:'按經驗同抗性排地圖',nation:'揀傳說將帥，計最少轉國次數',gear:'按部位、傭兵、能力搵裝備',team:'組隊、記住等級裝備，一撳計傷害',sets:'夠件數就有額外能力',form:'陣型位置、效果同升級材料',cskill:'指定傭兵組合解鎖主角技能',abyss:'四大暗黑明王、每層獎勵',battle:'武道場、血戰場、試煉獎勵'};
 const NAVL=Object.fromEntries(NAVG.flatMap(g=>g[1]));
-const navCount=k=>{const S=X.sys||{};return TYPES[k]?D[k].size:k==='craft'?craftList().length:k==='fav'?FAV.length:k==='spirits'?(S.spirits||[]).length:k==='towns'?(S.towns||[]).length:k==='ach'?(S.ach||[]).length:k==='titles'?(S.titles||[]).length:k==='black'?(S.black||[]).length:k==='sets'?(S.sets||[]).length:'';};
+const navCount=k=>{const S=X.sys||{};return TYPES[k]?D[k].size:k==='craft'?craftList().length:k==='fav'?FAV.length:k==='spirits'?(S.spirits||[]).length:k==='towns'?(S.towns||[]).length:k==='ach'?(S.ach||[]).length:k==='titles'?(S.titles||[]).length:k==='black'?(S.black||[]).length:k==='sets'?tradeSets().length:'';};
 function renderNav(cur){$('#nav').innerHTML=NAVG.map(([g,a])=>`<div class="ngroup"><h3>${g}</h3>${a.map(([k,l])=>{const n=navCount(k);return`<a href="#${k}" ${k===cur?'aria-current="page"':''}><span>${l}</span>${n?`<span class="n">${Number(n).toLocaleString('en-US')}</span>`:''}</a>`;}).join('')}</div>`).join('');}
 function setMenu(o){$('#side').classList.toggle('open',o);$('#menu').setAttribute('aria-expanded',o);}
 
@@ -1854,10 +1854,11 @@ function setTotal(st){const seen=new Set(),pick=[],dirty=x=>/[\[［]|不可交�
   return{pick,T,txt};}
 function setTotalHtml(st){const {pick,T,txt}=setTotal(st);if(!pick.length)return'';const R=[...T.entries()];
   return`<div class="small muted" style="margin:10px 0 4px">著晒成套（${pick.length} 件）嘅總能力（裝備能力 ＋ 套裝效果）</div><div class="tw"><table class="dt"><tr><th>能力</th><th class="r">裝備</th><th class="r">套裝</th><th class="r">合計</th></tr>${R.map(([k,[a,b]])=>{const pc=/抵抗/.test(k)?'%':'';return`<tr><td>${esc(k)}</td><td class="r">${a?int(a)+pc:'–'}</td><td class="r">${b?'+'+int(b)+pc:'–'}</td><td class="r"><b>${int(a+b)}${pc}</b></td></tr>`;}).join('')}</table></div>${txt.length?`<div class="small" style="margin-top:6px"><span>另外：</span><span>${txt.map(esc).join("、")}</span></div>`:''}`;}
-function setCard(st,open,cur){const pcs=st.items.map(i=>[i,get(i)]).filter(x=>x[1]);
+const utItem=i=>/不可交易|交易不可|綁定/.test((get(i)||{}).zh||'');const tradeSets=()=>(SY().sets||[]).filter(st=>st.items.some(i=>get(i)&&!utItem(i)));
+function setCard(st,open,cur){const pcs=st.items.map(i=>[i,get(i)]).filter(x=>x[1]&&(!utItem(x[0])||x[0]===cur));
   return`<details class="card setc"${open?' open':''}><summary class="phead">${pcs[0]?icon(pcs.find(([,x])=>x.eq&&x.eq.g==='W')?.[1]||pcs[0][1],36):''}<span class="pname">${esc(st.n)}</span><span class="chip">${STT[st.t]||'套裝'}</span><span class="chip">最多 ${st.max} 件</span></summary>
    <div class="tw" style="margin-top:8px"><table class="dt"><tr><th class="r">件數</th><th>效果</th></tr>${st.tiers.map(([n,fx])=>`<tr><td class="r">${n} 件</td><td>${fx.map(esc).join('<br>')}</td></tr>`).join('')}</table></div>
-   ${setTotalHtml(st)}<div class="small muted" style="margin:8px 0 4px">套裝部件（${pcs.length}）</div><div class="pmats">${pcs.map(([i,x])=>`<a class="pmat"${i===cur?' style="border-color:var(--accent)"':''} href="#${esc(i)}">${icon(x,22)}${esc(nm(x))}</a>`).join('')}</div></details>`;}
+   ${setTotalHtml(st)}<div class="small muted" style="margin:8px 0 4px">套裝部件（${pcs.length}）${(()=>{const u=st.items.filter(i=>get(i)&&utItem(i)&&i!==cur).length;return u?`<span>・另有 ${u} 件不可交易／綁定版本，着上去套裝效果一樣</span>`:''})()}</div><div class="pmats">${pcs.map(([i,x])=>`<a class="pmat"${i===cur?' style="border-color:var(--accent)"':''} href="#${esc(i)}">${icon(x,22)}${esc(nm(x))}</a>`).join('')}</div></details>`;}
 let SCMP=LS.get('gs-scmp',[]);
 function setCmpHtml(L){const sel=SCMP.map(id=>L.find(x=>x.id===id)).filter(Boolean);if(!sel.length)return'';
   const T=sel.map(st=>setTotal(st));const keys=[];T.forEach(t=>t.T.forEach((v,k)=>{if(!keys.includes(k))keys.push(k);}));
@@ -1868,7 +1869,7 @@ function setCmpHtml(L){const sel=SCMP.map(id=>L.find(x=>x.id===id)).filter(Boole
   const pcs=`<tr><td>件數</td>${sel.map((st,i)=>`<td class="r">${T[i].pick.length}</td>`).join('')}</tr>`;
   const ex=T.some(t=>t.txt.length)?`<tr><td>其他效果</td>${T.map(t=>`<td class="r small">${t.txt.map(esc).join('<br>')||'–'}</td>`).join('')}</tr>`:'';
   return`<section class="card"><h2 style="margin-top:0">套裝比較（${sel.length}）</h2>${sel.length<2?'<p class="small muted" style="margin:0 0 8px">再揀多一套就可以比較。</p>':''}<div class="tw"><table class="dt">${head}${pcs}${rows}${ex}</table></div><p class="small muted" style="margin:8px 0 0">全部係著晒成套嘅總能力（裝備能力 ＋ 套裝效果），每行最高嗰個會亮起。<button type="button" class="btn small" style="padding:2px 8px" data-scmp="*">清除全部</button></p></section>`;}
-function vSets(){const L=SY().sets||[];const q=(ui.sq||'').trim().toLowerCase();const ty=ui.sty||'';
+function vSets(){const L=tradeSets();const q=(ui.sq||'').trim().toLowerCase();const ty=ui.sty||'';
   const R=L.filter(st=>(ty===''||String(st.t)===ty)&&(!q||(st.n+' '+(st.en||'')).toLowerCase().includes(q)||st.tiers.some(t=>t[1].join(' ').toLowerCase().includes(q))||st.items.some(i=>get(i)&&hay(get(i)).includes(q))));
   return`${crumb([['套裝效果']])}<h1>套裝效果</h1><p class="lead">同一套裝備着夠件數就有額外能力。可以搜套裝名、部件名或者效果（例：智力、傷害增加）。</p>
   ${tabsUI('sty',[['','全部（'+L.length+'）'],['0','一般套裝'],['2','將帥套裝']],ty)}
