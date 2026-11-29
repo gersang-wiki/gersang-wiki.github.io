@@ -695,16 +695,28 @@ function questFlow(id){const path=qPath(id),root=path[0],q=get(id),ks=qKids()[id
   const total=qSize(root);
   return section('前置同後續',`<div style="display:grid;gap:10px"><div><div class="flabel">前置任務</div>${pre}</div><div><div class="flabel">完成後可以接</div>${next}</div></div>`)
    +(total>1?section(`成條任務線（第 ${path.length} 步，共 ${total} 個任務）`,`<ol class="qflow">${qTree(root,id,1)}</ol>`):'');}
-function vQuestLines(){const K=qKids();const q=qv();const qtF=ui.qt||'';
-  let roots=sorted('quests').filter(([id,x])=>!(x.pre&&D.quests.has(x.pre))&&K[id]);
-  if(qtF)roots=roots.filter(([id,x])=>x.qt===qtF);
-  if(q)roots=roots.filter(([id])=>{const s=new Set();const w=x=>{if(s.has(x))return false;s.add(x);return hay(get(x)).includes(q)||(K[x]||[]).some(w);};return w(id);});
-  const QR={新手:0,戰鬥:1,商人:2,限時:3,活動:4,週末:5,重複:6};roots.sort((a,b)=>((QR[a[1].qt]??3)-(QR[b[1].qt]??3))||N(a[1].lv)-N(b[1].lv));
-  const types=[...new Set([...D.quests.values()].map(x=>x.qt).filter(Boolean))];
+function qLo(id){let lo=1e9;const walk=(x,st)=>{if(st.has(x))return;st.add(x);const q=get(x);if(q&&q.lv)lo=Math.min(lo,q.lv);(qKids()[x]||[]).forEach(k=>walk(k,st));};walk(id,new Set());return lo<1e9?lo:0;}
+const QCAT=[['n','新手'],['s','劇情任務'],['job','轉職'],['d','每日'],['w','每週'],['r','其他重複'],['l','限時']];
+function qCat(id,x){const n=(x.zh||'')+' '+nm(x);if(/^\s*\[每日\]/.test(x.zh||''))return'd';if(/^\s*\[每週\]/.test(x.zh||''))return'w';if(/\[\d轉\]|轉職/.test(x.zh||''))return'job';if(x.qt==='新手')return'n';if(x.qt==='重複')return'r';if(x.qt==='限時')return'l';return's';}
+const QBAND=[[1,99],[100,149],[150,199],[200,249],[250,999]];
+function vQuestLines(){const K=qKids();const q=qv();const cf=ui.qc||'';const my=N(ui.qlv||LS.get('gs-qlv',''));
+  let roots=sorted('quests').filter(([id,x])=>!(x.pre&&D.quests.has(x.pre))&&K[id]).map(([id,x])=>({id,x,c:qCat(id,x),lo:qLo(id)}));
+  if(q)roots=roots.filter(({id})=>{const st=new Set();const w=y=>{if(st.has(y))return false;st.add(y);return hay(get(y)).includes(q)||(K[y]||[]).some(w);};return w(id);});
+  const cnt={};roots.forEach(r=>{cnt[r.c]=(cnt[r.c]||0)+1;});
+  let L=roots;if(cf)L=L.filter(r=>r.c===cf);if(my>0)L=L.filter(r=>r.lo<=my);
+  L.sort((a,b)=>(a.lo-b.lo)||nm(a.x).localeCompare(nm(b.x)));
   const singles=sorted('quests').filter(([id,x])=>!(x.pre&&D.quests.has(x.pre))&&!K[id]).length;
-  return`<div class="tabs" role="group" aria-label="任務類型"><button type="button" data-qt="" aria-pressed="${!qtF}">全部</button>${types.map(t=>`<button type="button" data-qt="${esc(t)}" aria-pressed="${qtF===t}">${esc(t)}</button>`).join('')}</div>
-  <p class="small muted" style="margin:0">${roots.length} 條任務線，主線先、重複任務最後，同類由低等級排到高等級。撳開就見到每一步；有分支嘅地方會列出可以揀嘅路。另有 ${singles} 個獨立任務喺「全部任務」。</p>
-  ${roots.map(([id,x])=>{const n=qSize(id);return`<details class="fx qline"><summary>${x.npc&&get(x.npc)?icon(get(x.npc),28):''}<b>${esc(nm(x))}</b>　<span class="small">${n} 個任務｜${esc(qLvRange(id))}${x.npc?'｜'+esc(nm(get(x.npc))):''}${x.qt?'｜'+esc(x.qt):''}</span></summary><ol class="qflow">${qTree(id,'',1)}</ol></details>`;}).join('')||'<p class="muted">冇符合嘅任務線。</p>'}`;}
+  const line=({id,x})=>{const n=qSize(id);const pl=x.at&&get(x.at);return`<details class="fx qline"><summary>${x.npc&&get(x.npc)?icon(get(x.npc),28):''}<b>${esc(nm(x))}</b>　<span class="small">${n} 個任務｜${esc(qLvRange(id))}${x.npc?'｜'+esc(nm(get(x.npc))):''}${pl?'｜'+esc(nm(pl)):''}</span></summary><ol class="qflow">${qTree(id,'',1)}</ol></details>`;};
+  const grp=(title,arr,open)=>arr.length?`<details class="fx" ${open?'open':''} style="margin:10px 0"><summary><b>${esc(title)}</b>　<span class="small muted">${arr.length} 條</span></summary>${arr.map(line).join('')}</details>`:'';
+  let body='';
+  const cats=cf?QCAT.filter(([k])=>k===cf):QCAT;
+  cats.forEach(([k,t])=>{const A=L.filter(r=>r.c===k);if(!A.length)return;
+    if(k==='s'){const sub=QBAND.map(([a,b])=>grp(b>=999?`Lv ${a}+`:`Lv ${a}–${b}`,A.filter(r=>r.lo>=a&&r.lo<=b),!!(cf||my>0||q))).join('');body+=`<h2 style="margin:18px 0 4px">${esc(t)}<span class="small muted">（${A.length} 條，按開始等級分）</span></h2>${sub}`;}
+    else body+=cf?`<h2 style="margin:18px 0 4px">${esc(t)}<span class="small muted">（${A.length} 條）</span></h2>${A.map(line).join('')}`:grp(t,A,!!(my>0||q));});
+  return`<div class="tabs" role="group" aria-label="任務類型"><button type="button" data-qc="" aria-pressed="${!cf}">全部（${roots.length}）</button>${QCAT.filter(([k])=>cnt[k]).map(([k,t])=>`<button type="button" data-qc="${k}" aria-pressed="${cf===k}">${esc(t)}（${cnt[k]}）</button>`).join('')}</div>
+  <div class="bar" style="align-items:center;gap:8px;margin:8px 0"><label class="small">我嘅等級 <input type="number" min="1" max="300" data-qlv value="${my>0?my:''}" placeholder="唔限" style="width:90px"></label><span class="small muted">填咗就只顯示你而家可以開始嘅任務線</span></div>
+  <p class="small muted" style="margin:0">撳類別開嚟睇；每條任務線撳開就見到每一步，有分支嘅地方會列出可以揀嘅路。另有 ${singles} 個獨立任務喺「全部任務」。</p>
+  ${body||'<p class="muted">冇符合嘅任務線。</p>'}`;}
 function questDetail(id,e){let b='';
   b+=statDl([['需要等級',e.lv],['類型',e.qt],['重置',e.rep]]);
   b+=questSum(id);
@@ -2053,6 +2065,7 @@ app.addEventListener('click',async e=>{const t=e.target;let b;
   if((b=t.closest('[data-fav]'))){toggleFav(b.dataset.fav);toast(isFav(b.dataset.fav)?'已加入收藏':'已取消收藏');render();return;}
   if((b=t.closest('[data-clearrecent]'))){RECENT=[];LS.set('gs-recent',[]);render();return;}
   if((b=t.closest('[data-qt]'))){ui.qt=b.dataset.qt;render();return;}
+  if((b=t.closest('[data-qc]'))){ui.qc=b.dataset.qc;render();return;}
   if((b=t.closest('[data-qv]'))){ui.qv=b.dataset.qv;render();return;}
   if((b=t.closest('[data-jn]'))){ui.jn=b.dataset.jn;render();return;}
   if((b=t.closest('[data-ck]'))){ui.ck=b.dataset.ck;shown.craft=0;render();return;}
@@ -2162,7 +2175,7 @@ function onAppInput(e){const t=e.target;
   if(t.id==='ecq'){ui.ecq=t.value;const pos=t.selectionStart;render();const n=$('#ecq');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}return;}
   if(t.id==='eq'){ui.eq=t.value;const pos=t.selectionStart;render();const n=$('#eq');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}return;}
   if(t.id==='mn'){ui.mn=t.value;const pos=t.selectionStart;render();const n=$('#mn');if(n){n.focus();}return;}}
-app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.selln){SELLN[t.dataset.selln]=t.checked?1:0;LS.set('gs-selln',SELLN);render();return;}if(t.dataset&&t.dataset.glv){ui.gLv=t.value;render();return;}if(t.dataset&&t.dataset.rng){const L=H();ui.rng=ui.rng||{};(ui.rng[L]=ui.rng[L]||{})[t.dataset.rng]=t.value;shown[L]=0;render();return;}if(t.dataset&&t.dataset.fcr){ui[t.dataset.fcr]=t.value;render();return;}if(t.dataset&&t.dataset.mwage){const v=t.value.trim();if(v==='')delete MWAGE[t.dataset.mwage];else MWAGE[t.dataset.mwage]=Math.max(100,N(v));LS.set('gs-mwage',MWAGE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mfee){const v=t.value.trim();if(v==='')delete MFEE[t.dataset.mfee];else MFEE[t.dataset.mfee]=N(v);LS.set('gs-mfee',MFEE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mwl){WAGE=N(t.value)||100;WLR=WAGE;LS.set('gs-wage2',WAGE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mpr&&ui.mid){setTimeout(render,0);}
+app.addEventListener('change',e=>{const t=e.target;if(t.matches&&t.matches('[data-qlv]')){ui.qlv=t.value;LS.set('gs-qlv',t.value);render();return;}if(t.dataset&&t.dataset.selln){SELLN[t.dataset.selln]=t.checked?1:0;LS.set('gs-selln',SELLN);render();return;}if(t.dataset&&t.dataset.glv){ui.gLv=t.value;render();return;}if(t.dataset&&t.dataset.rng){const L=H();ui.rng=ui.rng||{};(ui.rng[L]=ui.rng[L]||{})[t.dataset.rng]=t.value;shown[L]=0;render();return;}if(t.dataset&&t.dataset.fcr){ui[t.dataset.fcr]=t.value;render();return;}if(t.dataset&&t.dataset.mwage){const v=t.value.trim();if(v==='')delete MWAGE[t.dataset.mwage];else MWAGE[t.dataset.mwage]=Math.max(100,N(v));LS.set('gs-mwage',MWAGE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mfee){const v=t.value.trim();if(v==='')delete MFEE[t.dataset.mfee];else MFEE[t.dataset.mfee]=N(v);LS.set('gs-mfee',MFEE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mwl){WAGE=N(t.value)||100;WLR=WAGE;LS.set('gs-wage2',WAGE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mpr&&ui.mid){setTimeout(render,0);}
   if(t.id==='natstart'||t.id==='nathome'){C.nat=C.nat||{};if(t.id==='natstart')C.nat.start=t.value;else C.nat.home=t.checked;saveC();render();return;}
   if(t.dataset&&t.dataset.cbq){const cid=t.dataset.cbq,i=+t.dataset.i,v=Math.max(1,Math.min(99,N(t.value)||1));t.value=v;comboWrite(cid,d=>{if(d.mons[i])d.mons[i].q=v;});return;}
   if(t.dataset&&t.dataset.bs&&t.value!==''){t.value=STL(t.value);const s=stOf(BNODES[+t.dataset.bs].p);s.s=s.s||[];s.s[+t.dataset.j]=t.value;calcBonus();}
