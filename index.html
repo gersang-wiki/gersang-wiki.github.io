@@ -167,6 +167,8 @@ table.dt tr.hl td{background:var(--accent-soft)}
 .qstep{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--ink);padding:6px 8px;border-radius:8px}
 .qstep:hover{background:var(--sunk)}
 .qstep.me{background:var(--accent-soft);font-weight:700}
+.qnpc{list-style:none;margin:10px 0 0;padding:4px 8px;border-top:1px dashed var(--line)}
+.qnpc:first-child{margin-top:0;border-top:0}
 .qstep.hit{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
 .qstep .qn{flex:none;min-width:26px;height:26px;border-radius:999px;background:var(--sunk);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-variant-numeric:tabular-nums}
 .qstep.me .qn{background:var(--accent);color:var(--accent-ink)}
@@ -677,10 +679,10 @@ function qSize(id,seen){seen=seen||new Set();if(seen.has(id))return 0;seen.add(i
 function qLvRange(id){let lo=1e9,hi=0;const walk=(x,s)=>{if(s.has(x))return;s.add(x);const q=get(x);if(q&&q.lv){lo=Math.min(lo,q.lv);hi=Math.max(hi,q.lv);}(qKids()[x]||[]).forEach(k=>walk(k,s));};walk(id,new Set());return hi?(lo===hi?`Lv ${lo}`:`Lv ${lo}–${hi}`):'';}
 let QHIT='';
 function qStep(id,me,n){const q=get(id);const hit=QHIT&&id!==me&&hay(q).includes(QHIT);return`<a class="qstep${id===me?' me':''}${hit?' hit':''}" href="#${esc(id)}"><span class="qn">${n}</span><span class="nm">${esc(nm(q))}<span class="sub">${[q.lv?'Lv '+q.lv:'',q.npc?nm(get(q.npc)):'',q.task?(q.task[lang==='en'?'en':'zh']||q.task.zh||''):''].filter(Boolean).map(esc).join('｜')}</span></span></a>`;}
-function qTree(id,me,n,seen){seen=seen||new Set();if(seen.has(id))return'';seen.add(id);const ks=qKids()[id]||[];
-  let h=`<li>${qStep(id,me,n)}`;
-  if(ks.length===1)h+=`</li>${qTree(ks[0],me,n+1,seen)}`;
-  else if(ks.length>1)h+=`<div class="qbranch small muted">完成後可以揀 ${ks.length} 條路：</div><ul class="qflow sub">${ks.map(k=>qTree(k,me,n+1,seen)).join('')}</ul></li>`;
+function qTree(id,me,n,seen,pn){seen=seen||new Set();if(seen.has(id))return'';seen.add(id);const ks=qKids()[id]||[];const qq=get(id)||{};const np=qq.npc&&get(qq.npc);
+  let h=(np&&qq.npc!==pn?`<li class="qnpc small"><span class="muted">接任務：</span> <a href="#${esc(qq.npc)}"><b>${esc(nm(np))}</b></a>${qq.at&&get(qq.at)?` <span class="muted">（${esc(nm(get(qq.at)))}）</span>`:''}</li>`:'')+`<li>${qStep(id,me,n)}`;
+  if(ks.length===1)h+=`</li>${qTree(ks[0],me,n+1,seen,qq.npc)}`;
+  else if(ks.length>1)h+=`<div class="qbranch small muted">完成後可以揀 ${ks.length} 條路：</div><ul class="qflow sub">${ks.map(k=>qTree(k,me,n+1,seen,qq.npc)).join('')}</ul></li>`;
   else h+='</li>';return h;}
 function qAll(root){const out=[];const walk=(x,s)=>{if(s.has(x))return;s.add(x);out.push(x);(qKids()[x]||[]).forEach(k=>walk(k,s));};walk(root,new Set());return out;}
 function qSum(ids){const R={kill:{},need:{},reward:{},misc:{}};ids.forEach(qid=>{const q=get(qid);if(!q)return;['kill','need','reward'].forEach(f=>(q[f]||[]).forEach(x=>{if(!get(x.i))return;const r=R[f][x.i]=R[f][x.i]||{n:0,c:0};r.n+=N(x.q)||1;r.c++;}));
@@ -709,7 +711,8 @@ function vQuestLines(){const K=qKids();const q=qv();const cf=ui.qc||'';const my=
   L.sort((a,b)=>(a.lo-b.lo)||nm(a.x).localeCompare(nm(b.x)));
   const singles=sorted('quests').filter(([id,x])=>!(x.pre&&D.quests.has(x.pre))&&!K[id]).length;
   QHIT=q;const hitsOf=id=>{const out=[];const st=new Set();const w=y=>{if(st.has(y))return;st.add(y);const g=get(y);if(g&&hay(g).includes(q))out.push(y);(K[y]||[]).forEach(w);};w(id);return out;};
-  const line=({id,x})=>{const n=qSize(id);const pl=x.at&&get(x.at);const H=q?hitsOf(id):[];return`<details class="fx qline"${H.length?' open':''}><summary>${x.npc&&get(x.npc)?icon(get(x.npc),28):''}<b>${esc(nm(x))}</b>　<span class="small">${n} 個任務｜${esc(qLvRange(id))}${x.npc?'｜'+esc(nm(get(x.npc))):''}${pl?'｜'+esc(nm(pl)):''}</span>${H.length?`<div class="small" style="margin-top:4px">符合搜尋：${H.slice(0,5).map(h=>`<b>${esc(nm(get(h)))}</b>`).join('、')}${H.length>5?'…':''}（已標示）</div>`:''}</summary><ol class="qflow">${qTree(id,'',1)}</ol></details>`;};
+  const npcsOf=id=>{const L=[];qAll(id).forEach(y=>{const g=get(y);if(g&&g.npc&&get(g.npc)&&!L.includes(g.npc))L.push(g.npc);});return L;};
+  const line=({id,x})=>{const n=qSize(id);const pl=x.at&&get(x.at);const H=q?hitsOf(id):[];const NP=npcsOf(id);return`<details class="fx qline"${H.length?' open':''}><summary>${x.npc&&get(x.npc)?icon(get(x.npc),28):''}<b>${esc(nm(x))}</b>　<span class="small">${n} 個任務｜${esc(qLvRange(id))}${x.npc?'｜'+esc(nm(get(x.npc))):''}${pl?'｜'+esc(nm(pl)):''}</span>${NP.length>1?`<div class="small muted" style="margin-top:2px"><span>${NP.length} 個 NPC：</span>${NP.slice(0,4).map(k=>esc(nm(get(k)))).join(' → ')}${NP.length>4?' …':''}</div>`:''}${H.length?`<div class="small" style="margin-top:4px">符合搜尋：${H.slice(0,5).map(h=>`<b>${esc(nm(get(h)))}</b>`).join('、')}${H.length>5?'…':''}（已標示）</div>`:''}</summary><ol class="qflow">${qTree(id,'',1)}</ol></details>`;};
   const grp=(title,arr,open)=>arr.length?`<details class="fx" ${open?'open':''} style="margin:10px 0"><summary><b>${esc(title)}</b>　<span class="small muted">${arr.length} 條</span></summary>${arr.map(line).join('')}</details>`:'';
   let body='';
   const cats=cf?QCAT.filter(([k])=>k===cf):QCAT;
