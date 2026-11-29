@@ -699,30 +699,21 @@ function questFlow(id){const path=qPath(id),root=path[0],q=get(id),ks=qKids()[id
   const total=qSize(root);
   return section('前置同後續',`<div style="display:grid;gap:10px"><div><div class="flabel">前置任務</div>${pre}</div><div><div class="flabel">完成後可以接</div>${next}</div></div>`)
    +(total>1?section(`成條任務線（第 ${path.length} 步，共 ${total} 個任務）`,`<ol class="qflow">${qTree(root,id,1)}</ol>`):'');}
-function qLo(id){let lo=1e9;const walk=(x,st)=>{if(st.has(x))return;st.add(x);const q=get(x);if(q&&q.lv)lo=Math.min(lo,q.lv);(qKids()[x]||[]).forEach(k=>walk(k,st));};walk(id,new Set());return lo<1e9?lo:0;}
-const QCAT=[['n','新手'],['s','劇情任務'],['job','轉職'],['d','每日'],['w','每週'],['r','其他重複'],['l','限時']];
-function qCat(id,x){const n=(x.zh||'')+' '+nm(x);if(/^\s*\[每日\]/.test(x.zh||''))return'd';if(/^\s*\[每週\]/.test(x.zh||''))return'w';if(/\[\d轉\]|轉職/.test(x.zh||''))return'job';if(x.qt==='新手')return'n';if(x.qt==='重複')return'r';if(x.qt==='限時')return'l';return's';}
-const QBAND=[[1,99],[100,149],[150,199],[200,249],[250,999]];
-function vQuestLines(){const K=qKids();const q=qv();const cf=ui.qc||'';const my=N(ui.qlv||LS.get('gs-qlv',''));
-  let roots=sorted('quests').filter(([id,x])=>!(x.pre&&D.quests.has(x.pre))&&K[id]).map(([id,x])=>({id,x,c:qCat(id,x),lo:qLo(id)}));
-  if(q)roots=roots.filter(({id})=>{const st=new Set();const w=y=>{if(st.has(y))return false;st.add(y);return hay(get(y)).includes(q)||(K[y]||[]).some(w);};return w(id);});
-  const cnt={};roots.forEach(r=>{cnt[r.c]=(cnt[r.c]||0)+1;});
-  let L=roots;if(cf)L=L.filter(r=>r.c===cf);if(my>0)L=L.filter(r=>r.lo<=my);
-  L.sort((a,b)=>(a.lo-b.lo)||nm(a.x).localeCompare(nm(b.x)));
-  const singles=sorted('quests').filter(([id,x])=>!(x.pre&&D.quests.has(x.pre))&&!K[id]).length;
-  QHIT=q;const hitsOf=id=>{const out=[];const st=new Set();const w=y=>{if(st.has(y))return;st.add(y);const g=get(y);if(g&&hay(g).includes(q))out.push(y);(K[y]||[]).forEach(w);};w(id);return out;};
-  const npcsOf=id=>{const L=[];qAll(id).forEach(y=>{const g=get(y);if(g&&g.npc&&get(g.npc)&&!L.includes(g.npc))L.push(g.npc);});return L;};
-  const line=({id,x})=>{const n=qSize(id);const pl=x.at&&get(x.at);const H=q?hitsOf(id):[];const NP=npcsOf(id);return`<details class="fx qline"${H.length?' open':''}><summary>${x.npc&&get(x.npc)?icon(get(x.npc),28):''}<b>${esc(nm(x))}</b>　<span class="small">${n} 個任務｜${esc(qLvRange(id))}${x.npc?'｜'+esc(nm(get(x.npc))):''}${pl?'｜'+esc(nm(pl)):''}</span>${NP.length>1?`<div class="small muted" style="margin-top:2px"><span>${NP.length} 個 NPC：</span>${NP.slice(0,4).map(k=>esc(nm(get(k)))).join(' → ')}${NP.length>4?' …':''}</div>`:''}${H.length?`<div class="small" style="margin-top:4px">符合搜尋：${H.slice(0,5).map(h=>`<b>${esc(nm(get(h)))}</b>`).join('、')}${H.length>5?'…':''}（已標示）</div>`:''}</summary><ol class="qflow">${qTree(id,'',1)}</ol></details>`;};
-  const grp=(title,arr,open)=>arr.length?`<details class="fx" ${open?'open':''} style="margin:10px 0"><summary><b>${esc(title)}</b>　<span class="small muted">${arr.length} 條</span></summary>${arr.map(line).join('')}</details>`:'';
-  let body='';
-  const cats=cf?QCAT.filter(([k])=>k===cf):QCAT;
-  cats.forEach(([k,t])=>{const A=L.filter(r=>r.c===k);if(!A.length)return;
-    if(k==='s'){const sub=QBAND.map(([a,b])=>grp(b>=999?`Lv ${a}+`:`Lv ${a}–${b}`,A.filter(r=>r.lo>=a&&r.lo<=b),!!(cf||my>0||q))).join('');body+=`<h2 style="margin:18px 0 4px">${esc(t)}<span class="small muted">（${A.length} 條，按開始等級分）</span></h2>${sub}`;}
-    else body+=cf?`<h2 style="margin:18px 0 4px">${esc(t)}<span class="small muted">（${A.length} 條）</span></h2>${A.map(line).join('')}`:grp(t,A,!!(my>0||q));});
-  return`<div class="tabs" role="group" aria-label="任務類型"><button type="button" data-qc="" aria-pressed="${!cf}">全部（${roots.length}）</button>${QCAT.filter(([k])=>cnt[k]).map(([k,t])=>`<button type="button" data-qc="${k}" aria-pressed="${cf===k}">${esc(t)}（${cnt[k]}）</button>`).join('')}</div>
-  <div class="bar" style="align-items:center;gap:8px;margin:8px 0"><label class="small">我嘅等級 <input type="number" min="1" max="300" data-qlv value="${my>0?my:''}" placeholder="唔限" style="width:90px"></label><span class="small muted">填咗就只顯示你而家可以開始嘅任務線</span></div>
-  <p class="small muted" style="margin:0">撳類別開嚟睇；每條任務線撳開就見到每一步，有分支嘅地方會列出可以揀嘅路。另有 ${singles} 個獨立任務喺「全部任務」。</p>
-  ${body||'<p class="muted">冇符合嘅任務線。</p>'}`;}
+function vQuestLines(){const q=qv();const cf=ui.qc||'';const my=N(ui.qlv||LS.get('gs-qlv',''));const QC=X.qcat||{};const cn=g=>(QC[g]&&QC[g].zh)||'其他';
+  const G={};sorted('quests').forEach(([id,x])=>{const c=x.cg||[0,99,0,99,0];const a=c[0],b=c[2];const A=G[a]=G[a]||{a,an:c[1],S:{}};const B=A.S[b]=A.S[b]||{b,bn:c[3],L:[]};B.L.push([id,x,c[4]]);});
+  let tops=Object.values(G).sort((x,y)=>x.an-y.an);
+  tops.forEach(A=>{A.list=Object.values(A.S).sort((x,y)=>x.bn-y.bn);A.list.forEach(B=>{B.L.sort((x,y)=>(x[2]-y[2])||(N(x[0].slice(2))-N(y[0].slice(2))));const lv=B.L.map(r=>N(r[1].lv)).filter(v=>v>0);B.lo=lv.length?Math.min(...lv):0;B.hi=lv.length?Math.max(...lv):0;B.hits=q?B.L.filter(r=>hay(r[1]).includes(q)).map(r=>r[0]):[];});});
+  QHIT=q;
+  const vis=B=>(!q||B.hits.length)&&!(my>0&&B.lo>my);
+  const sec=B=>{const np=[];B.L.forEach(r=>{const n=r[1].npc;if(n&&get(n)&&!np.includes(n))np.push(n);});const first=B.L[0][1];const f=first.npc&&get(first.npc);let prev='';
+    const steps=B.L.map((r,k)=>{const x=r[1];const h=(x.npc&&x.npc!==prev&&get(x.npc)?`<li class="qnpc small"><span class="muted">接任務：</span> <a href="#${esc(x.npc)}"><b>${esc(nm(get(x.npc)))}</b></a>${x.at&&get(x.at)?` <span class="muted">（${esc(nm(get(x.at)))}）</span>`:''}</li>`:'')+`<li>${qStep(r[0],'',k+1)}</li>`;prev=x.npc||prev;return h;}).join('');
+    return`<details class="fx qline"${B.hits.length?' open':''}><summary>${f?icon(f,28):''}<b>${esc(cn(B.b))}</b>　<span class="small">${B.L.length} 個任務${B.lo?'｜'+(B.lo===B.hi?'Lv '+B.lo:'Lv '+B.lo+'–'+B.hi):''}</span>${np.length?`<div class="small muted" style="margin-top:2px">${np.length>1?`<span>${np.length} 個 NPC：</span>`:''}${np.slice(0,4).map(k=>esc(nm(get(k)))).join(' → ')}${np.length>4?' …':''}</div>`:''}${B.hits.length?`<div class="small" style="margin-top:4px">符合搜尋：${B.hits.slice(0,5).map(h=>`<b>${esc(nm(get(h)))}</b>`).join('、')}${B.hits.length>5?'…':''}（已標示）</div>`:''}</summary><ol class="qflow">${steps}</ol></details>`;};
+  const shown=tops.filter(A=>!cf||String(A.a)===cf);
+  const body=shown.map(A=>{const L=A.list.filter(vis);if(!L.length)return'';const n=L.reduce((t,B)=>t+B.L.length,0);return`<h2 style="margin:18px 0 6px">${esc(cn(A.a))}<span class="small muted">（${L.length} 個章節，${n} 個任務）</span></h2>${L.map(sec).join('')}`;}).join('');
+  return`<div class="tabs" role="group" aria-label="任務分類"><button type="button" data-qc="" aria-pressed="${!cf}">全部</button>${tops.map(A=>`<button type="button" data-qc="${A.a}" aria-pressed="${cf===String(A.a)}">${esc(cn(A.a))}</button>`).join('')}</div>
+  <div class="bar" style="align-items:center;gap:8px;margin:8px 0"><label class="small">我嘅等級 <input type="number" min="1" max="300" data-qlv value="${my>0?my:''}" placeholder="唔限" style="width:90px"></label><span class="small muted">填咗就只顯示你而家可以開始嘅章節</span></div>
+  <p class="small muted" style="margin:0">分類同遊戲任務書一樣：大分類 → 章節 → 任務，按遊戲次序排。每個任務係邊個 NPC 接都寫咗。</p>
+  ${body||'<p class="muted">冇符合嘅任務。</p>'}`;}
 function questDetail(id,e){let b='';
   b+=statDl([['需要等級',e.lv],['類型',e.qt],['重置',e.rep]]);
   b+=questSum(id);
@@ -2207,7 +2198,7 @@ app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='edform')s
 /* ---------- data ---------- */
 let TALK=null,_tl=null;function loadTalk(){if(_tl)return;_tl=fetch('talk.json').then(r=>r.json()).then(j=>{TALK=j;render();}).catch(()=>{TALK={};});}
 async function loadBase(){try{const r=await fetch('data.json',{cache:'no-cache'});if(!r.ok)throw 0;const j=await r.json();TK.forEach(k=>{const o=j[k]||{};for(const id in o){const e=o[id];if(!e.sv)e.sv=['tw','gl'];if(!e.src)e.src='t';}BASE[k]=o;rebuild(k);});
-    baseSrc=j.src||{};ATL=j.atl||{};ALIAS=j.alias||{};SRC={...baseSrc,...dbSrc};X={lvm:Object.fromEntries((j.lv||[]).map(r=>[r[0],r])),fresh:j.fresh,lv:j.lv,pro:j.pro,const:j.const,constCreate:j.constCreate,constEx:j.constEx,grp:j.grp||{},sys:j.sys2||{}};buildAcc();_craft=null;baseOk=true;}
+    baseSrc=j.src||{};ATL=j.atl||{};ALIAS=j.alias||{};SRC={...baseSrc,...dbSrc};X={lvm:Object.fromEntries((j.lv||[]).map(r=>[r[0],r])),qcat:j.qcat||{},fresh:j.fresh,lv:j.lv,pro:j.pro,const:j.const,constCreate:j.constCreate,constEx:j.constEx,grp:j.grp||{},sys:j.sys2||{}};buildAcc();_craft=null;baseOk=true;}
   catch(e){baseOk=false;}schedule();if(!draft)render();}
 /* GitHub Pages 版：冇 Claude 數據庫時改用 Supabase（同一套 collection/doc API） */
 const SB_URL='https://zxvmuyrbfzwrpttqwbgu.supabase.co',SB_KEY='sb_publishable_kqlWdDv-pC36Jl5Le_Jh9g_VHTSbZwU';
