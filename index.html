@@ -278,7 +278,7 @@ const FAC={monsters:[['nat','地區'],['zone','地圖區域','nat'],['el','屬�
   mercs:[['cat','類別'],['job','轉職','cat'],['nat','國家']],skills:[['who','類別'],['ucat','兵種類別'],['calc','傷害公式']],
   items:[['cat','分類'],['sub','細分類','cat'],['vt','版本類型'],['trade','交易'],['how','取得方法'],['ilv','裝備等級']],places:[['region','類型']],combos:[],quests:[['qt','類型'],['lvb','等級']],npcs:[['fn','功能'],['nat','國家']]};
 const RNG={monsters:[['pr','打擊抵抗','≤'],['mr','法術抵抗','≤'],['hp','生命','≤'],['exp','經驗值','≥']]};
-const SORTS={monsters:[['nm','名稱'],['exp','經驗值'],['hp','生命'],['ev','掉落期望價值'],['pr','打擊抵抗（低至高）',1],['mr','法術抵抗（低至高）',1]],mercs:[['nm','名稱'],['base','基本能力']],skills:[['nm','名稱'],['cost','魔力消耗']],quests:[['lv','等級（低至高）',1],['nm','名稱']],combos:[['nm','名稱'],['cexp','經驗值'],['ev','掉落期望價值']],items:[['nm','名稱'],['ilvd','裝備等級（高至低）'],['ilva','裝備等級（低至高）'],['atk','最大攻擊力'],['drop','掉落率（高至低）'],['pra','拍賣價（低至高）'],['prd','拍賣價（高至低）']]};
+const SORTS={monsters:[['nm','名稱'],['exp','經驗值'],['hp','生命'],['ev','掉落期望價值'],['evn','自選賣法價值'],['pr','打擊抵抗（低至高）',1],['mr','法術抵抗（低至高）',1]],mercs:[['nm','名稱'],['base','基本能力']],skills:[['nm','名稱'],['cost','魔力消耗']],quests:[['lv','等級（低至高）',1],['nm','名稱']],combos:[['nm','名稱'],['cexp','經驗值'],['ev','掉落期望價值'],['evn','自選賣法價值']],items:[['nm','名稱'],['ilvd','裝備等級（高至低）'],['ilva','裝備等級（低至高）'],['atk','最大攻擊力'],['drop','掉落率（高至低）'],['pra','拍賣價（低至高）'],['prd','拍賣價（高至低）']]};
 const D={},BASE={},DBD={},SC={};TK.forEach(k=>{D[k]=new Map();BASE[k]={};DBD[k]=[];});
 let baseSrc={},dbSrc={},baseOk=false,ATL={},X={};
 const IMGV='20261114d';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
@@ -353,8 +353,10 @@ const qty=(arr)=>(arr||[]).map(d=>`${nm(get(d.i||d[0]))}×${d.q||d[1]}`).join('�
 
 /* ---------- reverse lookups ---------- */
 function dropVal(id){if(MPR[id]!==''&&MPR[id]!=null)return{u:N(MPR[id]),k:'own'};const m=mkt(id),t=townBuy(id);if(t>0)return{u:Math.floor(t*0.94),k:'T'};if(m)return{u:N(m.p),k:'A'};const b=sellPrice(id);return b>0?{u:b,k:'N'}:{u:0,k:''};}
-function comboEV(c){let v=0;const L=[];for(const m of c.mons||[]){const x=get(m.i);if(!x)continue;const q=N(m.q||1),ev=monEV(x).v*q;v+=ev;L.push({i:m.i,q,ev});}return{v,L};}
-function monEV(e){let v=0;const L=[];for(const d of e.drops||[]){const p=parseFloat(d.p)/100;if(!(p>0))continue;const x=dropVal(d.i),ev=p*x.u;v+=ev;L.push({i:d.i,p,u:x.u,k:x.k,ev});}return{v,L};}
+let SELLN=LS.get('gs-selln',{});const sellNpc=id=>{const v=SELLN[id];if(v!=null)return !!v;const it=get(id);return !(it&&it.eq);};
+function npcVal(id){if(!sellNpc(id))return dropVal(id);const b=sellPrice(id);return{u:b>0?b:0,k:'N'};}
+function comboEV(c,n){let v=0;const L=[];for(const m of c.mons||[]){const x=get(m.i);if(!x)continue;const q=N(m.q||1),ev=monEV(x,n).v*q;v+=ev;L.push({i:m.i,q,ev});}return{v,L};}
+function monEV(e,n){let v=0;const L=[];for(const d of e.drops||[]){const p=parseFloat(d.p)/100;if(!(p>0))continue;const x=n?npcVal(d.i):dropVal(d.i),ev=p*x.u;v+=ev;L.push({i:d.i,p,u:x.u,k:x.k,ev});}return{v,L};}
 const droppedBy=i=>sorted('monsters').filter(([,m])=>(m.drops||[]).some(d=>d.i===i));
 const usedInItems=i=>sorted('items').filter(([,x])=>(x.recipe||[]).some(d=>d.i===i));
 const questsNeed=i=>sorted('quests').filter(([,x])=>(x.need||[]).some(d=>d.i===i));
@@ -431,11 +433,11 @@ const MLN=['初級','初級','一般','中級','高級','最高級','最高級',
 function mLv(e){if(!e)return null;if(e.mt!=null)return[e.mt,MLN[Math.min(e.mt,11)]];const h=+e.hp;if(!h)return null;const r=MLV.find(x=>h<=x[2]);return[r[0],r[1],1];}
 const mLvTxt=e=>{const v=mLv(e);return v?`${v[0]} 級`+(v[1]?`・${v[1]}`:''):'';};
 function sideFor(t,e){
-  if(t==='monsters'){const rv=(ui.rng||{}).monsters||{},so=sortBy.monsters;return elChip(e.el)+chip(mLv(e)?mLv(e)[0]+' 級':'')+chip(e.grade)+((so==='pr'||so==='mr'||rv.pr||rv.mr)&&(e.pr!=null||e.mr!=null)?chip('打擊抵抗 '+(e.pr??'?')+'・法術抵抗 '+(e.mr??'?'),'cond'):'')+(sortBy.monsters==='ev'&&(e.drops||[]).length?chip('每隻 '+int(Math.round(monEV(e).v))+' 兩','hot'):'');}
+  if(t==='monsters'){const rv=(ui.rng||{}).monsters||{},so=sortBy.monsters;return elChip(e.el)+chip(mLv(e)?mLv(e)[0]+' 級':'')+chip(e.grade)+((so==='pr'||so==='mr'||rv.pr||rv.mr)&&(e.pr!=null||e.mr!=null)?chip('打擊抵抗 '+(e.pr??'?')+'・法術抵抗 '+(e.mr??'?'),'cond'):'')+((sortBy.monsters==='ev'||sortBy.monsters==='evn')&&(e.drops||[]).length?chip('每隻 '+int(Math.round(monEV(e).v))+' 兩',sortBy.monsters==='ev'?'hot':'')+chip('自選賣法 每隻 '+int(Math.round(monEV(e,1).v))+' 兩',sortBy.monsters==='evn'?'hot':''):'');}
   if(t==='mercs')return chip(e.cat)+chip(e.job)+chip(e.nat);
   if(t==='skills')return e.f?chip('有公式','hot'):'';
   if(t==='items'){const id=idOf(e),so=sortBy.items,di=id&&dropInfo(id),m=id&&mkt(id),nv=id&&(varGroups().base.get(id)||[]).length;return chip(e.sub||e.cat)+(nv?chip(nv+' 個版本','cond'):'')+(iLv(e)?chip('Lv '+iLv(e),'hot'):'')+(so==='atk'&&e.eq&&e.eq.mx?chip('攻擊 '+(e.eq.mn||0)+'–'+e.eq.mx):'')+((so==='drop'||filt.items&&filt.items.how==='怪物掉落')&&di?chip(di.n+' 隻怪掉・最高 '+di.p+'%','cond'):'')+((so==='pra'||so==='prd')&&m&&m.src!=='NPC'?chip(int(m.p)+' 兩'):'');}
-  if(t==='combos')return chip(int(comboExp(e))+' 經驗','hot')+(sortBy.combos==='ev'?chip('每場 '+int(Math.round(comboEV(e).v))+' 兩','hot'):'');
+  if(t==='combos')return chip(int(comboExp(e))+' 經驗','hot')+((sortBy.combos==='ev'||sortBy.combos==='evn')?chip('每場 '+int(Math.round(comboEV(e).v))+' 兩',sortBy.combos==='ev'?'hot':'')+chip('自選賣法 每場 '+int(Math.round(comboEV(e,1).v))+' 兩',sortBy.combos==='evn'?'hot':''):'');
   if(t==='quests')return (e.lv?chip('Lv '+e.lv,'hot'):'')+(e.pre&&D.quests.has(e.pre)?chip('有前置','cond'):'');
   return'';}
 function subFor(t,e){
@@ -494,7 +496,7 @@ function vList(t){
   const so=sortBy[t]||(SORTS[t]?SORTS[t][0][0]:'nm');const asc=SORTS[t]&&(SORTS[t].find(x=>x[0]===so)||[])[2];
   if(t==='items'&&so!=='nm'){const big=1e18;const val=([k,e])=>so==='ilvd'||so==='ilva'?(iLv(e)||(so==='ilva'?big:-1)):so==='atk'?(N((e.eq||{}).mx)||-1):so==='drop'?((dropInfo(k)||{}).p||-1):(()=>{const m=mkt(k);const v=m&&m.src!=='NPC'?N(m.p):0;return v>0?v:(so==='pra'?big:-1);})();
     const up=so==='ilva'||so==='pra';const V=new Map(all.map(x=>[x[0],val(x)]));all=[...all].sort((a,b)=>up?V.get(a[0])-V.get(b[0]):V.get(b[0])-V.get(a[0]));}
-  else if(so==='ev'||so==='cexp'){const V=new Map(all.map(([k,e])=>[k,so==='cexp'?comboExp(e):t==='combos'?comboEV(e).v:monEV(e).v]));all=[...all].sort((a,b)=>V.get(b[0])-V.get(a[0]));}
+  else if(so==='ev'||so==='evn'||so==='cexp'){const nn=so==='evn'?1:0;const V=new Map(all.map(([k,e])=>[k,so==='cexp'?comboExp(e):t==='combos'?comboEV(e,nn).v:monEV(e,nn).v]));all=[...all].sort((a,b)=>V.get(b[0])-V.get(a[0]));}
   else if(so!=='nm')all=[...all].sort((a,b)=>asc?N(a[1][so]||9999)-N(b[1][so]||9999):N(b[1][so])-N(a[1][so]));
   const lim=shown[t]||100;
   const sortUi=SORTS[t]?`<label class="f" style="max-width:180px">排序<select id="sortsel">${SORTS[t].map(s=>`<option value="${s[0]}" ${so===s[0]?'selected':''}>${s[1]}</option>`).join('')}</select></label>`:'';
@@ -545,9 +547,9 @@ function vDetail(id,t,e){
     {const EV=monEV(e),EM=new Map(EV.L.map(x=>[x.i,x]));
     if(EV.L.length){const top=[...EV.L].sort((a,b)=>b.ev-a.ev).slice(0,3).filter(x=>x.ev/EV.v>=0.01);const ex=N(e.exp);
       b+=section('掉落期望價值',`<div class="big">${int(Math.round(EV.v))} 兩</div><div class="small muted">平均每打一隻</div>
-      <table class="bd" style="margin-top:8px"><tr><td>每 1,000 隻</td><td>${int(Math.round(EV.v*1000))} 兩</td></tr>${ex?`<tr><td>每 1 點經驗</td><td>${(Math.round(EV.v/ex*100)/100).toLocaleString('en-US')} 兩</td></tr>`:''}${top.length?`<tr><td>主要來源</td><td>${top.map(x=>`${esc(nm(get(x.i)))} ${Math.round(x.ev/EV.v*100)}%`).join(lang==='zh'?'、':', ')}</td></tr>`:''}</table>
+      <table class="bd" style="margin-top:8px"><tr><td>每 1,000 隻</td><td>${int(Math.round(EV.v*1000))} 兩</td></tr><tr><td>自選賣法（下面剔「賣 NPC」嘅賣 NPC，其餘拍賣）</td><td>${int(Math.round(monEV(e,1).v))} 兩／隻</td></tr>${ex?`<tr><td>每 1 點經驗</td><td>${(Math.round(EV.v/ex*100)/100).toLocaleString('en-US')} 兩</td></tr>`:''}${top.length?`<tr><td>主要來源</td><td>${top.map(x=>`${esc(nm(get(x.i)))} ${Math.round(x.ev/EV.v*100)}%`).join(lang==='zh'?'、':', ')}</td></tr>`:''}</table>
       <p class="small muted" style="margin:6px 0 0">期望價值 ＝ 每樣掉落物嘅掉落率 × 單價，再加埋。單價用國際服拍賣所 30 日最低價；城鎮／NPC 有賣嘅道具冇人會喺拍賣買，所以用賣返俾有賣嗰間 NPC 嘅價（約城鎮賣價 94%；城鎮價會浮動，呢度用原價估算，想準啲可以喺材料計算自己填價）；拍賣所冇價嘅用賣 NPC 價。你喺材料計算自己填過嘅單價會優先用。冇寫掉落率嘅道具唔計。</p>`);}
-    b+=section(`掉落道具（${(e.drops||[]).length}）`,rows((e.drops||[]).map(d=>{const x=EM.get(d.i);return row(d.i,(d.p?chip(d.p,'hot'):'')+(d.c?chip(d.c,'cond'):'')+(x&&x.u?chip('每隻 '+(x.ev>=1?int(Math.round(x.ev)):(Math.round(x.ev*100)/100).toLocaleString('en-US'))+' 兩'+(x.k==='N'?'（NPC 價）':x.k==='T'?'（賣店價）':'')):''));}))+((e.drops||[]).some(d=>d.p)?'<p class="small muted" style="margin:6px 0 0">掉落機率由遊戲檔讀出（遊戲以十萬分之幾記錄）。</p>':''));}
+    b+=section(`掉落道具（${(e.drops||[]).length}）`,rows((e.drops||[]).map(d=>{const x=EM.get(d.i);return `<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0">`+row(d.i,(d.p?chip(d.p,'hot'):'')+(d.c?chip(d.c,'cond'):'')+(x&&x.u?chip('每隻 '+(x.ev>=1?int(Math.round(x.ev)):(Math.round(x.ev*100)/100).toLocaleString('en-US'))+' 兩'+(x.k==='N'?'（NPC 價）':x.k==='T'?'（賣店價）':'')):''))+`</div>${d.p&&sellPrice(d.i)>0?`<label class="small" style="white-space:nowrap"><input type="checkbox" data-selln="${esc(d.i)}" ${sellNpc(d.i)?'checked':''}> 賣 NPC</label>`:''}</div>`;}))+((e.drops||[]).some(d=>d.p)?'<p class="small muted" style="margin:6px 0 0">剔「賣 NPC」＝ 自選賣法入面用賣 NPC 價計；唔剔就用拍賣價。預設材料賣 NPC、裝備拍賣，設定會記住，全站通用。</p>':'')+((e.drops||[]).some(d=>d.p)?'<p class="small muted" style="margin:6px 0 0">掉落機率由遊戲檔讀出（遊戲以十萬分之幾記錄）。</p>':''));}
     {const LC=sorted('combos').filter(([,c])=>c.lead===id),OC=sorted('combos').filter(([,c])=>c.lead!==id&&(c.mons||[]).some(m=>m.i===id));
      const addB=db&&canWrite!==false?`<div class="bar"><a class="btn" href="#new-combos" data-combolead="${esc(id)}">＋ 新增以呢隻做主怪物嘅組合</a></div>`:'';
      b+=section(`做主怪物嘅戰鬥組合（${LC.length}）`,(LC.length?LC.map(([x,c])=>comboCard(x,c,id)).join(''):'<p class="small muted" style="margin:0">未有人記錄。</p>')+addB);
@@ -641,7 +643,7 @@ function vDetail(id,t,e){
     b+=section('經驗',`<p class="big" style="margin:0">${int(comboExp(e))}</p><p class="small muted" style="margin:4px 0 0">每場怪物經驗合計（未計加成）</p><div class="bar" style="margin-top:10px"><a class="btn pri" href="#exp" data-expcombo="${esc(id)}">用呢個組合計升級</a></div>`);
     {const EV=comboEV(e),ex=comboExp(e);if(EV.v>0){const top=[...EV.L].sort((a,b)=>b.ev-a.ev).filter(x=>x.ev/EV.v>=0.01);
       b+=section('掉落期望價值',`<div class="big">${int(Math.round(EV.v))} 兩</div><div class="small muted">平均每打一場</div>
-      <table class="bd" style="margin-top:8px"><tr><td>每 1,000 場</td><td>${int(Math.round(EV.v*1000))} 兩</td></tr>${ex?`<tr><td>每 1 點經驗</td><td>${(Math.round(EV.v/ex*100)/100).toLocaleString('en-US')} 兩</td></tr>`:''}</table>
+      <table class="bd" style="margin-top:8px"><tr><td>每 1,000 場</td><td>${int(Math.round(EV.v*1000))} 兩</td></tr><tr><td>自選賣法（喺怪物頁剔「賣 NPC」揀）</td><td>${int(Math.round(comboEV(e,1).v))} 兩／場</td></tr>${ex?`<tr><td>每 1 點經驗</td><td>${(Math.round(EV.v/ex*100)/100).toLocaleString('en-US')} 兩</td></tr>`:''}</table>
       ${rows(top.map(x=>row(x.i,chip('×'+x.q,'cond')+chip(int(Math.round(x.ev))+' 兩'),Math.round(x.ev/EV.v*100)+'%')))}
       <p class="small muted" style="margin:6px 0 0">每隻怪物嘅掉落期望價值 × 隻數，再加埋。單價用國際服拍賣所 30 日最低價；城鎮／NPC 有賣嘅道具冇人會喺拍賣買，所以用賣返俾有賣嗰間 NPC 嘅價（約城鎮賣價 94%；城鎮價會浮動，呢度用原價估算，想準啲可以喺材料計算自己填價）；拍賣所冇價嘅用賣 NPC 價。</p>`);}}}
   if(t==='npcs'){
@@ -2160,7 +2162,7 @@ function onAppInput(e){const t=e.target;
   if(t.id==='ecq'){ui.ecq=t.value;const pos=t.selectionStart;render();const n=$('#ecq');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}return;}
   if(t.id==='eq'){ui.eq=t.value;const pos=t.selectionStart;render();const n=$('#eq');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}return;}
   if(t.id==='mn'){ui.mn=t.value;const pos=t.selectionStart;render();const n=$('#mn');if(n){n.focus();}return;}}
-app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.glv){ui.gLv=t.value;render();return;}if(t.dataset&&t.dataset.rng){const L=H();ui.rng=ui.rng||{};(ui.rng[L]=ui.rng[L]||{})[t.dataset.rng]=t.value;shown[L]=0;render();return;}if(t.dataset&&t.dataset.fcr){ui[t.dataset.fcr]=t.value;render();return;}if(t.dataset&&t.dataset.mwage){const v=t.value.trim();if(v==='')delete MWAGE[t.dataset.mwage];else MWAGE[t.dataset.mwage]=Math.max(100,N(v));LS.set('gs-mwage',MWAGE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mfee){const v=t.value.trim();if(v==='')delete MFEE[t.dataset.mfee];else MFEE[t.dataset.mfee]=N(v);LS.set('gs-mfee',MFEE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mwl){WAGE=N(t.value)||100;WLR=WAGE;LS.set('gs-wage2',WAGE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mpr&&ui.mid){setTimeout(render,0);}
+app.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.selln){SELLN[t.dataset.selln]=t.checked?1:0;LS.set('gs-selln',SELLN);render();return;}if(t.dataset&&t.dataset.glv){ui.gLv=t.value;render();return;}if(t.dataset&&t.dataset.rng){const L=H();ui.rng=ui.rng||{};(ui.rng[L]=ui.rng[L]||{})[t.dataset.rng]=t.value;shown[L]=0;render();return;}if(t.dataset&&t.dataset.fcr){ui[t.dataset.fcr]=t.value;render();return;}if(t.dataset&&t.dataset.mwage){const v=t.value.trim();if(v==='')delete MWAGE[t.dataset.mwage];else MWAGE[t.dataset.mwage]=Math.max(100,N(v));LS.set('gs-mwage',MWAGE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mfee){const v=t.value.trim();if(v==='')delete MFEE[t.dataset.mfee];else MFEE[t.dataset.mfee]=N(v);LS.set('gs-mfee',MFEE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mwl){WAGE=N(t.value)||100;WLR=WAGE;LS.set('gs-wage2',WAGE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mpr&&ui.mid){setTimeout(render,0);}
   if(t.id==='natstart'||t.id==='nathome'){C.nat=C.nat||{};if(t.id==='natstart')C.nat.start=t.value;else C.nat.home=t.checked;saveC();render();return;}
   if(t.dataset&&t.dataset.cbq){const cid=t.dataset.cbq,i=+t.dataset.i,v=Math.max(1,Math.min(99,N(t.value)||1));t.value=v;comboWrite(cid,d=>{if(d.mons[i])d.mons[i].q=v;});return;}
   if(t.dataset&&t.dataset.bs&&t.value!==''){t.value=STL(t.value);const s=stOf(BNODES[+t.dataset.bs].p);s.s=s.s||[];s.s[+t.dataset.j]=t.value;calcBonus();}
