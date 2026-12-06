@@ -1767,7 +1767,7 @@ function legendNeeds(id){const e=get(id);const mats=(e&&e.from||[]).filter(f=>f.
   const need=new Set();Object.values(matNat).forEach(ns=>ns.forEach(n=>need.add(n)));
   return{id,nat:e&&e.nat,mats:mats.map(f=>f.id),matNat,need:[...need]};}
 function natLine(id){let x=id,ks=[];const seen=new Set();while(x&&get(x)&&!seen.has(x)){seen.add(x);const m=get(x);if(!['傭兵','怪物'].includes(m.cat))ks.push(x);const fr=(m.from||[]).filter(f=>f.k!=='傳說'&&get(f.id));if(!fr.length)break;x=fr[0].id;}return ks.length?ks[ks.length-1]:id;}
-function natPlan(ids,start,home,pri,end){pri=pri||[];end=NATS.includes(end)?end:'';const fin=r=>r.length+(end&&r[r.length-1].n!==end?1:0);const L=ids.map(legendNeeds);const SL=[];
+function natPlan(ids,start,home,pri,end){pri=pri||[];end=NATS.includes(end)&&end!=='印度'?end:'';const fin=r=>r.length+(end&&r[r.length-1].n!==end?1:0);const L=ids.map(legendNeeds);const SL=[];
   L.forEach((x,li)=>x.mats.forEach(m=>{const ns=x.matNat[m]||[];SL.push({li,m,line:natLine(m),nat:(get(m)&&get(m).nat)||ns[0]});}));
   const all=(1<<L.length)-1;const slotsOf=L.map((_,li)=>SL.map((s,k)=>s.li===li?k:-1).filter(k=>k>=0));
   const MOV=NATS.filter(n=>n!=='印度');
@@ -1828,8 +1828,8 @@ function vNation(){const sel=(C.nat&&C.nat.sel)||[];const pel=(C.nat&&C.nat.pel)
   <section class="card"><h2 style="margin:0 0 6px">優先合成</h2><p class="small muted" style="margin:0 0 8px">揀咗嘅會盡早合成（可能會多轉一兩次國）。</p>
    <div class="filters" style="margin:0 0 8px"><span class="small" style="align-self:center">屬性優先：</span>${['火','水','風','雷','土'].map(e=>`<button type="button" data-natel="${e}" aria-pressed="${pel.includes(e)}">${e}</button>`).join('')}</div>
    ${sel.length?`<div class="filters"><span class="small" style="align-self:center">自選優先：</span>${sel.map(id=>`<button type="button" data-natpri="${esc(id)}" aria-pressed="${priL.includes(id)}">${priL.includes(id)?'★ ':''}${esc(nm(get(id)))}</button>`).join('')}</div>`:'<p class="small muted" style="margin:0">揀咗傳說將帥先可以逐隻設優先。</p>'}</section>
-  <section class="card"><div class="grid2"><label class="f">主角而家國家<select id="natstart"><option value="">（自動揀）</option>${NATS.map(n=>`<option ${n===st?'selected':''}>${n}</option>`).join('')}</select></label>
-<label class="f">最終目標國家<select id="natend"><option value="">（唔揀）</option>${NATS.map(n=>`<option ${n===en?'selected':''}>${n}</option>`).join('')}</select></label></div></section>
+  <section class="card"><div class="grid2"><label class="f">主角而家國家<select id="natstart"><option value="">（自動揀）</option>${NATS.filter(n=>n!=='印度').map(n=>`<option ${n===st?'selected':''}>${n}</option>`).join('')}</select></label>
+<label class="f">最終目標國家<select id="natend"><option value="">（唔揀）</option>${NATS.filter(n=>n!=='印度').map(n=>`<option ${n===en?'selected':''}>${n}</option>`).join('')}</select></label></div></section>
   <section class="card" aria-live="polite"><h2>結果</h2>${res||'<p class="small muted" style="margin:0">揀咗傳說將帥先會計。</p>'}</section>
   <details class="fx"><summary>計法</summary><div class="small" style="line-height:1.8">每隻傳說將帥要 4 隻材料，每隻材料由傭兵一路轉職上去，成條轉職線都要喺嗰隻兵嘅國家做。印度兵同印度將帥喺任何國家都可以轉，唔使轉去印度。同一條將帥線（例如 1 轉、2 轉、覺醒）同一時間只可以有一隻，所以兩隻傳說將帥用同一條線嘅材料，就要合成咗第一隻先可以再做。程式會試晒所有轉國次序，搵次數最少嗰個。傳說將帥本身喺邊國都合成到，唔使返本國。</div></details>`;}
 /* ---------- 傳說將帥羈絆 ---------- */
