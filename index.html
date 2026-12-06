@@ -1767,7 +1767,7 @@ function legendNeeds(id){const e=get(id);const mats=(e&&e.from||[]).filter(f=>f.
   const need=new Set();Object.values(matNat).forEach(ns=>ns.forEach(n=>need.add(n)));
   return{id,nat:e&&e.nat,mats:mats.map(f=>f.id),matNat,need:[...need]};}
 function natLine(id){let x=id,ks=[];const seen=new Set();while(x&&get(x)&&!seen.has(x)){seen.add(x);const m=get(x);if(!['傭兵','怪物'].includes(m.cat))ks.push(x);const fr=(m.from||[]).filter(f=>f.k!=='傳說'&&get(f.id));if(!fr.length)break;x=fr[0].id;}return ks.length?ks[ks.length-1]:id;}
-function natPlan(ids,start,home,pri){pri=pri||[];const L=ids.map(legendNeeds);const SL=[];
+function natPlan(ids,start,home,pri,end){pri=pri||[];end=NATS.includes(end)?end:'';const fin=r=>r.length+(end&&r[r.length-1].n!==end?1:0);const L=ids.map(legendNeeds);const SL=[];
   L.forEach((x,li)=>x.mats.forEach(m=>{const ns=x.matNat[m]||[];SL.push({li,m,line:natLine(m),nat:(get(m)&&get(m).nat)||ns[0]});}));
   const all=(1<<L.length)-1;const slotsOf=L.map((_,li)=>SL.map((s,k)=>s.li===li?k:-1).filter(k=>k>=0));
   const MOV=NATS.filter(n=>n!=='印度');
@@ -1789,10 +1789,11 @@ function natPlan(ids,start,home,pri){pri=pri||[];const L=ids.map(legendNeeds);co
   const firsts=start&&NATS.includes(start)?[start]:MOV;let best=null;
   let seed=7;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
   const MODES=[0,1];for(let r=0;r<40;r++){const pr=L.map((_,i)=>i);for(let i=pr.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pr[i],pr[j]]=[pr[j],pr[i]];}MODES.push(pr);}
-  for(let len=1;len<=12&&!best;len++){
-    const rec=seq=>{if(best)return;if(seq.length===len){for(const mode of MODES){const r=sim(seq,mode);if(r){best=r;return;}}return;}
-      for(const n of MOV){if(n===seq[seq.length-1])continue;rec(seq.concat([n]));if(best)return;}};
-    for(const f of firsts){rec([f]);if(best)break;}}
+  let bc=Infinity;
+  for(let len=1;len<=12&&(end?len<bc:!best);len++){
+    const rec=seq=>{if(best&&!end)return;if(seq.length===len){for(const mode of MODES){const r=sim(seq,mode);if(r){const c=fin(r);if(c<bc){best=r;bc=c;}return;}}return;}
+      for(const n of MOV){if(n===seq[seq.length-1])continue;rec(seq.concat([n]));if(best&&!end)return;}};
+    for(const f of firsts){rec([f]);if(best&&!end)break;}}
   if(!best)return null;let priAt=-1;
   const PI=L.map((x,i)=>pri.includes(x.id)?i:-1).filter(i=>i>=0);
   const pAt=st=>{let last=-1;st.forEach((x,i)=>{if(x.made.some(m=>pri.includes(m.id)))last=i;});return last;};
@@ -1808,18 +1809,19 @@ function natPlan(ids,start,home,pri){pri=pri||[];const L=ids.map(legendNeeds);co
     if(got&&(pAt(got)<pAt(best)||(pAt(got)===pAt(best)&&got.length<=best.length)))best=got;
     priAt=pAt(best);}
   else if(PI.length)priAt=pAt(best);
+  if(end&&best[best.length-1].n!==end)best=best.concat([{n:end,work:[],made:[],fin:1}]);
   const dup=[...new Set(SL.map(s=>s.line))].filter(l=>SL.filter(s=>s.line===l).length>1);
   return{changes:best.length-1,steps:best,L,dup,priAt};}
-function vNation(){const sel=(C.nat&&C.nat.sel)||[];const pel=(C.nat&&C.nat.pel)||[];const pri0=(C.nat&&C.nat.pri)||[];const priL=sel.filter(id=>pri0.includes(id)||pel.includes(get(id)&&get(id).el));const st=(C.nat&&C.nat.start)||'';const home=false;
+function vNation(){const sel=(C.nat&&C.nat.sel)||[];const pel=(C.nat&&C.nat.pel)||[];const pri0=(C.nat&&C.nat.pri)||[];const priL=sel.filter(id=>pri0.includes(id)||pel.includes(get(id)&&get(id).el));const st=(C.nat&&C.nat.start)||'';const en=(C.nat&&C.nat.end)||'';const home=false;
   const LG=sorted('mercs').filter(([,e])=>e.cat==='傳說將帥'&&(e.from||[]).some(f=>f.k==='傳說'));
   const pick=`<div class="bpick">${LG.map(([id,e])=>`<button type="button" class="bpk${sel.includes(id)?' on':''}" data-natpick="${esc(id)}" title="${esc(nm(e))}">${icon(e,56,'face')||icon(e,56)}<span class="bpn">${esc(nm(e))}</span><span class="bpn muted">${esc(e.nat||'')}</span></button>`).join('')}</div>`;
   let res='';
-  if(sel.length){const P=natPlan(sel,st,home,priL);
+  if(sel.length){const P=natPlan(sel,st,home,priL,en);
     if(!P)res='<p class="note">計唔到，請減少揀嘅將帥。</p>';
-    else res=`<div class="big">${P.changes} 次</div><div class="small muted">${st?`由${esc(st)}出發，`:'由最好嘅國家出發，'}最少要轉國 ${P.changes} 次${priL.length?`；優先嘅 ${priL.length} 隻喺第 ${P.priAt+1} 站做晒`:''}</div>
+    else res=`<div class="big">${P.changes} 次</div><div class="small muted">${st?`由${esc(st)}出發，`:'由最好嘅國家出發，'}最少要轉國 ${P.changes} 次${en?`，最後要喺${esc(en)}`:''}${priL.length?`；優先嘅 ${priL.length} 隻喺第 ${P.priAt+1} 站做晒`:''}</div>
      ${P.dup.length?`<p class="small" style="margin:8px 0 0">⚠ 同一條將帥線同一時間只可以有一隻：${P.dup.map(l=>esc(nm(get(l)))+' 線').join('、')} 要做兩次，要等第一隻用咗嚟合成先做得第二隻。</p>`:''}
      <ol class="natsteps">${P.steps.map((s,i)=>`<li><div class="phead"><b>${i?'轉去':'喺'}${esc(s.n)}</b></div>
-       ${s.work.length?`<div class="small muted" style="margin:4px 0 2px">練／轉職呢啲材料（${s.work.length}）：</div>${[...new Set(s.work.map(w=>w[1]))].map(lg=>`<div class="natg"><span class="small"><b>${esc(nm(get(lg)))}</b> 要：</span><div class="mcl">${s.work.filter(w=>w[1]===lg).map(([m])=>mcell({m})).join('')}</div></div>`).join('')}`:'<div class="small muted">（呢度冇材料要做，只係返嚟合成）</div>'}
+       ${s.fin?'<div class="small muted">（做晒，轉去最終目標國家）</div>':s.work.length?`<div class="small muted" style="margin:4px 0 2px">練／轉職呢啲材料（${s.work.length}）：</div>${[...new Set(s.work.map(w=>w[1]))].map(lg=>`<div class="natg"><span class="small"><b>${esc(nm(get(lg)))}</b> 要：</span><div class="mcl">${s.work.filter(w=>w[1]===lg).map(([m])=>mcell({m})).join('')}</div></div>`).join('')}`:'<div class="small muted">（呢度冇材料要做，只係返嚟合成）</div>'}
        ${s.made.length?`<div class="small" style="margin-top:6px">✦ 合成：${s.made.map(x=>`<a href="#${esc(x.id)}">${priL.includes(x.id)?'★':''}${esc(nm(get(x.id)))}</a>`).join('、')}</div>`:''}</li>`).join('')}</ol>`;}
   return`${crumb([['轉國計算']])}<h1>轉國計算</h1><p class="lead">揀想做嘅傳說將帥（可以全選），會按每隻嘅合成材料（連前置兵）屬邊個國家，計最少要轉幾多次國，同埋每次喺邊國做咩。</p>
   <section class="card"><div class="bar between"><span class="small">已揀 ${sel.length}／${LG.length}</span><span class="bar"><button type="button" class="btn" data-natall="1">全選</button>${sel.length?'<button type="button" class="btn" data-natclr="1">清除</button>':''}</span></div>${pick}</section>
@@ -1827,7 +1829,7 @@ function vNation(){const sel=(C.nat&&C.nat.sel)||[];const pel=(C.nat&&C.nat.pel)
    <div class="filters" style="margin:0 0 8px"><span class="small" style="align-self:center">屬性優先：</span>${['火','水','風','雷','土'].map(e=>`<button type="button" data-natel="${e}" aria-pressed="${pel.includes(e)}">${e}</button>`).join('')}</div>
    ${sel.length?`<div class="filters"><span class="small" style="align-self:center">自選優先：</span>${sel.map(id=>`<button type="button" data-natpri="${esc(id)}" aria-pressed="${priL.includes(id)}">${priL.includes(id)?'★ ':''}${esc(nm(get(id)))}</button>`).join('')}</div>`:'<p class="small muted" style="margin:0">揀咗傳說將帥先可以逐隻設優先。</p>'}</section>
   <section class="card"><div class="grid2"><label class="f">主角而家國家<select id="natstart"><option value="">（自動揀）</option>${NATS.map(n=>`<option ${n===st?'selected':''}>${n}</option>`).join('')}</select></label>
-</div></section>
+<label class="f">最終目標國家<select id="natend"><option value="">（唔揀）</option>${NATS.map(n=>`<option ${n===en?'selected':''}>${n}</option>`).join('')}</select></label></div></section>
   <section class="card" aria-live="polite"><h2>結果</h2>${res||'<p class="small muted" style="margin:0">揀咗傳說將帥先會計。</p>'}</section>
   <details class="fx"><summary>計法</summary><div class="small" style="line-height:1.8">每隻傳說將帥要 4 隻材料，每隻材料由傭兵一路轉職上去，成條轉職線都要喺嗰隻兵嘅國家做。印度兵同印度將帥喺任何國家都可以轉，唔使轉去印度。同一條將帥線（例如 1 轉、2 轉、覺醒）同一時間只可以有一隻，所以兩隻傳說將帥用同一條線嘅材料，就要合成咗第一隻先可以再做。程式會試晒所有轉國次序，搵次數最少嗰個。傳說將帥本身喺邊國都合成到，唔使返本國。</div></details>`;}
 /* ---------- 傳說將帥羈絆 ---------- */
@@ -2177,7 +2179,7 @@ function onAppInput(e){const t=e.target;
   if(t.id==='eq'){ui.eq=t.value;const pos=t.selectionStart;render();const n=$('#eq');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}return;}
   if(t.id==='mn'){ui.mn=t.value;const pos=t.selectionStart;render();const n=$('#mn');if(n){n.focus();}return;}}
 app.addEventListener('change',e=>{const t=e.target;if(t.matches&&t.matches('[data-qlv]')){ui.qlv=t.value;LS.set('gs-qlv',t.value);render();return;}if(t.matches&&t.matches('[data-sellb]')){SELLB=Math.max(0,N(t.value));LS.set('gs-sellb',SELLB);render();return;}if(t.matches&&t.matches('[data-sellm]')){SELLM=t.value;LS.set('gs-sellm',SELLM);render();return;}if(t.dataset&&t.dataset.selln){SELLN[t.dataset.selln]=t.checked?1:0;LS.set('gs-selln',SELLN);render();return;}if(t.dataset&&t.dataset.glv){ui.gLv=t.value;render();return;}if(t.dataset&&t.dataset.rng){const L=H();ui.rng=ui.rng||{};(ui.rng[L]=ui.rng[L]||{})[t.dataset.rng]=t.value;shown[L]=0;render();return;}if(t.dataset&&t.dataset.fcr){ui[t.dataset.fcr]=t.value;render();return;}if(t.dataset&&t.dataset.mwage){const v=t.value.trim();if(v==='')delete MWAGE[t.dataset.mwage];else MWAGE[t.dataset.mwage]=Math.max(100,N(v));LS.set('gs-mwage',MWAGE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mfee){const v=t.value.trim();if(v==='')delete MFEE[t.dataset.mfee];else MFEE[t.dataset.mfee]=N(v);LS.set('gs-mfee',MFEE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mwl){WAGE=N(t.value)||100;WLR=WAGE;LS.set('gs-wage2',WAGE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mpr&&ui.mid){setTimeout(render,0);}
-  if(t.id==='natstart'||t.id==='nathome'){C.nat=C.nat||{};if(t.id==='natstart')C.nat.start=t.value;else C.nat.home=t.checked;saveC();render();return;}
+  if(t.id==='natstart'||t.id==='nathome'||t.id==='natend'){C.nat=C.nat||{};if(t.id==='natend')C.nat.end=t.value;else if(t.id==='natstart')C.nat.start=t.value;else C.nat.home=t.checked;saveC();render();return;}
   if(t.dataset&&t.dataset.cbq){const cid=t.dataset.cbq,i=+t.dataset.i,v=Math.max(1,Math.min(99,N(t.value)||1));t.value=v;comboWrite(cid,d=>{if(d.mons[i])d.mons[i].q=v;});return;}
   if(t.dataset&&t.dataset.bs&&t.value!==''){t.value=STL(t.value);const s=stOf(BNODES[+t.dataset.bs].p);s.s=s.s||[];s.s[+t.dataset.j]=t.value;calcBonus();}
   if(t.id==='dteam'){ui.tmi=+t.value;render();return;}
