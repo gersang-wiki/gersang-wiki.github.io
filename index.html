@@ -1801,12 +1801,12 @@ function natPlan(ids,start,home,pri,end){pri=pri||[];end=NATS.includes(end)&&end
     // 先計淨係優先嘅傳說將帥要點轉，再喺後面接落去做其他
     const r1=natPlan(PI.map(i=>L[i].id),start,home);const seq1=r1?r1.steps.map(x=>x.n):[];
     const PP=L.map((_,i)=>PI.includes(i)?0:1);const PM=[{p:PP,m:0},{p:PP,m:1}].concat(MODES.slice(2).map(pr=>pr.map(v=>v+(PI.includes(v)?0:1000))));
-    let got=null;
-    for(let extra=0;extra<=10&&!got;extra++){
-      const rec=suf=>{if(got)return;if(suf.length===extra){const seq=seq1.concat(suf);for(const mode of PM){const r=sim(seq,mode);if(r&&pAt(r)<=seq1.length-1){got=r;return;}}return;}
-        const last=suf.length?suf[suf.length-1]:seq1[seq1.length-1];for(const n of MOV){if(n===last)continue;rec(suf.concat([n]));if(got)return;}};
+    let got=null,gc=Infinity;
+    for(let extra=0;extra<=10&&(end?seq1.length+extra<gc:!got);extra++){
+      const rec=suf=>{if(got&&!end)return;if(suf.length===extra){const seq=seq1.concat(suf);for(const mode of PM){const r=sim(seq,mode);if(r&&pAt(r)<=seq1.length-1){const c=fin(r);if(c<gc){got=r;gc=c;}return;}}return;}
+        const last=suf.length?suf[suf.length-1]:seq1[seq1.length-1];for(const n of MOV){if(n===last)continue;rec(suf.concat([n]));if(got&&!end)return;}};
       rec([]);}
-    if(got&&(pAt(got)<pAt(best)||(pAt(got)===pAt(best)&&got.length<=best.length)))best=got;
+    if(got&&(pAt(got)<pAt(best)||(pAt(got)===pAt(best)&&fin(got)<=fin(best))))best=got;
     priAt=pAt(best);}
   else if(PI.length)priAt=pAt(best);
   if(end&&best[best.length-1].n!==end)best=best.concat([{n:end,work:[],made:[],fin:1}]);
