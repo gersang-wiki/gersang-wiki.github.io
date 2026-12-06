@@ -1225,7 +1225,9 @@ const accAt=L=>{L=Math.max(1,Math.min(ACC.length-1,Math.floor(L)||1));return ACC
 /* bonus: recursive tree + optimiser */
 const MAXL=260;
 const expAt=L=>{const r=X.lvm&&X.lvm[L];return r?r[1]:0;};
+const INDIA={guD81:['guU01','guU100','guU59','guU11'],guD115:['guU02','guU13','guU92','guU66'],guD117:['guU86','guU09','guU65','guU55'],guF7:['guU94','guU96','guU90','guU98'],guF5:['guU03','guU12','guU68','guU57'],guF11:['guU05','guU10','guU67','guU58'],guF13:['guU08','guU88','guU56','guU69'],guF34:['guU94','guU58','guU67','guU13'],guF36:['guU01','guU09','guU59','guU65']};
 function ruleOf(id){const e=get(id);if(!e)return{t:'base'};const fr=(e.from||[]).filter(x=>get(x.id));
+  if(!fr.length&&INDIA[id]){const al=INDIA[id].filter(x=>get(x)).map(x=>({id:x,lv:100,k:'轉職'}));if(al.length)return{t:'job',d:1,india:true,alts:al};}
   if(!fr.length){if(e.cat==='神獸'&&id!=='guT79')return/기린/.test(e.ko||'')?{t:'statue',n:4,lab:'神獸石像'}:{t:'statue',n:3,lab:'幻獸石像'};return{t:'base'};}
   const lg=fr.filter(x=>x.k==='傳說');if(lg.length)return{t:'legend',kids:lg};
   const cb=fr.filter(x=>x.k==='合成');
@@ -1235,7 +1237,7 @@ function ruleOf(id){const e=get(id);if(!e)return{t:'base'};const fr=(e.from||[])
   const alts=fr.filter(x=>JOBK.includes(x.k));if(!alts.length)return{t:'base'};
   return{t:'job',d:e.cat==='凶獸'?10:5,alts,unsure:e.cat==='明王'||e.cat==='怪物'};}
 const STL=v=>Math.max(100,Math.min(200,Math.round((N(v)||100)/10)*10));
-const RULE_TXT=r=>({base:'冇前置，紅利 0（可以自己填已知紅利）',job:`紅利 ＝ 前置兵總能力 ÷ ${r.d}`,legend:'紅利 ＝ 四個材料總能力合計 ÷ 20 ＋ 材料白衣從軍平均',sum:`紅利 ＝ 材料總能力合計 ÷ ${r.d}`,avg:'紅利 ＝ 材料等級平均',statue:`紅利 ＝ ${r.n} 個${r.lab}等級平均（石像只有 Lv100、110…200，每 10 級一種）`})[r.t]+(r.unsure?'（呢條公式未有官方資料證實）':'');
+const RULE_TXT=r=>({base:'冇前置，紅利 0（可以自己填已知紅利）',job:r.india?'紅利 ＝ 用嚟轉嘅四國傭兵等級（要 Lv100 以上）':`紅利 ＝ 前置兵總能力 ÷ ${r.d}`,legend:'紅利 ＝ 四個材料總能力合計 ÷ 20 ＋ 材料白衣從軍平均',sum:`紅利 ＝ 材料總能力合計 ÷ ${r.d}`,avg:'紅利 ＝ 材料等級平均',statue:`紅利 ＝ ${r.n} 個${r.lab}等級平均（石像只有 Lv100、110…200，每 10 級一種）`})[r.t]+(r.unsure?'（呢條公式未有官方資料證實）':'');
 const BN=()=>C.b.n=C.b.n||{};
 const stOf=p=>BN()[p]||(BN()[p]={});
 const hasB=s=>s&&s.B!==''&&s.B!=null&&isFinite(parseFloat(s.B));
@@ -1247,7 +1249,7 @@ const lvOf=n=>{const v=N(stOf(n.p).L);return Math.max(n.minL,Math.min(n.maxL||25
 const totOf=n=>(n.e.base||0)+accAt(lvOf(n))+bonusOf(n);
 function bonusOf(n){const s=stOf(n.p);if(hasB(s))return Math.floor(N(s.B));const r=n.r;
   if(r.t==='base')return 0;
-  if(r.t==='job')return Math.floor(totOf(n.kids[0])/r.d);
+  if(r.t==='job')return r.india?lvOf(n.kids[0]):Math.floor(totOf(n.kids[0])/r.d);
   if(r.t==='sum')return Math.floor(n.kids.reduce((a,k)=>a+totOf(k),0)/r.d);
   if(r.t==='legend')return Math.floor(n.kids.reduce((a,k)=>a+totOf(k),0)/20)+Math.floor(n.kids.reduce((a,k)=>a+Math.min(300,N(stOf(k.p).W)),0)/4);
   if(r.t==='avg')return Math.floor(n.kids.reduce((a,k)=>a+lvOf(k),0)/n.kids.length);
@@ -1270,7 +1272,7 @@ function fB(n,memo){if(memo.has(n.p))return memo.get(n.p);const s=stOf(n.p),r=n.
   else if(r.t==='base')out=[{v:0,c:0,a:{}}];
   else if(r.t==='statue'){const m=mergeAll(Array(r.n).fill(0).map(()=>pareto([200,190,180,170,160,150,140,130,120,110,100].map(L=>({v:L,c:expAt(L),a:{L}})))));out=pareto(m.map(x=>({v:Math.floor(x.v/r.n),c:x.c,a:{m:x}})));}
   else if(r.t==='avg'){const m=mergeAll(n.kids.map(k=>lvF(k.minL,k.maxL)));out=pareto(m.map(x=>({v:Math.floor(x.v/n.kids.length),c:x.c,a:{m:x}})));}
-  else if(r.t==='job'){const pts=[];r.alts.forEach((a,ai)=>{const kid=ai===n.ai?n.kids[0]:bnode(a.id,n.p+'>'+a.id,a.lv,n.d+1,a.k);for(const t of fT(kid,memo))pts.push({v:Math.floor(t.v/r.d),c:t.c,a:{alt:ai,kid,t}});});out=pareto(pts);}
+  else if(r.t==='job'){const pts=[];r.alts.forEach((a,ai)=>{const kid=ai===n.ai?n.kids[0]:bnode(a.id,n.p+'>'+a.id,a.lv,n.d+1,a.k);for(const t of fT(kid,memo))pts.push({v:r.india?N(t.a&&t.a.L):Math.floor(t.v/r.d),c:t.c,a:{alt:ai,kid,t}});});out=pareto(pts);}
   else{const m=mergeAll(n.kids.map(k=>fT(k,memo)));const d=r.t==='legend'?20:r.d;const w=r.t==='legend'?Math.floor(n.kids.reduce((a,k)=>a+Math.min(300,N(stOf(k.p).W)),0)/4):0;
     out=pareto(m.map(x=>({v:Math.floor(x.v/d)+w,c:x.c,a:{m:x}})));}
   memo.set(n.p,out);return out;}
