@@ -406,9 +406,13 @@ function statusBox(){
 
 /* ---------- home & search ---------- */
 const TDESC={combos:'入戰鬥後出現嘅怪物同數量（大家一齊補充）',monsters:'屬性、抗性、掉落、出沒地點',mercs:'能力、技能、轉職路線',skills:'魔力消耗、傷害公式',items:'掉落、製作、用途',places:'小地圖、怪物、NPC',npcs:'頭像、位置、可製作道具',quests:'擊殺、需要道具、獎勵'};
-function vSearch(q){let h='';let total=0;
-  for(const t of TK){const hit=sorted(t).filter(([,e])=>hay(e).includes(q));total+=hit.length;
-    if(hit.length)h+=section(`${TYPES[t].l}（${hit.length}）`,rows(hit.slice(0,12).map(([id,e])=>row(id,sideFor(t,e),subFor(t,e))))+(hit.length>12?`<div class="more"><a class="btn" href="#${t}" data-keepq="1">喺「${TYPES[t].l}」睇晒 ${hit.length} 筆</a></div>`:''));}
+const UTRX=/^(\s*[\[［][^\]］]*[\]］])+|[（(]\s*(不可交易|交易不可|綁定)\s*[)）]|-?\s*(不可交易|交易不可|綁定)|-\s*\d+\s*日|\s+/g;let UTB=null;
+const isUT=e=>/不可交易|交易不可|綁定/.test((e&&e.zh)||'');
+function utTwin(e){if(!isUT(e))return false;if(!UTB){UTB=new Set();for(const [,x] of D.items)if(!isUT(x))UTB.add(String(x.zh||'').replace(UTRX,''));}return UTB.has(String(e.zh||'').replace(UTRX,''));}
+function vSearch(q){let h='';let total=0;let hidUT=0;
+  for(const t of TK){let hit=sorted(t).filter(([,e])=>hay(e).includes(q));if(t==='items'&&!ui.sut){const n=hit.length;hit=hit.filter(([,e])=>!utTwin(e));hidUT=n-hit.length;}total+=hit.length;
+    if(hit.length)h+=section(`${TYPES[t].l}（${hit.length}）`,rows(hit.slice(0,12).map(([id,e])=>row(id,sideFor(t,e),subFor(t,e))))+(hit.length>12?`<div class="more"><a class="btn" href="#${t}" data-keepq="1">喺「${TYPES[t].l}」睇晒 ${hit.length} 筆</a></div>`:'')+(t==='items'&&(hidUT||ui.sut)?`<p class="small muted" style="margin:6px 0 0">${ui.sut?'':`已收埋 ${hidUT} 個不可交易／綁定版本（佢哋有可以交易嘅版本）。`}<button type="button" class="btn" data-sut="1">${ui.sut?'收埋不可交易版本':'顯示不可交易版本'}</button></p>`:''));
+    else if(t==='items'&&hidUT)h+=section(`${TYPES[t].l}（0）`,`<p class="small muted" style="margin:0">已收埋 ${hidUT} 個不可交易／綁定版本（佢哋有可以交易嘅版本）。<button type="button" class="btn" data-sut="1">顯示不可交易版本</button></p>`);}
   {const S=SY();const hy=x=>[x.zh,x.en,x.ko].filter(Boolean).join(' ').toLowerCase();const sys=[];
    const add=(lab,route,list,nameOf)=>{const hit=(list||[]).filter(x=>hy(x).includes(q));if(hit.length){total+=hit.length;sys.push(`<a class="row" href="#${route}"><span class="nm">${esc(lab)}<span class="sub">${esc(hit.slice(0,6).map(nameOf||(x=>nm(x))).join('、'))}${hit.length>6?' …':''}</span></span><span class="side">${chip(hit.length+' 筆','hot')}</span></a>`);}};
    add('精靈','spirits',S.spirits);add('城鎮','towns',S.towns);add('成就','ach',S.ach);add('稱號','titles',S.titles);add('鬼道詞綴','ench',(S.ench||{}).pre);add('坐騎','mounts',S.mounts);add('商團技能','gskill',S.gskill);add('巨商修練書','quests',S.train);add('英靈村繼承技能','soul',S.succ);
@@ -552,7 +556,7 @@ function vDetail(id,t,e){
     if(EV.L.length){const top=[...EV.L].sort((a,b)=>b.ev-a.ev).slice(0,3).filter(x=>x.ev/EV.v>=0.01);const ex=N(e.exp);
       b+=section('掉落期望價值',`<div class="big">${int(Math.round(EV.v))} 兩</div><div class="small muted">平均每打一隻</div>
       <table class="bd" style="margin-top:8px"><tr><td>每 1,000 隻</td><td>${int(Math.round(EV.v*1000))} 兩</td></tr><tr><td>自選賣法（下面剔「賣 NPC」嘅賣 NPC，其餘拍賣）</td><td>${int(Math.round(monEV(e,1).v))} 兩／隻</td></tr>${ex?`<tr><td>每 1 點經驗</td><td>${(Math.round(EV.v/ex*100)/100).toLocaleString('en-US')} 兩</td></tr>`:''}${top.length?`<tr><td>主要來源</td><td>${top.map(x=>`${esc(nm(get(x.i)))} ${Math.round(x.ev/EV.v*100)}%`).join(lang==='zh'?'、':', ')}</td></tr>`:''}</table>
-      <p class="small muted" style="margin:6px 0 0">期望價值 ＝ 每樣掉落物嘅掉落率 × 單價，再加埋。單價用國際服拍賣所 30 日最低價；城鎮／NPC 有賣嘅道具冇人會喺拍賣買，所以用賣返俾有賣嗰間 NPC 嘅價（約城鎮賣價 94%；城鎮價會浮動，呢度用原價估算，想準啲可以喺材料計算自己填價）；拍賣所冇價嘅用賣 NPC 價。你喺材料計算自己填過嘅單價會優先用。冇寫掉落率嘅道具唔計。</p>`);}
+      <p class="small muted" style="margin:6px 0 0">期望價值 ＝ 每樣掉落物嘅掉落率 × 單價，再加埋。單價用國際服拍賣所 7 日最低價；城鎮／NPC 有賣嘅道具冇人會喺拍賣買，所以用賣返俾有賣嗰間 NPC 嘅價（約城鎮賣價 94%；城鎮價會浮動，呢度用原價估算，想準啲可以喺材料計算自己填價）；拍賣所冇價嘅用賣 NPC 價。你喺材料計算自己填過嘅單價會優先用。冇寫掉落率嘅道具唔計。</p>`);}
     b+=section(`掉落道具（${(e.drops||[]).length}）`,rows((e.drops||[]).map(d=>{const x=EM.get(d.i);return `<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0">`+row(d.i,(d.p?chip(d.p,'hot'):'')+(d.c?chip(d.c,'cond'):'')+(x&&x.u?chip('每隻 '+(x.ev>=1?int(Math.round(x.ev)):(Math.round(x.ev*100)/100).toLocaleString('en-US'))+' 兩'+(x.k==='N'?'（NPC 價）':x.k==='T'?'（賣店價）':'')):'')+(()=>{if(!d.p)return'';const y=npcVal(d.i),pp=parseFloat(d.p)/100;if(!(pp>0)||!x||y.u===x.u)return'';const ev=pp*y.u;return chip('自選 每隻 '+(ev>=1?int(Math.round(ev)):(Math.round(ev*100)/100).toLocaleString('en-US'))+' 兩'+(y.k==='N'?'（NPC 價）':y.k==='T'?'（賣店價）':'（拍賣）'),'hot');})())+`</div>${d.p&&sellPrice(d.i)>0?`<label class="small" style="white-space:nowrap"><input type="checkbox" data-selln="${esc(d.i)}" ${sellNpc(d.i)?'checked':''}> 賣 NPC</label>`:''}</div>`;}))+((e.drops||[]).some(d=>d.p)?'<p class="small muted" style="margin:6px 0 0">剔「賣 NPC」＝ 自選賣法入面用賣 NPC 價計；唔剔就用拍賣價。逐樣改過嘅會記住，全站通用；其餘跟下面嘅預設。</p>'+sellModeUI():'')+((e.drops||[]).some(d=>d.p)?'<p class="small muted" style="margin:6px 0 0">掉落機率由遊戲檔讀出（遊戲以十萬分之幾記錄）。</p>':''));}
     {const LC=sorted('combos').filter(([,c])=>c.lead===id),OC=sorted('combos').filter(([,c])=>c.lead!==id&&(c.mons||[]).some(m=>m.i===id));
      const addB=db&&canWrite!==false?`<div class="bar"><a class="btn" href="#new-combos" data-combolead="${esc(id)}">＋ 新增以呢隻做主怪物嘅組合</a></div>`:'';
@@ -649,7 +653,7 @@ function vDetail(id,t,e){
       b+=section('掉落期望價值',`<div class="big">${int(Math.round(EV.v))} 兩</div><div class="small muted">平均每打一場</div>
       <table class="bd" style="margin-top:8px"><tr><td>每 1,000 場</td><td>${int(Math.round(EV.v*1000))} 兩</td></tr><tr><td>自選賣法（喺怪物頁剔「賣 NPC」揀）</td><td>${int(Math.round(comboEV(e,1).v))} 兩／場</td></tr>${ex?`<tr><td>每 1 點經驗</td><td>${(Math.round(EV.v/ex*100)/100).toLocaleString('en-US')} 兩</td></tr>`:''}</table>
       ${rows(top.map(x=>row(x.i,chip('×'+x.q,'cond')+chip(int(Math.round(x.ev))+' 兩'),Math.round(x.ev/EV.v*100)+'%')))}
-      <p class="small muted" style="margin:6px 0 0">每隻怪物嘅掉落期望價值 × 隻數，再加埋。單價用國際服拍賣所 30 日最低價；城鎮／NPC 有賣嘅道具冇人會喺拍賣買，所以用賣返俾有賣嗰間 NPC 嘅價（約城鎮賣價 94%；城鎮價會浮動，呢度用原價估算，想準啲可以喺材料計算自己填價）；拍賣所冇價嘅用賣 NPC 價。</p>`);}}}
+      <p class="small muted" style="margin:6px 0 0">每隻怪物嘅掉落期望價值 × 隻數，再加埋。單價用國際服拍賣所 7 日最低價；城鎮／NPC 有賣嘅道具冇人會喺拍賣買，所以用賣返俾有賣嗰間 NPC 嘅價（約城鎮賣價 94%；城鎮價會浮動，呢度用原價估算，想準啲可以喺材料計算自己填價）；拍賣所冇價嘅用賣 NPC 價。</p>`);}}}
   if(t==='npcs'){
     b+=section('所在地點',e.at?rows([row(e.at)]):'');
     b+=npcShopHtml(id);
@@ -844,7 +848,7 @@ function cmpChips(id,path,depth){const b=realPrice(id),c=craftReal(id,path,depth
 function cmpNote(id,path,depth){const b=realPrice(id),c=craftReal(id,path,depth,true);if(b>0&&isFinite(c))return'';
   return`<div class="mline small muted">${b>0?'有啲材料冇價錢，計唔到合成成本':'拍賣所冇價錢，唔比較買定合'}</div>`;}
 function priceLine(id,n){const u=unitPrice(id),own=MPR[id]!==''&&MPR[id]!=null,b=buySrc(id),m=b&&b.k==='A'?b.m:null,bp=sellPrice(id);
-  const src=own?'自己填嘅價':m?`拍賣所 30 日最低（國際服，${new Date(m.ts).toLocaleDateString('zh-HK')}）`:b?'城鎮市場買入價（用基本價格；實際會隨存量浮動）':bp?'拍賣所冇價錢，用賣 NPC 價（機會成本）':'冇價錢，要自己填';
+  const src=own?'自己填嘅價':m?`拍賣所 ${m.pk||7} 日最低（國際服，${new Date(m.ts).toLocaleDateString('zh-HK')}）`:b?'城鎮市場買入價（用基本價格；實際會隨存量浮動）':bp?'拍賣所冇價錢，用賣 NPC 價（機會成本）':'冇價錢，要自己填';
   return`<div class="mline small muted"><input type="number" min="0" step="any" data-mpr="${esc(id)}" data-q="${n}" value="${own?esc(MPR[id]):''}" placeholder="${b?fmt(b.p):bp?fmt(bp):'自己填'}" aria-label="單價"> <span class="nw">× ${fmt(n)} ＝ <b data-msub>${u?int(u*n):'–'}</b> 兩</span><div>${esc(src)}</div></div>`;}
 function expand(id,n,depth,acc,path,g){const r0=depth<6&&!path.includes(id)?recipeFor(id):null;const can=!!(r0&&r0.m.length);
   if(can&&buyIt(id,depth)){acc.raw[id]=(acc.raw[id]||0)+n;acc.sum+=unitPrice(id)*n;return`<li>${row(id,chip('×'+fmt(n),'cond')+(g?chip(g+(g==='幻獸武器'?'（要唔同款，揀咗最平嗰幾件）':'（任選一款，揀咗最平）')):'')+chip('直接買')+cmpChips(id,path,depth))}${priceLine(id,n)}<div class="bar" style="margin:2px 0 6px"><button type="button" class="btn" data-mnc="${esc(id)}">改返自己合</button></div></li>`;}
@@ -884,6 +888,10 @@ function loadMkt(){fetch('prices.json?v='+Date.now().toString(36).slice(0,-4)).t
   const T=d=>d>1e11?d:new Date(Math.floor(d/1e4),Math.floor(d/100)%100-1,d%100,12).getTime();const M={};MKT_WIN=x.win||30;
   for(const [k,v] of Object.entries(x.m)){if(v[1]==='N')continue;const H=((x.h||{})[k]||[]).map(a=>[T(a[0]),a[1],a[2]?S(a[2]):'拍賣所']);M[k]={p:v[0],src:S(v[1]),sv:'gl',ts:v[2]?T(v[2]):x.t,h:H.length?H:(v[1]==='N'?[]:[[v[2]?T(v[2]):x.t,v[0],S(v[1])]])};}
   for(const m of Object.values(M)){const cut=(x.t||Date.now())-MKT_WIN*864e5-864e5;const W=m.h.filter(h=>h[0]>=cut&&N(h[1])>0).sort((a,b)=>a[0]-b[0]);if(W.length<3)continue;const ys=W.map(h=>N(h[1])).sort((a,b)=>a-b),med=ys[ys.length>>1];const bad=new Set(W.filter((h,i)=>N(h[1])<med*0.25&&[i-1,i+1].filter(j=>j>=0&&j<W.length).every(j=>N(W[j][1])>=med*0.5)));if(!bad.size)continue;const ok=W.filter(h=>!bad.has(h));m.out=[...bad];const best=ok.reduce((a,h)=>N(h[1])<N(a[1])?h:a);m.p=N(best[1]);m.ts=best[0];}
+  {const now=x.t||Date.now();for(const m of Object.values(M)){const out=new Set(m.out||[]);const H=m.h.filter(h=>N(h[1])>0&&!out.has(h));if(!H.length)continue;
+    const lo=H.reduce((a,h)=>N(h[1])<N(a[1])?h:a);m.lo=N(lo[1]);m.lots=lo[0];
+    const W30=H.filter(h=>h[0]>=now-MKT_WIN*864e5-864e5);m.a30=W30.length?Math.round(W30.reduce((t,h)=>t+N(h[1]),0)/W30.length):0;m.n30=W30.length;
+    const W7=H.filter(h=>h[0]>=now-7*864e5-864e5);m.p30=m.p;m.ts30=m.ts;if(W7.length){const b=W7.reduce((a,h)=>N(h[1])<N(a[1])?h:a);m.p=N(b[1]);m.ts=b[0];m.pk=7;}else m.pk=MKT_WIN;}}
   MKV=Object.entries(x.v||{}).filter(([k,v])=>v&&Array.isArray(v.p)&&N(v.p[0])>0).map(([k,v])=>({k,ids:v.ids||[],zh:v.zh||'',p:N(v.p[0]),ts:v.p[2]?T(v.p[2]):x.t,h:(v.h||[]).map(a=>[T(a[0]),N(a[1])])}));
   VARMAP=0;
   MKT=M;MKT_T=x.t;if(ui.mid||/^#gi/.test(location.hash))schedule();}).catch(()=>{});}
@@ -902,7 +910,7 @@ function varSection(id,EL,SL){const G=varGroups(),b0=G.of.get(id);
    +grp('t','限時版',0,x=>chip(vInfo(x).tm+' 日','cond'))
    +grp('s','開孔／入石',0,x=>chip(x.sock===1?'開孔':'入石','cond')+(x.affix.st.length?' '+x.affix.st.map(([a,v])=>a+' +'+v).join('、'):''),(a,b)=>(get(a).sock-get(b).sock)||String(nm(get(a))).localeCompare(nm(get(b))))
    +grp('e','鬼道（咒術磨練）',0,x=>chip(x.affix.g+' 級','cond')+' '+x.affix.st.map(([a,v])=>a+' +'+v).join('、'),(a,b)=>(get(a).affix.g-get(b).affix.g)||String(get(a).affix.n).localeCompare(get(b).affix.n));
-  return section(`全部版本（${V.length+1}）`,`<p class="small muted" style="margin:0 0 6px">原裝、強化 +N、不可交易、限時、開孔入石同鬼道版本都喺呢度。拍賣價係國際服拍賣所 30 日最低；成本係揀最平做法（買或者自己合／強化）估計，強化當失敗只蝕材料。撳名睇詳細同成本計算。</p><div class="tw"><table class="dt"><tr><th>道具</th><th>版本</th><th class="r">拍賣價（兩）</th><th class="r">估計成本（兩）</th></tr>${body}</table></div>`);}
+  return section(`全部版本（${V.length+1}）`,`<p class="small muted" style="margin:0 0 6px">原裝、強化 +N、不可交易、限時、開孔入石同鬼道版本都喺呢度。拍賣價係國際服拍賣所 7 日最低；成本係揀最平做法（買或者自己合／強化）估計，強化當失敗只蝕材料。撳名睇詳細同成本計算。</p><div class="tw"><table class="dt"><tr><th>道具</th><th>版本</th><th class="r">拍賣價（兩）</th><th class="r">估計成本（兩）</th></tr>${body}</table></div>`);}
 function varHist(id){const e=get(id),bs=e&&e.base?String(e.base):'',zn=e?String(e.zh||''):'';
   const L=MKV.filter(v=>v.ids.includes(id)||(bs&&v.zh&&v.ids.includes(bs)&&zn.includes(v.zh))).sort((a,b)=>a.p-b.p);if(!L.length)return'';
   const dt=t=>new Date(t).toLocaleDateString('zh-HK');
@@ -928,9 +936,10 @@ function priceHist(id){const m=MKT[id];if(!m||!N(m.p))return'';
     const X=v=>P+(x1>x0?(v-x0)/(x1-x0):.5)*(W-2*P),Y=v=>Hh-P-(y1>y0?(v-y0)/(y1-y0):.5)*(Hh-2*P);
     svg=`<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;height:auto;color:var(--accent)" role="img" aria-label="價格走勢"><polyline fill="none" stroke="currentColor" stroke-width="2.5" points="${H.map(x=>X(x[0])+','+Y(N(x[1]))).join(' ')}"/>${H.map(x=>`<circle cx="${X(x[0])}" cy="${Y(N(x[1]))}" r="3.5" fill="currentColor"><title>${dt(x[0])}：${int(N(x[1]))} 兩</title></circle>`).join('')}</svg>
     <div class="bar between small muted"><span>${dt(x0)}</span><span>最低 ${int(y0)}・最高 ${int(y1)} 兩</span><span>${dt(x1)}</span></div>`;}
-  return section('國際服拍賣所歷史價格（Auction）',`<p style="margin:0 0 6px"><b class="big">${int(N(m.p))} 兩</b> <span class="small muted">過去 ${MKT_WIN} 日最低（${dt(m.ts)}）</span></p>${svg}${m.out?`<p class="small muted" style="margin:4px 0">已略過 ${m.out.length} 日異常低價（得嗰一日特別平，低過平時四分一，好可能係讀錯數字或者有人放錯價）：${m.out.map(h=>dt(h[0])+' '+int(N(h[1]))+' 兩').join('、')}</p>`:''}${ambNote(id)}
+  const st=(l,v,sub,hot)=>`<div style="flex:1;min-width:120px;padding:8px 10px;border:1px solid var(--line);border-radius:10px${hot?';background:var(--accent-soft)':''}"><div class="small muted">${l}</div><div><b${hot?' class="big"':''}>${v?int(v)+' 兩':'–'}</b></div>${sub?`<div class="small muted">${sub}</div>`:''}</div>`;
+  return section('國際服拍賣所歷史價格（Auction）',`<div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px">${st(m.pk===7?'7 日最低（用嚟計成本）':`7 日內冇人賣，用 ${MKT_WIN} 日最低`,N(m.p),dt(m.ts),1)}${st(`${MKT_WIN} 日平均`,m.a30,m.n30?`${m.n30} 日紀錄`:'')}${st('歷史最低',m.lo,m.lots?dt(m.lots):'')}</div>${svg}${m.out?`<p class="small muted" style="margin:4px 0">已略過 ${m.out.length} 日異常低價（得嗰一日特別平，低過平時四分一，好可能係讀錯數字或者有人放錯價）：${m.out.map(h=>dt(h[0])+' '+int(N(h[1]))+' 兩').join('、')}</p>`:''}${ambNote(id)}
    ${H.length?`<details class="fx" style="margin-top:8px"><summary>每日最低價紀錄（${H.length}）</summary><div class="tw"><table class="dt"><tr><th>日期</th><th class="r">單價（兩）</th><th>來源</th></tr>${H.slice().reverse().map(x=>`<tr><td>${dt(x[0])}</td><td class="r">${int(N(x[1]))}</td><td>${src(x[2])}</td></tr>`).join('')}</table></div></details>`:''}
-   <p class="small muted" style="margin:6px 0 0">每日由國際服拍賣所（Auction）自動讀取，同一日只記最低單價；網站顯示同計成本用過去 30 日最低價；30 日內冇人賣嘅材料，計成本時用賣 NPC 價（基本價格 ÷ 3）。</p>`);}
+   <p class="small muted" style="margin:6px 0 0">每日由國際服拍賣所（Auction）自動讀取，同一日只記最低單價；網站計成本用過去 7 日最低價（7 日內冇人賣就用 30 日最低）；30 日內冇人賣嘅材料，計成本時用賣 NPC 價（基本價格 ÷ 3）。</p>`);}
 /* ---------- professional skills ---------- */
 function vPro(){const k=ui.pk||'smith';const L=X.pro?X.pro[k]:[];
   const tab=`<div class="tabs" role="group" aria-label="專業技能">${Object.entries(PRO_L).map(([a,l])=>`<button type="button" data-pk="${a}" aria-pressed="${k===a}">${l}</button>`).join('')}</div>`;
@@ -1755,7 +1764,7 @@ function gatherEV(m){const T=m.tabs[0];if(!T)return'';const lv=ui.gLv==null||ui.
   return section('採集效益',`<div class="bar" style="margin:0 0 8px;align-items:center;gap:8px"><label class="small">你嘅技術等級 <input type="number" min="1" max="250" data-glv="1" value="${ui.gLv??''}" placeholder="全部" style="width:80px"></label><span class="small">排序</span><button type="button" class="btn${ui.gSort!=='net'?' on':''}" data-gsort="lv">採集等級</button><button type="button" class="btn${ui.gSort==='net'?' on':''}" data-gsort="net">淨賺</button></div>
    <div class="plist">${R.map((x,n)=>`<div class="prow"><span class="pico rank">${ui.gSort==='net'?n+1:x.r[1]}</span><div class="pbody"><div class="phead"><span class="pname">${esc(typeof x.r[0]==='object'?x.r[0].t:x.r[0])}</span>${chip('Lv '+x.r[1])}${x.r[2]&&x.r[2]!=='所有'?chip(String(x.r[2]),'cond'):''}${chip('信用 '+x.r[3])}${chip(x.r[4]+' 分鐘')}${chip('合共 '+int(Math.round(x.tot))+' 兩')}${chip('手續費 '+int(x.fee)+' 兩')}${chip('淨賺 '+int(Math.round(x.best))+' 兩',x.best>0?'hot':'')}</div>
      ${x.L.map(y=>`<div class="small" style="display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:3px 0">${get(y.i)?`<a href="#${esc(y.i)}" style="display:inline-flex;align-items:center;gap:6px">${icon(get(y.i),28)}${esc(nm(get(y.i)))}</a>`:''}<span class="muted">×${fmt(y.q)}${y.lv?'・Lv '+y.lv:''}・${int(y.u.u)} 兩（<span>${srcL(y.u.k)}</span>）</span>${chip('= '+int(Math.round(y.v))+' 兩')}</div>`).join('')||'<div class="small muted">你嘅技術等級未採到任何材料</div>'}</div></div>`).join('')}</div>
-   <p class="small muted" style="margin:8px 0 0">每次採集會得到列出嘅每樣材料，各有固定數量（×後面個數）。價值 = 數量 × 單價，全部加埋就係合共；單價用拍賣所 30 日最低價；城鎮／NPC 有賣嘅材料冇人會喺拍賣買，所以用賣返俾有賣嗰間 NPC 嘅價（約城鎮賣價 94%；城鎮價會浮動，呢度用原價估算，想準啲可以喺材料計算自己填價）；都冇就用賣 NPC 價。手續費每次採集只收一次，合共減手續費就係淨賺。只計你技術等級夠嘅材料。</p>`);}
+   <p class="small muted" style="margin:8px 0 0">每次採集會得到列出嘅每樣材料，各有固定數量（×後面個數）。價值 = 數量 × 單價，全部加埋就係合共；單價用拍賣所 7 日最低價；城鎮／NPC 有賣嘅材料冇人會喺拍賣買，所以用賣返俾有賣嗰間 NPC 嘅價（約城鎮賣價 94%；城鎮價會浮動，呢度用原價估算，想準啲可以喺材料計算自己填價）；都冇就用賣 NPC 價。手續費每次採集只收一次，合共減手續費就係淨賺。只計你技術等級夠嘅材料。</p>`);}
 function vMisc(k){const m=(SY().misc||{})[k];if(!m)return`<h1>搵唔到</h1>`;return`${crumb([[m.t]])}<h1>${esc(m.t)}</h1><p class="lead">${esc(m.d)}</p>${k==='g_herb'||k==='g_ore'?gatherEV(m):`<section class="card">${miscBody(k)}</section>`}`;}
 
 
@@ -2067,6 +2076,7 @@ app.addEventListener('click',async e=>{const t=e.target;let b;
   if((b=t.closest('[data-fav]'))){toggleFav(b.dataset.fav);toast(isFav(b.dataset.fav)?'已加入收藏':'已取消收藏');render();return;}
   if((b=t.closest('[data-clearrecent]'))){RECENT=[];LS.set('gs-recent',[]);render();return;}
   if((b=t.closest('[data-qt]'))){ui.qt=b.dataset.qt;render();return;}
+  if((b=t.closest('[data-sut]'))){ui.sut=!ui.sut;render();return;}
   if((b=t.closest('[data-sellreset]'))){SELLN={};LS.set('gs-selln',SELLN);render();return;}
   if((b=t.closest('[data-qc]'))){ui.qc=b.dataset.qc;render();return;}
   if((b=t.closest('[data-qv]'))){ui.qv=b.dataset.qv;render();return;}
