@@ -811,6 +811,7 @@ function skillDetail(id,e){let b='';
   b+=section('技能說明',(d?`<p class="pre" style="margin:0">${esc(d)}</p>`:'')+(e.mdesc&&e.desc&&TXT(e.desc)!==TXT(e.mdesc)?`<p class="pre small muted" style="margin:8px 0 0">${esc(TXT(e.desc))}</p>`:'')+statDl([['魔力消耗',e.cost],['射程',e.range?e.range+' 格':'']]).replace('<dl','<dl style="margin-top:10px"'));
   if(e.f)b+=section('傷害公式',`<p class="formula" style="margin:0">傷害 ＝ ${prettyF(e.f)}</p>${e.rate?`<p class="small muted" style="margin:6px 0 0">再乘魔法命中率 ÷ 70（命中率 70 時等於原數）。之後再按對方抗性同屬性計。</p>`:''}
     <div class="bar" style="margin-top:10px"><a class="btn pri" href="#damage" data-dmgskill="${esc(id)}">用呢個技能計傷害</a></div>`);
+  if(e.f&&e.fbody&&(/return\s+[^\n]*,/.test(String(e.fbody).replace(/return local_CalcDamgeUsingMagicApplyRate\([^)]*\)/g,''))||/\bif\b/.test(e.fbody)))b+=section('其他效果數值',`<p class="small muted" style="margin:0 0 6px">遊戲檔公式除咗傷害，仲計埋以下數值（例如持續時間、機率、減抗）。時間單位多數係毫秒（1000 ＝ 1 秒）。</p><p class="pre formula" style="margin:0;font-weight:500">${esc(luaText(e.fbody))}</p>`);
   b+=protHtml(id,e);
   if(e.f){}else if(e.fbody)b+=section('效果公式',`<p class="pre formula" style="margin:0;font-weight:500">${esc(luaText(e.fbody))}</p><p class="small muted" style="margin:6px 0 0">由遊戲檔公式翻譯過嚟；有條件判斷或者唔係直接傷害，所以未能喺傷害計算度直接計。</p>`);
   else b+=`<p class="note">${e.mon?'呢個係怪物專用技能，遊戲檔冇寫玩家用嘅公式。':'遊戲檔入面呢個技能冇公式，多數係輔助、召喚或者特殊效果技能。'}</p>`;
