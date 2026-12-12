@@ -797,6 +797,13 @@ function luaText(b){return b.split('\n').map(l=>{l=l.replace(/--.*$/,'').trim();
    .replace(/[A-Za-z_]\w*/g,w=>LUAW[w]||camelZh(w)).replace(/\*/g,' × ').replace(/\//g,' ÷ ').replace(/\s+/g,' ');}).filter(Boolean).join('\n');}
 function tfHtml(w){const t=w&&w.tf;if(!t)return'';const n=TXT(t.n)||t.n.ko||'';
   return`<div style="margin-top:10px"><div class="flabel">附身變身</div><p class="small" style="margin:0 0 6px">裝備之後入戰鬥會自動變身${n?'做<b>'+esc(n)+'</b>':''}，變身後可以用：</p>${rows((t.sk||[]).filter(get).map(k=>{const x=get(k);return row(k,x.f?chip('可計傷害','hot'):'',[x.cost?`魔力 ${x.cost}`:'',TXT(x.mdesc)||TXT(x.desc)].filter(Boolean).join('｜'));}))}</div>`;}
+function protOf(e){const fb=String(e&&e.fbody||'');if(!/siProtect\s*=\s*100\s*-\s*\(\s*Level\s*\*\s*siProtectPercent\s*\)/.test(fb))return null;
+  const m=fb.match(/local\s+siProtectPercent\s*=\s*([\d.]+)/);if(!m)return null;const base=+m[1],ov={};
+  for(const x of fb.matchAll(/(\d+)\s*==\s*Level\s+then\s+siProtectPercent\s*=\s*([\d.]+)/g))ov[+x[1]]=+x[2];
+  return L=>Math.max(0,100-L*(ov[L]!=null?ov[L]:base));}
+const PROTNOTE={gs491:'開咗盾之後，受到嘅傷害唔扣生命，改為扣魔力，所以魔力（智力 × 4）就係佢嘅坦度。扣幾多魔力 ＝ 扣完抵抗之後嘅傷害 × 下面嘅百分比。特性「庇護」會再加吸收率（10 級 +50%），法術傷害吸收得比物理多；攻略寫 250 級練滿特性大約係物理 2%、法術 1%。盾同時會向身邊嘅怪捲冷氣旋風，傷害就係上面條公式。'};
+function protHtml(id,e){const P=protOf(e);if(!P)return'';const LV=[1,100,150,200,210,220,225,230,240,250,255,260];
+  return section('盾牌減傷',`${PROTNOTE[id]?`<p style="margin:0 0 8px">${PROTNOTE[id]}</p>`:''}<p class="small muted" style="margin:0 0 6px">遊戲檔公式：受到傷害嘅（100 − 等級 × 0.385）% 會扣（251–260 級每級用另一個係數）。</p><div class="tw"><table class="dt"><tr><th class="r">等級</th><th class="r">受到傷害嘅百分比</th><th class="r">擋走</th></tr>${LV.map(L=>{const v=P(L);return`<tr><td class="r">${L}</td><td class="r">${fmt(Math.round(v*100)/100)}%</td><td class="r">${fmt(Math.round((100-v)*100)/100)}%</td></tr>`;}).join('')}</table></div>`);}
 function skillDetail(id,e){let b='';
   const d=TXT(e.mdesc)||TXT(e.desc);
   if(e.alt)b+=`<p class="small muted" style="margin:0 0 8px"><span>遊戲技能表入面叫</span>「<span>${esc(e.alt)}</span>」<span>，呢度用特性描述入面嘅叫法。</span></p>`;
@@ -804,7 +811,8 @@ function skillDetail(id,e){let b='';
   b+=section('技能說明',(d?`<p class="pre" style="margin:0">${esc(d)}</p>`:'')+(e.mdesc&&e.desc&&TXT(e.desc)!==TXT(e.mdesc)?`<p class="pre small muted" style="margin:8px 0 0">${esc(TXT(e.desc))}</p>`:'')+statDl([['魔力消耗',e.cost],['射程',e.range?e.range+' 格':'']]).replace('<dl','<dl style="margin-top:10px"'));
   if(e.f)b+=section('傷害公式',`<p class="formula" style="margin:0">傷害 ＝ ${prettyF(e.f)}</p>${e.rate?`<p class="small muted" style="margin:6px 0 0">再乘魔法命中率 ÷ 70（命中率 70 時等於原數）。之後再按對方抗性同屬性計。</p>`:''}
     <div class="bar" style="margin-top:10px"><a class="btn pri" href="#damage" data-dmgskill="${esc(id)}">用呢個技能計傷害</a></div>`);
-  else if(e.fbody)b+=section('效果公式',`<p class="pre formula" style="margin:0;font-weight:500">${esc(luaText(e.fbody))}</p><p class="small muted" style="margin:6px 0 0">由遊戲檔公式翻譯過嚟；有條件判斷或者唔係直接傷害，所以未能喺傷害計算度直接計。</p>`);
+  b+=protHtml(id,e);
+  if(e.f){}else if(e.fbody)b+=section('效果公式',`<p class="pre formula" style="margin:0;font-weight:500">${esc(luaText(e.fbody))}</p><p class="small muted" style="margin:6px 0 0">由遊戲檔公式翻譯過嚟；有條件判斷或者唔係直接傷害，所以未能喺傷害計算度直接計。</p>`);
   else b+=`<p class="note">${e.mon?'呢個係怪物專用技能，遊戲檔冇寫玩家用嘅公式。':'遊戲檔入面呢個技能冇公式，多數係輔助、召喚或者特殊效果技能。'}</p>`;
   b+=section(`會呢個技能嘅角色（${(e.users||[]).length}）`,rows((e.users||[]).filter(get).map(u=>row(u,chip(get(u).cat)))));
   if(e.tf)b+=section('附身變身',tfHtml(e).replace(/^<div style="margin-top:10px"><div class="flabel">附身變身<\/div>/,'<div>'));
