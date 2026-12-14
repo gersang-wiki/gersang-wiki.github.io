@@ -8,7 +8,8 @@ import json, re, collections, sys
 p = sys.argv[1] if len(sys.argv) > 1 else 'data.json'
 d = json.load(open(p, encoding='utf-8')); I = d['items']
 SRC = {'付費道具', '製作', '其他'}; NOT = SRC | {'匠人技術', '護符'}
-KEEP_OTHER = {'gi279', 'gi609', 'gi65', 'gi64', 'gi57', 'gi69', 'gi63', 'gi336', 'gi68', 'gi67', 'gi56', 'gi66'}  # old trade goods
+KEEP_OTHER = {  # old trade goods -> 貿易品
+    'gi279', 'gi609', 'gi65', 'gi64', 'gi57', 'gi69', 'gi63', 'gi336', 'gi68', 'gi67', 'gi56', 'gi66'}
 def base(z):
     z = re.sub(r'^(\s*\[[^\]]*\])+', '', z)
     return re.sub(r'\(\s*不可交易\s*\)|-?\s*不可交易|綁定|\(\d+日\)|-\d+日|\s+', '', z)
@@ -45,6 +46,8 @@ for k, v in I.items():
     for rx, cat, tgt in RULES:
         if re.search(rx, v['zh']) and (cat is None or v.get('cat') == cat) and v.get('cat') in SRC:
             moves[k] = tgt; break
+for k in KEEP_OTHER:
+    if I[k].get('cat') == '其他': moves[k] = ('貿易品', '貿易品')
 n = 0
 for k, (c, s) in moves.items():
     if (I[k].get('cat'), I[k].get('sub')) != (c, s):
