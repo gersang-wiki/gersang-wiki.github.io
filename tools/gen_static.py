@@ -50,9 +50,9 @@ def page(k, title, names, desc, body, crumb):
 <link rel="stylesheet" href="s.css"></head><body>
 <nav><a href="/">巨商百科</a> › {crumb}</nav>
 <h1>{E(title)}</h1><p class="names">{E(names)}</p>
-<a class="open" href="/#{k}">喺巨商百科打開完整資料 →</a>
+<a class="open" href="/#{k}">在巨商百科打開完整資料 →</a>
 {body}
-<footer>巨商（Gersang）百科：道具、傭兵、怪物、地圖、任務、合成材料同成本計算。資料來源：《巨商》遊戲資料檔。<br><a href="/">首頁</a> ・ {' ・ '.join(f'<a href="{t}.html">{n}</a>' for t, n in TYPES.items())}</footer>
+<footer>巨商（Gersang）百科：道具、傭兵、怪物、地圖、任務、合成材料和成本計算。資料來源：《巨商》遊戲資料檔。<br><a href="/">首頁</a> ・ {' ・ '.join(f'<a href="{t}.html">{n}</a>' for t, n in TYPES.items())}</footer>
 </body></html>'''
 
 def sec(title, inner): return f'<section><h2>{E(title)}</h2>{inner}</section>' if inner else ''
@@ -87,8 +87,8 @@ def build(k, t, e):
         body += sec('資料', dl([('分類', e.get('cat', '') + (' ／ ' + e['sub'] if e.get('sub') else ''))] + kv))
         rc = [dict(q='', **r) if 'q' not in r else r for r in e.get('recipe') or [] if r.get('i')]
         body += sec('製作材料', ul([link(r['i'], f' × {E(r["q"])}' if str(r['q']).isdigit() else (f'（{E(r["q"])}）' if r['q'] else '')) for r in rc]))
-        body += sec('邊度掉落', ul([link(m, f'　{E(p)}') for m, p in dropby.get(k, [])]))
-        body += sec('用嚟製作', ul([link(i, f' 需要 × {E(q)}') for i, q in usedin.get(k, [])]))
+        body += sec('哪裡掉落', ul([link(m, f'　{E(p)}') for m, p in dropby.get(k, [])]))
+        body += sec('用來製作', ul([link(i, f' 需要 × {E(q)}') for i, q in usedin.get(k, [])]))
         body += sec('任務獎勵', ul([link(q) for q in rewardof.get(k, [])]))
     elif t == 'mercs':
         descs = [f'{title}（{e.get("nat","")}{e.get("cat","")}）', T(e.get('desc')), T(e.get('hire'))]

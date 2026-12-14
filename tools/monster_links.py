@@ -1,4 +1,4 @@
-# 怪物同場出現／召喚關係同真實戰鬥組合（來源：나무위키 천하제일상 거상/던전，韓服資料）
+# 怪物同場出現／召喚關係和真實戰鬥組合（來源：나무위키 천하제일상 거상/던전，韓服資料）
 import json
 P='/home/claude/gersang-wiki/data.json'
 d=json.load(open(P));M=d['monsters'];C=d['combos']
@@ -12,7 +12,7 @@ WITH=J(['gmJ30','gmJ31','gmJ32','gmJ33'],['gmJ38','gmJ39'])+J(['gmJ108','gmJ109'
  +J(['gmK172'],['gmK170','gmK171'])+J(['gmI11'],['gmL20','gmL19'])\
  +J(['gmK238'],['gmL57','gmL61'])+J(['gmK236'],['gmL55','gmL59'])+J(['gmK235'],['gmL54','gmL58'])+J(['gmK237'],['gmL56','gmL60'])\
  +J(['gmN38','gmN40'],['gmN29'])+[('gmD119','gmD121'),('gmH00','gmH01'),('gmE70','gmE68')]+J(['gmE69'],['gmE59','gmE116'])+J(['gmE62','gmE63'],['gmE61','gmE67','gmE71'])
-WITHC=[('gmM01','gmM33'),('gmM08','gmM18')]  # 戰鬥力 1,000 以上先會一齊出
+WITHC=[('gmM01','gmM33'),('gmM08','gmM18')]  # 戰鬥力 1,000 以上才會一起出
 WITHT=[('gmD120','코모도 도마뱀','科莫多巨蜥')]
 for v in M.values(): v.pop('mw',None)
 def add(a,x):

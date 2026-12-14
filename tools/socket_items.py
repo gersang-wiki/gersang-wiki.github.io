@@ -1,5 +1,5 @@
-"""開孔（Slotted / 有孔的）同入石（寶石詞綴）版本裝備：
-JewelryItem.txt 每行係一件獨立道具（基底裝備 + 寶石加成）；AddSocketItem.txt / AddJewelryItem.txt 係開孔、入石方法。
+"""開孔（Slotted / 有孔的）和入石（寶石詞綴）版本裝備：
+JewelryItem.txt 每行是一件獨立道具（基底裝備 + 寶石加成）；AddSocketItem.txt / AddJewelryItem.txt 是開孔、入石方法。
 Usage: python3 tools/socket_items.py <game dir with Online/> <TW gts dir> <Global gts dir>"""
 import json, sys, re
 G, TW, GL = sys.argv[1:4]; P = 'data.json'
@@ -43,14 +43,14 @@ for r in JI:
         s = SK[r[0].strip()]
         e['recipe'] = [{'i': b, 'q': '1'}] + [{'i': 'gi' + s[5].strip(), 'q': '1'}] * ('gi' + s[5].strip() in I)
         e['cfee'] = N(s[11]); e['rate'] = N(s[2])
-        e['desc'] = f"開孔版本：用基底裝備加夾鉗開孔，成功率 {N(s[2])}%（加安定劑 +{N(s[9])}%），手續費 {N(s[11])} 兩。開咗孔先可以入寶石。"
+        e['desc'] = f"開孔版本：用基底裝備加夾鉗開孔，成功率 {N(s[2])}%（加安定劑 +{N(s[9])}%），手續費 {N(s[11])} 兩。開了孔才可以入寶石。"
     elif r[0].strip() in JW:
         j = JW[r[0].strip()]
         e['recipe'] = [{'i': 'gi' + j[3].strip(), 'q': '1'}] + [{'i': 'gi' + j[5].strip(), 'q': '1'}] * ('gi' + j[5].strip() in I)
         e['cfee'] = N(j[12]); e['rate'] = N(j[2])
-        e['desc'] = f"入石版本：將寶石鑲入開咗孔嘅裝備，成功率 {N(j[2])}%（加安定劑 +{N(j[9])}%），手續費 {N(j[12])} 兩。"
+        e['desc'] = f"入石版本：將寶石鑲入開了孔的裝備，成功率 {N(j[2])}%（加安定劑 +{N(j[9])}%），手續費 {N(j[12])} 兩。"
     else:
-        e['desc'] = '入石版本：鑲咗寶石嘅裝備。'
+        e['desc'] = '入石版本：鑲了寶石的裝備。'
     e['desc'] += f"\n{KIND.get(eq.get('g'), '飾物')}｜{line}"
     if k in I: I[k].update(e)
     else: I[k] = e; add += 1

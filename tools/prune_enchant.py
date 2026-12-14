@@ -39,9 +39,9 @@ fixed = 0
 for k, e in I.items():
     if not e.get('affix') or e.get('sock') or has_sec(e): continue
     if gsfrom.get(k):
-        first = '鬼道（咒術磨練）大成功先會出：用下面嘅版本磨練，大成功就會變成呢件。\n' + '、'.join(I[x]['zh'] for x in gsfrom[k][:3])
+        first = '鬼道（咒術磨練）大成功才會出：用下面的版本磨練，大成功就會變成這件。\n' + '、'.join(I[x]['zh'] for x in gsfrom[k][:3])
     else:
-        first = '鬼道版本：遊戲冇對應嘅咒術秘訣，唔可以自己磨練；拍賣所有得買，或者用嚟開孔入石。'
+        first = '鬼道版本：遊戲沒有對應的咒術秘訣，不可以自己磨練；拍賣所可以買，或者用來開孔入石。'
     lines = (e.get('desc') or '').split('\n')
     if lines and lines[0].startswith('鬼道'):
         lines = [first] + [l for l in lines[1:] if not (lines[0].startswith('鬼道（咒術磨練）大成功') and l and '｜' not in l and l == lines[1])]

@@ -1,4 +1,4 @@
-# 用遊戲任務書嘅官方分類（大分類／中分類／小分類次序）標記每個任務
+# 用遊戲任務書的官方分類（大分類／中分類／小分類次序）標記每個任務
 import json
 exec(open('/home/claude/tools/mercs.py').read().split('S=lambda')[0])
 Z=texts('/home/claude/gts_tw/OnlineText.dat');E=texts('/home/claude/gts_ko/OnlineText.dat')

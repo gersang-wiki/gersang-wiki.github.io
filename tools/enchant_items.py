@@ -1,5 +1,5 @@
-"""鬼道（咒術磨練）完成品：EnchantItem.txt 每一行都係一件獨立道具（基底裝備 + 詞綴），
-能力 = 基底裝備 + TableAdvBasicParm.txt 嘅加成。加入網站做道具，英文名用拍賣所格式「<Prefix> Base」。
+"""鬼道（咒術磨練）完成品：EnchantItem.txt 每一行都是一件獨立道具（基底裝備 + 詞綴），
+能力 = 基底裝備 + TableAdvBasicParm.txt 的加成。加入網站做道具，英文名用拍賣所格式「<Prefix> Base」。
 Usage: python3 tools/enchant_items.py <game dir with Online/> <TW gts dir> <Global gts dir>"""
 import json, sys, re
 G, TW, GL = sys.argv[1:4]; P = 'data.json'
@@ -42,7 +42,7 @@ for r in rows:
     kind = KIND.get(eq.get('g'), '飾物')
     e = {'cat': base.get('cat'), 'sub': base.get('sub'), 'code': int(r[0]), 'ko': f"{r[16].strip()} {base.get('ko', '')}".strip(),
          'zh': f"{g}級 {pz}{base['zh']}" if g else f"{pz}{base['zh']}",
-         'desc': f"鬼道（咒術磨練）完成品：搵咒術磨練 NPC，用基底裝備加咒術秘訣磨練出嚟。\n{kind}｜{line}{'｜' if line else ''}價格 {price}",
+         'desc': f"鬼道（咒術磨練）完成品：找咒術磨練 NPC，用基底裝備加咒術秘訣磨練出來。\n{kind}｜{line}{'｜' if line else ''}價格 {price}",
          'base': b, 'affix': {'n': pz, 'st': [[lab, v] for key, lab, v in st], 'g': g}}
     if base.get('img'): e['img'] = base['img']
     if base.get('en') and pe: e['en'] = f"{pe} {base['en']}"

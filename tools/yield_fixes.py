@@ -1,4 +1,4 @@
-# 一次合成出多個嘅道具：喺 note 加「（每次 N 個）」，成本計算會除返
+# 一次合成出多個的道具：在 note 加「（每次 N 個）」，成本計算會除返
 import json,re
 P='/home/claude/gersang-wiki/data.json';D=json.load(open(P))
 Y={'gi6346':10}  # 屬性粉末
