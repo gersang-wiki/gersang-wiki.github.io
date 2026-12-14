@@ -1,4 +1,4 @@
-"""Cash-shop items (description says 於官網巨商商店販賣) get their own 付費道具 category.
+"""Cash-shop items (description says 於官網巨商商店販賣, or the Korean name says 유료) get their own 付費道具 category.
 The sub-category says what the item is, so 付費道具 › 翅膀, 付費道具 › 頭盔 and so on.
 Summon charms stay in 護符. Run after cat_fixes.py."""
 import json, sys
@@ -7,7 +7,8 @@ d = json.load(open(p, encoding='utf-8')); I = d['items']
 FIX = {'gi3798': '證書・權限'}  # 物品保管牌
 n = 0
 for k, v in I.items():
-    if '巨商商店' not in (v.get('desc') or '') or v.get('cat') in ('付費道具', '護符'):
+    paid = '巨商商店' in (v.get('desc') or '') or '유료' in (v.get('ko') or '') or '(付費)' in v['zh']
+    if not paid or v.get('cat') in ('付費道具', '護符', '其他'):
         continue
     c, s = v.get('cat'), v.get('sub')
     if k in FIX: sub = FIX[k]

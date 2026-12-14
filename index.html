@@ -1876,7 +1876,7 @@ function vAbyss(){const A=SY().abyss||[];const bi=Math.min(A.length-1,N(ui.abb))
   const mons=sorted('monsters').map(([id,x])=>[id,x,(x.aby||[]).find(a=>a[0]===lv&&a[1]===md)]).filter(x=>x[2]).sort((a,b)=>b[2][2]-a[2][2]);
   const ent=sorted('npcs').filter(([,n])=>(n.fn||[]).includes('深淵入口'));
   return`${crumb([['深淵']])}<h1>深淵</h1><p class="lead">挑戰四大暗黑明王嘅深淵副本，分 1–10 層，第 5 同第 10 層按難度有唔同獎勵。</p>
-  ${ent.length?`<div class="chips">${ent.map(([id,n])=>`<a class="chip cbm" href="#${esc(id)}">${icon(n,22)}入口：${esc(nm(n))}</a>`).join('')}</div>`:''}
+  ${ent.length?`<div class="chips">${ent.map(([id,n])=>`<a class="chip cbm" href="#${esc(id)}">${icon(n,22)}<span>入口：</span><span>${esc(nm(n))}</span></a>`).join('')}</div>`:''}
   <div style="margin-top:10px">${tabsUI('abb',A.map((x,i)=>[String(i),x.n+'（'+x.el+'）']),String(bi))}</div>
   <div style="margin-top:8px">${tabsUI('abl',lvs.map(l=>[String(l),'等級 '+l]),String(lv))}</div>
   ${section('每層獎勵',`<div class="plist">${B.st.filter(x=>x[0]===lv).map(([l,m,st,dr])=>`<div class="prow"><span class="pico rank">${st}</span><div class="pbody"><div class="phead"><span class="pname">第 ${st} 層</span><span class="chip">${MODE[m]||esc(m)}</span></div>${dr.length?`<div class="pmats">${dr.map(([i,q,p])=>{const x=get(i);return x?`<a href="#${esc(i)}" class="pmat">${icon(x,22)}<span>${esc(nm(x))}</span><b>×${q}　${p}%</b></a>`:'';}).join('')}</div>`:'<div class="small muted">冇額外獎勵</div>'}</div></div>`).join('')}</div>`)}
