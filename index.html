@@ -807,7 +807,7 @@ function protHtml(id,e){const P=protOf(e);if(!P)return'';const LV=[1,100,150,200
 function skillDetail(id,e){let b='';
   const d=TXT(e.mdesc)||TXT(e.desc);
   if(e.alt)b+=`<p class="small muted" style="margin:0 0 8px"><span>遊戲技能表裡面叫</span>「<span>${esc(e.alt)}</span>」<span>，這裡用特性描述裡面的叫法。</span></p>`;
-  if((e.via||[]).length)b+=`<p class="note" style="margin:0 0 10px">這招要先用${e.via.filter(get).map(v=>`<a href="#${esc(v)}">${esc(nm(get(v)))}</a>`).join('／')}附身變身之後先用得。</p>`;
+  if((e.via||[]).length)b+=`<p class="note" style="margin:0 0 10px">這招要先用${e.via.filter(get).map(v=>`<a href="#${esc(v)}">${esc(nm(get(v)))}</a>`).join('／')}附身變身之後才能使用。</p>`;
   b+=section('技能說明',(d?`<p class="pre" style="margin:0">${esc(d)}</p>`:'')+(e.mdesc&&e.desc&&TXT(e.desc)!==TXT(e.mdesc)?`<p class="pre small muted" style="margin:8px 0 0">${esc(TXT(e.desc))}</p>`:'')+statDl([['魔力消耗',e.cost],['射程',e.range?e.range+' 格':'']]).replace('<dl','<dl style="margin-top:10px"'));
   if(e.f)b+=section('傷害公式',`<p class="formula" style="margin:0">傷害 ＝ ${prettyF(e.f)}</p>${e.rate?`<p class="small muted" style="margin:6px 0 0">再乘魔法命中率 ÷ 70（命中率 70 時等於原數）。之後再按對方抗性同屬性計。</p>`:''}
     <div class="bar" style="margin-top:10px"><a class="btn pri" href="#damage" data-dmgskill="${esc(id)}">用這個技能計傷害</a></div>`);
