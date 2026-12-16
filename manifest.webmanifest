@@ -1,0 +1,28 @@
+{
+ "name": "巨商百科",
+ "short_name": "巨商百科",
+ "description": "巨商（Gersang）百科：道具、傭兵、怪物、地圖、任務、合成成本、國際服拍賣價",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#0f1a18",
+ "theme_color": "#0f5c4c",
+ "lang": "zh-Hant",
+ "icons": [
+  {
+   "src": "img/icon192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "img/icon512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "img/icon180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  }
+ ]
+}
