@@ -177,11 +177,22 @@ table.dt tr.hl td{background:var(--accent-soft)}
 details.qline summary{color:var(--ink)}
 .facebig .ic{border-radius:14px;box-shadow:0 0 0 1px var(--line)}
 .bodycard{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.bodycard>div:last-child{flex:1 1 260px}
+.bodystat{flex:1 1 300px;min-width:0}
+@media (max-width:600px){.bodycard{flex-direction:column;align-items:stretch}.bodyimg{align-self:center}.bodystat .stats{grid-template-columns:repeat(3,1fr)}}
+.setrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.scmpb{min-height:36px;padding:6px 10px;margin-top:8px;white-space:nowrap}
+.scmpb[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.quick .btn{min-height:36px;padding:6px 12px}
+#totop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:20px;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer;display:none}
+#totop.on{display:block}
+.warnbox .x{float:right;border:0;background:none;color:inherit;font-size:1.1rem;cursor:pointer;padding:0 0 0 8px;line-height:1}
 .bodyimg{flex:none;background:var(--sunk);border-radius:12px;padding:6px}
 .bstage{margin-top:14px}.bstage+.bstage{border-top:1px solid var(--line);padding-top:12px}
 .bstage h3{margin:0 0 6px}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
 .bpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}.bpk{padding:4px 2px;flex-direction:column;gap:3px;-webkit-tap-highlight-color:rgba(63,185,160,.3);touch-action:manipulation;color:inherit;font:inherit;border:2px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;display:flex;justify-content:center;align-items:center}.bpk img,.bpk canvas,.bpk span{max-width:100%}.bpk>.ic{pointer-events:none}.bpn{pointer-events:none;font-size:11px;line-height:1.2;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.bpk.on{border-color:var(--accent,#3fb9a0);box-shadow:0 0 0 2px var(--accent,#3fb9a0)}.bsel{display:flex;gap:10px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+@media (min-width:1200px){.wrap,.topin{max-width:1100px}}
 @media (min-width:1500px){.wrap,.topin{max-width:1440px}}
 @media (min-width:2200px){.wrap,.topin{max-width:2100px}}
 @media (min-width:3000px){.wrap,.topin{max-width:2800px}html{font-size:18px}}
@@ -328,7 +339,7 @@ function srcHtml(e){if(!e.src)return'';const s=SRC[e.src];
 const section=(title,body,extra)=>body?`<section class="card"${extra||''}><h2>${title}</h2>${body}</section>`:'';
 const rows=a=>a.length?`<div class="rows">${a.join('')}</div>`:'';
 const crumb=parts=>`<div class="crumb"><a href="#home">首頁</a>${parts.map(p=>`<span aria-hidden="true">›</span>${p[1]?`<a href="#${p[1]}">${esc(p[0])}</a>`:`<span>${esc(p[0])}</span>`}`).join('')}</div>`;
-const statDl=a=>{a=a.filter(x=>x[1]!=null&&x[1]!==''&&x[1]!==0);return a.length?`<dl class="stats">${a.map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>`:'';};
+const statDl=a=>{a=a.filter(x=>x[1]!=null&&x[1]!==''&&x[1]!==0);return a.length?`<dl class="stats">${a.map(x=>`<div><dt>${x[0]}</dt><dd>${esc(/^\d{5,}$/.test(String(x[1]))?Number(x[1]).toLocaleString('en-US'):x[1])}</dd></div>`).join('')}</dl>`:'';};
 function faceOf(e){const m=e&&String(e.desc||'').match(/可兌換\s*([\d.]+)\s*(億|萬)?兩/);return m?Math.round(+m[1]*(m[2]==='億'?1e8:m[2]==='萬'?1e4:1)):0;}
 // craft fee written in item text (NPC / village / 手續費); profession fees come from X.pro
 function craftFee(e){if(e&&e.cfee!=null)return N(e.cfee);const s=String(e&&e.note||'')+'\n'+String(e&&e.desc||''),U=m=>Math.round(+m[1].replace(/,/g,'')*(m[2]==='億'?1e8:m[2]==='萬'?1e4:1));let m=s.match(/(?<!學習|製造)費用\s*([\d,.]+)\s*(萬|億)?兩/)||s.match(/手續費\s*([\d,.]+)\s*(萬|億)?/)||s.match(/[、（(]\s*([\d,.]+)\s*(萬|億)?兩\s*[、，)）]/);return m?U(m):0;}
@@ -400,7 +411,7 @@ function setMenu(o){$('#side').classList.toggle('open',o);$('#menu').setAttribut
 function statusBox(){
   if(!baseOk&&load!=='nodb')return`<p class="muted" style="margin:0">載入遊戲資料中…</p>`;
   if(load==='slow')return`<p class="warnbox">暫時連不到資料庫。網絡慢的話等一會，資料一到就會自動顯示。</p>`;
-  if(load==='nodb')return`<p class="warnbox">讀不到大家新增和修改的資料（要登入 Claude 才有）。遊戲資料和計算工具照常可以用。</p>`;
+  if(load==='nodb'){try{if(sessionStorage.getItem('gs-nodbx'))return'';}catch(e){}return`<p class="warnbox"><button type="button" class="x" data-nodbx aria-label="關閉">✕</button>讀不到大家新增和修改的資料（要登入 Claude 才有）。遊戲資料和計算工具照常可以用。</p>`;}
   if(load==='error')return`<p class="warnbox">資料庫連線斷了。請重新載入本頁。</p>`;
   return'';}
 
@@ -428,11 +439,12 @@ function vHome(){
   const tools=[['bonus','紅利計算','按遊戲升級表計，選角色自動帶入'],['damage','傷害計算','用遊戲內技能公式計'],['mats','材料計算','一直拆到原材料，計總數'],['exp','經驗計算','由現在等級計到目標等級'],['nation','轉國計算','選傳說將帥，計最少轉國次數']];
   const tl=a=>a.map(([k,l,d])=>`<a class="tile" href="#${k}"><b>${l}</b><span>${d}</span></a>`).join('');
   const rec=RECENT.filter(id=>get(id)).slice(0,8),fav=FAV.filter(id=>get(id)).slice(0,8);
-  return`<div><h1>巨商資料，一站查齊</h1><p class="lead">所有資料直接由台港服同國際服遊戲檔讀出，中英韓對照，全部互相連結。</p></div>
+  return`<div><h1>巨商資料，一站查齊</h1><p class="lead">所有資料直接由台港服和國際服遊戲檔讀出，中英韓對照，全部互相連結。</p></div>
   ${statusBox()}
+  <nav class="quick" aria-label="常用工具">${[['damage','傷害計算'],['farm','練功地點'],['bonus','紅利計算'],['sets','套裝效果'],['team','我的隊伍'],['craft','製作配方']].map(([k,l])=>`<a class="btn small" href="#${k}">${l}</a>`).join('')}</nav>
+  ${fav.length?section('我的收藏',`<div class="pmats">${fav.map(id=>`<a class="pmat" href="#${esc(id)}">${icon(get(id),22)}<span>${esc(nm(get(id)))}</span></a>`).join('')}</div>`):''}
+  ${rec.length?section('最近看過',`<div class="pmats">${rec.map(id=>`<a class="pmat" href="#${esc(id)}">${icon(get(id),22)}<span>${esc(nm(get(id)))}</span></a>`).join('')}</div>`):''}
   ${X.fresh&&X.fresh.ids.length?section(esc(X.fresh.title),rows(X.fresh.ids.filter(get).slice(0,6).map(id=>row(id,chip(TYPES[typeOf(id)].l))))+`<div class="more"><a class="btn" href="#fresh">查看全部 ${X.fresh.ids.length} 筆新資料</a></div>`):''}
-  ${fav.length?section('我的收藏',rows(fav.map(id=>row(id,chip(TYPES[typeOf(id)].l))))):''}
-  ${rec.length?section('最近看過',rows(rec.map(id=>row(id,chip(TYPES[typeOf(id)].l))))):''}
   ${NAVG.filter(g=>!['開始','管理'].includes(g[0])).map(([g,a])=>`<section><h2>${g}</h2><div class="tiles">${a.map(([k,l])=>{const n=navCount(k);return`<a class="tile" href="#${k}">${n?`<span class="num">${Number(n).toLocaleString('en-US')}</span>`:''}<b>${l}</b><span>${NDESC[k]||(k.startsWith('x-')?(((SY().misc||{})[k.slice(2)]||{}).d||'').split(/[。，]/)[0]:'')}</span></a>`;}).join('')}</div></section>`).join('')}
   <p class="small muted" style="margin:0">提示：在任何頁面頂部打字就可以搜尋全站；每頁右上角的 ☆ 可以收藏，收藏會出現在首頁。</p>`;}
 
@@ -543,7 +555,7 @@ function headHtml(id,t,e){
 function vDetail(id,t,e){
   let b='';
   if(t==='monsters'){
-    if(e.face&&e.img)b+=`<section class="card bodycard"><div class="bodyimg">${rotImg(e,140)}</div><div style="flex:1;min-width:0">${statDl([['經驗值',e.exp],['生命',e.hp],['魔力',e.mp],['攻擊力',e.atk],['打擊抵抗',e.pr!=null&&e.pr!==''?e.pr+'%':''],['法術抵抗',e.mr!=null&&e.mr!==''?e.mr+'%':''],['屬性值',e.av],['移動',e.move]])}</div></section>`;
+    if(e.face&&e.img)b+=`<section class="card bodycard"><div class="bodyimg">${rotImg(e,140)}</div><div class="bodystat">${statDl([['經驗值',e.exp],['生命',e.hp],['魔力',e.mp],['攻擊力',e.atk],['打擊抵抗',e.pr!=null&&e.pr!==''?e.pr+'%':''],['法術抵抗',e.mr!=null&&e.mr!==''?e.mr+'%':''],['屬性值',e.av],['移動',e.move]])}</div></section>`;
     else b+=section('能力',statDl([['經驗值',e.exp],['生命',e.hp],['魔力',e.mp],['攻擊力',e.atk],['打擊抵抗',e.pr!=null&&e.pr!==''?e.pr+'%':''],['法術抵抗',e.mr!=null&&e.mr!==''?e.mr+'%':''],['屬性值',e.av],['移動',e.move]]));
     {const v=mLv(e);if(v){const ok=MSK.filter(x=>x[0]>=v[0]).flatMap(x=>x[1]),no=MSK.filter(x=>x[0]<v[0]).flatMap(x=>x[1]);
       b+=section('定類魔法等級',`<p style="margin:0 0 6px"><b>${v[0]} 級</b>${v[1]?'・'+v[1]:''}${v[2]?'<span class="small muted">（遊戲資料沒有寫，按生命估計）</span>':''}</p>`+
@@ -751,7 +763,7 @@ const TXT=x=>x?(x[lang==='en'?'en':'zh']||x.zh||x.en||''):'';
 function mercDetail(id,e){let b='';const s=e.st||{};
   if(e.cat==='主角')b+=section('主角資料',statDl([['國家',e.nat],['性別',e.sex],['轉職',e.job],['職業',TXT(e.jobn)],['需要等級',s.lv||'']]));
   if((e.statue||[]).length)b+=section('幻獸石像',`<div class="pmats">${e.statue.map(([lv,it])=>`<a class="pmat" href="#${esc(it)}">${icon(get(it),22)}<span>Lv${lv}</span></a>`).join('')}</div>`);
-  if(e.face&&e.img)b+=`<section class="card bodycard"><div class="bodyimg">${rotImg(e,120)}</div><div style="flex:1;min-width:0">${e.desc?`<p class="pre" style="margin:0">${esc(TXT(e.desc))}</p>`:''}${e.hire?`<p class="small muted" style="margin:8px 0 0">${esc(TXT(e.hire))}</p>`:''}</div></section>`;
+  if(e.face&&e.img)b+=`<section class="card bodycard"><div class="bodyimg">${rotImg(e,120)}</div><div class="bodystat">${e.desc?`<p class="pre" style="margin:0">${esc(TXT(e.desc))}</p>`:''}${e.hire?`<p class="small muted" style="margin:8px 0 0">${esc(TXT(e.hire))}</p>`:''}</div></section>`;
   else   b+=section(e.desc?'介紹':'',e.desc?`<p class="pre" style="margin:0">${esc(e.desc[lang==='en'?'en':'zh']||e.desc.zh||e.desc.en||'')}</p>`:'');
   b+=section('基本能力',statDl([['力量',s.str],['敏捷',s.dex],['體力',s.vit],['智力',s.int],['合計',e.base],['生命',s.hp],['魔力',s.mp],['防禦',s.ac],['打擊抵抗',s.pr?s.pr+'%':''],['法術抵抗',s.mr?s.mr+'%':''],['攻擊力',s.atk&&s.atk[1]?s.atk.join('–'):''],['移動速度',s.spd],['負重',s.lift]])
     +(s.fr>1||s.ir>1||s.tr>1||s.wr>1?`<p class="small muted" style="margin:8px 0 0">屬性抵抗：火 ${s.fr}　冰 ${s.ir}　雷 ${s.tr}　風 ${s.wr}</p>`:'')
@@ -1917,7 +1929,7 @@ function vSets(){const L=tradeSets();const q=(ui.sq||'').trim().toLowerCase();co
   return`${crumb([['套裝效果']])}<h1>套裝效果</h1><p class="lead">同一套裝備着夠件數就有額外能力。可以搜套裝名、部件名或者效果（例：智力、傷害增加）。</p>
   ${tabsUI('sty',[['','全部（'+L.length+'）'],['0','一般套裝'],['2','將帥套裝']],ty)}
   <label class="f">搜尋<input type="search" id="sq" value="${esc(ui.sq||'')}" placeholder="例：朱雀、貂蟬、法術抵抗"></label>
-  ${setCmpHtml(L)}<p class="small muted">${R.length} 套・點擊「加入比較」選 2 套或以上來比較</p><div style="display:grid;gap:10px">${R.map(st=>`<div>${setCard(st,false)}<div class="bar" style="margin:4px 0 0"><button type="button" class="btn small" data-scmp="${esc(st.id)}">${SCMP.includes(st.id)?'✓ 已加入比較':'＋ 加入比較'}</button></div></div>`).join('')||'<p class="muted">找不到。</p>'}</div>`;}
+  ${setCmpHtml(L)}<p class="small muted">${R.length} 套・點擊「＋ 比較」選 2 套或以上來比較</p><div style="display:grid;gap:10px">${R.map(st=>`<div class="setrow">${setCard(st,false)}<button type="button" class="btn small scmpb" data-scmp="${esc(st.id)}" aria-pressed="${SCMP.includes(st.id)}">${SCMP.includes(st.id)?'✓ 比較':'＋ 比較'}</button></div>`).join('')||'<p class="muted">找不到。</p>'}</div>`;}
 function formCostHtml(bookId,lvs){const UP=lvs.filter(L=>L.m.length||L.fee);const maxL=UP.length?UP[UP.length-1].l+1:1;const hasBook=!!bookId;
   if(ui.fck!==(bookId||'')+lvs.length){ui.fck=(bookId||'')+lvs.length;ui.fcf='';ui.fct='';}
   let fr=ui.fcf==null||ui.fcf===''?0:N(ui.fcf),to=N(ui.fct)||maxL;fr=Math.max(0,Math.min(maxL,fr));to=Math.max(Math.max(1,fr),Math.min(maxL,to));
@@ -2261,5 +2273,7 @@ async function boot(){render();loadBase();
 boot();
 </script>
 <nav class="small muted" style="max-width:1100px;margin:24px auto;padding:0 16px">全部頁面：<a href="https://gersang-wiki.github.io/w/items.html">道具</a> ・ <a href="https://gersang-wiki.github.io/w/mercs.html">傭兵</a> ・ <a href="https://gersang-wiki.github.io/w/monsters.html">怪物</a> ・ <a href="https://gersang-wiki.github.io/w/places.html">地圖</a> ・ <a href="https://gersang-wiki.github.io/w/npcs.html">NPC</a> ・ <a href="https://gersang-wiki.github.io/w/quests.html">任務</a> ・ <a href="https://gersang-wiki.github.io/w/skills.html">技能</a></nav>
+<button type="button" id="totop" aria-label="回到頂部">↑</button>
+<script>(()=>{const b=document.getElementById('totop');addEventListener('scroll',()=>b.classList.toggle('on',scrollY>1200),{passive:true});b.onclick=()=>scrollTo({top:0,behavior:'smooth'});document.addEventListener('click',e=>{const x=e.target.closest('[data-nodbx]');if(x){try{sessionStorage.setItem('gs-nodbx','1')}catch(_){}x.parentElement.remove();}});})();</script>
 </body>
 </html>
