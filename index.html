@@ -1015,10 +1015,10 @@ function loadMkt(){fetch('prices.json?v='+Date.now().toString(36).slice(0,-4)).t
   const T=d=>d>1e11?d:new Date(Math.floor(d/1e4),Math.floor(d/100)%100-1,d%100,12).getTime();const M={};MKT_WIN=x.win||30;
   for(const [k,v] of Object.entries(x.m)){if(v[1]==='N')continue;const H=((x.h||{})[k]||[]).map(a=>[T(a[0]),a[1],a[2]?S(a[2]):'拍賣所']);M[k]={p:v[0],src:S(v[1]),sv:'gl',ts:v[2]?T(v[2]):x.t,h:H.length?H:(v[1]==='N'?[]:[[v[2]?T(v[2]):x.t,v[0],S(v[1])]])};}
   for(const m of Object.values(M)){const cut=(x.t||Date.now())-MKT_WIN*864e5-864e5;const W=m.h.filter(h=>h[0]>=cut&&N(h[1])>0).sort((a,b)=>a[0]-b[0]);if(W.length<3)continue;const ys=W.map(h=>N(h[1])).sort((a,b)=>a-b),med=ys[ys.length>>1];const bad=new Set(W.filter((h,i)=>N(h[1])<med*0.25&&[i-1,i+1].filter(j=>j>=0&&j<W.length).every(j=>N(W[j][1])>=med*0.5)));if(!bad.size)continue;const ok=W.filter(h=>!bad.has(h));m.out=[...bad];const best=ok.reduce((a,h)=>N(h[1])<N(a[1])?h:a);m.p=N(best[1]);m.ts=best[0];}
-  {const now=x.t||Date.now();for(const m of Object.values(M)){const out=new Set(m.out||[]);const H=m.h.filter(h=>N(h[1])>0&&!out.has(h));if(!H.length)continue;
+  {const now=x.t||Date.now(),d0=new Date(now);d0.setHours(0,0,0,0);const day0=d0.getTime(),cutN=n=>day0-(n-1)*864e5;for(const m of Object.values(M)){const out=new Set(m.out||[]);const H=m.h.filter(h=>N(h[1])>0&&!out.has(h));if(!H.length)continue;
     const lo=H.reduce((a,h)=>N(h[1])<N(a[1])?h:a);m.lo=N(lo[1]);m.lots=lo[0];
-    const W30=H.filter(h=>h[0]>=now-MKT_WIN*864e5-864e5);m.a30=W30.length?Math.round(W30.reduce((t,h)=>t+N(h[1]),0)/W30.length):0;m.n30=W30.length;
-    const W7=H.filter(h=>h[0]>=now-7*864e5-864e5);m.p30=m.p;m.ts30=m.ts;if(W7.length){const b=W7.reduce((a,h)=>N(h[1])<N(a[1])?h:a);m.p=N(b[1]);m.ts=b[0];m.pk=7;}else m.pk=MKT_WIN;}}
+    const W30=H.filter(h=>h[0]>=cutN(MKT_WIN));m.a30=W30.length?Math.round(W30.reduce((t,h)=>t+N(h[1]),0)/W30.length):0;m.n30=W30.length;
+    const W7=H.filter(h=>h[0]>=cutN(7));m.p30=m.p;m.ts30=m.ts;if(W7.length){const b=W7.reduce((a,h)=>N(h[1])<N(a[1])?h:a);m.p=N(b[1]);m.ts=b[0];m.pk=7;}else m.pk=MKT_WIN;}}
   MKV=Object.entries(x.v||{}).filter(([k,v])=>v&&Array.isArray(v.p)&&N(v.p[0])>0).map(([k,v])=>({k,ids:v.ids||[],zh:v.zh||'',p:N(v.p[0]),ts:v.p[2]?T(v.p[2]):x.t,h:(v.h||[]).map(a=>[T(a[0]),N(a[1])])}));
   VARMAP=0;
   MKT=M;MKT_T=x.t;if(ui.mid||/^#gi/.test(location.hash))schedule();}).catch(()=>{});}
