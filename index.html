@@ -309,7 +309,8 @@ let ALIAS={};
 const find=id=>{id=ALIAS[id]||id;for(const t of TK){if(D[t].has(id))return[t,D[t].get(id)];}return null;};
 const get=id=>{const f=find(id);return f?f[1]:null;};
 const typeOf=id=>{const f=find(id);return f?f[0]:null;};
-const sorted=t=>SC[t+'|'+lang]||(SC[t+'|'+lang]=[...D[t].entries()].sort((a,b)=>{const p=(a[1][lang]?0:1)-(b[1][lang]?0:1);if(p)return p;const x=nm(a[1]),y=nm(b[1]);return x<y?-1:x>y?1:0;}));
+const sorted=t=>SC[t+'|'+lang]||(SC[t+'|'+lang]=[...D[t].entries()].sort((a,b)=>{const p=(a[1][lang]?0:1)-(b[1][lang]?0:1);if(p)return p;const x=nm(a[1]),y=nm(b[1]),u=sortKey(x),v=sortKey(y);return u<v?-1:u>v?1:x<y?-1:x>y?1:0;}));
+function sortKey(t){return String(t||'').replace(/^(?:\s*(?:[\[\(（【<＜〈][^\]\)）】>＞〉]{0,24}[\]\)）】>＞〉]|[「『」』+＋\-]|\d+(?:[.,]\d+)?\s*(?:級|등급|단계)?))+\s*/,'').toLowerCase()||String(t||'');}
 const HC=new WeakMap();
 const hay=e=>{let h=HC.get(e);if(h==null){h=[e.zh,e.en,e.ko,e.role,e.region,e.cat,...(e.aka||[])].filter(Boolean).join(' ').toLowerCase();HC.set(e,h);}return h;};
 const qv=()=>$('#q').value.trim().toLowerCase();
@@ -508,7 +509,7 @@ function setMenu(o){$('#side').classList.toggle('open',o);$('#menu').setAttribut
 function statusBox(){
   if(!baseOk&&load!=='nodb')return`<p class="muted" style="margin:0">載入遊戲資料中…</p>`;
   if(load==='slow')return`<p class="warnbox">暫時連不到資料庫。網絡慢的話等一會，資料一到就會自動顯示。</p>`;
-  if(load==='nodb'){try{if(sessionStorage.getItem('gs-nodbx'))return'';}catch(e){}return`<p class="warnbox"><button type="button" class="x" data-nodbx aria-label="關閉">✕</button>讀不到大家新增和修改的資料（要登入 Claude 才有）。遊戲資料和計算工具照常可以用。</p>`;}
+  if(load==='nodb'){try{if(sessionStorage.getItem('gs-nodbx'))return'';}catch(e){}return`<p class="warnbox"><button type="button" class="x" data-nodbx aria-label="關閉">✕</button>暫時連不上共用資料庫，讀不到大家新增和修改的資料。遊戲資料和計算工具照常可以用。</p>`;}
   if(load==='error')return`<p class="warnbox">資料庫連線斷了。請重新載入本頁。</p>`;
   return'';}
 
@@ -718,7 +719,7 @@ function vDetail(id,t,e){
     {const st=statOf(id);if(st&&get(st.mon))b+=section('如何製作',rows([row(st.mon,chip('合成再封印','hot')+chip('Lv '+st.lv))])+`<p class="small muted" style="margin:8px 0 0">合成這隻幻獸，練到 Lv ${st.lv} 或以上，再封印成石像。</p><div class="bar" style="margin-top:8px"><a class="btn" href="#mats" data-matsof="${esc(id)}">計入所有原材料</a></div>`);}
     if(mk||po.length)b+=section('如何製作',(e.by?rows([row(e.by,chip('製作 NPC'),get(e.by)&&get(e.by).at?nm(get(get(e.by).at)):'')]):'')+facHtml(e)+vilHtml(e)+pairRows(e.recipe,'q')
       +po.map(([k,p])=>`<p class="small" style="margin:10px 0 4px"><a href="#pro">${PRO_L[k]}</a> Lv ${p.lv}–${p.cap}，每次做 ${p.n} 件，手續費 ${int(p.fee)}</p>${rows(p.m.map(m=>row(m[0],chip('×'+m[1],'cond')+(m[2]?chip('+'+m[2]):''))))}`).join('')
-      +`<div class="bar" style="margin-top:8px"><a class="btn" href="#mats" data-matsof="${esc(id)}">計入所有原材料</a></div>`);
+      +(((e.recipe||[]).some(r=>r.q!=='工具')||po.some(([k,p])=>p.m.length))?`<div class="bar" style="margin-top:8px"><a class="btn" href="#mats" data-matsof="${esc(id)}">計入所有原材料</a></div>`:`<p class="small muted" style="margin:8px 0 0">只需要工具和作業量，不消耗材料。</p>`));
     const ui2=usedInItems(id).filter(([x])=>varGroups().of.get(x)!==id),qn=questsNeed(id),qg=questsGive(id),pu=proUse(id);
     const KU=new Map();if(D.npcs.size)(itemSources().U[id]||[]).forEach(u=>{if(u.it&&!KU.has(u.it))KU.set(u.it,u.k);});b+=section(`用途（${ui2.length+qn.length+pu.length}）`,rows(ui2.map(([x,it])=>{const d=it.recipe.find(r=>r.i===id);return row(x,chip(KU.get(x)||'製作材料')+(d.q?chip('×'+d.q,'cond'):''));})
       .concat(pu.map(([k,p])=>row(p.it,chip(PRO_L[k])+chip('×'+p.m.find(m=>m[0]===id)[1],'cond'))))
