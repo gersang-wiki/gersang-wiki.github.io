@@ -415,6 +415,47 @@ function anlHit(){try{if(ANL_OFF()||navigator.webdriver||/^(localhost|127\.|\[::
   const path=(location.hash.slice(1)||'home').split('?')[0].slice(0,80);if(path===ANL_LAST)return;ANL_LAST=path;const vid=anlVid();if(!vid)return;
   let ref='';try{if(document.referrer){const u=new URL(document.referrer);if(u.hostname!==location.hostname)ref=u.hostname;}}catch(e){}
   fetch(SB_URL+'/rest/v1/rpc/gs_hit',{method:'POST',keepalive:true,headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_vid:vid,p_path:path,p_lang:lang,p_ref:ref||null})}).catch(()=>{});}catch(e){}}
+/* ---------- error reports / messages ---------- */
+let RPT_PAGE='';let RPT_PREV='';
+addEventListener('hashchange',e=>{try{const o=new URL(e.oldURL).hash.slice(1);if(o&&o!=='report'&&o!=='reports')RPT_PREV=o;}catch(x){}});
+const RKIND=[['data','資料錯誤'],['tr','翻譯錯誤'],['bug','網站問題'],['idea','建議'],['other','其他留言']];
+function vReport(){const pg=RPT_PAGE||RPT_PREV||'';RPT_PAGE='';const x=pg?get(pg):null;
+  const pl=x?nm(x):((NAVG.flatMap(g=>g[1]).find(v=>v[0]===pg)||[])[1]||pg);
+  return`${crumb([['錯誤回報・留言']])}<h1>錯誤回報・留言</h1><p class="lead">看到資料錯誤、翻譯錯誤、網站問題，或者想提建議，可以在這裡留言。留言只有站長看到，不會公開。</p>
+  <section class="card"><form id="rptform" style="display:grid;gap:12px">
+   <label><span class="small muted">關於哪一頁</span><br><input id="rp-page" value="${esc(pg)}" maxlength="200" style="width:100%" placeholder="例如：gi4985 或者頁面名稱"></label>
+   ${pl&&pl!==pg?`<p class="small muted" style="margin:-8px 0 0">${esc(pl)}</p>`:''}
+   <label><span class="small muted">類別</span><br><select id="rp-kind">${RKIND.map(([k,l])=>`<option value="${k}"${(pg&&k==='data')?' selected':''}>${l}</option>`).join('')}</select></label>
+   <label><span class="small muted">內容</span><br><textarea id="rp-msg" rows="6" maxlength="2000" required style="width:100%" placeholder="請寫清楚哪裡錯了，正確應該是什麼。有遊戲截圖更好，可以附上圖片連結。"></textarea></label>
+   <label><span class="small muted">聯絡方式（可以留空）</span><br><input id="rp-ct" maxlength="120" style="width:100%" placeholder="遊戲名稱、電郵或 Discord，方便回覆你"></label>
+   <div class="bar"><button type="submit" class="btn" id="rp-send">送出</button></div>
+   <p id="rp-res" class="small" role="status"></p>
+  </form></section>`;}
+document.addEventListener('submit',e=>{if(e.target.id!=='rptform')return;e.preventDefault();
+  const $=i=>document.getElementById(i),res=$('rp-res'),btn=$('rp-send');const msg=$('rp-msg').value.trim();
+  const say=(t,ok)=>{res.textContent=t;res.style.color=ok?'var(--ok,#2a7)':'var(--warn,#c60)';if(lang!=='zh'&&typeof trEl==='function')trEl(res);};
+  if(msg.length<2){say('請先寫內容。');return;}
+  const vid=anlVid()||('x'+Date.now().toString(36)+Math.random().toString(36).slice(2,10));btn.disabled=true;
+  fetch(SB_URL+'/rest/v1/rpc/gs_report',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_vid:vid.slice(0,64),p_page:$('rp-page').value.trim(),p_lang:lang,p_kind:$('rp-kind').value,p_msg:msg,p_contact:$('rp-ct').value.trim()||null})})
+   .then(r=>r.ok?r.json():Promise.reject()).then(ok=>{if(ok){$('rp-msg').value='';say('已收到，多謝你的回報！',1);}else say('送不出：太密了，請等半分鐘再試。');})
+   .catch(()=>say('送不出，請檢查網絡再試。')).finally(()=>{btn.disabled=false;});});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-report]');if(!b)return;RPT_PAGE=b.dataset.report;location.hash='report';});
+function admKey(){try{return localStorage.getItem('gs-admk')||'';}catch(e){return'';}}
+function vReports(){setTimeout(loadReports,0);
+  return`${crumb([['回報管理']])}<h1>回報管理</h1><p class="lead">只有站長用。輸入管理密碼後會記在這部裝置。</p>
+  <section class="card"><form id="admform" class="bar"><input id="adm-k" type="password" value="${esc(admKey())}" placeholder="管理密碼" autocomplete="off"><button class="btn" type="submit">登入</button><label class="small"><input type="checkbox" id="adm-all"${ui.rptAll?' checked':''}> 顯示已處理</label></form></section>
+  <div id="rptbox"></div>`;}
+function loadReports(){const box=document.getElementById('rptbox');if(!box)return;const k=admKey();if(!k){box.innerHTML='';return;}
+  box.innerHTML='<p class="muted">載入中…</p>';
+  fetch(SB_URL+'/rest/v1/rpc/gs_reports_list',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:k,p_all:!!ui.rptAll})}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(L=>{
+    const KL=Object.fromEntries(RKIND);
+    box.innerHTML=L.length?L.map(r=>{const x=r.page?get(r.page):null;return`<section class="card"${r.done?' style="opacity:.6"':''}><p class="small muted" style="margin:0 0 6px">${esc(new Date(r.ts).toLocaleString('zh-HK'))}・${esc(KL[r.kind]||r.kind||'')}・${esc(r.lang||'')}${r.page?`・<a href="#${esc(r.page)}">${esc(x?nm(x):r.page)}</a>`:''}</p><p class="pre" style="margin:0 0 6px" data-notr>${esc(r.msg)}</p>${r.contact?`<p class="small" style="margin:0 0 6px" data-notr>聯絡：${esc(r.contact)}</p>`:''}<button type="button" class="btn" data-rptdone="${r.id}" data-v="${r.done?0:1}">${r.done?'改回未處理':'標記已處理'}</button></section>`;}).join(''):'<p class="muted">暫時沒有回報。</p>';
+    if(lang!=='zh'&&typeof trEl==='function')trEl(box);
+  }).catch(()=>{box.innerHTML='<p class="note">密碼不正確，或者連不上伺服器。</p>';if(lang!=='zh'&&typeof trEl==='function')trEl(box);});}
+document.addEventListener('submit',e=>{if(e.target.id!=='admform')return;e.preventDefault();try{localStorage.setItem('gs-admk',document.getElementById('adm-k').value.trim());}catch(x){}ui.rptAll=document.getElementById('adm-all').checked;loadReports();});
+document.addEventListener('change',e=>{if(e.target.id==='adm-all'){ui.rptAll=e.target.checked;loadReports();}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rptdone]');if(!b)return;
+  fetch(SB_URL+'/rest/v1/rpc/gs_report_done',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:admKey(),p_id:+b.dataset.rptdone,p_done:b.dataset.v==='1'})}).then(()=>loadReports());});
 function vStats(){setTimeout(loadStats,0);const off=ANL_OFF();
   return`${crumb([['瀏覽統計']])}<h1>瀏覽統計</h1><p class="lead">每部裝置的每個瀏覽器算一位訪客。不用 cookie，也不記錄 IP，只記一個隨機編號、看了哪一頁和語言。</p>
   <section class="card"><h2>這部裝置</h2><p class="small" style="margin:0 0 8px"><b>${off?'這部裝置的瀏覽不會計入統計。':'這部裝置的瀏覽會計入統計。'}</b><br><span>在你自己用的每部電腦、手機和瀏覽器都點擊一次，統計就不會計你。</span></p><button type="button" class="btn" data-anloff="${off?0:1}">${off?'重新計入這部裝置':'不要計這部裝置'}</button></section>
@@ -434,7 +475,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-anloff]');
 
 /* ---------- navigation ---------- */
 const NAVG=[
- ['開始',[['home','首頁'],['fresh','最新更新'],['fav','收藏']]],
+ ['開始',[['home','首頁'],['fresh','最新更新'],['fav','收藏'],['report','錯誤回報・留言']]],
  ['圖鑑',[['monsters','怪物'],['mercs','主角・傭兵'],['spirits','精靈'],['skills','技能'],['items','道具'],['npcs','NPC']]],
  ['世界和地圖',[['places','地點'],['towns','城鎮'],['combos','戰鬥組合'],['tmap','藏寶圖'],['x-ggh','考古學'],['x-ordeal','試煉地下城'],['x-begin','新手村']]],
  ['戰鬥玩法',[['battle','戰鬥模式'],['x-brw','戰鬥排名獎勵'],['abyss','深淵'],['x-maze','迷宮'],['x-fable','征服寓言'],['x-huge','巨大頭目']]],
@@ -446,8 +487,8 @@ const NAVG=[
  ['交易和兌換',[['trade','兌換・NPC 分解'],['black','黑市'],['x-ctrade','不可交易轉可交易'],['x-recycle','道具回收'],['x-texp','用經驗值換道具'],['attend','出席獎勵'],['x-event','活動']]],
  ['商團',[['gskill','商團技能'],['x-grs','商團研究']]],
  ['計算工具',[['bonus','紅利計算'],['damage','傷害計算'],['mats','材料計算'],['team','我的隊伍'],['exp','經驗計算'],['farm','練功地點'],['gear','裝備搜尋'],['nation','轉國計算']]],
- ['管理',[['edit','編輯資料'],['stats','瀏覽統計']]]];
-const NDESC={monsters:'能力、掉落、技能、出沒地點',mercs:'主角、傭兵、將帥、天王',spirits:'進化線、效果、材料',skills:'說明、公式、射程',items:'能力、製作、掉落、用途',npcs:'位置、任務、可以做什麼',places:'有怪和沒有怪的地圖',towns:'人口和市場特產',combos:'進入戰鬥後出現的怪物',tmap:'碎片和尋寶地圖',quests:'任務線、需求、獎勵、修練書',jobs:'由傭兵一直到傳說將帥',ach:'成就和官品',titles:'稱號能力',soul:'祝福、共鳴、祖先、繼承',craft:'NPC、設施、專業技能配方',pro:'鍛造、煉金、珠寶、採藥、採礦',ench:'詞綴和正宗冶煉',upg:'+1～+5 強化和裝備進化',trade:'兌換和分解',black:'材料和機率',stars:'五方七宿每級效果',mounts:'坐騎能力和騎術',relic:'遺物和收集獎勵',attend:'每月出席獎勵',statue:'石像和神獸之根源',cinta:'龍寶珠強化數值',rand:'均衡碎片隨機能力',gskill:'商團升級技能',bonus:'合成紅利，一鍵最大',damage:'技能傷害，計扣抗和增益',mats:'一直拆到原材料',exp:'打多少場先升到目標',farm:'按經驗和抗性排地圖',nation:'選傳說將帥，計最少轉國次數',gear:'按部位、傭兵、能力找裝備',team:'組隊、記住等級裝備，一點擊計傷害',sets:'夠件數就有額外能力',form:'陣型位置、效果和升級材料',cskill:'指定傭兵組合解鎖主角技能',abyss:'四大暗黑明王、每層獎勵',battle:'武道場、血戰場、試煉獎勵'};
+ ['管理',[['edit','編輯資料'],['stats','瀏覽統計'],['reports','回報管理']]]];
+const NDESC={report:'報告錯誤或者留言給站長',monsters:'能力、掉落、技能、出沒地點',mercs:'主角、傭兵、將帥、天王',spirits:'進化線、效果、材料',skills:'說明、公式、射程',items:'能力、製作、掉落、用途',npcs:'位置、任務、可以做什麼',places:'有怪和沒有怪的地圖',towns:'人口和市場特產',combos:'進入戰鬥後出現的怪物',tmap:'碎片和尋寶地圖',quests:'任務線、需求、獎勵、修練書',jobs:'由傭兵一直到傳說將帥',ach:'成就和官品',titles:'稱號能力',soul:'祝福、共鳴、祖先、繼承',craft:'NPC、設施、專業技能配方',pro:'鍛造、煉金、珠寶、採藥、採礦',ench:'詞綴和正宗冶煉',upg:'+1～+5 強化和裝備進化',trade:'兌換和分解',black:'材料和機率',stars:'五方七宿每級效果',mounts:'坐騎能力和騎術',relic:'遺物和收集獎勵',attend:'每月出席獎勵',statue:'石像和神獸之根源',cinta:'龍寶珠強化數值',rand:'均衡碎片隨機能力',gskill:'商團升級技能',bonus:'合成紅利，一鍵最大',damage:'技能傷害，計扣抗和增益',mats:'一直拆到原材料',exp:'打多少場先升到目標',farm:'按經驗和抗性排地圖',nation:'選傳說將帥，計最少轉國次數',gear:'按部位、傭兵、能力找裝備',team:'組隊、記住等級裝備，一點擊計傷害',sets:'夠件數就有額外能力',form:'陣型位置、效果和升級材料',cskill:'指定傭兵組合解鎖主角技能',abyss:'四大暗黑明王、每層獎勵',battle:'武道場、血戰場、試煉獎勵'};
 const NAVL=Object.fromEntries(NAVG.flatMap(g=>g[1]));
 const navCount=k=>{const S=X.sys||{};return TYPES[k]?D[k].size:k==='craft'?craftList().length:k==='fav'?FAV.length:k==='spirits'?(S.spirits||[]).length:k==='towns'?(S.towns||[]).length:k==='ach'?(S.ach||[]).length:k==='titles'?(S.titles||[]).length:k==='black'?(S.black||[]).length:k==='sets'?tradeSets().length:'';};
 function renderNav(cur){$('#nav').innerHTML=NAVG.map(([g,a])=>`<div class="ngroup"><h3>${g}</h3>${a.map(([k,l])=>{const n=navCount(k);return`<a href="#${k}" ${k===cur?'aria-current="page"':''}><span>${l}</span>${n?`<span class="n">${Number(n).toLocaleString('en-US')}</span>`:''}</a>`;}).join('')}</div>`).join('');}
@@ -596,7 +637,7 @@ function rotImg(e,px){const useI=e.idl!=null,useR=ROT_ON&&e.rot!=null;if(!useI&&
 function headHtml(id,t,e){
   const px=t==='monsters'||t==='mercs'?(e.face?96:120):t==='npcs'?80:t==='places'||t==='combos'?0:t==='skills'?48:60;
   return`${crumb([[TYPES[t].l,t],[nm(e)]])}<div><div class="bar between" style="align-items:flex-start"><div class="bar" style="flex-wrap:nowrap">${px?`<span class="${(t==='mercs'||t==='monsters')&&e.face?'facebig':''}">${(t==='mercs'||t==='monsters')&&!e.face&&(e.rot!=null||e.idl!=null)?rotImg(e,px):icon(e,px,t==='mercs'||t==='monsters'?'face':null)}</span>`:''}<div><h1>${esc(nm(e))}</h1>${alt(e)?`<div class="alt" data-notr>${esc(alt(e))}</div>`:''}</div></div>
-    <div class="bar"><button type="button" class="btn" data-fav="${esc(id)}" aria-pressed="${isFav(id)}" aria-label="${isFav(id)?'取消收藏':'收藏'}">${isFav(id)?'★ 已收藏':'☆ 收藏'}</button><button type="button" class="btn" data-share="${esc(id)}" aria-label="分享">⤴ 分享</button>${!TYPES[t].ro&&canWrite!==false&&db?`<a class="btn" href="#edit-${esc(id)}">編輯</a>`:''}</div></div>
+    <div class="bar"><button type="button" class="btn" data-fav="${esc(id)}" aria-pressed="${isFav(id)}" aria-label="${isFav(id)?'取消收藏':'收藏'}">${isFav(id)?'★ 已收藏':'☆ 收藏'}</button><button type="button" class="btn" data-share="${esc(id)}" aria-label="分享">⤴ 分享</button><button type="button" class="btn" data-report="${esc(id)}">⚑ 報錯</button>${!TYPES[t].ro&&canWrite!==false&&db?`<a class="btn" href="#edit-${esc(id)}">編輯</a>`:''}</div></div>
     <div class="chips">${chip(TYPES[t].l)}${elChip(e.el)}${chip(e.cat)}${chip(e.sub)}${chip(e.nat)}${chip(e.zone)}${chip(e.grade)}${svChips(e)}${e.code?chip('編號 '+e.code):''}</div></div>`;}
 function vDetail(id,t,e){
   let b='';
@@ -2072,7 +2113,7 @@ function vFarm(){const R=farmRows();const regs=[...new Set(R.map(r=>r.reg))].sor
 function route(h){
   if(h==='home')return['home',vHome()];
   if(TYPES[h])return[h,vList(h)];
-  const V={bond:vBond,battle:()=>vBattle()+miscSection('brw'),relic:()=>vRelic()+miscSection('ggh'),gskill:()=>vGskill()+miscSection('grs'),ench:()=>vEnch()+miscSection('enb'),pro:()=>vPro()+(['herb','ore'].includes(ui.pk)?miscSection('g_'+ui.pk):'')+(ui.pk==='smith'||!ui.pk?'':'')+`<p class="small"><a href="#x-pdec">專業技能分解（詞綴裝備拆精髓）›</a></p>`,fresh:vFresh,stats:vStats,jobs:vJobs,craft:vCraft,mats:vMats,stars:vStars,upg:vUpg,statue:vStatue,cinta:vCinta,rand:vRand,trade:vTrade,black:vBlack,titles:vTitles,tmap:vTmap,attend:vAttend,spirits:vSpirits,mounts:vMounts,soul:vSoul,ach:vAch,towns:vTowns,bonus:vBonus,nation:vNation,damage:vDamage,exp:vExp,farm:vFarm,gear:vGear,sets:vSets,abyss:vAbyss,cskill:vCskill,team:vTeam,form:vForm,fav:vFav,edit:vAdmin};
+  const V={bond:vBond,battle:()=>vBattle()+miscSection('brw'),relic:()=>vRelic()+miscSection('ggh'),gskill:()=>vGskill()+miscSection('grs'),ench:()=>vEnch()+miscSection('enb'),pro:()=>vPro()+(['herb','ore'].includes(ui.pk)?miscSection('g_'+ui.pk):'')+(ui.pk==='smith'||!ui.pk?'':'')+`<p class="small"><a href="#x-pdec">專業技能分解（詞綴裝備拆精髓）›</a></p>`,fresh:vFresh,stats:vStats,report:vReport,reports:vReports,jobs:vJobs,craft:vCraft,mats:vMats,stars:vStars,upg:vUpg,statue:vStatue,cinta:vCinta,rand:vRand,trade:vTrade,black:vBlack,titles:vTitles,tmap:vTmap,attend:vAttend,spirits:vSpirits,mounts:vMounts,soul:vSoul,ach:vAch,towns:vTowns,bonus:vBonus,nation:vNation,damage:vDamage,exp:vExp,farm:vFarm,gear:vGear,sets:vSets,abyss:vAbyss,cskill:vCskill,team:vTeam,form:vForm,fav:vFav,edit:vAdmin};
   if(V[h])return[h,V[h]()];
   if(h.startsWith('town-'))return['towns',vTown(h.slice(5))];
   if(h.startsWith('x-'))return[h,vMisc(h.slice(2))];
@@ -2322,7 +2363,7 @@ async function boot(){render();setTimeout(anlHit,1500);loadBase();
   db.doc('meta/sources').onSnapshot(s=>{dbSrc=s.exists?JSON.parse(JSON.stringify(s.data()||{})):{};SRC={...baseSrc,...dbSrc};schedule();},()=>{});}
 boot();
 </script>
-<nav class="small muted" style="max-width:1100px;margin:24px auto;padding:0 16px">全部頁面：<a href="https://gersang-wiki.github.io/w/items.html">道具</a> ・ <a href="https://gersang-wiki.github.io/w/mercs.html">傭兵</a> ・ <a href="https://gersang-wiki.github.io/w/monsters.html">怪物</a> ・ <a href="https://gersang-wiki.github.io/w/places.html">地圖</a> ・ <a href="https://gersang-wiki.github.io/w/npcs.html">NPC</a> ・ <a href="https://gersang-wiki.github.io/w/quests.html">任務</a> ・ <a href="https://gersang-wiki.github.io/w/skills.html">技能</a></nav>
+<nav class="small muted" style="max-width:1100px;margin:24px auto;padding:0 16px"><a href="#report">⚑ 錯誤回報・留言</a>　全部頁面：<a href="https://gersang-wiki.github.io/w/items.html">道具</a> ・ <a href="https://gersang-wiki.github.io/w/mercs.html">傭兵</a> ・ <a href="https://gersang-wiki.github.io/w/monsters.html">怪物</a> ・ <a href="https://gersang-wiki.github.io/w/places.html">地圖</a> ・ <a href="https://gersang-wiki.github.io/w/npcs.html">NPC</a> ・ <a href="https://gersang-wiki.github.io/w/quests.html">任務</a> ・ <a href="https://gersang-wiki.github.io/w/skills.html">技能</a></nav>
 <button type="button" id="totop" aria-label="回到頂部">↑</button>
 <script>(()=>{const b=document.getElementById('totop');addEventListener('scroll',()=>b.classList.toggle('on',scrollY>1200),{passive:true});b.onclick=()=>scrollTo({top:0,behavior:'smooth'});document.addEventListener('click',e=>{const x=e.target.closest('[data-nodbx]');if(x){try{sessionStorage.setItem('gs-nodbx','1')}catch(_){}x.parentElement.remove();}});})();</script>
 </body>
