@@ -179,7 +179,7 @@ details.qline summary{color:var(--ink)}
 .bodycard{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.bodycard>div:last-child{flex:1 1 260px}
 .bodystat{flex:1 1 300px;min-width:0}
 @media (max-width:600px){.bodycard{flex-direction:column;align-items:stretch}.bodycard>div:last-child,.bodycard .bodystat{flex:0 0 auto}.bodyimg{align-self:center}.bodystat .stats{grid-template-columns:repeat(3,1fr)}}
-.setrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.setrow{position:relative}.setrow>.scmpb{position:absolute;top:10px;right:10px;margin:0;z-index:1}.setrow>:first-child{padding-right:96px}
 .scmpb{min-height:36px;padding:6px 10px;margin-top:8px;white-space:nowrap}
 .scmpb[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .pchip{border-color:var(--accent);color:var(--accent);font-variant-numeric:tabular-nums}
@@ -523,16 +523,21 @@ const isUT=e=>/不可交易|交易不可|綁定/.test((e&&e.zh)||'');
 const UTKO=/^(\s*\[[^\]]*\])+|\(\s*(거래불가|귀속)\s*\)|-?\s*(거래불가|귀속)|-\s*\d+\s*일|\s+/g,UTEN=/^(\s*\[[^\]]*\])+|\(\s*(U|\d+\s*D)\s*\)|\s+/gi;
 const utKeys=x=>['z'+String(x.zh||'').replace(UTRX,''),'k'+String(x.ko||'').replace(UTKO,''),'e'+String(x.en||'').replace(UTEN,'').toLowerCase()].filter(k=>k.length>1);
 function utTwin(e){if(!isUT(e))return false;if(!UTB){UTB=new Set();for(const [,x] of D.items)if(!isUT(x))for(const k of utKeys(x))UTB.add(k);}return utKeys(e).some(k=>UTB.has(k));}
-function vSearch(q){let h='';let total=0;let hidUT=0;
-  for(const t of TK){let hit=sorted(t).filter(([,e])=>hay(e).includes(q));if(t==='items'&&!ui.sut){const n=hit.length;hit=hit.filter(([,e])=>!utTwin(e));hidUT=n-hit.length;}total+=hit.length;
+const QALIAS={'虎天':'廣目天王','日明王':'金剛夜叉明王'};
+function qScore(e,q){const ns=[e.zh,e.en,e.ko].filter(Boolean).map(x=>String(x).toLowerCase());const bare=ns.map(x=>sortKey(x));let sc=3;
+  if(ns.some(x=>x===q)||bare.some(x=>x===q))sc=0;else if(ns.some(x=>x.startsWith(q))||bare.some(x=>x.startsWith(q)))sc=1;else if(ns.some(x=>x.includes(q)))sc=2;
+  if(e.affix||(e.vt&&e.vt!=='原裝')||/^[\[<＜(（【]|\d+級|完美的/.test(String(e.zh||'')))sc+=0.5;return sc+Math.min(String(e.zh||'').length,40)/100;}
+function vSearch(q){let h='';let total=0;let hidUT=0;const aq=QALIAS[q]?QALIAS[q].toLowerCase():'';const secs=[];
+  for(const t of TK){let hit=sorted(t).filter(([,e])=>{const y=hay(e);return y.includes(q)||(aq&&y.includes(aq));}).map(x=>[x,Math.min(qScore(x[1],q),aq?qScore(x[1],aq):9)]).sort((a,b)=>a[1]-b[1]);const best=hit.length?hit[0][1]:9;hit=hit.map(x=>x[0]);const h0=h;h='';if(t==='items'&&!ui.sut){const n=hit.length;hit=hit.filter(([,e])=>!utTwin(e));hidUT=n-hit.length;}total+=hit.length;
     if(hit.length)h+=section(`${TYPES[t].l}（${hit.length}）`,rows(hit.slice(0,12).map(([id,e])=>row(id,sideFor(t,e),subFor(t,e))))+(hit.length>12?`<div class="more"><a class="btn" href="#${t}" data-keepq="1">在「${TYPES[t].l}」查看全部 ${hit.length} 筆</a></div>`:'')+(t==='items'&&(hidUT||ui.sut)?`<p class="small muted" style="margin:6px 0 0">${ui.sut?'':`已隱藏 ${hidUT} 個不可交易／綁定版本（它們有可以交易的版本）。`}<button type="button" class="btn" data-sut="1">${ui.sut?'隱藏不可交易版本':'顯示不可交易版本'}</button></p>`:''));
-    else if(t==='items'&&hidUT)h+=section(`${TYPES[t].l}（0）`,`<p class="small muted" style="margin:0">已隱藏 ${hidUT} 個不可交易／綁定版本（它們有可以交易的版本）。<button type="button" class="btn" data-sut="1">顯示不可交易版本</button></p>`);}
+    else if(t==='items'&&hidUT)h+=section(`${TYPES[t].l}（0）`,`<p class="small muted" style="margin:0">已隱藏 ${hidUT} 個不可交易／綁定版本（它們有可以交易的版本）。<button type="button" class="btn" data-sut="1">顯示不可交易版本</button></p>`);secs.push([best,h]);h=h0;}
+  h=secs.map((x,i)=>[x[0],i,x[1]]).sort((a,b)=>Math.floor(a[0])-Math.floor(b[0])||a[1]-b[1]).map(x=>x[2]).join('');const topExact=secs.some(x=>x[0]<1);
   {const S=SY();const hy=x=>[x.zh,x.en,x.ko].filter(Boolean).join(' ').toLowerCase();const sys=[];
    const add=(lab,route,list,nameOf)=>{const hit=(list||[]).filter(x=>hy(x).includes(q));if(hit.length){total+=hit.length;sys.push(`<a class="row" href="#${route}"><span class="nm">${esc(lab)}<span class="sub">${esc(hit.slice(0,6).map(nameOf||(x=>nm(x))).join('、'))}${hit.length>6?' …':''}</span></span><span class="side">${chip(hit.length+' 筆','hot')}</span></a>`);}};
    add('精靈','spirits',S.spirits);add('城鎮','towns',S.towns);add('成就','ach',S.ach);add('稱號','titles',S.titles);add('鬼道詞綴','ench',(S.ench||{}).pre);add('坐騎','mounts',S.mounts);add('商團技能','gskill',S.gskill);add('巨商修練書','quests',S.train);add('英靈村繼承技能','soul',S.succ);
    {const th=(S.towns||[]).filter(x=>hy(x).includes(q));if(th.length&&th.length<=8)sys.push(...th.map(t=>`<a class="row" href="#town-${esc(t.c)}"><span class="nm">${esc(nm(t))}<span class="sub">城鎮・${esc(t.nat)}</span></span><span class="side">${chip(t.goods.length+' 種特產')}</span></a>`));}
-   if(sys.length)h=section('遊戲系統',`<div class="rows">${sys.join('')}</div>`)+h;}
-  return`${crumb([['搜尋']])}<h1>「${esc($('#q').value.trim())}」的搜尋結果</h1><p class="lead">${total} 筆，中、英、韓名都搜到。</p>${statusBox()}${h||'<p class="muted">找不到相關資料。試試用另一個語言的名，或者縮短關鍵字。</p>'}`;}
+   if(sys.length){const sh=section('遊戲系統',`<div class="rows">${sys.join('')}</div>`);h=topExact?h+sh:sh+h;}}
+  return`${crumb([['搜尋']])}<h1>「${esc($('#q').value.trim())}」的搜尋結果</h1><p class="lead">${total} 筆，中、英、韓名都搜到。${aq?`<span>（「${esc(q)}」即是「${esc(QALIAS[q])}」）</span>`:''}</p>${statusBox()}${h||'<p class="muted">找不到相關資料。試試用另一個語言的名，或者縮短關鍵字。</p>'}`;}
 function vHome(){
   const q=qv();if(q)return vSearch(q);
   const t1=TK.map(t=>`<a class="tile" href="#${t}"><span class="num">${D[t].size.toLocaleString('en-US')}</span><b>${TYPES[t].l}</b><span>${TDESC[t]}</span></a>`).join('');
