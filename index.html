@@ -409,7 +409,7 @@ function buildToc(h){try{if(!get(h)||location.hash.replace(/^#/,'')!==h)return;c
   const first=hs[0].parentElement;first.parentElement.insertBefore(nav,first);}catch(e){}}
 
 /* ---------- visit counter (Supabase RPC, no cookies; ids are random per browser) ---------- */
-const ANL_OFF=()=>{try{return localStorage.getItem('gs-noanl')==='1'||localStorage.getItem('gs-admok')==='1';}catch(e){return true;}};
+const ANL_OFF=()=>{try{return localStorage.getItem('gs-admok')==='1';}catch(e){return false;}};
 function anlVid(){try{let v=localStorage.getItem('gs-vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9-]/g,'');localStorage.setItem('gs-vid',v);}return v;}catch(e){return null;}}
 let ANL_LAST='';
 function anlHit(){try{if(ANL_OFF()||navigator.webdriver||/^(localhost|127\.|\[::1\])/.test(location.hostname))return;
@@ -446,7 +446,7 @@ function isAdm(){try{return !!localStorage.getItem('gs-admk')&&localStorage.getI
 function admSet(ok){try{if(ok&&localStorage.getItem('gs-admfg')!=='1'){const v=localStorage.getItem('gs-vid');localStorage.setItem('gs-admfg','1');if(v)fetch(SB_URL+'/rest/v1/rpc/gs_forget_vid',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:admKey(),p_vid:v})}).catch(()=>{});}}catch(e){}
   try{if(ok)localStorage.setItem('gs-admok','1');else localStorage.removeItem('gs-admok');}catch(e){}if(typeof renderNav==='function')try{renderNav((location.hash.slice(1)||'home'));}catch(e){}}
 function admForm(id,extra){return`<section class="card"><form id="${id}" class="bar admform"><input id="adm-k" type="password" value="${esc(admKey())}" placeholder="管理密碼" autocomplete="off"><button class="btn" type="submit">登入</button>${extra||''}${isAdm()?'<button type="button" class="btn" data-admout>登出</button>':''}</form></section>`;}
-function vReports(){setTimeout(loadReports,0);
+function vReports(){if(!isAdm())return admGate();setTimeout(loadReports,0);
   return`${crumb([['回報管理']])}<h1>回報管理</h1><p class="lead">只有站長用。輸入管理密碼後會記在這部裝置。</p>
   ${admForm('admform',`<label class="small"><input type="checkbox" id="adm-all"${ui.rptAll?' checked':''}> 顯示已處理</label>`)}
   <div id="rptbox"></div>`;}
@@ -461,21 +461,21 @@ document.addEventListener('submit',e=>{if(e.target.id!=='admform')return;e.preve
 document.addEventListener('change',e=>{if(e.target.id==='adm-all'){ui.rptAll=e.target.checked;loadReports();}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rptdone]');if(!b)return;
   fetch(SB_URL+'/rest/v1/rpc/gs_report_done',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:admKey(),p_id:+b.dataset.rptdone,p_done:b.dataset.v==='1'})}).then(()=>loadReports());});
-document.addEventListener('submit',e=>{if(e.target.id!=='admstat')return;e.preventDefault();try{localStorage.setItem('gs-admk',document.getElementById('adm-k').value.trim());}catch(x){}loadStats();});
+document.addEventListener('submit',e=>{if(e.target.id!=='admstat')return;e.preventDefault();try{localStorage.setItem('gs-admk',document.getElementById('adm-k').value.trim());}catch(x){}const was=isAdm();loadStats(()=>{if(!was)render();});});
 document.addEventListener('click',e=>{if(!e.target.closest('[data-admout]'))return;try{localStorage.removeItem('gs-admk');}catch(x){}admSet(0);render();});
 document.addEventListener('keydown',e=>{const q=e.target;if(e.key==='Enter'&&q&&q.id==='q'&&/^#[a-z][\w-]*$/i.test(q.value.trim())){e.preventDefault();e.stopPropagation();location.hash=q.value.trim().slice(1);q.value='';q.blur();}},true);
 /* hidden admin entry: tap the site logo 5 times quickly */
 (()=>{let n=0,t=0,lp=0;const hit=e=>{const a=e.target.closest&&e.target.closest('.brand,.mbrand');if(!a)return;const now=Date.now();if(now-lp<60)return;lp=now;if(now-t>3000)n=0;t=now;n++;if(n>=5){n=0;go=1;setTimeout(()=>{location.hash='stats';go=0;},350);}};let go=0;document.addEventListener('pointerup',hit,true);document.addEventListener('click',e=>{if(go&&e.target.closest&&e.target.closest('.brand,.mbrand')){e.preventDefault();e.stopPropagation();}},true);})();
-function vStats(){setTimeout(loadStats,0);const off=ANL_OFF();
-  return`${crumb([['瀏覽統計']])}<h1>瀏覽統計</h1>${admForm('admstat')}<p class="lead">每部裝置的每個瀏覽器算一位訪客。不用 cookie，也不記錄 IP，只記一個隨機編號、看了哪一頁和語言。</p>
-  <section class="card"><h2>這部裝置</h2><p class="small" style="margin:0 0 8px"><b>${off?'這部裝置的瀏覽不會計入統計。':'這部裝置的瀏覽會計入統計。'}</b><br><span>在你自己用的每部電腦、手機和瀏覽器都點擊一次，統計就不會計你。</span></p><button type="button" class="btn" data-anloff="${off?0:1}">${off?'重新計入這部裝置':'不要計這部裝置'}</button></section>
+function admGate(){return`<h1>管理者登入</h1>${admForm('admstat')}<div id="statbox"></div>`;}
+function vStats(){if(!isAdm())return admGate();setTimeout(loadStats,0);
+  return`${crumb([['瀏覽統計']])}<h1>瀏覽統計</h1>${admForm('admstat')}<p class="lead">每部裝置的每個瀏覽器算一位訪客。不用 cookie，也不記錄 IP，只記一個隨機編號、看了哪一頁和語言。已經登入管理者的裝置不會計入。</p>
   <div id="statbox"><p class="muted">載入中…</p></div>`;}
 let LSTAT=0;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&document.getElementById('statbox')&&Date.now()-LSTAT>60000)loadStats();});
 document.addEventListener('click',e=>{if(e.target.closest('[data-statre]'))loadStats();});
-function loadStats(){const box=document.getElementById('statbox');if(!box)return;
-  const k=admKey();if(!k){box.innerHTML='<p class="note">只有管理者可以看統計，請先輸入管理密碼。</p>';if(lang!=='zh'&&typeof trEl==='function')trEl(box);return;}
-  fetch(SB_URL+'/rest/v1/rpc/gs_stats',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:k,p_days:30})}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(S=>{admSet(1);LSTAT=Date.now();
+function loadStats(cb){const box=document.getElementById('statbox');if(!box)return;
+  const k=admKey();if(!k){box.innerHTML='<p class="note">請先輸入管理密碼。</p>';if(lang!=='zh'&&typeof trEl==='function')trEl(box);return;}
+  fetch(SB_URL+'/rest/v1/rpc/gs_stats',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:k,p_days:30})}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(S=>{admSet(1);LSTAT=Date.now();if(cb){cb();if(!document.getElementById('statbox')||!document.querySelector('#statbox')){return;}}
    const n=x=>Number(x||0).toLocaleString('en-US');const D=S.daily||[];const mx=Math.max(1,...D.map(d=>d.visitors));
    const pn=pth=>{const e=get(pth);if(e)return`<a href="#${esc(pth)}">${esc(nm(e))}</a>`;const g=NAVG.flatMap(x=>x[1]).find(x=>x[0]===pth);return`<a href="#${esc(pth)}">${esc(g?g[1]:pth)}</a>`;};
    box.innerHTML=`<p class="small muted" style="margin:0 0 8px"><span>資料時間：</span>${new Date().toLocaleString('zh-HK')}　<button type="button" class="btn" data-statre>重新整理</button></p><dl class="stats"><div><dt>過去 30 日訪客</dt><dd>${n(S.visitors)}</dd></div><div><dt>過去 30 日瀏覽頁數</dt><dd>${n(S.views)}</dd></div><div><dt>累計訪客</dt><dd>${n(S.total_visitors)}</dd></div><div><dt>累計瀏覽頁數</dt><dd>${n(S.total_views)}</dd></div></dl>
@@ -484,8 +484,8 @@ function loadStats(){const box=document.getElementById('statbox');if(!box)return
    ${(S.pages||[]).length?section('最多人看的頁面',`<div class="tw"><table class="dt"><tr><th>頁面</th><th class="r">訪客</th><th class="r">頁數</th></tr>${S.pages.map(x=>`<tr><td>${pn(x.path)}</td><td class="r">${n(x.visitors)}</td><td class="r">${n(x.views)}</td></tr>`).join('')}</table></div>`):''}
    ${(S.langs||[]).length?section('介面語言',`<div class="chips">${S.langs.map(x=>chip(({zh:'中文',en:'English',ko:'한국어'}[x.lang]||x.lang)+' '+n(x.visitors))).join('')}</div>`):''}
    ${(S.refs||[]).length?section('從哪裡來',`<div class="tw"><table class="dt"><tr><th>來源網站</th><th class="r">訪客</th></tr>${S.refs.map(x=>`<tr><td>${esc(x.ref)}</td><td class="r">${n(x.visitors)}</td></tr>`).join('')}</table></div>`):''}`;
-   if(lang!=='zh'&&typeof trEl==='function')trEl(box);}).catch(st=>{if(st===400||st===401||st===403)admSet(0);box.innerHTML='<p class="warnbox">密碼不正確，或者暫時讀不到統計。</p>';if(lang!=='zh'&&typeof trEl==='function')trEl(box);});}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-anloff]');if(!b)return;try{if(b.dataset.anloff==='1')localStorage.setItem('gs-noanl','1');else localStorage.removeItem('gs-noanl');}catch(_){}render();});
+   if(lang!=='zh'&&typeof trEl==='function')trEl(box);}).catch(st=>{if(st===400||st===401||st===403)admSet(0);box.innerHTML='<p class="warnbox">密碼不正確，或者連不上伺服器。</p>';if(lang!=='zh'&&typeof trEl==='function')trEl(box);});}
+
 
 /* ---------- navigation ---------- */
 const NAVG=[
