@@ -334,7 +334,7 @@ const chip=(s,c)=>s==null||s===''?'':`<span class="chip${c?' '+c:''}">${esc(s)}<
 const svChips=e=>(e.sv||[]).map(s=>chip(SV[s]||s)).join('');
 function row(id,side,subExtra){const e=get(id);if(!e)return`<div class="row"><span class="nm muted">（已刪除的資料）</span></div>`;
   const a=alt(e);const sub=[a,subExtra].filter(Boolean).join(' ｜ ');const t=typeOf(id);
-  return`<a class="row" href="#${esc(id)}">${icon(e,icoPx(t,e),t==='mercs'||t==='monsters'?'face':null)}<span class="nm">${esc(nm(e))}${sub?`<span class="sub">${a?`<span data-notr>${esc(a)}</span>`:''}${a&&subExtra?' ｜ ':''}${subExtra?esc(subExtra):''}</span>`:''}</span><span class="side">${side||''}${t==='skills'&&e.tg===2?'<span class="chip">對空</span>':''}${t==='skills'&&e.pas?'<span class="chip">被動／自動</span>':''}${t==='items'&&!String(side||'').includes('兩')&&typeof MKT!=='undefined'&&MKT&&MKT[id]&&N(MKT[id].p)>0?`<span class="chip pchip" title="拍賣 7 日最低">${fmtMoney(N(MKT[id].p))}</span>`:''}</span></a>`;}
+  return`<a class="row" href="#${esc(id)}">${icon(e,icoPx(t,e),t==='mercs'||t==='monsters'?'face':null)}<span class="nm">${esc(nm(e))}${sub?`<span class="sub">${a?`<span data-notr>${esc(a)}</span>`:''}${a&&subExtra?' ｜ ':''}${subExtra?esc(subExtra):''}</span>`:''}</span><span class="side">${side||''}${t==='skills'&&e.tg===2?'<span class="chip">對空</span>':''}${t==='skills'&&e.pas?'<span class="chip">被動／自動</span>':''}${t==='items'&&!String(side||'').includes('兩')&&typeof MKT!=='undefined'&&MKT&&MKT[id]&&N(MKT[id].p)>0?`<span class="chip pchip" title="${PMODE==='lo'?'拍賣歷史最低':PMODE==='avg'?'拍賣 30 日平均':'拍賣 7 日最低'}">${fmtMoney(N(MKT[id].p))}</span>`:''}</span></a>`;}
 const placeNames=ids=>[...new Set((ids||[]).map(p=>nm(get(p))))].join('、');
 function srcHtml(e){if(!e.src)return'';const s=SRC[e.src];
   if(s&&s.url)return`<p class="small muted" style="margin:0">資料來源：<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></p>`;
@@ -989,7 +989,7 @@ function vMats(){const id=ui.mid,n=Math.max(1,N(ui.mn)||1);let out='';
     const raw=Object.entries(acc.raw).sort((a,b)=>b[1]-a[1]);const total=acc.sum+acc.fee;const miss=raw.filter(([k])=>!unitPrice(k)).length;
     const pb=realPrice(id)*n;
     out=section('材料和成本',`<p class="small muted" style="margin:0 0 8px">每件中間材料都可以選「自己合成」還是「直接買」。每樣材料下面是單價和小計，可以改為自己的價（會記住在這部裝置）。城鎮市場可以買的材料用城鎮買入價（基本價格）計，拍賣所便宜些就用拍賣價；打到的材料拍賣所沒有價錢，先用賣 NPC 價計（即是不賣給 NPC 的機會成本）。中間材料一定會顯示「合」的成本；有拍賣所價錢（或者你填的價）才會和「買」比較，便宜些那個會亮起。</p>
-      <div class="bar" style="margin:0 0 8px"><button type="button" class="btn pri" data-mauto="1">自動選便宜的做法</button>${Object.keys(MNC).length?'<button type="button" class="btn" data-mncclr="1">全部改返自己合</button>':''}${Object.keys(MPR).length?'<button type="button" class="btn" data-mprclr="1">清除自己填的單價</button>':''}</div>
+      ${pModeHtml()}<div class="bar" style="margin:0 0 8px"><button type="button" class="btn pri" data-mauto="1">自動選便宜的做法</button>${Object.keys(MNC).length?'<button type="button" class="btn" data-mncclr="1">全部改返自己合</button>':''}${Object.keys(MPR).length?'<button type="button" class="btn" data-mprclr="1">清除自己填的單價</button>':''}</div>
       <div class="bar" style="margin:0 0 8px;align-items:center"><label class="small" for="m-wl">生產設施工資（每 1 作業量）</label><select id="m-wl" data-mwl="1">${WTAB.map(([w])=>`<option value="${w}"${w===WAGE?' selected':''}>${int(w)} 兩</option>`).join('')}</select><span class="small muted">工資越高做得越快：遊戲 1 日做 ${int(wageDay(WAGE))} 作業量（現實 1 日 ${int(wageDay(WAGE)*30)}）</span></div>
       <div class="mcalc" data-fee="${acc.fee}"><div class="mtree"><ul>${tree}</ul></div>
       <div class="mtot">${acc.fee?`<div class="bar between"><span>製作費用／手續費</span><span>${int(acc.fee)} 兩</span></div>`:''}<div class="bar between"><b>總成本</b><b><span id="m-total">${int(total)}</span> 兩</b></div>
@@ -1018,7 +1018,7 @@ function loadMkt(){fetch('prices.json?v='+Date.now().toString(36).slice(0,-4)).t
   {const now=x.t||Date.now(),d0=new Date(now);d0.setHours(0,0,0,0);const day0=d0.getTime(),cutN=n=>day0-(n-1)*864e5;for(const m of Object.values(M)){const out=new Set(m.out||[]);const H=m.h.filter(h=>N(h[1])>0&&!out.has(h));if(!H.length)continue;
     const lo=H.reduce((a,h)=>N(h[1])<N(a[1])?h:a);m.lo=N(lo[1]);m.lots=lo[0];
     const W30=H.filter(h=>h[0]>=cutN(MKT_WIN));m.a30=W30.length?Math.round(W30.reduce((t,h)=>t+N(h[1]),0)/W30.length):0;m.n30=W30.length;
-    const W7=H.filter(h=>h[0]>=cutN(7));m.p30=m.p;m.ts30=m.ts;if(W7.length){const b=W7.reduce((a,h)=>N(h[1])<N(a[1])?h:a);m.p=N(b[1]);m.ts=b[0];m.pk=7;}else m.pk=MKT_WIN;}}
+    const W7=H.filter(h=>h[0]>=cutN(7));m.p30=m.p;m.ts30=m.ts;if(W7.length){const b=W7.reduce((a,h)=>N(h[1])<N(a[1])?h:a);m.p=N(b[1]);m.ts=b[0];m.pk=7;}else m.pk=MKT_WIN;m.p7=m.p;m.ts7=m.ts;}pApply();}
   MKV=Object.entries(x.v||{}).filter(([k,v])=>v&&Array.isArray(v.p)&&N(v.p[0])>0).map(([k,v])=>({k,ids:v.ids||[],zh:v.zh||'',p:N(v.p[0]),ts:v.p[2]?T(v.p[2]):x.t,h:(v.h||[]).map(a=>[T(a[0]),N(a[1])])}));
   VARMAP=0;
   MKT=M;MKT_T=x.t;if(ui.mid||/^#gi/.test(location.hash))schedule();}).catch(()=>{});}
@@ -1066,6 +1066,11 @@ function mktSupply(id){const A=MKTA[id];if(!A||!A.length)return'';const L=A[A.le
     if(lang!=='zh'&&typeof trEl==='function')trEl(el);});},0);
   const trend=A.length>1?`<details class="fx" style="margin-top:8px"><summary>每日在售數量（${A.length}）</summary><div class="tw"><table class="dt"><tr><th>日期</th><th class="r">在售數量</th><th class="r">掛單</th><th class="r">賣家</th><th class="r">最低價附近</th></tr>${A.slice().reverse().map(r=>`<tr><td>${dt(r[0])}</td><td class="r">${fmt(r[1])}</td><td class="r">${r[2]}</td><td class="r">${r[3]}</td><td class="r">${fmt(r[4])}</td></tr>`).join('')}</table></div></details>`:'';
   return`<div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0">${box('在售數量',fmt(q)+' <span>件</span>',`${n} <span>張單</span>・${sl} <span>個賣家</span>`)}${box('最低價附近（+5% 內）',fmt(q5)+' <span>件</span>',`<span>最新一批</span> ${esc(dt(d))}`)}</div>${sl===1&&n>0?'<p class="small muted" style="margin:4px 0 0">只有一個賣家，價錢可能隨時變動。</p>':''}${trend}<div id="lst-${esc(id)}"></div>`;}
+let PMODE=(()=>{try{return localStorage.getItem('gs-pmode')||'7';}catch(e){return'7';}})();
+const PMODES=[['7','7 日最低'],['avg','30 日平均'],['lo','歷史最低']];
+function pApply(){if(typeof MKT==='undefined'||!MKT)return;for(const m of Object.values(MKT)){if(m.p7==null){m.p7=m.p;m.ts7=m.ts;}m.p=PMODE==='lo'&&m.lo>0?m.lo:PMODE==='avg'&&m.a30>0?m.a30:m.p7;}}
+function pModeHtml(){return`<div class="bar small" style="margin:0 0 8px;gap:6px;flex-wrap:wrap"><span class="muted">計成本用：</span>${PMODES.map(([v,l])=>`<button type="button" class="btn${PMODE===v?' on':''}" data-pmode="${v}" aria-pressed="${PMODE===v}">${l}</button>`).join('')}</div>`;}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pmode]');if(!b)return;PMODE=b.dataset.pmode;try{localStorage.setItem('gs-pmode',PMODE);}catch(_){}pApply();render();});
 function priceHist(id){const m=MKT[id];if(!m||!N(m.p))return'';
   const H=(Array.isArray(m.h)?m.h:[]).filter(x=>Array.isArray(x)&&N(x[1])>0).sort((a,b)=>a[0]-b[0]);
   const dt=t=>new Date(t).toLocaleDateString('zh-HK');const src=()=>'拍賣所最低';
@@ -1074,10 +1079,10 @@ function priceHist(id){const m=MKT[id];if(!m||!N(m.p))return'';
     svg=`<svg viewBox="0 0 ${W} ${Hh}" style="display:block;width:100%;height:auto;max-height:200px;color:var(--accent)" role="img" aria-label="價格走勢"><polyline fill="none" stroke="currentColor" stroke-width="2.5" points="${H.map(x=>X(x[0])+','+Y(N(x[1]))).join(' ')}"/>${H.map(x=>`<circle cx="${X(x[0])}" cy="${Y(N(x[1]))}" r="3.5" fill="currentColor"><title>${dt(x[0])}：${int(N(x[1]))} 兩</title></circle>`).join('')}</svg>
     <div class="bar between small muted"><span>${dt(x0)}</span><span>最低 ${int(y0)}・最高 ${int(y1)} 兩</span><span>${dt(x1)}</span></div>`;}
   const st=(l,v,sub,hot)=>`<div style="flex:1;min-width:140px;max-width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:10px${hot?';background:var(--accent-soft)':''}"><div class="small muted">${l}</div><div style="overflow-wrap:anywhere"><b${hot?' style="font-size:1.4em;color:var(--accent)"':''}>${v?int(v)+' 兩':'–'}</b></div>${sub?`<div class="small muted">${sub}</div>`:''}</div>`;
-  return section('國際服拍賣所歷史價格（Auction）',`<div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px">${st(m.pk===7?'7 日最低（用來計成本）':`7 日內沒有人賣，用 ${MKT_WIN} 日最低`,N(m.p),dt(m.ts),1)}${st(`${MKT_WIN} 日平均`,m.a30,m.n30?`${m.n30} 日紀錄`:'')}${st('歷史最低',m.lo,m.lots?dt(m.lots):'')}</div>${svg}${m.out?`<p class="small muted" style="margin:4px 0">已略過 ${m.out.length} 日異常低價（只有那一天特別便宜，低過平時四分一，很可能是讀錯數字或者有人放錯價）：${m.out.map(h=>dt(h[0])+' '+int(N(h[1]))+' 兩').join('、')}</p>`:''}${ambNote(id)}
+  return section('國際服拍賣所歷史價格（Auction）',`<div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px">${st(m.pk===7?'7 日最低':`7 日內沒有紀錄，用 ${MKT_WIN} 日最低`,N(m.p7||m.p),dt(m.ts7||m.ts),PMODE==='7')}${st(`${MKT_WIN} 日平均`,m.a30,m.n30?`${m.n30} 日紀錄`:'',PMODE==='avg')}${st('歷史最低',m.lo,m.lots?dt(m.lots):'',PMODE==='lo')}</div>${pModeHtml()}${svg}${m.out?`<p class="small muted" style="margin:4px 0">已略過 ${m.out.length} 日異常低價（只有那一天特別便宜，低過平時四分一，很可能是讀錯數字或者有人放錯價）：${m.out.map(h=>dt(h[0])+' '+int(N(h[1]))+' 兩').join('、')}</p>`:''}${ambNote(id)}
    ${H.length?`<details class="fx" style="margin-top:8px"><summary>每日最低價紀錄（${H.length}）</summary><div class="tw"><table class="dt"><tr><th>日期</th><th class="r">單價（兩）</th><th>來源</th></tr>${H.slice().reverse().map(x=>`<tr><td>${dt(x[0])}</td><td class="r">${int(N(x[1]))}</td><td>${src(x[2])}</td></tr>`).join('')}</table></div></details>`:''}
    ${mktSupply(id)}
-   <p class="small muted" style="margin:6px 0 0">價錢來自站長在國際服拍賣所（Auction）截圖，再用程式讀取：不是每日都有更新，截圖時沒有掛賣的道具就沒有價錢，亦可能有漏讀或者讀錯，只供參考，請以遊戲內為準。同一日只記最低單價；計成本用過去 7 日最低價（7 日內沒有記錄就用 30 日最低）；30 日內沒有記錄的材料，用賣 NPC 價（基本價格 ÷ 3）。</p>`);}
+   <p class="small muted" style="margin:6px 0 0">價錢來自站長在國際服拍賣所（Auction）截圖，再用程式讀取：不是每日都有更新，截圖時沒有掛賣的道具就沒有價錢，亦可能有漏讀或者讀錯，只供參考，請以遊戲內為準。同一日只記最低單價；計成本預設用過去 7 日最低價（7 日內沒有記錄就用 30 日最低），可以在上面改用 30 日平均或歷史最低；30 日內沒有記錄的材料，用賣 NPC 價（基本價格 ÷ 3）。</p>`);}
 /* ---------- professional skills ---------- */
 function vPro(){const k=ui.pk||'smith';const L=X.pro?X.pro[k]:[];
   const tab=`<div class="tabs" role="group" aria-label="專業技能">${Object.entries(PRO_L).map(([a,l])=>`<button type="button" data-pk="${a}" aria-pressed="${k===a}">${l}</button>`).join('')}</div>`;
