@@ -262,6 +262,7 @@ section.card{scroll-margin-top:72px}
 img.rot{display:block;margin:auto;image-rendering:auto}
 .mcl{display:flex;flex-direction:column;gap:3px}table.mt td,table.mt th{white-space:nowrap}table.mt td:has(.mcl){white-space:normal;min-width:180px}.mci{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.mci .ic{flex:none}table.mt td{vertical-align:top}
 .chip.cbm{display:inline-flex;align-items:center;gap:6px;padding-left:4px}.chip.cbm .ic{border-radius:50%}
+.gsl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}.gsl li{font-size:.92em;line-height:1.5}.gsl .chip{margin-right:4px}
 </style>
 </head>
 <body>
@@ -1253,10 +1254,19 @@ function vStatue(){const L=SY().statue||[];
 const CTN=['力量','敏捷','智力','體力','打擊抵抗','法術抵抗','屬性攻擊力'];
 function vCinta(){const L=SY().cinta||[];return`${crumb([['如意寶珠']])}<h1>如意寶珠</h1><p class="lead">龍寶珠可以強化到 +5，每種寶珠加一種能力：火龍＝力量、雷龍＝敏捷、水龍＝智力、風龍＝體力、黑龍＝打擊抵抗、白龍＝法術抵抗、土龍＝屬性攻擊力。</p>
   <section class="card"><div class="plist">${L.map(x=>{const it=get(x.it);return`<div class="prow"><a class="pico" href="#${esc(x.it)}">${icon(it,40)}</a><div class="pbody"><a class="pname" href="#${esc(x.it)}">${esc(nm(it))}</a>${TXT(it.desc)?'':''}<div class="small muted">${esc((it.desc||'').split('\n')[0])}</div><div class="small" style="margin:4px 0">加 <b>${CTN[x.t]||'能力'}</b>，每級數值：</div><dl class="stats">${x.l.map(([s,v])=>`<div><dt>+${s}</dt><dd>${CTN[x.t]||''} +${v}</dd></div>`).join('')}</dl></div></div>`;}).join('')}</div></section>`;}
+function gsName(x){return nm(x).replace(/^\s*\[|\]\s*$/g,'');}
+function gsStages(x){const cur=/(?:現階段|目前階段|現在階段|Current Level)\s*[:：]\s*([^\n]+)/i,nxt=/(?:下個階段|Next Level)\s*[:：]\s*([^\n]+)/i;
+  const en=lang==='en',clean=t=>{t=t.trim().replace(/[。.]$/,'');return t+(en?'.':'。');};const out=[];
+  x.desc.forEach((d,i)=>{const t=TXT(d);if(i===0)return;const m=t.match(cur);if(m)out[i-1]=clean(m[1]);});
+  if(!out.length&&x.desc[0]){const m=TXT(x.desc[0]).match(nxt);if(m)out[0]=clean(m[1]);}
+  return out.filter(Boolean);}
 function vGskill(){const L=SY().gskill||[];const cats=[...new Set(L.map(x=>x.cat))];const t=+(ui.gsc||cats[0]||1);
-  return`${crumb([['商團技能']])}<h1>商團技能</h1><p class="lead">商團升級之後可以學的技能，有些要先學前置技能。</p>
-  ${tabsUI('gsc',cats.map(c=>[String(c),`第 ${c} 類`]),String(t))}
-  <section class="card"><div class="plist">${L.filter(x=>x.cat===t).map(x=>{const pre=L.find(y=>y.cat===x.cat&&y.n===x.pre);return`<div class="prow"><div class="pbody"><div class="phead"><span class="pname">${esc(nm(x))}</span><span class="chip">${x.pas?'被動':'主動'}</span><span class="chip hot">商團 Lv${x.plv}</span><span class="chip">最高 ${x.mx} 階</span></div>${pre?`<div class="small"><span>要先學</span>：<span>${esc(nm(pre))}</span></div>`:''}${x.desc.length>1?`<div class="small muted pre">${esc(TXT(x.desc[x.desc.length-1]))}</div>`:x.desc[0]?`<div class="small muted pre">${esc(TXT(x.desc[0]))}</div>`:''}</div></div>`;}).join('')}</div></section>`;}
+  const CN={1:'商團',2:'小商團'};
+  return`${crumb([['商團技能']])}<h1>商團技能</h1><p class="lead">商團升到指定等級就可以學的技能，有些要先學前置技能。每一階的效果列在下面。</p>
+  ${tabsUI('gsc',cats.map(c=>[String(c),CN[c]||`第 ${c} 類`]),String(t))}
+  <section class="card"><div class="plist">${L.filter(x=>x.cat===t).map(x=>{const pre=x.pre&&x.pre!==x.n?L.find(y=>y.cat===x.cat&&y.n===x.pre):null;const st=gsStages(x);const mx=Math.max(x.mx||0,st.length);
+    const body=st.length?`<ol class="gsl">${st.map((e,i)=>`<li><span class="chip">第 ${i+1} 階</span> <span>${esc(e)}</span></li>`).join('')}</ol>`:'';
+    return`<div class="prow"><div class="pbody"><div class="phead"><span class="pname">${esc(gsName(x))}</span><span class="chip hot">商團 Lv${x.plv}</span>${mx?`<span class="chip">共 ${mx} 階</span>`:''}</div>${pre?`<div class="small"><span>要先學</span>：<b>${esc(gsName(pre))}</b></div>`:''}${body}</div></div>`;}).join('')}</div></section>`;}
 function vRand(){const R=SY().rand||{a:[],pt:[]};const tot=R.a.reduce((s,x)=>s+N(x.p),0);
   return`${crumb([['隨機能力']])}<h1>隨機能力（均衡碎片）</h1><p class="lead">用均衡碎片幫裝備加隨機能力。先隨機抽能力種類，再抽等級；等級越高數值越大，機率越低。</p>
   ${section('碎片點數',rows(R.pt.filter(([i])=>get(i)).map(([i,p])=>row(i,chip(p+' 點','hot')))))}
