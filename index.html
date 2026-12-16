@@ -505,7 +505,7 @@ const NAVG=[
  ['世界和地圖',[['places','地點'],['towns','城鎮'],['combos','戰鬥組合'],['tmap','藏寶圖'],['x-ggh','考古學'],['x-ordeal','試煉地下城'],['x-begin','新手村']]],
  ['戰鬥玩法',[['battle','戰鬥模式'],['x-brw','戰鬥排名獎勵'],['abyss','深淵'],['x-maze','迷宮'],['x-fable','征服寓言'],['x-huge','巨大頭目']]],
  ['任務和成長',[['quests','任務'],['jobs','轉職路線'],['x-inn','客棧傭兵任務'],['x-exam','科舉考試'],['ach','成就'],['titles','稱號'],['x-mbook','傭兵圖鑑獎勵'],['soul','英靈村']]],
- ['傭兵同隊伍',[['cskill','組合技'],['bond','傳說將帥羈絆'],['form','陣法'],['x-sup','高級傭兵變身'],['mounts','坐騎'],['x-stable','馬廄']]],
+ ['傭兵和隊伍',[['cskill','組合技'],['bond','傳說將帥羈絆'],['form','陣法'],['x-sup','高級傭兵變身'],['mounts','坐騎'],['x-stable','馬廄']]],
  ['裝備和強化',[['sets','套裝效果'],['ench','鬼道'],['upg','強化・進化'],['x-clothes','忠義服裝']]],
  ['製作和採集',[['craft','製作配方'],['pro','專業技能'],['x-g_herb','採藥地點'],['x-g_ore','採礦地點'],['x-pdec','技能分解']]],
  ['收集',[['stars','星宿系統'],['statue','幻獸・神獸石像'],['cinta','如意寶珠'],['rand','隨機能力'],['relic','遺物收集']]],
@@ -513,7 +513,7 @@ const NAVG=[
  ['商團',[['gskill','商團技能'],['x-grs','商團研究']]],
  ['計算工具',[['bonus','紅利計算'],['damage','傷害計算'],['mats','材料計算'],['team','我的隊伍'],['exp','經驗計算'],['farm','練功地點'],['gear','裝備搜尋'],['nation','轉國計算']]],
  ['管理',[['edit','編輯資料'],['stats','瀏覽統計'],['reports','回報管理']]]];
-const NDESC={report:'報告錯誤或者留言給站長',monsters:'能力、掉落、技能、出沒地點',mercs:'主角、傭兵、將帥、天王',spirits:'進化線、效果、材料',skills:'說明、公式、射程',items:'能力、製作、掉落、用途',npcs:'位置、任務、可以做什麼',places:'有怪和沒有怪的地圖',towns:'人口和市場特產',combos:'進入戰鬥後出現的怪物',tmap:'碎片和尋寶地圖',quests:'任務線、需求、獎勵、修練書',jobs:'由傭兵一直到傳說將帥',ach:'成就和官品',titles:'稱號能力',soul:'祝福、共鳴、祖先、繼承',craft:'NPC、設施、專業技能配方',pro:'鍛造、煉金、珠寶、採藥、採礦',ench:'詞綴和正宗冶煉',upg:'+1～+5 強化和裝備進化',trade:'兌換和分解',black:'材料和機率',stars:'五方七宿每級效果',mounts:'坐騎能力和騎術',relic:'遺物和收集獎勵',attend:'每月出席獎勵',statue:'石像和神獸之根源',cinta:'龍寶珠強化數值',rand:'均衡碎片隨機能力',gskill:'商團升級技能',bonus:'合成紅利，一鍵最大',damage:'技能傷害，計扣抗和增益',mats:'一直拆到原材料',exp:'打多少場先升到目標',farm:'按經驗和抗性排地圖',nation:'選傳說將帥，計最少轉國次數',gear:'按部位、傭兵、能力找裝備',team:'組隊、記住等級裝備，一點擊計傷害',sets:'夠件數就有額外能力',form:'陣型位置、效果和升級材料',cskill:'指定傭兵組合解鎖主角技能',abyss:'四大暗黑明王、每層獎勵',battle:'武道場、血戰場、試煉獎勵'};
+const NDESC={report:'報告錯誤或者留言給站長',monsters:'能力、掉落、技能、出沒地點',mercs:'主角、傭兵、將帥、天王',spirits:'進化線、效果、材料',skills:'說明、公式、射程',items:'能力、製作、掉落、用途',npcs:'位置、任務、可以做什麼',places:'有怪和沒有怪的地圖',towns:'人口和市場特產',combos:'進入戰鬥後出現的怪物',tmap:'碎片和尋寶地圖',quests:'任務線、需求、獎勵、修練書',jobs:'由傭兵一直到傳說將帥',ach:'成就和官品',titles:'稱號能力',soul:'祝福、共鳴、祖先、繼承',craft:'NPC、設施、專業技能配方',pro:'鍛造、煉金、珠寶、採藥、採礦',ench:'詞綴和正宗冶煉',upg:'+1～+5 強化和裝備進化',trade:'兌換和分解',black:'材料和機率',stars:'五方七宿每級效果',mounts:'坐騎能力和騎術',relic:'遺物和收集獎勵',attend:'每月出席獎勵',statue:'石像和神獸之根源',cinta:'龍寶珠強化數值',rand:'均衡碎片隨機能力',gskill:'商團升級技能',bonus:'合成紅利，一鍵最大',damage:'技能傷害，計入扣抗和增益',mats:'一直拆到原材料',exp:'要打多少場才升到目標',farm:'按經驗和抗性排地圖',nation:'選傳說將帥，計算最少轉國次數',gear:'按部位、傭兵、能力找裝備',team:'組隊、記住等級和裝備，一鍵計算傷害',sets:'夠件數就有額外能力',form:'陣型位置、效果和升級材料',cskill:'指定傭兵組合解鎖主角技能',bond:'羈絆階段、效果和升階材料',abyss:'四大暗黑明王、每層獎勵',battle:'武道場、血戰場、試煉獎勵'};
 const NAVL=Object.fromEntries(NAVG.flatMap(g=>g[1]));
 const navCount=k=>{const S=X.sys||{};return TYPES[k]?D[k].size:k==='craft'?craftList().length:k==='fav'?FAV.length:k==='spirits'?(S.spirits||[]).length:k==='towns'?(S.towns||[]).length:k==='ach'?(S.ach||[]).length:k==='titles'?(S.titles||[]).length:k==='black'?(S.black||[]).length:k==='sets'?tradeSets().length:'';};
 function renderNav(cur){$('#nav').innerHTML=NAVG.filter(g=>g[0]!=='管理'||isAdm()).map(([g,a])=>`<div class="ngroup"><h3>${g}</h3>${a.map(([k,l])=>{const n=navCount(k);return`<a href="#${k}" ${k===cur?'aria-current="page"':''}><span>${l}</span>${n?`<span class="n">${Number(n).toLocaleString('en-US')}</span>`:''}</a>`;}).join('')}</div>`).join('');}
@@ -553,7 +553,7 @@ function vHome(){
   const q=qv();if(q)return vSearch(q);
   const t1=TK.map(t=>`<a class="tile" href="#${t}"><span class="num">${D[t].size.toLocaleString('en-US')}</span><b>${TYPES[t].l}</b><span>${TDESC[t]}</span></a>`).join('');
   const sys=[['jobs','轉職路線','由傭兵一直到傳說將帥'],['craft','製作配方',`${craftList().length.toLocaleString('en-US')} 條配方，NPC、設施、專業技能`],['pro','專業技能','鍛造、煉金、珠寶、採藥、採礦'],['stars','星宿系統','五方七宿、每級效果和所需點數']];
-  const tools=[['bonus','紅利計算','按遊戲升級表計，選角色自動帶入'],['damage','傷害計算','用遊戲內技能公式計'],['mats','材料計算','一直拆到原材料，計總數'],['exp','經驗計算','由現在等級計到目標等級'],['nation','轉國計算','選傳說將帥，計最少轉國次數']];
+  const tools=[['bonus','紅利計算','按遊戲升級表計，選角色自動帶入'],['damage','傷害計算','用遊戲內技能公式計'],['mats','材料計算','一直拆到原材料，計算總數'],['exp','經驗計算','由現在等級計算到目標等級'],['nation','轉國計算','選傳說將帥，計算最少轉國次數']];
   const tl=a=>a.map(([k,l,d])=>`<a class="tile" href="#${k}"><b>${l}</b><span>${d}</span></a>`).join('');
   const rec=RECENT.filter(id=>get(id)).slice(0,8),fav=FAV.filter(id=>get(id)).slice(0,8);
   return`<div><h1>巨商資料，一站查齊</h1><p class="lead">所有資料直接由台港服和國際服遊戲檔讀出，中英韓對照，全部互相連結。</p></div>
@@ -563,7 +563,7 @@ function vHome(){
   ${rec.length?section('最近看過',`<div class="pmats">${rec.map(id=>`<a class="pmat" href="#${esc(id)}">${icon(get(id),22)}<span>${esc(nm(get(id)))}</span></a>`).join('')}</div>`):''}
   ${X.fresh&&X.fresh.ids.length?section(esc(X.fresh.title),rows(X.fresh.ids.filter(get).slice(0,6).map(id=>row(id,chip(TYPES[typeOf(id)].l))))+`<div class="more"><a class="btn" href="#fresh">查看全部 ${X.fresh.ids.length} 筆新資料</a></div>`):''}
   ${NAVG.filter(g=>!['開始','管理'].includes(g[0])).map(([g,a])=>`<section><h2>${g}</h2><div class="tiles">${a.map(([k,l])=>{const n=navCount(k);return`<a class="tile" href="#${k}">${n?`<span class="num">${Number(n).toLocaleString('en-US')}</span>`:''}<b>${l}</b><span>${NDESC[k]||(k.startsWith('x-')?(((SY().misc||{})[k.slice(2)]||{}).d||'').split(/[。，]/)[0]:'')}</span></a>`;}).join('')}</div></section>`).join('')}
-  <p class="small muted" style="margin:0">提示：在任何頁面頂部打字就可以搜尋全站；每頁右上角的 ☆ 可以收藏，收藏會出現在首頁。</p>`;}
+  <p class="small muted" style="margin:0">提示：在任何頁面頂部輸入文字就可以搜尋全站；每頁右上角的 ☆ 可以收藏，收藏會出現在首頁。</p>`;}
 
 /* ---------- lists ---------- */
 const MLV=[[1,'初級',500],[2,'一般',2000],[3,'中級',5000],[4,'高級',10000],[5,'最高級',20000],[6,'最高級',30000],[7,'最高級',40000],[8,'',70000],[9,'',Infinity]];
@@ -940,7 +940,7 @@ function skillDetail(id,e){let b='';
   if(e.pas)b+=`<p class="note" style="margin:0 0 10px">這是被動／自動技能：遊戲裡沒有技能按鈕，戰鬥時會自動發動。</p>`;
   if((e.via||[]).length)b+=`<p class="note" style="margin:0 0 10px">這招要先用${e.via.filter(get).map(v=>`<a href="#${esc(v)}">${esc(nm(get(v)))}</a>`).join('／')}附身變身之後才能使用。</p>`;
   b+=section('技能說明',(d?`<p class="pre" style="margin:0">${esc(d)}</p>`:'')+(e.mdesc&&e.desc&&TXT(e.desc)!==TXT(e.mdesc)?`<p class="pre small muted" style="margin:8px 0 0">${esc(TXT(e.desc))}</p>`:'')+statDl([['魔力消耗',e.cost],['射程',e.range?e.range+' 格':''],['攻擊對象',e.tg===2?'地面和空中':e.tg===1?'只打空中':e.tg===0&&e.f?'只打地面':'']]).replace('<dl','<dl style="margin-top:10px"'));
-  if(e.f)b+=section('傷害公式',`<p class="formula" style="margin:0">傷害 ＝ ${prettyF(e.f)}</p>${e.rate?`<p class="small muted" style="margin:6px 0 0">再乘魔法命中率 ÷ 70（命中率 70 時等於原數）。之後再按對方抗性同屬性計。</p>`:''}
+  if(e.f)b+=section('傷害公式',`<p class="formula" style="margin:0">傷害 ＝ ${prettyF(e.f)}</p>${e.rate?`<p class="small muted" style="margin:6px 0 0">再乘魔法命中率 ÷ 70（命中率 70 時等於原數）。之後再按對方抗性和屬性計算。</p>`:''}
     <div class="bar" style="margin-top:10px"><a class="btn pri" href="#damage" data-dmgskill="${esc(id)}">用這個技能計傷害</a></div>`);
   if(e.f&&e.fbody&&(/return\s+[^\n]*,/.test(String(e.fbody).replace(/return local_CalcDamgeUsingMagicApplyRate\([^)]*\)/g,''))||/\bif\b/.test(e.fbody)))b+=section('其他效果數值',`<p class="small muted" style="margin:0 0 6px">遊戲檔公式除了傷害，還計入以下數值（例如持續時間、機率、減抗）。時間單位多數是毫秒（1000 ＝ 1 秒）。</p><p class="pre formula" style="margin:0;font-weight:500">${esc(luaText(e.fbody))}</p>`);
   b+=protHtml(id,e);
@@ -964,7 +964,7 @@ function vCraft(){const L=craftList();const k=ui.ck||'';const q=(ui.cq||'').trim
   if(q)a=a.filter(r=>{const e=get(r.it);return e&&hay(e).includes(q)||r.m.some(m=>{const x=get(m[0]);return x&&hay(x).includes(q);});});
   const rk=Object.fromEntries(sorted('items').map(([id],i)=>[id,i]));a.sort((x,y)=>(rk[x.it]||0)-(rk[y.it]||0));
   const lim=shown.craft||100;
-  return`${crumb([['製作配方']])}<h1>製作配方</h1><p class="lead">NPC 製作、生產設施和專業技能的所有配方。可以用道具名或者材料名找，例如打「鐵」就會找到所有用鐵的配方。</p>
+  return`${crumb([['製作配方']])}<h1>製作配方</h1><p class="lead">NPC 製作、生產設施和專業技能的所有配方。可以用道具名或者材料名找，例如輸入「鐵」就會找到所有用鐵的配方。</p>
   <section class="card" style="display:grid;gap:10px"><div class="tabs" role="group" aria-label="製作方法"><button type="button" data-ck="" aria-pressed="${!k}">全部 <span class="small">${L.length}</span></button>${kinds.map(x=>`<button type="button" data-ck="${esc(x)}" aria-pressed="${k===x}">${esc(x)} <span class="small">${L.filter(r=>r.k===x).length}</span></button>`).join('')}</div>
   <label class="f">找道具或者材料<input type="search" id="cq" value="${esc(ui.cq||'')}" placeholder="例：鐵、棉布娃娃"></label></section>
   <section class="card"><h2>${a.length.toLocaleString('en-US')} 條配方</h2>${rows(a.slice(0,lim).map(r=>row(r.it,chip(r.k)+(r.lv?chip('Lv '+r.lv):''),r.m.map(m=>`${nm(get(m[0]))}${/^\d+$/.test(String(m[1]))?'×'+m[1]:'（'+m[1]+'）'}`).join('、'))))||'<p class="muted" style="margin:0">沒有符合的配方。</p>'}
@@ -1018,9 +1018,14 @@ function vMats(){const id=ui.mid,n=Math.max(1,N(ui.mn)||1);let out='';
   const hits=sug?craftList().filter(r=>{const e=get(r.it);return e&&hay(e).includes(sug);}).slice(0,10):[];
   return`${crumb([['材料計算']])}<h1>材料計算</h1><p class="lead">選一件可以製作的道具，填數量，就會一直拆到原材料，計入總數和成本。</p>
   <section class="card" style="display:grid;gap:10px">
-   ${id&&get(id)?`<div class="bar">${icon(get(id),36)}<b>${esc(nm(get(id)))}</b><button type="button" class="btn" data-mclear="1">換第二件</button></div>`:`<label class="f">找道具<input type="search" id="mq" value="${esc(ui.mq||'')}" placeholder="打道具名"></label><div class="sug">${hits.map(r=>`<button type="button" data-mpick="${esc(r.it)}">${esc(nm(get(r.it)))} <span class="muted small">${esc(r.k)}</span></button>`).join('')}</div>`}
+   ${id&&get(id)?`<div class="bar">${icon(get(id),36)}<b>${esc(nm(get(id)))}</b><button type="button" class="btn" data-mclear="1">換第二件</button></div>`:`<label class="f">找道具<input type="search" id="mq" value="${esc(ui.mq||'')}" placeholder="輸入道具名稱"></label><div class="sug">${hits.map(r=>`<button type="button" data-mpick="${esc(r.it)}">${esc(nm(get(r.it)))} <span class="muted small">${esc(r.k)}</span></button>`).join('')}</div>`}
    <div class="grid2"><label class="f">數量<input type="number" id="mn" min="1" value="${esc(ui.mn||1)}"></label></div></section>
-  ${out||'<p class="muted">未選道具。</p>'}`;}
+  ${out||(sug&&hits.length?'':mStart(sug))}`;}
+function mStart(sug){if(sug)return'<p class="muted">沒有符合的道具。</p>';const ok=new Set(craftList().map(r=>r.it));
+  const rec=LS.get('gs-mrec',[]).filter(k=>ok.has(k)&&get(k)).slice(0,8);
+  const pop=[...ok].filter(k=>MKTA[k]&&MKTA[k].length&&get(k)).map(k=>{const L=MKTA[k][MKTA[k].length-1];return[k,L[2]||0];}).sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x[0]);
+  const chips=L=>`<div class="sug" style="margin:4px 0 12px">${L.map(k=>`<button type="button" data-mpick="${esc(k)}">${icon(get(k),20)} ${esc(nm(get(k)))}</button>`).join('')}</div>`;
+  return (rec.length?`<h3 class="small muted" style="margin:0">最近計算過</h3>${chips(rec)}`:'')+(pop.length?`<h3 class="small muted" style="margin:0">拍賣所最多人放售的可製作道具</h3>${chips(pop)}`:'')+(rec.length||pop.length?'':'<p class="muted">輸入道具名稱開始。</p>');}
 
 /* ---------- 材料成本 ---------- */
 let MPR=LS.get('gs-mprice',{});const WTAB=[[100,20],[200,30],[300,50],[400,80],[500,120],[600,170],[700,230],[800,300],[900,380],...Array.from({length:21},(_,i)=>[1000+i*100,500+i*100])];
@@ -1309,7 +1314,7 @@ function pickerHtml(f){const [k,,kind,rt,xk,xph]=f;const v=draft.d[k];let chosen
   if(kind==='ref'){if(v)chosen=`<div class="pk"><span>${esc(nm(get(v)))}</span><button type="button" data-rm="${k}" data-idx="0" aria-label="移除">✕</button></div>`;}
   else chosen=(v||[]).map((x,i)=>{const id=kind==='pairs'?x.i:x;
     return`<div class="pk"><span>${esc(nm(get(id)))}</span>${kind==='pairs'?`<input type="text" id="x-${k}-${i}" data-px="${k}" data-idx="${i}" value="${esc(x[xk]||'')}" placeholder="${esc(xph)}" aria-label="${esc(xph)}">`:''}<button type="button" data-rm="${k}" data-idx="${i}" aria-label="移除">✕</button></div>`;}).join('');
-  return`<div class="picked">${chosen}</div><input type="text" id="pick-${k}" data-pick="${k}" data-rt="${rt}" autocomplete="off" placeholder="打名找${TYPES[rt].l}，沒有就即時新增"><div class="sug" id="sug-${k}"></div>`;}
+  return`<div class="picked">${chosen}</div><input type="text" id="pick-${k}" data-pick="${k}" data-rt="${rt}" autocomplete="off" placeholder="輸入名稱找${TYPES[rt].l}，沒有就即時新增"><div class="sug" id="sug-${k}"></div>`;}
 function vEdit(){
   const t=draft.t,d=draft.d;
   const inp=(k,l,ph)=>`<label class="f">${l}<input type="text" id="f-${k}" data-f="${k}" value="${esc(d[k]==null?'':d[k])}" placeholder="${esc(ph||'')}"></label>`;
@@ -1337,8 +1342,8 @@ function comboCard(cid,c,cur,bare){const ed=canEditCombo();const L=c.mons||[];
   const q=(ui.cbadd||{})[cid]||'';const hits=q?sorted('monsters').filter(([,m])=>hay(m).includes(q.toLowerCase())).slice(0,6):[];
   return`<div class="cbc">${bare?'':`<div class="cbh"><a class="pname" href="#${esc(cid)}">${esc(nm(c))}</a>${c.at&&get(c.at)?`<span class="small muted">${esc(nm(get(c.at)))}</span>`:''}<span class="chip hot">${int(comboExp(c))} 經驗</span>${comboEV(c).v>0?`<span class="chip">每場 ${int(Math.round(comboEV(c).v))} 兩</span>`:''}</div>`}
    <div class="cbl">${L.map(mrow).join('')||'<span class="small muted">未有隊員</span>'}</div>
-   ${ed?`<div class="cbadd"><input type="search" placeholder="＋ 加怪物（打名）" value="${esc(q)}" data-cbadd="${esc(cid)}">${hits.length?`<div class="sug">${hits.map(([mid,m])=>`<button type="button" data-cbpick="${esc(cid)}" data-m="${esc(mid)}">${esc(nm(m))} <span class="muted small">經驗 ${N(m.exp)}</span></button>`).join('')}</div>`:''}</div>`:''}
-   <div class="small muted" style="margin-top:4px">共 ${L.reduce((a,m)=>a+N(m.q||1),0)} 隻${ed?'｜改數量會即刻儲存，大家都看到':''}</div></div>`;}
+   ${ed?`<div class="cbadd"><input type="search" placeholder="＋ 加怪物（輸入名稱）" value="${esc(q)}" data-cbadd="${esc(cid)}">${hits.length?`<div class="sug">${hits.map(([mid,m])=>`<button type="button" data-cbpick="${esc(cid)}" data-m="${esc(mid)}">${esc(nm(m))} <span class="muted small">經驗 ${N(m.exp)}</span></button>`).join('')}</div>`:''}</div>`:''}
+   <div class="small muted" style="margin-top:4px">共 ${L.reduce((a,m)=>a+N(m.q||1),0)} 隻${ed?'｜修改數量會立即儲存，所有人都看到':''}</div></div>`;}
 let cbBusy=false;
 async function comboWrite(cid,f){if(!canEditCombo()||cbBusy)return;const fo=find(cid);if(!fo)return;const d=JSON.parse(JSON.stringify(fo[1]));d.mons=(d.mons||[]).map(m=>({i:m.i,q:N(m.q||1)}));f(d);
   cbBusy=true;try{await db.collection('combos').doc(cid).set(cleanDoc(d));toast('已更新組合');}catch(e){toast('儲存不到：'+(e&&e.message||e));}finally{cbBusy=false;}}
@@ -1377,7 +1382,7 @@ function vAdmin(){if(!db)return`${crumb([['編輯資料']])}<h1>編輯資料</h1
   if(canWrite===false)return`${crumb([['編輯資料']])}<h1>編輯資料</h1><p class="warnbox">你現在是唯讀權限。要修改資料，請百科擁有人在分享設定中將你設為「Contributor」或以上。</p>`;
   return`${crumb([['編輯資料']])}<h1>編輯資料</h1><p class="lead">所有修改即時儲存，其他人打開頁面就會見到。每筆怪物、道具、地點、NPC、任務頁面右上角都有「編輯」；傭兵和技能直接由遊戲檔讀出，不可以改。</p>
   <section class="card"><h2>新增一筆</h2><div class="bar">${ED.map(t=>`<a class="btn" href="#new-${t}">＋ ${TYPES[t].l}</a>`).join('')}</div></section>
-  <section class="card"><h2>一次過加好多隻怪物</h2><p class="small muted" style="margin-top:0">由攻略或者公告抄低怪物、地點、掉落，貼入去就會自動建立連結。</p><a class="btn pri" href="#import">快速匯入</a></section>
+  <section class="card"><h2>一次過加好多隻怪物</h2><p class="small muted" style="margin-top:0">從攻略或公告複製怪物、地點、掉落，貼上後會自動建立連結。</p><a class="btn pri" href="#import">快速匯入</a></section>
   <section class="card"><h2>資料來源</h2><div class="rows">${Object.keys(SRC).filter(k=>SRC[k]&&SRC[k].title).map(k=>`<div class="row"><span class="nm">${esc(SRC[k].title)}${SRC[k].url?`<span class="sub">${esc(SRC[k].url)}</span>`:''}</span></div>`).join('')||'<p class="muted" style="margin:0">未有記錄。</p>'}</div></section>`;}
 function vFav(){const f=FAV.filter(id=>get(id));const r=RECENT.filter(id=>get(id));
   return`${crumb([['收藏']])}<h1>收藏</h1><p class="lead">收藏和瀏覽紀錄只會留在這部裝置的瀏覽器。</p>
@@ -1555,7 +1560,7 @@ function vBonus(){const b=C.b;const tgt=b.who&&get(b.who)?b.who:'';BNODES=[];
   <section class="card"><h2>白衣從軍</h2><div class="grid2">${ci('b','mu','白衣從軍時等級')}</div><div id="o-b4" class="out" style="margin-top:10px"></div>
    <p class="small muted" style="margin:8px 0 0">白衣從軍：等級 ÷ 2，永久累積，不會被轉職公式 ÷ 5。</p></section>
   <details class="fx"><summary>計算規則和資料來源</summary><div class="small" style="display:grid;gap:6px">
-   <p style="margin:0">總能力 ＝ 基本能力 ＋ 升級能力點 ＋ 紅利（不計裝備）。升級能力點照遊戲升級表：每級 4 點，Lv120 起每級另加 1–17 點。經驗用同一升級表，轉職後由 Lv1 再練。等級上限 250。只有傳說將帥、天王（和主角二轉）可以在 Lv250 用道具突破到 260，其他兵最多計到 250。</p>
+   <p style="margin:0">總能力 ＝ 基本能力 ＋ 升級能力點 ＋ 紅利（不計裝備）。升級能力點照遊戲升級表：每級 4 點，Lv120 起每級另加 1–17 點。經驗用同一升級表，轉職後由 Lv1 再練。等級上限 250。只有傳說將帥、天王（和主角二轉）可以在 Lv250 用道具突破到 260，其他兵最多計算到 250。</p>
    <p style="margin:0">將帥轉職、改造、覺醒、覺醒四天王：前置兵總能力 ÷ 5。覺醒凶獸：凶獸總能力 ÷ 10。傳說將帥：四個材料（總能力 − 白衣從軍）÷ 20 ＋ 白衣從軍平均。轉職怪物：材料怪物等級平均（印度是總能力 ÷ 10）。凶獸：三隻轉職怪物總能力 ÷ 30。四天王、明王：材料總能力 ÷ 10。神獸：石像等級平均。</p>
    <p style="margin:0">簡化：轉職怪物所需的多隻同種怪物當同一等級計。覺醒明王、部分新怪物公式未有資料證實，畫面會註明。</p>
    <p style="margin:0">來源：<a href="https://www.jhnsoft.co.kr/gersang-bonus-stat-calculator/" target="_blank" rel="noopener">거상 보너스스텟 계산기</a>、<a href="https://www.fmkorea.com/895011283" target="_blank" rel="noopener">FM Korea</a>、<a href="https://namu.wiki/w/%EC%B2%9C%ED%95%98%EC%A0%9C%EC%9D%BC%EC%83%81%20%EA%B1%B0%EC%83%81/%ED%99%98%EC%88%98%EA%B3%84%20%EB%AA%AC%EC%8A%A4%ED%84%B0" target="_blank" rel="noopener">나무위키 환수계 몬스터</a>、<a href="https://namu.wiki/w/%EC%B2%9C%ED%95%98%EC%A0%9C%EC%9D%BC%EC%83%81%20%EA%B1%B0%EC%83%81/%EA%B3%A0%EC%9A%A9%EA%B0%80%EB%8A%A5%20%EB%AA%AC%EC%8A%A4%ED%84%B0/%EC%A1%B0%EC%84%A0" target="_blank" rel="noopener">나무위키 고용가능 몬스터</a>。</p></div></details>`;}
@@ -1634,7 +1639,7 @@ function xferInfo(mid){const m=get(mid);const L=trLines(mid).find(l=>l.fx.k==='x
 function xferUI(mid){const X=xferInfo(mid);if(!X)return'';const d=C.d;const ov=(d.txs||{})[mid];const auto=memberStat(mid,X.st);
   return`<div class="exr" style="flex-wrap:wrap"><span class="small">它的總${XSTN[X.st]}</span><input type="number" min="0" data-dtxs="${esc(mid)}" value="${esc(ov==null?'':ov)}" placeholder="${auto}">${X.wpn?`<label class="small"><input type="checkbox" data-dtxw="${esc(mid)}" ${(d.txw||{})[mid]?'checked':''}> 有裝專用武器（＋${X.wpn}%）</label>`:''}<div class="small muted" style="flex-basis:100%">基本轉移 ${X.base}%<span>（和${{str:'降三世',dex:'軍茶利',int:'金剛夜叉',vit:'大威德'}[X.st]}明王一樣）</span><span>＋ 特性 %</span>；<span>空白就用「我的隊伍」裡面它的能力（${auto}）。</span></div></div>`;}
 function pkUI(key,lab,list,ph){const q=((ui.pq||{})[key]||'').trim().toLowerCase();const hits=q?list.filter(([,x])=>hay(x).includes(q)).slice(0,8):[];
-  return`<label class="f">${lab}<input type="search" id="pk-${key}" value="${esc((ui.pq||{})[key]||'')}" placeholder="${esc(ph||'打名搜尋')}"></label>${hits.length?`<div class="sug">${hits.map(([id,x])=>`<button type="button" data-dpk="${esc(key)}" data-id="${esc(id)}">${esc(nm(x))}${x.eq?` <span class="muted small">${esc(eqSum(x))}</span>`:x.cat?` <span class="muted small">${esc(x.cat)}</span>`:''}</button>`).join('')}</div>`:q?'<div class="small muted">找不到（裝備只列這隻兵用得的）</div>':''}`;}
+  return`<label class="f">${lab}<input type="search" id="pk-${key}" value="${esc((ui.pq||{})[key]||'')}" placeholder="${esc(ph||'輸入名稱搜尋')}"></label>${hits.length?`<div class="sug">${hits.map(([id,x])=>`<button type="button" data-dpk="${esc(key)}" data-id="${esc(id)}">${esc(nm(x))}${x.eq?` <span class="muted small">${esc(eqSum(x))}</span>`:x.cat?` <span class="muted small">${esc(x.cat)}</span>`:''}</button>`).join('')}</div>`:q?'<div class="small muted">找不到（裝備只列這隻兵用得的）</div>':''}`;}
 function dStats(){const d=C.d;const m=get(d.who);const st=(m&&m.st)||{};const lv=Math.max(1,Math.min(260,N(d.lv)||1));
   const pts=accAt(lv)+N(d.bon);const al={s:N(d.a_s),d:N(d.a_d),v:N(d.a_v),i:N(d.a_i)};const used=al.s+al.d+al.v+al.i;
   const E={s:0,d:0,v:0,i:0,at:0,mn:0,mx:0,ea:0,el:''};
@@ -1656,7 +1661,7 @@ function vDamage(){const d=C.d;d.eq=d.eq||{};d.tr=d.tr||{};d.tm=d.tm||[];d.tt=d.
   const sel=(k,l,opts)=>`<label class="f">${l}<select id="c-d-${k}" data-c="d.${k}">${opts.map(o=>`<option value="${esc(o[0])}" ${String(d[k]==null?'':d[k])===String(o[0])?'selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`;
   const elo=[['','（跟資料）']].concat(ELS.map(e=>[e,e]));
   const own=d.who?trLines(d.who):[];
-  return`${crumb([['傷害計算']])}<h1>傷害計算</h1><p class="lead">選目標怪物和輸出兵，配好等級、紅利和裝備，再勾選扣抗和增益，就計到一招打多少。</p>
+  return`${crumb([['傷害計算']])}<h1>傷害計算</h1><p class="lead">選目標怪物和輸出兵，配好等級、紅利和裝備，再勾選扣抗和增益，就會計算一招打多少傷害。</p>
  <section class="card" style="display:grid;gap:10px"><h2 style="margin:0">一、目標怪物</h2>
   ${mon?`<div class="row">${icon(mon,40)}<span class="nm">${esc(nm(mon))}<span class="sub">${[mon.el?mon.el+'屬性'+(mon.av?' '+mon.av:''):'無屬性',`打抗 ${N(mon.pr)}`,`法抗 ${N(mon.mr)}`,mon.move].filter(Boolean).join('｜')}</span></span><button type="button" class="btn" data-dclr="mon">換</button></div>`:pkUI('mon','找怪物',sorted('monsters'))}
   <details class="fx"><summary>自己改對手數值</summary><div class="grid2">${sel('eel','對手屬性',elo)}${ci('d','eav','對手屬性值',mon?String(N(mon.av)):'0')}${ci('d','res','對手抵抗（留空跟資料）',mon?String(N(d.dt==='p'?mon.pr:mon.mr)):'0')}</div></details></section>
@@ -1676,13 +1681,13 @@ function vDamage(){const d=C.d;d.eq=d.eq||{};d.tr=d.tr||{};d.tm=d.tm||[];d.tt=d.
   <details class="fx"><summary>自己填總能力（會蓋過上面計法）</summary><div class="grid2">${ci('d','o_str','力量')}${ci('d','o_dex','敏捷')}${ci('d','o_vit','體力')}${ci('d','o_int','智力')}${ci('d','o_mn','最小攻擊力')}${ci('d','o_mx','最大攻擊力')}</div></details>
   <div id="d-stat"></div></section>
  <section class="card" style="display:grid;gap:10px"><h2 style="margin:0">四、扣抗（減益）</h2>
-  <div class="small muted">扣抗武器：填扣抗兵的武器同等級</div>
+  <div class="small muted">扣抗武器：填扣抗兵的武器和等級</div>
   ${d.wd.map((w,i)=>`<div class="exr"><select data-dwd="${i}" style="flex:1;min-width:0">${rdw.map(([id,x])=>`<option value="${esc(id)}" ${w[0]===id?'selected':''}>${esc(nm(x))}（${x.eq.rd==='p'?'扣打抗':'扣法抗'}）</option>`).join('')}</select><span class="small muted">Lv</span><input type="number" min="1" max="260" data-dwl="${i}" value="${esc(w[1])}"><button type="button" data-dwr="${i}" aria-label="移除">✕</button></div>`).join('')}
   <div class="bar"><button type="button" class="btn" data-dwa="1">＋ 加扣抗武器</button></div>
   <div class="small muted">隊友：它們攻擊技能的扣抗，以及特性的加成／減益（只計影響全隊或者敵人的效果）</div>
   ${d.tm.map((mid,i)=>{const L=trLines(mid);const TS=tmSkills(mid);return`<div class="card" style="display:grid;gap:6px;padding:10px"><div class="row" style="padding:0">${icon(get(mid),32,'face')}<span class="nm">${esc(nm(get(mid)))}</span><label class="small muted" style="display:flex;align-items:center;gap:4px">Lv<input type="number" min="1" max="260" data-dtl="${esc(mid)}" value="${esc(d.tl[mid]||'')}" placeholder="250" style="width:64px"></label><button type="button" data-dtmr="${i}" aria-label="移除">✕</button></div>
    ${TS.length?`<div class="small muted">攻擊技能扣抗</div>${TS.map(tmSkRow).join('')}`:''}
-   ${L.length?`<div class="small muted">特性</div>${L.map(x=>trRow(x,d.tt)).join('')}${xferUI(mid)}`:''}${!TS.length&&!L.length?'<div class="small muted">這隻兵沒有計到的效果</div>':''}</div>`;}).join('')}
+   ${L.length?`<div class="small muted">特性</div>${L.map(x=>trRow(x,d.tt)).join('')}${xferUI(mid)}`:''}${!TS.length&&!L.length?'<div class="small muted">這隻兵沒有計入的效果</div>':''}</div>`;}).join('')}
   ${pkUI('tm','加隊友',sorted('mercs').filter(([id,m])=>id!==d.who&&(trLines(id).length||tmSkills(id).length)))}
   ${ci('d','red','其他扣抗')}</section>
  <section class="card" style="display:grid;gap:10px"><h2 style="margin:0">五、增益</h2>
@@ -1693,7 +1698,7 @@ function vDamage(){const d=C.d;d.eq=d.eq||{};d.tr=d.tr||{};d.tm=d.tm||[];d.tt=d.
 function calcDamage(){const d=C.d;const o=$('#o-d');if(!o)return;const R=dStats();const S=d.sk&&get(d.sk);
   const ds=$('#d-stat');if(ds)ds.innerHTML=`<table class="bd"><tr><td>力量／敏捷／體力／智力</td><td>${int(R.S.str)}／${int(R.S.dex)}／${int(R.S.vit)}／${int(R.S.int)}</td></tr><tr><td>攻擊力</td><td>${fmt(R.mn)}–${fmt(R.mx)}</td></tr>${R.E.ea?`<tr><td>屬性值</td><td>${R.E.ea} <span class="small muted">（兵本身 ${R.E.base||0}${R.E.ea-(R.E.base||0)-(R.E.sea||0)?` ＋ 裝備 ${R.E.ea-(R.E.base||0)-(R.E.sea||0)}`:''}${R.E.sea?` ＋ 套裝 ${R.E.sea}`:''}）</span></td></tr>`:''}${R.E.sets&&R.E.sets.length?`<tr><td>套裝效果</td><td>${esc(R.E.sets.join('、'))} <span class="small muted">（已計入總能力）</span></td></tr>`:''}</table>`;
   const lf=$('#d-left');if(lf)lf.textContent='剩 '+(R.pts-R.used);
-  if(!S||!S.f){o.innerHTML=`<p class="small muted" style="margin:0">${d.who?'這隻兵沒有遊戲檔有公式的傷害技能，計不到。可以在「我的隊伍」選另一隻做輸出。':'選了輸出兵才計到。'}</p>`;saveC();return;}
+  if(!S||!S.f){o.innerHTML=`<p class="small muted" style="margin:0">${d.who?'這隻兵沒有遊戲檔有公式的傷害技能，計不到。可以在「我的隊伍」選另一隻做輸出。':'選了輸出兵才可以計算。'}</p>`;saveC();return;}
   const TF=d.tfx?teamFx(TEAMS[d.tid!=null?d.tid:ui.tmi]):null;if(TF){R.S.str+=TF.s;R.S.dex+=TF.d;R.S.int+=TF.i;R.S.vit+=TF.v;const ad=TF.s*0.4;R.mn+=ad;R.mx+=ad;}
   const pick0=(store,mid)=>trLines(mid).filter(L=>store[L.key]>0&&!trOk(L)).map(L=>({L,v:N(L.v[Math.min(L.v.length,store[L.key])-1])}));
   const all0=[...(d.who?pick0(d.tr,d.who):[]),...(d.tm||[]).flatMap(m=>pick0(d.tt,m))];const stpTxt=[];
@@ -1739,14 +1744,14 @@ function vExp(){const e=C.e;e.mons=e.mons||[];e.on=e.on||{};e.val=e.val||{};
   const chits=cq?[...cl.filter(([,c])=>NZ([nm(c),c.lead&&get(c.lead)?hay(get(c.lead)):'',...(c.mons||[]).map(m=>get(m.i)?hay(get(m.i)):'')].join(' ')).includes(cq)).map(([id,c])=>({v:id,l:nm(c)+(c.at&&get(c.at)?'（'+nm(get(c.at))+'）':''),s:(c.mons||[]).map(m=>(get(m.i)?nm(get(m.i)):m.i)+'×'+(m.q||1)).join('、')})),
     ...EXPRE.map((p,i)=>({p,i})).filter(({p})=>NZ(p[0]+p[1].map(m=>m[0]).join('')).includes(cq)).map(({p,i})=>({v:'x:'+i,l:exN(p[0])+(lang==='en'?' (player list)':lang==='ko'?' (유저 정리)':'（玩家整理）'),s:p[1].map(m=>exN(m[0])+'×'+m[2]).join('、')}))].slice(0,20):[];
   const grp=g=>EXB.filter(x=>x[3]===g).map(([k,l,v,,hn])=>`<div class="exr"><label><input type="checkbox" data-eon="${k}" ${e.on[k]?'checked':''}> <span class="exl">${esc(l)}${hn?`<span class="exh">${esc(hn)}</span>`:''}</span></label>${g==='mir'?'<span class="small muted">尾刀吸經×2</span>':`<span class="small muted">+</span><input type="number" step="any" data-eval="${k}" value="${esc(e.val[k]==null?v:e.val[k])}" aria-label="${esc(l)} 倍數">`}</div>`).join('');
-  return`${crumb([['經驗計算']])}<h1>經驗計算</h1><p class="lead">選打哪個怪物組合、開了什麼加成，就計到打手、主角、兵和鏡兵每場取得多少經驗，要打多少場才到目標等級。</p>
-  <section class="card"><h2>一、等級</h2><div class="grid2">${ci('e','a','現在等級','1','min="1" max="260"')}${ci('e','x','現在經驗（可以不填）')}${ci('e','b','目標等級','','min="1" max="260"')}${ci('e','sec','每場要多少秒','30')}${ci('e','pk','兵數目（不計主角）','11','min="1" max="30"')}${ci('e','pm','當中有壇君鏡的兵','1','min="0"')}</div></section>
+  return`${crumb([['經驗計算']])}<h1>經驗計算</h1><p class="lead">選打哪個怪物組合、開了什麼加成，就會計算打手、主角、兵和鏡兵每場取得多少經驗，要打多少場才到目標等級。</p>
+  <section class="card"><h2>一、等級</h2><div class="grid2">${ci('e','a','現在等級','1','min="1" max="260"')}${ci('e','x','現在經驗（可以不填）')}${ci('e','b','目標等級','例如 250','min="1" max="260"')}${ci('e','sec','每場要多少秒','30')}${ci('e','pk','兵數目（不計主角）','11','min="1" max="30"')}${ci('e','pm','當中有壇君鏡的兵','1','min="0"')}</div></section>
   <section class="card" style="display:grid;gap:10px"><h2 style="margin:0">二、打什麼怪</h2>
-   <label class="f">找組合<input type="search" id="ecq" value="${esc(ui.ecq||'')}" placeholder="打怪物名，找包含它的組合"></label>${cq?`<div style="display:grid;gap:6px">${chits.length?chits.map(h=>`<button type="button" class="btn" style="text-align:left;display:block" data-ecpick="${esc(h.v)}"><b>${esc(h.l)}</b><br><span class="small muted">${esc(h.s)}</span></button>`).join(''):'<p class="small muted" style="margin:0">沒有包含這隻怪物的組合。可以在下面「加怪物」自己組合。</p>'}</div>`:''}
+   <label class="f">找組合<input type="search" id="ecq" value="${esc(ui.ecq||'')}" placeholder="輸入怪物名稱，找包含它的組合"></label>${cq?`<div style="display:grid;gap:6px">${chits.length?chits.map(h=>`<button type="button" class="btn" style="text-align:left;display:block" data-ecpick="${esc(h.v)}"><b>${esc(h.l)}</b><br><span class="small muted">${esc(h.s)}</span></button>`).join(''):'<p class="small muted" style="margin:0">沒有包含這隻怪物的組合。可以在下面「加怪物」自己組合。</p>'}</div>`:''}
    <label class="f">用現成組合<select id="ecombo"><option value="">（自己組合）</option>${cl.length?`<optgroup label="${lang==='en'?'Battle parties':lang==='ko'?'전투 조합':'戰鬥組合'}">${cl.map(([id,c])=>`<option value="${esc(id)}">${esc(nm(c))}${c.at?'（'+esc(nm(get(c.at)))+'）':''}</option>`).join('')}</optgroup>`:''}<optgroup label="${lang==='en'?'Player-compiled':lang==='ko'?'유저 정리':'玩家整理'}">${EXPRE.map((p,i)=>`<option value="x:${i}">${esc(p[1].map(m=>exN(m[0])+'×'+m[2]).join('、'))}</option>`).join('')}</optgroup></select></label>
    ${e.mons.length?'<div class="exm small muted"><span></span><span>怪物</span><span>經驗</span><span>隻數</span><span></span></div>':''}<div style="display:grid;gap:6px">${e.mons.map((m,i)=>{const x=m[0]?get(m[0]):null;return`<div class="exm">${x?icon(x,32):'<span></span>'}${x?`<a href="#${esc(m[0])}">${esc(emName(m))}</a>`:`<span>${esc(emName(m))}</span>`}<input type="number" min="0" data-emx="${i}" value="${esc(emExp(m))}" aria-label="經驗"><input type="number" min="1" data-emq="${i}" value="${esc(m[1])}" aria-label="隻數"><button type="button" data-emrm="${i}" aria-label="移除">✕</button></div>`;}).join('')}</div>
    ${e.mons.some(m=>m[0]&&get(m[0]))?`<div class="bar"><button type="button" class="btn" data-ecsave="1">＋ 新增這個怪物組合到記錄</button><span class="small muted">會開新增頁，選主怪物，儲存後大家都看到</span></div>`:''}
-   <label class="f">加怪物<input type="search" id="eq" value="${esc(ui.eq||'')}" placeholder="打怪物名"></label><div class="sug">${hits.map(([id,m])=>`<button type="button" data-emadd="${esc(id)}">${esc(nm(m))} <span class="muted small">經驗 ${N(m.exp)}</span></button>`).join('')}</div>
+   <label class="f">加怪物<input type="search" id="eq" value="${esc(ui.eq||'')}" placeholder="輸入怪物名稱"></label><div class="sug">${hits.map(([id,m])=>`<button type="button" data-emadd="${esc(id)}">${esc(nm(m))} <span class="muted small">經驗 ${N(m.exp)}</span></button>`).join('')}</div>
    <label class="exr" style="justify-content:flex-start"><input type="checkbox" data-eon="tb" ${e.on.tb?'checked':''}> 挑釁符（怪物數量 ×2）</label>
    <p class="small muted" style="margin:0">遊戲檔沒有記錄進入戰鬥後出現的怪物和數量，所以組合要玩家補充。經驗欄可以改為你實際見到的數字。</p></section>
   <section class="card" style="display:grid;gap:10px"><h2 style="margin:0">三、經驗加成</h2>
@@ -1774,7 +1779,7 @@ function calcExp(){const e=C.e,T=X.lv||[];if(!T.length)return;const by=L=>T.find
   const tm=n=>{const h=n*sec/3600;return sec>0?(h<1?fmt(h*60)+' 分鐘':fmt(h)+' 小時'+(h>=3?`（遊戲 ${fmt(h/3)} 日）`:'')):'';};
   const row=(l,v)=>{const n=v>0?Math.ceil(need/v):0;return`<tr><td>${l}</td><td class="r">${int(v)}</td><td class="r"><b>${v>0?n.toLocaleString('en-US'):'—'}</b></td><td class="r small">${v>0?tm(n):''}</td></tr>`;};
   o.innerHTML=`<table class="bd"><tr><td>由 Lv ${a} 到 Lv ${b} 還要</td><td>${int(need)}</td></tr><tr><td>基礎經驗（每場）</td><td>${int(R.base)}</td></tr><tr><td>尾刀倍數 k／倍率 M</td><td>${fmt(R.k)}／${fmt(R.M)}</td></tr><tr><td>加成合計（主角／兵）</td><td>${fmt(R.A)}／${fmt(R.P)}</td></tr></table>
-   ${R.base>0?`<div class="tw" style="margin-top:10px"><table class="dt"><tr><th>哪個升</th><th class="r">每場經驗</th><th class="r">要打幾場</th><th class="r">時間</th></tr>${row('打手（尾刀＋吸經）',R.killer)}${row('主角（吸經）',R.main)}${row('兵（吸經）',R.merc)}${R.mir!==R.merc?row('鏡兵（吸經）',R.mir):''}</table></div>`+(()=>{const n=1+Math.max(1,e.pk===''||e.pk==null?11:N(e.pk)),mi=(e.on||{}).jm?Math.max(0,Math.min(n-2,e.pm===''||e.pm==null?1:N(e.pm))):0;const others=Math.max(0,n-2-mi);const tot=R.killer+(n>1?R.main:0)+R.merc*others+R.mir*mi;return`<table class="bd" style="margin-top:10px"><tr><td><b>每場全隊總經驗</b><div class="small muted">主角 1 ＋ 打手 1 ＋ 普通兵 ${others}${mi?` ＋ 鏡兵 ${mi}`:''}（兵共 ${n-1} 隻）</div></td><td><b>${int(tot)}</b></td></tr></table>`;})():'<p class="small muted" style="margin:8px 0 0">加了怪物才計到場數。</p>'}
+   ${R.base>0?`<div class="tw" style="margin-top:10px"><table class="dt"><tr><th>哪個升</th><th class="r">每場經驗</th><th class="r">要打幾場</th><th class="r">時間</th></tr>${row('打手（尾刀＋吸經）',R.killer)}${row('主角（吸經）',R.main)}${row('兵（吸經）',R.merc)}${R.mir!==R.merc?row('鏡兵（吸經）',R.mir):''}</table></div>`+(()=>{const n=1+Math.max(1,e.pk===''||e.pk==null?11:N(e.pk)),mi=(e.on||{}).jm?Math.max(0,Math.min(n-2,e.pm===''||e.pm==null?1:N(e.pm))):0;const others=Math.max(0,n-2-mi);const tot=R.killer+(n>1?R.main:0)+R.merc*others+R.mir*mi;return`<table class="bd" style="margin-top:10px"><tr><td><b>每場全隊總經驗</b><div class="small muted">主角 1 ＋ 打手 1 ＋ 普通兵 ${others}${mi?` ＋ 鏡兵 ${mi}`:''}（兵共 ${n-1} 隻）</div></td><td><b>${int(tot)}</b></td></tr></table>`;})():'<p class="small muted" style="margin:8px 0 0">加入怪物後才可以計算場數。</p>'}
    <p class="small muted" style="margin:8px 0 0">期間取得能力點 ${accAt(b)-accAt(a)} 點。</p>`;saveC();}
 
 
@@ -1813,7 +1818,7 @@ async function cloudInit(){if(!db||!user)return;let id='';try{id=await user.id()
     cloudOk=true;if(!(Array.isArray(v.teams)&&v.teams.length)&&(TEAMS.length||Object.keys(MPR).length))cloudSave();if(changed&&!editing())render();}catch(e){}}
 const curTeam=()=>{if(!TEAMS.length)return null;ui.tmi=Math.min(TEAMS.length-1,N(ui.tmi));return TEAMS[ui.tmi];};
 function vTeam(){const T=curTeam();
-  const head=`${crumb([['我的隊伍']])}<h1>我的隊伍</h1><p class="lead">將自己的傭兵組合同等級、紅利、裝備記錄，登入了會自動儲存去你的帳戶。傷害計算可以一點擊載入，輸出兵同隊友自動填好。</p>`;
+  const head=`${crumb([['我的隊伍']])}<h1>我的隊伍</h1><p class="lead">記錄自己的傭兵組合和等級、紅利、裝備，資料會儲存在這部裝置。傷害計算可以一鍵載入，輸出兵和隊友會自動填好。</p>`;
   if(!T)return head+`<section class="card"><p style="margin:0 0 10px">未有隊伍。</p><button type="button" class="btn pri" data-tnew="1">＋ 建立第一隊</button></section>`;
   const mercs=sorted('mercs').filter(([id])=>!T.m.some(x=>x.id===id));
   return head+`<div class="bar">${tabsUI('tmi',TEAMS.map((t,i)=>[String(i),t.n||'隊伍 '+(i+1)]),String(ui.tmi))}<button type="button" class="btn" data-tnew="1">＋ 新隊伍</button></div>
@@ -1825,7 +1830,7 @@ function vTeam(){const T=curTeam();
     <div class="bar"><button type="button" class="btn pri" data-tuse="${i}">用來計傷害</button><button type="button" class="btn" data-tme="${i}" aria-expanded="${ui.tme===i}">${ui.tme===i?'收起':'裝備和能力'}</button><button type="button" class="btn" data-tup="${i}" ${i?'':'disabled'} aria-label="上移">↑</button><button type="button" class="btn" data-trm="${i}">移除</button></div>${ui.tme===i?memberEditor(x,i):''}</div></div>`;}).join('')||'<p class="muted small">未有隊員。</p>'}</div>
    ${pkUI('tmm','加隊員',mercs,'打傭兵名')}
    <div class="bar"><button type="button" class="btn" data-tdel="1">刪除這隊</button></div></section>
-  <p class="small muted">每隻隊員點擊「裝備和能力」就可以設裝備和能力點；在傷害計算改完亦可以點擊「儲存去我的隊伍」。${UDOC?'已經和你的 Claude 帳戶同步，換裝置或者網站更新都不會沒有。':'現在只存在這部裝置的瀏覽器（登入 Claude 才可以同步去帳戶）。'}</p>`;}
+  <p class="small muted">每隻隊員點擊「裝備和能力」就可以設裝備和能力點；在傷害計算改完亦可以點擊「儲存到我的隊伍」。${UDOC?'已經同步到你的帳戶，換裝置也不會遺失。':'資料只儲存在這部裝置的瀏覽器；清除瀏覽器資料或者換裝置就會看不到。'}</p>`;}
 
 function memberEditor(x,i){const m=get(x.id);x.eq=x.eq||{};x.a=x.a||{};const code=codeOf(x.id);const st=(m&&m.st)||{};const lv=Math.max(1,Math.min(260,N(x.lv)||250));const pts=accAt(lv)+N(x.bon);const used=['s','d','v','i'].reduce((a,k)=>a+N(x.a[k]),0);
   return`<div style="display:grid;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)">
@@ -1995,9 +2000,9 @@ function vNation(){const sel=(C.nat&&C.nat.sel)||[];const pel=(C.nat&&C.nat.pel)
     else res=`<div class="big">${P.changes} 次</div><div class="small muted">${st?`由${esc(st)}出發，`:'由最好的國家出發，'}最少要轉國 ${P.changes} 次${en?`，最後要在${esc(en)}`:''}${priL.length?`；優先的 ${priL.length} 隻在第 ${P.priAt+1} 站做全部`:''}</div>
      ${P.dup.length?`<p class="small" style="margin:8px 0 0">⚠ 同一條將帥線同一時間只可以有一隻：${P.dup.map(l=>esc(nm(get(l)))+' 線').join('、')} 要做兩次，要等第一隻用了來合成才能做第二隻。</p>`:''}
      <ol class="natsteps">${P.steps.map((s,i)=>`<li><div class="phead"><b>${i?'轉去':'在'}${esc(s.n)}</b></div>
-       ${s.fin?'<div class="small muted">（做全部，轉去最終目標國家）</div>':s.work.length?`<div class="small muted" style="margin:4px 0 2px">練／轉職這些材料（${s.work.length}）：</div>${[...new Set(s.work.map(w=>w[1]))].map(lg=>`<div class="natg"><span class="small"><b>${esc(nm(get(lg)))}</b> 要：</span><div class="mcl">${s.work.filter(w=>w[1]===lg).map(([m])=>mcell({m})).join('')}</div></div>`).join('')}`:'<div class="small muted">（這裡沒有材料要做，只是回來合成）</div>'}
+       ${s.fin?'<div class="small muted">（全部完成後，轉到最終目標國家）</div>':s.work.length?`<div class="small muted" style="margin:4px 0 2px">練／轉職這些材料（${s.work.length}）：</div>${[...new Set(s.work.map(w=>w[1]))].map(lg=>`<div class="natg"><span class="small"><b>${esc(nm(get(lg)))}</b> 要：</span><div class="mcl">${s.work.filter(w=>w[1]===lg).map(([m])=>mcell({m})).join('')}</div></div>`).join('')}`:'<div class="small muted">（這裡沒有材料要做，只是回來合成）</div>'}
        ${s.made.length?`<div class="small" style="margin-top:6px">✦ 合成：${s.made.map(x=>`<a href="#${esc(x.id)}">${priL.includes(x.id)?'★':''}${esc(nm(get(x.id)))}</a>`).join('、')}</div>`:''}</li>`).join('')}</ol>`;}
-  return`${crumb([['轉國計算']])}<h1>轉國計算</h1><p class="lead">選想做的傳說將帥（可以全選），會按每隻的合成材料（連前置兵）屬哪個國家，計最少要轉多少次國，以及每次在哪國做什麼。</p>
+  return`${crumb([['轉國計算']])}<h1>轉國計算</h1><p class="lead">選想做的傳說將帥（可以全選），會按每隻的合成材料（連前置兵）屬哪個國家，計算最少要轉多少次國，以及每次在哪國做什麼。</p>
   <section class="card"><div class="bar between"><span class="small">已選 ${sel.length}／${LG.length}</span><span class="bar"><button type="button" class="btn" data-natall="1">全選</button>${sel.length?'<button type="button" class="btn" data-natclr="1">清除</button>':''}</span></div>${pick}</section>
   <section class="card"><h2 style="margin:0 0 6px">優先合成</h2><p class="small muted" style="margin:0 0 8px">選了的會盡早合成（可能會多轉一兩次國）。</p>
    <div class="filters" style="margin:0 0 8px"><span class="small" style="align-self:center">屬性優先：</span>${['火','水','風','雷','土'].map(e=>`<button type="button" data-natel="${e}" aria-pressed="${pel.includes(e)}">${e}</button>`).join('')}</div>
@@ -2011,7 +2016,7 @@ const fmtMoney=v=>v>=1e8?(v/1e8).toLocaleString('en-US',{maximumFractionDigits:2
 function bondReq(st){return`<div class="small" style="margin:4px 0"><b>升到第 ${st.lv} 階段</b>：羈絆值 ${fmt(st.pt)}${st.items.map(x=>{const it=x.i&&get(x.i);return'、'+(it?`<a href="#${esc(x.i)}">${icon(it,20)}${esc(nm(it))}</a>`:esc(x.ko))+' ×'+x.q;}).join('')}、${fmtMoney(st.money)}</div>`;}
 function bondCard(b,showM){const m=get(b.m);return`<div class="prow">${b.img?`<span class="pico">${icon(b,40)}</span>`:''}<div class="pbody"><div class="phead">${showM&&m?`<a class="pname" href="#${esc(b.m)}">${icon(m,28,'face')} ${esc(nm(m))}</a>`:'<span class="pname">羈絆效果</span>'}</div>
   <p class="pre small" style="margin:4px 0 6px">${esc(b.desc)}</p>${b.st.map(bondReq).join('')}</div></div>`;}
-function vBond(){const L=SY().bond||[];return`${crumb([['傳說將帥羈絆']])}<h1>傳說將帥羈絆</h1><p class="lead">和傳說將帥的羈絆分 3 個階段，儲夠羈絆值再交材料和巨商幣就可以升階。第 2 階段開始主角周圍有被動效果，第 3 階段再按傳說武將專用裝備（強化和套裝件數）加額外效果。</p><p class="small muted">${L.length} 位傳說將帥有羈絆。資料來自遊戲檔 Relation_LevelUp.txt、Relation_Passive.txt。</p>
+function vBond(){const L=SY().bond||[];return`${crumb([['傳說將帥羈絆']])}<h1>傳說將帥羈絆</h1><p class="lead">和傳說將帥的羈絆分 3 個階段，累積足夠羈絆值再交材料和巨商幣就可以升階。第 2 階段開始主角周圍有被動效果，第 3 階段再按傳說武將專用裝備（強化和套裝件數）加額外效果。</p><p class="small muted">${L.length} 位傳說將帥有羈絆。資料來自遊戲檔 Relation_LevelUp.txt、Relation_Passive.txt。</p>
   <section class="card"><div class="plist">${L.map(b=>bondCard(b,true)).join('')}</div></section>`;}
 function mercBond(id){const b=(SY().bond||[]).find(x=>x.m===id);return b?section('羈絆',`<div class="plist">${bondCard(b,false)}</div><p class="small"><a href="#bond">全部傳說將帥羈絆 ›</a></p>`):'';}
 
@@ -2253,7 +2258,7 @@ app.addEventListener('click',async e=>{const t=e.target;let b;
   if((b=t.closest('[data-pk]'))){ui.pk=b.dataset.pk;render();return;}
   if((b=t.closest('[data-st]'))){ui.st=+b.dataset.st;ui.ss=0;render();return;}
   if((b=t.closest('[data-ss]'))){ui.ss=+b.dataset.ss;render();return;}
-  if((b=t.closest('[data-mpick]'))){ui.mid=b.dataset.mpick;ui.mq='';render();return;}
+  if((b=t.closest('[data-mpick]'))){ui.mid=b.dataset.mpick;ui.mq='';LS.set('gs-mrec',[ui.mid,...LS.get('gs-mrec',[]).filter(x=>x!==ui.mid)].slice(0,8));render();return;}
   if((b=t.closest('[data-tnew]'))){TEAMS.push({n:'隊伍 '+(TEAMS.length+1),m:[]});ui.tmi=TEAMS.length-1;saveT();render();return;}
   if((b=t.closest('[data-tdel]'))){const T=curTeam();if(!T)return;if(ui.tdc!==ui.tmi){ui.tdc=ui.tmi;b.textContent='再點擊一次確認刪除「'+(T.n||'隊伍')+'」';return;}TEAMS.splice(ui.tmi,1);ui.tmi=0;ui.tdc=-1;saveT();render();return;}
   if((b=t.closest('[data-trm]'))){const T=curTeam();T.m.splice(+b.dataset.trm,1);saveT();render();return;}
