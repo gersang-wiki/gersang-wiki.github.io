@@ -52,7 +52,7 @@ def page(k, title, names, desc, body, crumb):
 <h1>{E(title)}</h1><p class="names">{E(names)}</p>
 <a class="open" href="/#{k}">在巨商百科打開完整資料 →</a>
 {body}
-<footer>巨商（Gersang）百科：道具、傭兵、怪物、地圖、任務、合成材料和成本計算。資料來源：《巨商》遊戲資料檔。<br><a href="/">首頁</a> ・ {' ・ '.join(f'<a href="{t}.html">{n}</a>' for t, n in TYPES.items())}</footer>
+<footer>巨商（Gersang）百科：道具、傭兵、怪物、地圖、任務、合成材料和成本計算。資料來源：《巨商》遊戲資料檔。© 2026 巨商百科（非官方玩家百科），文字與整理資料採用 <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant" rel="license">CC BY-NC 4.0</a>，轉載請註明出處；遊戲名稱、圖片和遊戲資料的版權屬原遊戲公司所有。<br><a href="/">首頁</a> ・ {' ・ '.join(f'<a href="{t}.html">{n}</a>' for t, n in TYPES.items())}</footer>
 </body></html>'''
 
 def sec(title, inner): return f'<section><h2>{E(title)}</h2>{inner}</section>' if inner else ''
