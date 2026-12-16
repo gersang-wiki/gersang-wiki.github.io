@@ -408,7 +408,7 @@ function buildToc(h){try{if(!get(h)||location.hash.replace(/^#/,'')!==h)return;c
   const first=hs[0].parentElement;first.parentElement.insertBefore(nav,first);}catch(e){}}
 
 /* ---------- visit counter (Supabase RPC, no cookies; ids are random per browser) ---------- */
-const ANL_OFF=()=>{try{return localStorage.getItem('gs-noanl')==='1';}catch(e){return true;}};
+const ANL_OFF=()=>{try{return localStorage.getItem('gs-noanl')==='1'||localStorage.getItem('gs-admok')==='1';}catch(e){return true;}};
 function anlVid(){try{let v=localStorage.getItem('gs-vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9-]/g,'');localStorage.setItem('gs-vid',v);}return v;}catch(e){return null;}}
 let ANL_LAST='';
 function anlHit(){try{if(ANL_OFF()||navigator.webdriver||/^(localhost|127\.|\[::1\])/.test(location.hostname))return;
@@ -441,27 +441,33 @@ document.addEventListener('submit',e=>{if(e.target.id!=='rptform')return;e.preve
    .catch(()=>say('送不出，請檢查網絡再試。')).finally(()=>{btn.disabled=false;});});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-report]');if(!b)return;RPT_PAGE=b.dataset.report;location.hash='report';});
 function admKey(){try{return localStorage.getItem('gs-admk')||'';}catch(e){return'';}}
+function isAdm(){try{return !!localStorage.getItem('gs-admk')&&localStorage.getItem('gs-admok')==='1';}catch(e){return false;}}
+function admSet(ok){try{if(ok)localStorage.setItem('gs-admok','1');else localStorage.removeItem('gs-admok');}catch(e){}if(typeof renderNav==='function')try{renderNav((location.hash.slice(1)||'home'));}catch(e){}}
+function admForm(id,extra){return`<section class="card"><form id="${id}" class="bar admform"><input id="adm-k" type="password" value="${esc(admKey())}" placeholder="管理密碼" autocomplete="off"><button class="btn" type="submit">登入</button>${extra||''}${isAdm()?'<button type="button" class="btn" data-admout>登出</button>':''}</form></section>`;}
 function vReports(){setTimeout(loadReports,0);
   return`${crumb([['回報管理']])}<h1>回報管理</h1><p class="lead">只有站長用。輸入管理密碼後會記在這部裝置。</p>
-  <section class="card"><form id="admform" class="bar"><input id="adm-k" type="password" value="${esc(admKey())}" placeholder="管理密碼" autocomplete="off"><button class="btn" type="submit">登入</button><label class="small"><input type="checkbox" id="adm-all"${ui.rptAll?' checked':''}> 顯示已處理</label></form></section>
+  ${admForm('admform',`<label class="small"><input type="checkbox" id="adm-all"${ui.rptAll?' checked':''}> 顯示已處理</label>`)}
   <div id="rptbox"></div>`;}
 function loadReports(){const box=document.getElementById('rptbox');if(!box)return;const k=admKey();if(!k){box.innerHTML='';return;}
   box.innerHTML='<p class="muted">載入中…</p>';
-  fetch(SB_URL+'/rest/v1/rpc/gs_reports_list',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:k,p_all:!!ui.rptAll})}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(L=>{
+  fetch(SB_URL+'/rest/v1/rpc/gs_reports_list',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:k,p_all:!!ui.rptAll})}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(L=>{admSet(1);
     const KL=Object.fromEntries(RKIND);
     box.innerHTML=L.length?L.map(r=>{const x=r.page?get(r.page):null;return`<section class="card"${r.done?' style="opacity:.6"':''}><p class="small muted" style="margin:0 0 6px">${esc(new Date(r.ts).toLocaleString('zh-HK'))}・${esc(KL[r.kind]||r.kind||'')}・${esc(r.lang||'')}${r.page?`・<a href="#${esc(r.page)}">${esc(x?nm(x):r.page)}</a>`:''}</p><p class="pre" style="margin:0 0 6px" data-notr>${esc(r.msg)}</p>${r.contact?`<p class="small" style="margin:0 0 6px" data-notr>聯絡：${esc(r.contact)}</p>`:''}<button type="button" class="btn" data-rptdone="${r.id}" data-v="${r.done?0:1}">${r.done?'改回未處理':'標記已處理'}</button></section>`;}).join(''):'<p class="muted">暫時沒有回報。</p>';
     if(lang!=='zh'&&typeof trEl==='function')trEl(box);
-  }).catch(()=>{box.innerHTML='<p class="note">密碼不正確，或者連不上伺服器。</p>';if(lang!=='zh'&&typeof trEl==='function')trEl(box);});}
+  }).catch(st=>{if(st===400||st===401||st===403)admSet(0);box.innerHTML='<p class="note">密碼不正確，或者連不上伺服器。</p>';if(lang!=='zh'&&typeof trEl==='function')trEl(box);});}
 document.addEventListener('submit',e=>{if(e.target.id!=='admform')return;e.preventDefault();try{localStorage.setItem('gs-admk',document.getElementById('adm-k').value.trim());}catch(x){}ui.rptAll=document.getElementById('adm-all').checked;loadReports();});
 document.addEventListener('change',e=>{if(e.target.id==='adm-all'){ui.rptAll=e.target.checked;loadReports();}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rptdone]');if(!b)return;
   fetch(SB_URL+'/rest/v1/rpc/gs_report_done',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:admKey(),p_id:+b.dataset.rptdone,p_done:b.dataset.v==='1'})}).then(()=>loadReports());});
+document.addEventListener('submit',e=>{if(e.target.id!=='admstat')return;e.preventDefault();try{localStorage.setItem('gs-admk',document.getElementById('adm-k').value.trim());}catch(x){}loadStats();});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-admout]'))return;try{localStorage.removeItem('gs-admk');}catch(x){}admSet(0);render();});
 function vStats(){setTimeout(loadStats,0);const off=ANL_OFF();
-  return`${crumb([['瀏覽統計']])}<h1>瀏覽統計</h1><p class="lead">每部裝置的每個瀏覽器算一位訪客。不用 cookie，也不記錄 IP，只記一個隨機編號、看了哪一頁和語言。</p>
+  return`${crumb([['瀏覽統計']])}<h1>瀏覽統計</h1>${admForm('admstat')}<p class="lead">每部裝置的每個瀏覽器算一位訪客。不用 cookie，也不記錄 IP，只記一個隨機編號、看了哪一頁和語言。</p>
   <section class="card"><h2>這部裝置</h2><p class="small" style="margin:0 0 8px"><b>${off?'這部裝置的瀏覽不會計入統計。':'這部裝置的瀏覽會計入統計。'}</b><br><span>在你自己用的每部電腦、手機和瀏覽器都點擊一次，統計就不會計你。</span></p><button type="button" class="btn" data-anloff="${off?0:1}">${off?'重新計入這部裝置':'不要計這部裝置'}</button></section>
   <div id="statbox"><p class="muted">載入中…</p></div>`;}
 function loadStats(){const box=document.getElementById('statbox');if(!box)return;
-  fetch(SB_URL+'/rest/v1/rpc/gs_stats',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_days:30})}).then(r=>r.ok?r.json():Promise.reject()).then(S=>{
+  const k=admKey();if(!k){box.innerHTML='<p class="note">只有管理者可以看統計，請先輸入管理密碼。</p>';if(lang!=='zh'&&typeof trEl==='function')trEl(box);return;}
+  fetch(SB_URL+'/rest/v1/rpc/gs_stats',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:k,p_days:30})}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(S=>{admSet(1);
    const n=x=>Number(x||0).toLocaleString('en-US');const D=S.daily||[];const mx=Math.max(1,...D.map(d=>d.visitors));
    const pn=pth=>{const e=get(pth);if(e)return`<a href="#${esc(pth)}">${esc(nm(e))}</a>`;const g=NAVG.flatMap(x=>x[1]).find(x=>x[0]===pth);return`<a href="#${esc(pth)}">${esc(g?g[1]:pth)}</a>`;};
    box.innerHTML=`<dl class="stats"><div><dt>過去 30 日訪客</dt><dd>${n(S.visitors)}</dd></div><div><dt>過去 30 日瀏覽頁數</dt><dd>${n(S.views)}</dd></div><div><dt>累計訪客</dt><dd>${n(S.total_visitors)}</dd></div><div><dt>累計瀏覽頁數</dt><dd>${n(S.total_views)}</dd></div></dl>
@@ -470,7 +476,7 @@ function loadStats(){const box=document.getElementById('statbox');if(!box)return
    ${(S.pages||[]).length?section('最多人看的頁面',`<div class="tw"><table class="dt"><tr><th>頁面</th><th class="r">訪客</th><th class="r">頁數</th></tr>${S.pages.map(x=>`<tr><td>${pn(x.path)}</td><td class="r">${n(x.visitors)}</td><td class="r">${n(x.views)}</td></tr>`).join('')}</table></div>`):''}
    ${(S.langs||[]).length?section('介面語言',`<div class="chips">${S.langs.map(x=>chip(({zh:'中文',en:'English',ko:'한국어'}[x.lang]||x.lang)+' '+n(x.visitors))).join('')}</div>`):''}
    ${(S.refs||[]).length?section('從哪裡來',`<div class="tw"><table class="dt"><tr><th>來源網站</th><th class="r">訪客</th></tr>${S.refs.map(x=>`<tr><td>${esc(x.ref)}</td><td class="r">${n(x.visitors)}</td></tr>`).join('')}</table></div>`):''}`;
-   if(lang!=='zh'&&typeof trEl==='function')trEl(box);}).catch(()=>{box.innerHTML='<p class="warnbox">暫時讀不到統計。</p>';});}
+   if(lang!=='zh'&&typeof trEl==='function')trEl(box);}).catch(st=>{if(st===400||st===401||st===403)admSet(0);box.innerHTML='<p class="warnbox">密碼不正確，或者暫時讀不到統計。</p>';if(lang!=='zh'&&typeof trEl==='function')trEl(box);});}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-anloff]');if(!b)return;try{if(b.dataset.anloff==='1')localStorage.setItem('gs-noanl','1');else localStorage.removeItem('gs-noanl');}catch(_){}render();});
 
 /* ---------- navigation ---------- */
@@ -491,7 +497,7 @@ const NAVG=[
 const NDESC={report:'報告錯誤或者留言給站長',monsters:'能力、掉落、技能、出沒地點',mercs:'主角、傭兵、將帥、天王',spirits:'進化線、效果、材料',skills:'說明、公式、射程',items:'能力、製作、掉落、用途',npcs:'位置、任務、可以做什麼',places:'有怪和沒有怪的地圖',towns:'人口和市場特產',combos:'進入戰鬥後出現的怪物',tmap:'碎片和尋寶地圖',quests:'任務線、需求、獎勵、修練書',jobs:'由傭兵一直到傳說將帥',ach:'成就和官品',titles:'稱號能力',soul:'祝福、共鳴、祖先、繼承',craft:'NPC、設施、專業技能配方',pro:'鍛造、煉金、珠寶、採藥、採礦',ench:'詞綴和正宗冶煉',upg:'+1～+5 強化和裝備進化',trade:'兌換和分解',black:'材料和機率',stars:'五方七宿每級效果',mounts:'坐騎能力和騎術',relic:'遺物和收集獎勵',attend:'每月出席獎勵',statue:'石像和神獸之根源',cinta:'龍寶珠強化數值',rand:'均衡碎片隨機能力',gskill:'商團升級技能',bonus:'合成紅利，一鍵最大',damage:'技能傷害，計扣抗和增益',mats:'一直拆到原材料',exp:'打多少場先升到目標',farm:'按經驗和抗性排地圖',nation:'選傳說將帥，計最少轉國次數',gear:'按部位、傭兵、能力找裝備',team:'組隊、記住等級裝備，一點擊計傷害',sets:'夠件數就有額外能力',form:'陣型位置、效果和升級材料',cskill:'指定傭兵組合解鎖主角技能',abyss:'四大暗黑明王、每層獎勵',battle:'武道場、血戰場、試煉獎勵'};
 const NAVL=Object.fromEntries(NAVG.flatMap(g=>g[1]));
 const navCount=k=>{const S=X.sys||{};return TYPES[k]?D[k].size:k==='craft'?craftList().length:k==='fav'?FAV.length:k==='spirits'?(S.spirits||[]).length:k==='towns'?(S.towns||[]).length:k==='ach'?(S.ach||[]).length:k==='titles'?(S.titles||[]).length:k==='black'?(S.black||[]).length:k==='sets'?tradeSets().length:'';};
-function renderNav(cur){$('#nav').innerHTML=NAVG.map(([g,a])=>`<div class="ngroup"><h3>${g}</h3>${a.map(([k,l])=>{const n=navCount(k);return`<a href="#${k}" ${k===cur?'aria-current="page"':''}><span>${l}</span>${n?`<span class="n">${Number(n).toLocaleString('en-US')}</span>`:''}</a>`;}).join('')}</div>`).join('');}
+function renderNav(cur){$('#nav').innerHTML=NAVG.filter(g=>g[0]!=='管理'||isAdm()).map(([g,a])=>`<div class="ngroup"><h3>${g}</h3>${a.map(([k,l])=>{const n=navCount(k);return`<a href="#${k}" ${k===cur?'aria-current="page"':''}><span>${l}</span>${n?`<span class="n">${Number(n).toLocaleString('en-US')}</span>`:''}</a>`;}).join('')}</div>`).join('');}
 function setMenu(o){$('#side').classList.toggle('open',o);$('#menu').setAttribute('aria-expanded',o);}
 
 /* ---------- status ---------- */
