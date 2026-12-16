@@ -9,15 +9,17 @@
 <meta name="apple-mobile-web-app-title" content="巨商百科">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="巨商百科">
-<meta property="og:title" content="巨商百科">
-<meta property="og:description" content="巨商（Gersang）百科：道具、傭兵、怪物、地圖、任務、合成材料和成本計算、國際服拍賣所價格，中文／English／한국어。">
+<meta property="og:title" content="巨商百科 Gersang Wiki"><meta property="og:site_name" content="巨商百科 Gersang Wiki">
+<meta property="og:description" content="巨商（Gersang）百科：道具、傭兵、怪物、地圖、任務、合成材料和成本計算、國際服拍賣所價格，中文／English／한국어。Gersang (Great Merchant) wiki: items, mercenaries, monsters, maps, quests, crafting calculator and auction prices.">
 <meta property="og:url" content="https://gersang-wiki.github.io/">
 <meta property="og:image" content="https://gersang-wiki.github.io/img/icon512.png">
 
 <meta name="theme-color" content="#0f5c4c">
-<title>巨商百科</title>
+<title>巨商百科 Gersang Wiki</title>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"巨商百科","alternateName":["Gersang Wiki","Great Merchant Wiki","巨商全能百科","거상 백과"],"url":"https://gersang-wiki.github.io/"}</script>
+
 <meta name="google-site-verification" content="7JdlUZ7yTsF1lcj7rFJZoz7nVN6ZvqbbNweE4ITvBB8">
-<meta name="description" content="巨商（Gersang）百科：道具、傭兵、怪物、地圖、任務、合成材料和成本計算、國際服拍賣所價格，中文／English／한국어。">
+<meta name="description" content="巨商（Gersang）百科：道具、傭兵、怪物、地圖、任務、合成材料和成本計算、國際服拍賣所價格，中文／English／한국어。Gersang (Great Merchant) wiki: items, mercenaries, monsters, maps, quests, crafting calculator and auction prices.">
 <link rel="canonical" href="https://gersang-wiki.github.io/">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -403,7 +405,7 @@ function toggleFav(id){FAV=isFav(id)?FAV.filter(x=>x!==id):[id,...FAV];LS.set('g
 
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-share]');if(!b)return;const id=b.dataset.share,x=get(id);
-  const url='https://gersang-wiki.github.io/#'+id,title=(x?nm(x)+' – ':'')+'巨商百科';
+  const url='https://gersang-wiki.github.io/#'+id,title=(x?nm(x)+' – ':'')+'巨商百科 Gersang Wiki';
   if(navigator.share){navigator.share({title,url}).catch(()=>{});return;}
   (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>{const t=b.textContent;b.textContent='✓ 已複製連結';if(lang!=='zh'&&typeof trEl==='function')trEl(b);setTimeout(()=>{b.textContent=t;},1800);}).catch(()=>prompt('複製這個連結：',url));});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')&&!e.ctrlKey&&!e.metaKey){const q=document.getElementById('q');if(q){e.preventDefault();q.focus();}}});

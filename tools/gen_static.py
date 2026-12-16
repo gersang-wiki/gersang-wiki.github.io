@@ -45,8 +45,8 @@ def page(k, title, names, desc, body, crumb):
     url = f'{SITE}/{OUT}/{k}.html'
     meta = re.sub(r'\s+', ' ', desc)[:155]
     return f'''<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{E(title)}｜巨商百科</title><meta name="description" content="{E(meta)}"><link rel="canonical" href="{url}">
-<meta property="og:title" content="{E(title)}｜巨商百科"><meta property="og:description" content="{E(meta)}"><meta property="og:url" content="{url}">
+<title>{E(title)}｜巨商百科 Gersang Wiki</title><meta name="description" content="{E(meta)}"><link rel="canonical" href="{url}">
+<meta property="og:title" content="{E(title)}｜巨商百科 Gersang Wiki"><meta property="og:description" content="{E(meta)}"><meta property="og:url" content="{url}">
 <link rel="stylesheet" href="s.css"></head><body>
 <nav><a href="/">巨商百科</a> › {crumb}</nav>
 <h1>{E(title)}</h1><p class="names">{E(names)}</p>
