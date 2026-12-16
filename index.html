@@ -324,7 +324,7 @@ let FAV=LS.get('gs-fav',[]),RECENT=LS.get('gs-recent',[]);
 function rebuild(k){if(k==='quests')_qk=null;const m=new Map(Object.entries(BASE[k]));for(const [id,d] of DBD[k]){if(d&&d._del)m.delete(id);else m.set(id,d);}D[k]=m;for(const x in SC)if(x.startsWith(k+'|'))delete SC[x];}
 
 /* ---------- small pieces ---------- */
-function icon(e,px,fld){const g=e&&(fld&&e[fld]||e.img||e.face);if(!g||!ATL[g[0]])return'';const [W,H,C]=ATL[g[0]],k=px/W,x=(g[1]%C)*W*k,y=Math.floor(g[1]/C)*H*k;
+function icon(e,px,fld){const g=e&&(fld&&e[fld]||(e.face&&e.img&&/^merc/.test(e.img[0])?e.face:0)||e.img||e.face);if(!g||!ATL[g[0]])return'';const [W,H,C]=ATL[g[0]],k=px/W,x=(g[1]%C)*W*k,y=Math.floor(g[1]/C)*H*k;
   return`<span class="ic" aria-hidden="true" style="width:${px}px;height:${Math.round(H*k)}px;background-image:url(img/${g[0]}.${ATL[g[0]][4]||'png'}?v=${IMGV});background-size:${W*C*k}px auto;background-position:-${x}px -${y}px"></span>`;}
 function svgIcon(e,px,cx,cy){const g=e&&e.img;if(!g||!ATL[g[0]])return'';const [W,H,C,n]=ATL[g[0]];const sx=(g[1]%C)*W,sy=Math.floor(g[1]/C)*H;const rows=Math.ceil((n||C)/C);
   return`<svg x="${cx-px/2}" y="${cy-px/2}" width="${px}" height="${px}" viewBox="${sx} ${sy} ${W} ${H}" style="pointer-events:none" overflow="hidden"><image href="img/${g[0]}.${ATL[g[0]][4]||'png'}?v=${IMGV}" x="0" y="0" width="${W*C}" height="${H*rows}"/></svg>`;}
@@ -856,7 +856,7 @@ function chainOf(id){const c=[id];let cur=get(id),guard=0;
 function rootOf(id){return chainOf(id)[0];}
 function treeHtml(id,me,seen){seen=seen||new Set();if(seen.has(id))return'';seen.add(id);const e=get(id);if(!e)return'';
   const kids=(e.to||[]).filter(x=>get(x.id)&&!seen.has(x.id));
-  return`<li><a class="node${id===me?' me':''}" href="#${esc(id)}">${icon(e,36)}<span>${esc(nm(e))}</span></a>${kids.length?`<ul>${kids.map(k=>{const oth=k.k==='傳說'?((get(k.id).from||[]).filter(x=>x.k==='傳說'&&x.id!==id&&get(x.id)).map(x=>x.id)):[];return`<li style="list-style:none"><span class="how">${esc(k.k)}${k.lv?` Lv ${k.lv}`:''}</span>${treeHtml(k.id,me,seen).replace(/^<li>|<\/li>$/g,'')}${oth.length?`<div class="small muted" style="margin:-4px 0 6px 46px"><span>還要連同：</span>${oth.map(o=>`<a href="#${esc(o)}">${esc(nm(get(o)))}</a>`).join('、')}</div>`:''}</li>`;}).join('')}</ul>`:''}</li>`;}
+  return`<li><a class="node${id===me?' me':''}" href="#${esc(id)}">${icon(e,36,'face')}<span>${esc(nm(e))}</span></a>${kids.length?`<ul>${kids.map(k=>{const oth=k.k==='傳說'?((get(k.id).from||[]).filter(x=>x.k==='傳說'&&x.id!==id&&get(x.id)).map(x=>x.id)):[];return`<li style="list-style:none"><span class="how">${esc(k.k)}${k.lv?` Lv ${k.lv}`:''}</span>${treeHtml(k.id,me,seen).replace(/^<li>|<\/li>$/g,'')}${oth.length?`<div class="small muted" style="margin:-4px 0 6px 46px"><span>還要連同：</span>${oth.map(o=>`<a href="#${esc(o)}">${esc(nm(get(o)))}</a>`).join('、')}</div>`:''}</li>`;}).join('')}</ul>`:''}</li>`;}
 const TXT=x=>x?(x[lang==='en'?'en':'zh']||x.zh||x.en||''):'';
 function mercDetail(id,e){let b='';const s=e.st||{};
   if(e.cat==='主角')b+=section('主角資料',statDl([['國家',e.nat],['性別',e.sex],['轉職',e.job],['職業',TXT(e.jobn)],['需要等級',s.lv||'']]));
