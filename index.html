@@ -934,6 +934,7 @@ function protHtml(id,e){const P=protOf(e);if(!P)return'';const LV=[1,100,150,200
 function skillDetail(id,e){let b='';
   const d=TXT(e.mdesc)||TXT(e.desc);
   if(e.alt)b+=`<p class="small muted" style="margin:0 0 8px"><span>遊戲技能表裡面叫</span>「<span>${esc(e.alt)}</span>」<span>，這裡用特性描述裡面的叫法。</span></p>`;
+  if(e.unoff)b+=`<p class="note" style="margin:0 0 10px">怪物專用技能，遊戲內不顯示名稱；名稱由本站按遊戲內部代號整理，並非官方名稱。</p>`;
   if(e.pas)b+=`<p class="note" style="margin:0 0 10px">這是被動／自動技能：遊戲裡沒有技能按鈕，戰鬥時會自動發動。</p>`;
   if((e.via||[]).length)b+=`<p class="note" style="margin:0 0 10px">這招要先用${e.via.filter(get).map(v=>`<a href="#${esc(v)}">${esc(nm(get(v)))}</a>`).join('／')}附身變身之後才能使用。</p>`;
   b+=section('技能說明',(d?`<p class="pre" style="margin:0">${esc(d)}</p>`:'')+(e.mdesc&&e.desc&&TXT(e.desc)!==TXT(e.mdesc)?`<p class="pre small muted" style="margin:8px 0 0">${esc(TXT(e.desc))}</p>`:'')+statDl([['魔力消耗',e.cost],['射程',e.range?e.range+' 格':''],['攻擊對象',e.tg===2?'地面和空中':e.tg===1?'只打空中':e.tg===0&&e.f?'只打地面':'']]).replace('<dl','<dl style="margin-top:10px"'));
