@@ -856,7 +856,7 @@ function chainOf(id){const c=[id];let cur=get(id),guard=0;
 function rootOf(id){return chainOf(id)[0];}
 function treeHtml(id,me,seen){seen=seen||new Set();if(seen.has(id))return'';seen.add(id);const e=get(id);if(!e)return'';
   const kids=(e.to||[]).filter(x=>get(x.id)&&!seen.has(x.id));
-  return`<li><a class="node${id===me?' me':''}" href="#${esc(id)}">${icon(e,36)}<span>${esc(nm(e))}</span></a>${kids.length?`<ul>${kids.map(k=>`<li style="list-style:none"><span class="how">${esc(k.k)}${k.lv?` Lv ${k.lv}`:''}</span>${treeHtml(k.id,me,seen).replace(/^<li>|<\/li>$/g,'')}</li>`).join('')}</ul>`:''}</li>`;}
+  return`<li><a class="node${id===me?' me':''}" href="#${esc(id)}">${icon(e,36)}<span>${esc(nm(e))}</span></a>${kids.length?`<ul>${kids.map(k=>{const oth=k.k==='傳說'?((get(k.id).from||[]).filter(x=>x.k==='傳說'&&x.id!==id&&get(x.id)).map(x=>x.id)):[];return`<li style="list-style:none"><span class="how">${esc(k.k)}${k.lv?` Lv ${k.lv}`:''}</span>${treeHtml(k.id,me,seen).replace(/^<li>|<\/li>$/g,'')}${oth.length?`<div class="small muted" style="margin:-4px 0 6px 46px"><span>還要連同：</span>${oth.map(o=>`<a href="#${esc(o)}">${esc(nm(get(o)))}</a>`).join('、')}</div>`:''}</li>`;}).join('')}</ul>`:''}</li>`;}
 const TXT=x=>x?(x[lang==='en'?'en':'zh']||x.zh||x.en||''):'';
 function mercDetail(id,e){let b='';const s=e.st||{};
   if(e.cat==='主角')b+=section('主角資料',statDl([['國家',e.nat],['性別',e.sex],['轉職',e.job],['職業',TXT(e.jobn)],['需要等級',s.lv||'']]));
