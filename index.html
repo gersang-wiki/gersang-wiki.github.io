@@ -386,6 +386,39 @@ function visit(id){RECENT=[id,...RECENT.filter(x=>x!==id)].slice(0,12);LS.set('g
 const isFav=id=>FAV.includes(id);
 function toggleFav(id){FAV=isFav(id)?FAV.filter(x=>x!==id):[id,...FAV];LS.set('gs-fav',FAV);}
 
+
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-share]');if(!b)return;const id=b.dataset.share,x=get(id);
+  const url='https://gersang-wiki.github.io/#'+id,title=(x?nm(x)+' – ':'')+'巨商百科';
+  if(navigator.share){navigator.share({title,url}).catch(()=>{});return;}
+  (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>{const t=b.textContent;b.textContent='✓ 已複製連結';if(lang!=='zh'&&typeof trEl==='function')trEl(b);setTimeout(()=>{b.textContent=t;},1800);}).catch(()=>prompt('複製這個連結：',url));});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')&&!e.ctrlKey&&!e.metaKey){const q=document.getElementById('q');if(q){e.preventDefault();q.focus();}}});
+
+/* ---------- visit counter (Supabase RPC, no cookies; ids are random per browser) ---------- */
+const ANL_OFF=()=>{try{return localStorage.getItem('gs-noanl')==='1';}catch(e){return true;}};
+function anlVid(){try{let v=localStorage.getItem('gs-vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9-]/g,'');localStorage.setItem('gs-vid',v);}return v;}catch(e){return null;}}
+let ANL_LAST='';
+function anlHit(){try{if(ANL_OFF()||navigator.webdriver||/^(localhost|127\.|\[::1\])/.test(location.hostname))return;
+  const path=(location.hash.slice(1)||'home').split('?')[0].slice(0,80);if(path===ANL_LAST)return;ANL_LAST=path;const vid=anlVid();if(!vid)return;
+  let ref='';try{if(document.referrer){const u=new URL(document.referrer);if(u.hostname!==location.hostname)ref=u.hostname;}}catch(e){}
+  fetch(SB_URL+'/rest/v1/rpc/gs_hit',{method:'POST',keepalive:true,headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_vid:vid,p_path:path,p_lang:lang,p_ref:ref||null})}).catch(()=>{});}catch(e){}}
+function vStats(){setTimeout(loadStats,0);const off=ANL_OFF();
+  return`${crumb([['瀏覽統計']])}<h1>瀏覽統計</h1><p class="lead">每部裝置的每個瀏覽器算一位訪客。不用 cookie，也不記錄 IP，只記一個隨機編號、看了哪一頁和語言。</p>
+  <section class="card"><h2>這部裝置</h2><p class="small" style="margin:0 0 8px"><b>${off?'這部裝置的瀏覽不會計入統計。':'這部裝置的瀏覽會計入統計。'}</b><br><span>在你自己用的每部電腦、手機和瀏覽器都點擊一次，統計就不會計你。</span></p><button type="button" class="btn" data-anloff="${off?0:1}">${off?'重新計入這部裝置':'不要計這部裝置'}</button></section>
+  <div id="statbox"><p class="muted">載入中…</p></div>`;}
+function loadStats(){const box=document.getElementById('statbox');if(!box)return;
+  fetch(SB_URL+'/rest/v1/rpc/gs_stats',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_days:30})}).then(r=>r.ok?r.json():Promise.reject()).then(S=>{
+   const n=x=>Number(x||0).toLocaleString('en-US');const D=S.daily||[];const mx=Math.max(1,...D.map(d=>d.visitors));
+   const pn=pth=>{const e=get(pth);if(e)return`<a href="#${esc(pth)}">${esc(nm(e))}</a>`;const g=NAVG.flatMap(x=>x[1]).find(x=>x[0]===pth);return`<a href="#${esc(pth)}">${esc(g?g[1]:pth)}</a>`;};
+   box.innerHTML=`<dl class="stats"><div><dt>過去 30 日訪客</dt><dd>${n(S.visitors)}</dd></div><div><dt>過去 30 日瀏覽頁數</dt><dd>${n(S.views)}</dd></div><div><dt>累計訪客</dt><dd>${n(S.total_visitors)}</dd></div><div><dt>累計瀏覽頁數</dt><dd>${n(S.total_views)}</dd></div></dl>
+   <p class="small muted"><span>開始統計日期：</span><span>${S.since?esc(String(S.since).slice(0,10)):'—'}</span></p>
+   ${D.length?section('每日訪客',`<div class="tw"><table class="dt"><tr><th>日期</th><th class="r">訪客</th><th class="r">頁數</th><th></th></tr>${D.slice().reverse().map(d=>`<tr><td>${esc(d.day)}</td><td class="r">${n(d.visitors)}</td><td class="r">${n(d.views)}</td><td style="width:40%"><div style="height:8px;border-radius:4px;background:var(--accent);width:${Math.round(d.visitors/mx*100)}%"></div></td></tr>`).join('')}</table></div>`):''}
+   ${(S.pages||[]).length?section('最多人看的頁面',`<div class="tw"><table class="dt"><tr><th>頁面</th><th class="r">訪客</th><th class="r">頁數</th></tr>${S.pages.map(x=>`<tr><td>${pn(x.path)}</td><td class="r">${n(x.visitors)}</td><td class="r">${n(x.views)}</td></tr>`).join('')}</table></div>`):''}
+   ${(S.langs||[]).length?section('介面語言',`<div class="chips">${S.langs.map(x=>chip(({zh:'中文',en:'English',ko:'한국어'}[x.lang]||x.lang)+' '+n(x.visitors))).join('')}</div>`):''}
+   ${(S.refs||[]).length?section('從哪裡來',`<div class="tw"><table class="dt"><tr><th>來源網站</th><th class="r">訪客</th></tr>${S.refs.map(x=>`<tr><td>${esc(x.ref)}</td><td class="r">${n(x.visitors)}</td></tr>`).join('')}</table></div>`):''}`;
+   if(lang!=='zh'&&typeof trEl==='function')trEl(box);}).catch(()=>{box.innerHTML='<p class="warnbox">暫時讀不到統計。</p>';});}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-anloff]');if(!b)return;try{if(b.dataset.anloff==='1')localStorage.setItem('gs-noanl','1');else localStorage.removeItem('gs-noanl');}catch(_){}render();});
+
 /* ---------- navigation ---------- */
 const NAVG=[
  ['開始',[['home','首頁'],['fresh','最新更新'],['fav','收藏']]],
@@ -400,7 +433,7 @@ const NAVG=[
  ['交易和兌換',[['trade','兌換・NPC 分解'],['black','黑市'],['x-ctrade','不可交易轉可交易'],['x-recycle','道具回收'],['x-texp','用經驗值換道具'],['attend','出席獎勵'],['x-event','活動']]],
  ['商團',[['gskill','商團技能'],['x-grs','商團研究']]],
  ['計算工具',[['bonus','紅利計算'],['damage','傷害計算'],['mats','材料計算'],['team','我的隊伍'],['exp','經驗計算'],['farm','練功地點'],['gear','裝備搜尋'],['nation','轉國計算']]],
- ['管理',[['edit','編輯資料']]]];
+ ['管理',[['edit','編輯資料'],['stats','瀏覽統計']]]];
 const NDESC={monsters:'能力、掉落、技能、出沒地點',mercs:'主角、傭兵、將帥、天王',spirits:'進化線、效果、材料',skills:'說明、公式、射程',items:'能力、製作、掉落、用途',npcs:'位置、任務、可以做什麼',places:'有怪和沒有怪的地圖',towns:'人口和市場特產',combos:'進入戰鬥後出現的怪物',tmap:'碎片和尋寶地圖',quests:'任務線、需求、獎勵、修練書',jobs:'由傭兵一直到傳說將帥',ach:'成就和官品',titles:'稱號能力',soul:'祝福、共鳴、祖先、繼承',craft:'NPC、設施、專業技能配方',pro:'鍛造、煉金、珠寶、採藥、採礦',ench:'詞綴和正宗冶煉',upg:'+1～+5 強化和裝備進化',trade:'兌換和分解',black:'材料和機率',stars:'五方七宿每級效果',mounts:'坐騎能力和騎術',relic:'遺物和收集獎勵',attend:'每月出席獎勵',statue:'石像和神獸之根源',cinta:'龍寶珠強化數值',rand:'均衡碎片隨機能力',gskill:'商團升級技能',bonus:'合成紅利，一鍵最大',damage:'技能傷害，計扣抗和增益',mats:'一直拆到原材料',exp:'打多少場先升到目標',farm:'按經驗和抗性排地圖',nation:'選傳說將帥，計最少轉國次數',gear:'按部位、傭兵、能力找裝備',team:'組隊、記住等級裝備，一點擊計傷害',sets:'夠件數就有額外能力',form:'陣型位置、效果和升級材料',cskill:'指定傭兵組合解鎖主角技能',abyss:'四大暗黑明王、每層獎勵',battle:'武道場、血戰場、試煉獎勵'};
 const NAVL=Object.fromEntries(NAVG.flatMap(g=>g[1]));
 const navCount=k=>{const S=X.sys||{};return TYPES[k]?D[k].size:k==='craft'?craftList().length:k==='fav'?FAV.length:k==='spirits'?(S.spirits||[]).length:k==='towns'?(S.towns||[]).length:k==='ach'?(S.ach||[]).length:k==='titles'?(S.titles||[]).length:k==='black'?(S.black||[]).length:k==='sets'?tradeSets().length:'';};
@@ -550,7 +583,7 @@ function rotImg(e,px){const useI=e.idl!=null,useR=ROT_ON&&e.rot!=null;if(!useI&&
 function headHtml(id,t,e){
   const px=t==='monsters'||t==='mercs'?(e.face?96:120):t==='npcs'?80:t==='places'||t==='combos'?0:t==='skills'?48:60;
   return`${crumb([[TYPES[t].l,t],[nm(e)]])}<div><div class="bar between" style="align-items:flex-start"><div class="bar" style="flex-wrap:nowrap">${px?`<span class="${(t==='mercs'||t==='monsters')&&e.face?'facebig':''}">${(t==='mercs'||t==='monsters')&&!e.face&&(e.rot!=null||e.idl!=null)?rotImg(e,px):icon(e,px,t==='mercs'||t==='monsters'?'face':null)}</span>`:''}<div><h1>${esc(nm(e))}</h1>${alt(e)?`<div class="alt">${esc(alt(e))}</div>`:''}</div></div>
-    <div class="bar"><button type="button" class="btn" data-fav="${esc(id)}" aria-pressed="${isFav(id)}" aria-label="${isFav(id)?'取消收藏':'收藏'}">${isFav(id)?'★ 已收藏':'☆ 收藏'}</button>${!TYPES[t].ro&&canWrite!==false&&db?`<a class="btn" href="#edit-${esc(id)}">編輯</a>`:''}</div></div>
+    <div class="bar"><button type="button" class="btn" data-fav="${esc(id)}" aria-pressed="${isFav(id)}" aria-label="${isFav(id)?'取消收藏':'收藏'}">${isFav(id)?'★ 已收藏':'☆ 收藏'}</button><button type="button" class="btn" data-share="${esc(id)}" aria-label="分享">⤴ 分享</button>${!TYPES[t].ro&&canWrite!==false&&db?`<a class="btn" href="#edit-${esc(id)}">編輯</a>`:''}</div></div>
     <div class="chips">${chip(TYPES[t].l)}${elChip(e.el)}${chip(e.cat)}${chip(e.sub)}${chip(e.nat)}${chip(e.zone)}${chip(e.grade)}${svChips(e)}${e.code?chip('編號 '+e.code):''}</div></div>`;}
 function vDetail(id,t,e){
   let b='';
@@ -2022,7 +2055,7 @@ function vFarm(){const R=farmRows();const regs=[...new Set(R.map(r=>r.reg))].sor
 function route(h){
   if(h==='home')return['home',vHome()];
   if(TYPES[h])return[h,vList(h)];
-  const V={bond:vBond,battle:()=>vBattle()+miscSection('brw'),relic:()=>vRelic()+miscSection('ggh'),gskill:()=>vGskill()+miscSection('grs'),ench:()=>vEnch()+miscSection('enb'),pro:()=>vPro()+(['herb','ore'].includes(ui.pk)?miscSection('g_'+ui.pk):'')+(ui.pk==='smith'||!ui.pk?'':'')+`<p class="small"><a href="#x-pdec">專業技能分解（詞綴裝備拆精髓）›</a></p>`,fresh:vFresh,jobs:vJobs,craft:vCraft,mats:vMats,stars:vStars,upg:vUpg,statue:vStatue,cinta:vCinta,rand:vRand,trade:vTrade,black:vBlack,titles:vTitles,tmap:vTmap,attend:vAttend,spirits:vSpirits,mounts:vMounts,soul:vSoul,ach:vAch,towns:vTowns,bonus:vBonus,nation:vNation,damage:vDamage,exp:vExp,farm:vFarm,gear:vGear,sets:vSets,abyss:vAbyss,cskill:vCskill,team:vTeam,form:vForm,fav:vFav,edit:vAdmin};
+  const V={bond:vBond,battle:()=>vBattle()+miscSection('brw'),relic:()=>vRelic()+miscSection('ggh'),gskill:()=>vGskill()+miscSection('grs'),ench:()=>vEnch()+miscSection('enb'),pro:()=>vPro()+(['herb','ore'].includes(ui.pk)?miscSection('g_'+ui.pk):'')+(ui.pk==='smith'||!ui.pk?'':'')+`<p class="small"><a href="#x-pdec">專業技能分解（詞綴裝備拆精髓）›</a></p>`,fresh:vFresh,stats:vStats,jobs:vJobs,craft:vCraft,mats:vMats,stars:vStars,upg:vUpg,statue:vStatue,cinta:vCinta,rand:vRand,trade:vTrade,black:vBlack,titles:vTitles,tmap:vTmap,attend:vAttend,spirits:vSpirits,mounts:vMounts,soul:vSoul,ach:vAch,towns:vTowns,bonus:vBonus,nation:vNation,damage:vDamage,exp:vExp,farm:vFarm,gear:vGear,sets:vSets,abyss:vAbyss,cskill:vCskill,team:vTeam,form:vForm,fav:vFav,edit:vAdmin};
   if(V[h])return[h,V[h]()];
   if(h.startsWith('town-'))return['towns',vTown(h.slice(5))];
   if(h.startsWith('x-'))return[h,vMisc(h.slice(2))];
@@ -2041,7 +2074,7 @@ function render(){ROUTE={};STATM=null;const h=location.hash.replace(/^#/,'')||'h
 const editing=()=>/^(new-|edit-|import)/.test(location.hash.replace(/^#/,''));
 const calcing=()=>/^(bonus|damage|exp|mats|craft)$/.test(location.hash.replace(/^#/,''));
 let raf=0;function schedule(){if((editing()&&draft)||(location.hash==='#import'&&$('#imp-text'))||(calcing()&&app.contains(document.activeElement)&&document.activeElement.matches('input,select')))return;cancelAnimationFrame(raf);raf=requestAnimationFrame(render);}
-window.addEventListener('hashchange',()=>{if(!editing())draft=null;setMenu(false);render();window.scrollTo(0,0);});
+window.addEventListener('hashchange',()=>{if(!editing())draft=null;setMenu(false);render();window.scrollTo(0,0);anlHit();});
 
 /* ---------- events ---------- */
 $('#menu').addEventListener('click',()=>setMenu(!$('#side').classList.contains('open')));
@@ -2259,7 +2292,7 @@ async function sbInit(){
   return{collection:col=>({doc:id=>ref(col,id),
       onSnapshot(cb,err){const f=async()=>{const all=[];for(let from=0;;from+=1000){const {data,error}=await sb.from('gs_docs').select('id,data').eq('col',col).range(from,from+999);if(error){err&&err(error);return;}all.push(...data);if(data.length<1000)break;}cb({docs:all.map(r=>sd(r.id,r.data))});};f();live(col,f);return()=>{};}}),
     doc:path=>{const a=path.split('/');return ref(a.slice(0,-1).join('/'),a[a.length-1]);}};}
-async function boot(){render();loadBase();
+async function boot(){render();setTimeout(anlHit,1500);loadBase();
   const timer=setTimeout(()=>{if(load==='loading'){load='slow';schedule();}},10000);
   try{if(window.claude&&claude.use){db=await claude.use('db');user=await claude.use('user');}}catch(e){}
   if(!db){try{db=await sbInit();canWrite=true;}catch(e){db=null;}}
