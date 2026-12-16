@@ -132,20 +132,33 @@ def build(k, t, e):
     desc = '。'.join(x.strip('。 ') for x in descs if x and not H.search(x)) + '。'
     return page(k, title, names, desc, body, f'<a href="{t}.html">{TYPES[t]}</a>')
 
+today = datetime.date.today().isoformat()
+# keep each page's old lastmod unless its content really changed
+OLD = dict(re.findall(r'<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>', open('sitemap.xml', encoding='utf-8').read())) if os.path.exists('sitemap.xml') else {}
+LM = {}
+def save(path, text):
+    u = f'{SITE}/{path}'
+    try: same = open(path, encoding='utf-8').read() == text
+    except OSError: same = False
+    if not same: open(path, 'w', encoding='utf-8').write(text)
+    LM[u] = OLD.get(u, today) if same else today
 open(f'{OUT}/s.css', 'w').write(CSS)
 urls = [SITE + '/']
+try:
+    import subprocess
+    LM[SITE + '/'] = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', 'index.html', 'data.json', 'i18n.json'], capture_output=True, text=True).stdout.strip() or today
+except Exception: LM[SITE + '/'] = today
 for t, label in TYPES.items():
     lis = []
     for k, e in D[t].items():
         if not (e.get('zh') or e.get('en')): continue
-        open(f'{OUT}/{k}.html', 'w', encoding='utf-8').write(build(k, t, e))
+        save(f'{OUT}/{k}.html', build(k, t, e))
         urls.append(f'{SITE}/{OUT}/{k}.html'); lis.append(link(k))
     idx = page(t, f'{label}一覽', f'全部 {len(lis)} 個{label}', f'巨商百科：全部 {len(lis)} 個{label}一覽。', sec(label, ul(lis, 100000)), f'<a href="{t}.html">{label}</a>')
     idx = idx.replace(f'<a class="open" href="/#{t}">', f'<a class="open" href="/#{ {"items":"items","mercs":"mercs","monsters":"monsters","places":"places","npcs":"npcs","quests":"quests","skills":"skills"}[t]}">')
-    open(f'{OUT}/{t}.html', 'w', encoding='utf-8').write(idx); urls.append(f'{SITE}/{OUT}/{t}.html')
-today = datetime.date.today().isoformat()
+    save(f'{OUT}/{t}.html', idx); urls.append(f'{SITE}/{OUT}/{t}.html')
 with open('sitemap.xml', 'w', encoding='utf-8') as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
-    for u in urls: f.write(f'<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n')
+    for u in urls: f.write(f'<url><loc>{u}</loc><lastmod>{LM.get(u, today)}</lastmod></url>\n')
     f.write('</urlset>\n')
 print(len(urls), 'urls')
