@@ -178,7 +178,7 @@ details.qline summary{color:var(--ink)}
 .facebig .ic{border-radius:14px;box-shadow:0 0 0 1px var(--line)}
 .bodycard{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.bodycard>div:last-child{flex:1 1 260px}
 .bodystat{flex:1 1 300px;min-width:0}
-@media (max-width:600px){.bodycard{flex-direction:column;align-items:stretch}.bodyimg{align-self:center}.bodystat .stats{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:600px){.bodycard{flex-direction:column;align-items:stretch}.bodycard>div:last-child,.bodycard .bodystat{flex:0 0 auto}.bodyimg{align-self:center}.bodystat .stats{grid-template-columns:repeat(3,1fr)}}
 .setrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
 .scmpb{min-height:36px;padding:6px 10px;margin-top:8px;white-space:nowrap}
 .scmpb[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
@@ -991,7 +991,7 @@ function vMats(){const id=ui.mid,n=Math.max(1,N(ui.mn)||1);let out='';
       <div class="mtot">${acc.fee?`<div class="bar between"><span>製作費用／手續費</span><span>${int(acc.fee)} 兩</span></div>`:''}<div class="bar between"><b>總成本</b><b><span id="m-total">${int(total)}</span> 兩</b></div>
       ${pb?`<p class="small" style="margin:4px 0 0">拍賣所買成品 × ${fmt(n)} ＝ <b>${int(pb)}</b> 兩　<span class="muted">（${total<=pb?'自己整平 '+int(pb-total):'自己整貴 '+int(total-pb)} 兩）</span></p>`:''}
       ${miss?`<p class="small muted" style="margin:4px 0 0">有 ${miss} 種材料沒有價錢，要自己填才能計算完整。</p>`:''}</div></div>
-      <details class="fx" style="margin-top:8px"><summary>原材料總數（${raw.length} 種）</summary>${rows(raw.map(([k,v])=>row(k,chip('×'+fmt(v),'cond'))))}</details>`)
+      ${(()=>{const S=raw.map(([k,v])=>[k,v,supplyQ(k)]).filter(([k,v,q])=>q!=null&&q<v);return S.length?`<div class="warnbox" style="margin-top:8px"><b>市面數量可能不夠</b><ul style="margin:4px 0 0;padding-left:18px">${S.map(([k,v,q])=>`<li><a href="#${esc(k)}">${esc(nm(get(k)))}</a>：<span>需要</span> ${fmt(v)}，<span>拍賣所只有</span> ${fmt(q)}</li>`).join('')}</ul><p class="small muted" style="margin:4px 0 0">數量來自最新一批拍賣所掛單；不夠的部分要等人放貨或者自己打／合成，成本可能高過計算。</p></div>`:''})()}<details class="fx" style="margin-top:8px"><summary>原材料總數（${raw.length} 種）</summary>${rows(raw.map(([k,v])=>{const q=supplyQ(k);return row(k,chip('×'+fmt(v),'cond')+(q!=null?chip('市面 '+fmt(q),q<v?'hot':''):''));}))}</details>`)
       +(acc.tools.size?section('要用的工具（不會消耗）',rows([...acc.tools].map(t=>row(t)))):'');}
   const sug=(ui.mq||'').trim().toLowerCase();
   const hits=sug?craftList().filter(r=>{const e=get(r.it);return e&&hay(e).includes(sug);}).slice(0,10):[];
@@ -1053,6 +1053,7 @@ function vilHtml(e){const v=e.vil;if(!v)return'';const vl=vilOf(e)||String(e.not
 function facHtml(e){if(!/生產設施/.test(e.note||'')||e.by)return'';const F=e.fac||[];
   const wl=wlOf(e);if(!F.length)return`<p class="small muted" style="margin:0 0 8px"><span>要在生產設施製作</span>${wl?`（<span>作業量</span> ${fmt(wl)}）`:''}<span>，但遊戲的生產設施表沒有列這件，可能已經不可以在設施生產。</span></p>`;
   return`<div style="margin:0 0 10px">${wl?`<p class="small" style="margin:0 0 4px"><span>作業量</span>：<b>${fmt(wl)}</b></p>`:''}${F.map(([f,bd,t,ns])=>`<p class="small" style="margin:0 0 4px"><span>要用的生產設施</span>：<b>${esc(f)}</b>${bd?`（<span>${esc(bd)}</span>）`:''}・<span>${TIERL[t]||''}</span>・<span>${ns.map(esc).join('、')}</span></p>`).join('')}</div>`;}
+function supplyQ(id){const A=MKTA[id];if(!A||!A.length)return null;const L=A[A.length-1];const t=new Date(Math.floor(L[0]/1e4),Math.floor(L[0]/100)%100-1,L[0]%100);return (Date.now()-t)<3*864e5?L[1]:null;}
 function mktSupply(id){const A=MKTA[id];if(!A||!A.length)return'';const L=A[A.length-1];const [d,q,n,sl,q5]=L;
   const dt=x=>{const t=new Date(Math.floor(x/1e4),Math.floor(x/100)%100-1,x%100);return t.toLocaleDateString('zh-HK');};
   const box=(l,v,sub)=>`<div style="flex:1;min-width:120px;padding:8px 10px;border:1px solid var(--line);border-radius:10px"><div class="small muted">${l}</div><b>${v}</b>${sub?`<div class="small muted">${sub}</div>`:''}</div>`;
