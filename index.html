@@ -182,6 +182,7 @@ details.qline summary{color:var(--ink)}
 .setrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
 .scmpb{min-height:36px;padding:6px 10px;margin-top:8px;white-space:nowrap}
 .scmpb[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.pchip{border-color:var(--accent);color:var(--accent);font-variant-numeric:tabular-nums}
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin:0}
 .quick .btn{min-height:36px;padding:6px 12px}
 #totop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:20px;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer;display:none}
@@ -329,7 +330,7 @@ const chip=(s,c)=>s==null||s===''?'':`<span class="chip${c?' '+c:''}">${esc(s)}<
 const svChips=e=>(e.sv||[]).map(s=>chip(SV[s]||s)).join('');
 function row(id,side,subExtra){const e=get(id);if(!e)return`<div class="row"><span class="nm muted">（已刪除的資料）</span></div>`;
   const a=alt(e);const sub=[a,subExtra].filter(Boolean).join(' ｜ ');const t=typeOf(id);
-  return`<a class="row" href="#${esc(id)}">${icon(e,icoPx(t,e),t==='mercs'||t==='monsters'?'face':null)}<span class="nm">${esc(nm(e))}${sub?`<span class="sub">${esc(sub)}</span>`:''}</span><span class="side">${side||''}</span></a>`;}
+  return`<a class="row" href="#${esc(id)}">${icon(e,icoPx(t,e),t==='mercs'||t==='monsters'?'face':null)}<span class="nm">${esc(nm(e))}${sub?`<span class="sub">${esc(sub)}</span>`:''}</span><span class="side">${side||''}${t==='items'&&!String(side||'').includes('兩')&&typeof MKT!=='undefined'&&MKT&&MKT[id]&&N(MKT[id].p)>0?`<span class="chip pchip" title="拍賣 7 日最低">${fmtMoney(N(MKT[id].p))}</span>`:''}</span></a>`;}
 const placeNames=ids=>[...new Set((ids||[]).map(p=>nm(get(p))))].join('、');
 function srcHtml(e){if(!e.src)return'';const s=SRC[e.src];
   if(s&&s.url)return`<p class="small muted" style="margin:0">資料來源：<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></p>`;
@@ -394,6 +395,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-share]');i
   (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>{const t=b.textContent;b.textContent='✓ 已複製連結';if(lang!=='zh'&&typeof trEl==='function')trEl(b);setTimeout(()=>{b.textContent=t;},1800);}).catch(()=>prompt('複製這個連結：',url));});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')&&!e.ctrlKey&&!e.metaKey){const q=document.getElementById('q');if(q){e.preventDefault();q.focus();}}});
 
+document.addEventListener('click',e=>{if(!e.target.closest('[data-fclear]'))return;const ty=H();delete filt[ty];shown[ty]=0;render();});
 /* ---------- visit counter (Supabase RPC, no cookies; ids are random per browser) ---------- */
 const ANL_OFF=()=>{try{return localStorage.getItem('gs-noanl')==='1';}catch(e){return true;}};
 function anlVid(){try{let v=localStorage.getItem('gs-vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9-]/g,'');localStorage.setItem('gs-vid',v);}return v;}catch(e){return null;}}
@@ -555,20 +557,20 @@ function vList(t){
   else if(so!=='nm')all=[...all].sort((a,b)=>asc?N(a[1][so]||9999)-N(b[1][so]||9999):N(b[1][so])-N(a[1][so]));
   const lim=shown[t]||100;
   const sortUi=SORTS[t]?`<label class="f" style="max-width:180px">排序<select id="sortsel">${SORTS[t].map(s=>`<option value="${s[0]}" ${so===s[0]?'selected':''}>${s[1]}</option>`).join('')}</select></label>`+(so==='evn'&&(t==='monsters'||t==='combos')?sellModeUI():''):'';
-  const nf=Object.values(f).filter(Boolean).length;
+  const FDEF=t==='skills'?{who:'傭兵技能'}:t==='items'?{trade:'可以交易',vt:'原裝'}:{};const nf=Object.entries(f).filter(([k,v])=>v&&v!==FDEF[k]).length+Object.keys(FDEF).filter(k=>f[k]==='').length;
   const ucs=t==='skills'&&f.who!=='怪物技能'?(()=>{const c=new Map();for(const [,e] of sorted('skills').filter(([,e])=>(!q||hay(e).includes(q))))for(const v of facVal(t,e,'ucat'))c.set(v,(c.get(v)||0)+1);return MCAT.filter(x=>c.has(x)).map(x=>[x,c.get(x)]);})():[];
   const stab=t==='skills'?`<div class="tabs" role="group" aria-label="技能類別">${[['傭兵技能','傭兵技能'],['武器技能','武器技能'],['怪物技能','怪物技能'],['','全部']].map(([v,l])=>`<button type="button" data-filt="who" data-v="${v}" aria-pressed="${(f.who||'')===v}">${l}</button>`).join('')}</div>${ucs.length?`<div class="filters" aria-label="兵種類別" style="margin:8px 0"><button type="button" data-filt="ucat" data-v="" aria-pressed="${!f.ucat}">全部兵種</button>${ucs.map(([v,n])=>`<button type="button" data-filt="ucat" data-v="${esc(v)}" aria-pressed="${f.ucat===v}">${esc(v)} <span class="n">${n}</span></button>`).join('')}</div>`:''}`:'';
   const qtab=t==='quests'?`<div class="tabs" role="group" aria-label="顯示方式"><button type="button" data-qv="lines" aria-pressed="${ui.qv!=='all'}">任務線</button><button type="button" data-qv="all" aria-pressed="${ui.qv==='all'}">全部任務</button><button type="button" data-qv="train" aria-pressed="${ui.qv==='train'}">巨商修練書</button></div>`:'';
   if(t==='places'){const MP=monPlaces();const A=all.filter(([id])=>MP.has(id)),B=all.filter(([id])=>!MP.has(id));
     return`${crumb([[TYPES[t].l]])}<div class="bar between"><h1>${TYPES[t].l}<span class="alt">　${all.length.toLocaleString('en-US')} 筆</span></h1>${!TYPES[t].ro&&canWrite!==false&&db?`<a class="btn" href="#new-${t}">＋ 新增</a>`:''}</div>
-  ${fb||sortUi?`<details class="fx" ${(ui.fopen==null?innerWidth>=980:ui.fopen)?'open':''} id="fxbox"><summary>篩選${nf?`（已選 ${nf} 項）`:''}</summary><div class="fxin">${fb}${sortUi}</div></details>`:''}${statusBox()}
+  ${fb||sortUi?`<details class="fx" ${(ui.fopen==null?innerWidth>=980:ui.fopen)?'open':''} id="fxbox"><summary>篩選${nf?`（已選 ${nf} 項）`:''}</summary><div class="fxin">${fb}${sortUi}${nf?`<div><button type="button" class="btn small" data-fclear>還原預設篩選</button></div>`:''}</div></details>`:''}${statusBox()}
   <section class="card"><h2>有怪打的地圖（${A.length}）</h2>${rows(A.slice(0,lim).map(([id,e])=>row(id,chip(MP.get(id)+' 種怪','hot'),subFor(t,e))))||'<p class="muted" style="margin:0">沒有符合的地圖。</p>'}
   ${A.length>lim?`<div class="more"><button type="button" class="btn" data-more="${t}">再顯示 100 筆（還有 ${(A.length-lim).toLocaleString('en-US')} 筆）</button></div>`:''}</section>
   <details class="card qsum" ${ui.pnm?'open':''} id="pnm"><summary><h2 style="display:inline;margin:0">沒有怪打的地圖（${B.length}）</h2></summary><div style="margin-top:10px">${rows(B.slice(0,shown.pnm||100).map(([id,e])=>row(id,sideFor(t,e),subFor(t,e))))}${B.length>(shown.pnm||100)?`<div class="more"><button type="button" class="btn" data-more="pnm">再顯示 100 筆</button></div>`:''}</div></details>`;}
   if(t==='quests'&&ui.qv==='train')return`${crumb([['任務','quests'],['巨商修練書']])}<h1>任務</h1>${qtab}${vTrain()}`;
   if(t==='quests'&&ui.qv!=='all')return`${crumb([['任務']])}<h1>任務</h1>${qtab}${statusBox()}${vQuestLines()}`;
   return`${crumb([[TYPES[t].l]])}<div class="bar between"><h1>${TYPES[t].l}<span class="alt">　${all.length.toLocaleString('en-US')} 筆</span></h1>${!TYPES[t].ro&&canWrite!==false&&db?`<a class="btn" href="#new-${t}">＋ 新增</a>`:''}</div>${qtab||''}
-  ${stab}${fb?`<details class="fx" ${(ui.fopen==null?innerWidth>=980:ui.fopen)?'open':''} id="fxbox"><summary>篩選${nf?`（已選 ${nf} 項）`:''}${q?`，關鍵字「${esc($('#q').value.trim())}」`:''}</summary><div class="fxin">${fb}</div></details>`:''}${sortUi?`<div class="bar" style="margin:0 0 10px">${sortUi}</div>`:''}
+  ${stab}${fb?`<details class="fx" ${(ui.fopen==null?innerWidth>=980:ui.fopen)?'open':''} id="fxbox"><summary>篩選${nf?`（已選 ${nf} 項）`:''}${q?`，關鍵字「${esc($('#q').value.trim())}」`:''}</summary><div class="fxin">${fb}${nf?`<div><button type="button" class="btn small" data-fclear>還原預設篩選</button></div>`:''}</div></details>`:''}${sortUi?`<div class="bar" style="margin:0 0 10px">${sortUi}</div>`:''}
   ${statusBox()}${hidN?`<p class="small muted">已收起 ${hidN} 個重複的「商團資訊」和「出口」NPC，在篩選選功能就看得到。</p>`:''}
   <section class="card">${rows(all.slice(0,lim).map(([id,e])=>row(id,sideFor(t,e),subFor(t,e))))||'<p class="muted" style="margin:0">沒有符合的資料。</p>'}
   ${all.length>lim?`<div class="more"><button type="button" class="btn" data-more="${t}">再顯示 100 筆（還有 ${(all.length-lim).toLocaleString('en-US')} 筆）</button></div>`:''}</section>`;}
