@@ -183,6 +183,9 @@ details.qline summary{color:var(--ink)}
 .scmpb{min-height:36px;padding:6px 10px;margin-top:8px;white-space:nowrap}
 .scmpb[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .pchip{border-color:var(--accent);color:var(--accent);font-variant-numeric:tabular-nums}
+.toc{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 0 4px;padding-bottom:4px;scrollbar-width:thin}
+.toc .pmat{white-space:nowrap;flex:none}
+section.card{scroll-margin-top:72px}
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin:0}
 .quick .btn{min-height:36px;padding:6px 12px}
 #totop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:20px;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer;display:none}
@@ -330,7 +333,7 @@ const chip=(s,c)=>s==null||s===''?'':`<span class="chip${c?' '+c:''}">${esc(s)}<
 const svChips=e=>(e.sv||[]).map(s=>chip(SV[s]||s)).join('');
 function row(id,side,subExtra){const e=get(id);if(!e)return`<div class="row"><span class="nm muted">（已刪除的資料）</span></div>`;
   const a=alt(e);const sub=[a,subExtra].filter(Boolean).join(' ｜ ');const t=typeOf(id);
-  return`<a class="row" href="#${esc(id)}">${icon(e,icoPx(t,e),t==='mercs'||t==='monsters'?'face':null)}<span class="nm">${esc(nm(e))}${sub?`<span class="sub">${esc(sub)}</span>`:''}</span><span class="side">${side||''}${t==='items'&&!String(side||'').includes('兩')&&typeof MKT!=='undefined'&&MKT&&MKT[id]&&N(MKT[id].p)>0?`<span class="chip pchip" title="拍賣 7 日最低">${fmtMoney(N(MKT[id].p))}</span>`:''}</span></a>`;}
+  return`<a class="row" href="#${esc(id)}">${icon(e,icoPx(t,e),t==='mercs'||t==='monsters'?'face':null)}<span class="nm">${esc(nm(e))}${sub?`<span class="sub">${esc(sub)}</span>`:''}</span><span class="side">${side||''}${t==='skills'&&e.tg===2?'<span class="chip">對空</span>':''}${t==='items'&&!String(side||'').includes('兩')&&typeof MKT!=='undefined'&&MKT&&MKT[id]&&N(MKT[id].p)>0?`<span class="chip pchip" title="拍賣 7 日最低">${fmtMoney(N(MKT[id].p))}</span>`:''}</span></a>`;}
 const placeNames=ids=>[...new Set((ids||[]).map(p=>nm(get(p))))].join('、');
 function srcHtml(e){if(!e.src)return'';const s=SRC[e.src];
   if(s&&s.url)return`<p class="small muted" style="margin:0">資料來源：<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></p>`;
@@ -396,6 +399,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-share]');i
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')&&!e.ctrlKey&&!e.metaKey){const q=document.getElementById('q');if(q){e.preventDefault();q.focus();}}});
 
 document.addEventListener('click',e=>{if(!e.target.closest('[data-fclear]'))return;const ty=H();delete filt[ty];shown[ty]=0;render();});
+
+/* in-page contents for long detail pages: chips that jump to each card */
+function buildToc(h){try{if(!get(h)||location.hash.replace(/^#/,'')!==h)return;const app=document.getElementById('app');if(!app||app.querySelector('.toc'))return;
+  const hs=[...app.querySelectorAll('section.card > h2')].filter(x=>x.textContent.trim());if(hs.length<4)return;
+  const nav=document.createElement('nav');nav.className='toc';nav.setAttribute('aria-label','本頁內容');
+  hs.forEach((x,i)=>{const sec=x.parentElement;sec.id=sec.id||'sec'+i;const a=document.createElement('a');a.href='#'+h;a.textContent=x.textContent.replace(/\s*[（(]\s*\d[\d,]*\s*[）)]\s*$/,'').trim();a.className='pmat';a.onclick=ev=>{ev.preventDefault();sec.scrollIntoView({behavior:'smooth',block:'start'});};nav.appendChild(a);});
+  const first=hs[0].parentElement;first.parentElement.insertBefore(nav,first);}catch(e){}}
+
 /* ---------- visit counter (Supabase RPC, no cookies; ids are random per browser) ---------- */
 const ANL_OFF=()=>{try{return localStorage.getItem('gs-noanl')==='1';}catch(e){return true;}};
 function anlVid(){try{let v=localStorage.getItem('gs-vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9-]/g,'');localStorage.setItem('gs-vid',v);}return v;}catch(e){return null;}}
@@ -855,7 +866,7 @@ function skillDetail(id,e){let b='';
   const d=TXT(e.mdesc)||TXT(e.desc);
   if(e.alt)b+=`<p class="small muted" style="margin:0 0 8px"><span>遊戲技能表裡面叫</span>「<span>${esc(e.alt)}</span>」<span>，這裡用特性描述裡面的叫法。</span></p>`;
   if((e.via||[]).length)b+=`<p class="note" style="margin:0 0 10px">這招要先用${e.via.filter(get).map(v=>`<a href="#${esc(v)}">${esc(nm(get(v)))}</a>`).join('／')}附身變身之後才能使用。</p>`;
-  b+=section('技能說明',(d?`<p class="pre" style="margin:0">${esc(d)}</p>`:'')+(e.mdesc&&e.desc&&TXT(e.desc)!==TXT(e.mdesc)?`<p class="pre small muted" style="margin:8px 0 0">${esc(TXT(e.desc))}</p>`:'')+statDl([['魔力消耗',e.cost],['射程',e.range?e.range+' 格':'']]).replace('<dl','<dl style="margin-top:10px"'));
+  b+=section('技能說明',(d?`<p class="pre" style="margin:0">${esc(d)}</p>`:'')+(e.mdesc&&e.desc&&TXT(e.desc)!==TXT(e.mdesc)?`<p class="pre small muted" style="margin:8px 0 0">${esc(TXT(e.desc))}</p>`:'')+statDl([['魔力消耗',e.cost],['射程',e.range?e.range+' 格':''],['攻擊對象',e.tg===2?'地面和空中':e.tg===1?'只打空中':e.tg===0&&e.f?'只打地面':'']]).replace('<dl','<dl style="margin-top:10px"'));
   if(e.f)b+=section('傷害公式',`<p class="formula" style="margin:0">傷害 ＝ ${prettyF(e.f)}</p>${e.rate?`<p class="small muted" style="margin:6px 0 0">再乘魔法命中率 ÷ 70（命中率 70 時等於原數）。之後再按對方抗性同屬性計。</p>`:''}
     <div class="bar" style="margin-top:10px"><a class="btn pri" href="#damage" data-dmgskill="${esc(id)}">用這個技能計傷害</a></div>`);
   if(e.f&&e.fbody&&(/return\s+[^\n]*,/.test(String(e.fbody).replace(/return local_CalcDamgeUsingMagicApplyRate\([^)]*\)/g,''))||/\bif\b/.test(e.fbody)))b+=section('其他效果數值',`<p class="small muted" style="margin:0 0 6px">遊戲檔公式除了傷害，還計入以下數值（例如持續時間、機率、減抗）。時間單位多數是毫秒（1000 ＝ 1 秒）。</p><p class="pre formula" style="margin:0;font-weight:500">${esc(luaText(e.fbody))}</p>`);
@@ -2071,7 +2082,7 @@ function render(){ROUTE={};STATM=null;const h=location.hash.replace(/^#/,'')||'h
   renderNav(cur);app.innerHTML=html;
   document.title=(NAVL[cur]&&cur!=='home'?NAVL[cur]+'｜':'')+'巨商百科';
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
-  try{if(h==='bonus'){calcBonus();if(ui.bsyn){ui.bsyn=0;requestAnimationFrame(()=>{const x=document.getElementById('synbox');if(x)x.scrollIntoView({block:'start'});});}}}catch(e){console.error(e);toast('紅利計算出錯：'+(e&&e.message||e));}if(h==='damage')calcDamage();if(h==='exp')calcExp();
+  try{if(h==='bonus'){calcBonus();if(ui.bsyn){ui.bsyn=0;requestAnimationFrame(()=>{const x=document.getElementById('synbox');if(x)x.scrollIntoView({block:'start'});});}}}catch(e){console.error(e);toast('紅利計算出錯：'+(e&&e.message||e));}if(h==='damage')calcDamage();if(h==='exp')calcExp();setTimeout(()=>buildToc(h),60);
   if(ui.enchgo&&h==='ench'){const n=ui.enchgo;ui.enchgo='';const el=[...document.querySelectorAll('[data-affix]')].find(x=>x.dataset.affix===n);if(el){el.classList.add('flash');setTimeout(()=>el.scrollIntoView({block:'center'}),60);}}}
 const editing=()=>/^(new-|edit-|import)/.test(location.hash.replace(/^#/,''));
 const calcing=()=>/^(bonus|damage|exp|mats|craft)$/.test(location.hash.replace(/^#/,''));
