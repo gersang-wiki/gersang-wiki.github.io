@@ -884,7 +884,7 @@ function vJobs(){const roots=sorted('mercs').filter(([id,e])=>!(e.from||[]).some
   const leg=sorted('mercs').filter(([,e])=>e.legend);
   return`${crumb([['轉職路線']])}<h1>轉職路線</h1><p class="lead">每個傭兵可以一直轉職、改造、覺醒到何時，以及傳說將帥要哪幾個材料。點擊名可以看能力和技能。</p>
   <div class="tabs" role="group" aria-label="國家"><button type="button" data-jn="" aria-pressed="${!nat}">全部</button>${nats.map(n=>`<button type="button" data-jn="${esc(n)}" aria-pressed="${nat===n}">${esc(n)}</button>`).join('')}</div>
-  ${list.map(([id,e])=>`<section class="card"><div class="tree"><ul>${treeHtml(id,'')}</ul></div></section>`).join('')||'<p class="muted">未有資料。</p>'}
+  ${list.map(([id,e])=>{const syn=(e.from||[]).filter(x=>x.k==='合成'&&get(x.id));return`<section class="card">${syn.length?`<div class="small" style="margin:0 0 8px"><span class="how">合成</span> ${syn.map(x=>`<a class="node" style="display:inline-flex;gap:4px;align-items:center;margin:0 2px" href="#${esc(x.id)}">${icon(get(x.id),28,'face')}<span>${esc(nm(get(x.id)))}</span></a>`).join(' ＋ ')} ↓</div>`:''}<div class="tree"><ul>${treeHtml(id,'')}</ul></div></section>`;}).join('')||'<p class="muted">未有資料。</p>'}
   ${section('傳說將帥（要四個將帥合成）',rows(leg.map(([id,e])=>row(id,chip(e.nat),(e.from||[]).filter(x=>x.k==='傳說').map(x=>nm(get(x.id))).join(' ＋ ')))))}`;}
 
 /* ---------- skills ---------- */
