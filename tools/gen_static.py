@@ -4,7 +4,7 @@ import json, os, re, html, shutil, datetime
 SITE = 'https://gersang-wiki.github.io'
 D = json.load(open('data.json', encoding='utf-8'))
 OUT = 'w'
-shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
+os.makedirs(OUT, exist_ok=True)
 
 E = lambda s: html.escape(str(s), quote=True)
 TYPES = {'items': '道具', 'mercs': '傭兵', 'monsters': '怪物', 'places': '地圖', 'npcs': 'NPC', 'quests': '任務', 'skills': '技能'}
@@ -161,4 +161,7 @@ with open('sitemap.xml', 'w', encoding='utf-8') as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
     for u in urls: f.write(f'<url><loc>{u}</loc><lastmod>{LM.get(u, today)}</lastmod></url>\n')
     f.write('</urlset>\n')
+keep = {u.rsplit('/', 1)[1] for u in urls if '/w/' in u} | {'s.css'}
+for fn in os.listdir(OUT):
+    if fn not in keep: os.remove(f'{OUT}/{fn}')
 print(len(urls), 'urls')
