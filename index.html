@@ -462,6 +462,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rptdone]')
   fetch(SB_URL+'/rest/v1/rpc/gs_report_done',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:admKey(),p_id:+b.dataset.rptdone,p_done:b.dataset.v==='1'})}).then(()=>loadReports());});
 document.addEventListener('submit',e=>{if(e.target.id!=='admstat')return;e.preventDefault();try{localStorage.setItem('gs-admk',document.getElementById('adm-k').value.trim());}catch(x){}loadStats();});
 document.addEventListener('click',e=>{if(!e.target.closest('[data-admout]'))return;try{localStorage.removeItem('gs-admk');}catch(x){}admSet(0);render();});
+/* hidden admin entry: tap the site logo 5 times quickly */
+(()=>{let n=0,t=0;document.addEventListener('click',e=>{const a=e.target.closest('.brand,.mbrand');if(!a)return;const now=Date.now();if(now-t>2500)n=0;t=now;n++;if(n>=5){n=0;e.preventDefault();setTimeout(()=>{location.hash='stats';},0);}},true);})();
 function vStats(){setTimeout(loadStats,0);const off=ANL_OFF();
   return`${crumb([['瀏覽統計']])}<h1>瀏覽統計</h1>${admForm('admstat')}<p class="lead">每部裝置的每個瀏覽器算一位訪客。不用 cookie，也不記錄 IP，只記一個隨機編號、看了哪一頁和語言。</p>
   <section class="card"><h2>這部裝置</h2><p class="small" style="margin:0 0 8px"><b>${off?'這部裝置的瀏覽不會計入統計。':'這部裝置的瀏覽會計入統計。'}</b><br><span>在你自己用的每部電腦、手機和瀏覽器都點擊一次，統計就不會計你。</span></p><button type="button" class="btn" data-anloff="${off?0:1}">${off?'重新計入這部裝置':'不要計這部裝置'}</button></section>
