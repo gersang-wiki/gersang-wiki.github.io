@@ -470,12 +470,15 @@ function vStats(){setTimeout(loadStats,0);const off=ANL_OFF();
   return`${crumb([['瀏覽統計']])}<h1>瀏覽統計</h1>${admForm('admstat')}<p class="lead">每部裝置的每個瀏覽器算一位訪客。不用 cookie，也不記錄 IP，只記一個隨機編號、看了哪一頁和語言。</p>
   <section class="card"><h2>這部裝置</h2><p class="small" style="margin:0 0 8px"><b>${off?'這部裝置的瀏覽不會計入統計。':'這部裝置的瀏覽會計入統計。'}</b><br><span>在你自己用的每部電腦、手機和瀏覽器都點擊一次，統計就不會計你。</span></p><button type="button" class="btn" data-anloff="${off?0:1}">${off?'重新計入這部裝置':'不要計這部裝置'}</button></section>
   <div id="statbox"><p class="muted">載入中…</p></div>`;}
+let LSTAT=0;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&document.getElementById('statbox')&&Date.now()-LSTAT>60000)loadStats();});
+document.addEventListener('click',e=>{if(e.target.closest('[data-statre]'))loadStats();});
 function loadStats(){const box=document.getElementById('statbox');if(!box)return;
   const k=admKey();if(!k){box.innerHTML='<p class="note">只有管理者可以看統計，請先輸入管理密碼。</p>';if(lang!=='zh'&&typeof trEl==='function')trEl(box);return;}
-  fetch(SB_URL+'/rest/v1/rpc/gs_stats',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:k,p_days:30})}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(S=>{admSet(1);
+  fetch(SB_URL+'/rest/v1/rpc/gs_stats',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:k,p_days:30})}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(S=>{admSet(1);LSTAT=Date.now();
    const n=x=>Number(x||0).toLocaleString('en-US');const D=S.daily||[];const mx=Math.max(1,...D.map(d=>d.visitors));
    const pn=pth=>{const e=get(pth);if(e)return`<a href="#${esc(pth)}">${esc(nm(e))}</a>`;const g=NAVG.flatMap(x=>x[1]).find(x=>x[0]===pth);return`<a href="#${esc(pth)}">${esc(g?g[1]:pth)}</a>`;};
-   box.innerHTML=`<dl class="stats"><div><dt>過去 30 日訪客</dt><dd>${n(S.visitors)}</dd></div><div><dt>過去 30 日瀏覽頁數</dt><dd>${n(S.views)}</dd></div><div><dt>累計訪客</dt><dd>${n(S.total_visitors)}</dd></div><div><dt>累計瀏覽頁數</dt><dd>${n(S.total_views)}</dd></div></dl>
+   box.innerHTML=`<p class="small muted" style="margin:0 0 8px"><span>資料時間：</span>${new Date().toLocaleString('zh-HK')}　<button type="button" class="btn" data-statre>重新整理</button></p><dl class="stats"><div><dt>過去 30 日訪客</dt><dd>${n(S.visitors)}</dd></div><div><dt>過去 30 日瀏覽頁數</dt><dd>${n(S.views)}</dd></div><div><dt>累計訪客</dt><dd>${n(S.total_visitors)}</dd></div><div><dt>累計瀏覽頁數</dt><dd>${n(S.total_views)}</dd></div></dl>
    <p class="small muted"><span>開始統計日期：</span><span>${S.since?esc(String(S.since).slice(0,10)):'—'}</span></p>
    ${D.length?section('每日訪客',`<div class="tw"><table class="dt"><tr><th>日期</th><th class="r">訪客</th><th class="r">頁數</th><th></th></tr>${D.slice().reverse().map(d=>`<tr><td>${esc(d.day)}</td><td class="r">${n(d.visitors)}</td><td class="r">${n(d.views)}</td><td style="width:40%"><div style="height:8px;border-radius:4px;background:var(--accent);width:${Math.round(d.visitors/mx*100)}%"></div></td></tr>`).join('')}</table></div>`):''}
    ${(S.pages||[]).length?section('最多人看的頁面',`<div class="tw"><table class="dt"><tr><th>頁面</th><th class="r">訪客</th><th class="r">頁數</th></tr>${S.pages.map(x=>`<tr><td>${pn(x.path)}</td><td class="r">${n(x.visitors)}</td><td class="r">${n(x.views)}</td></tr>`).join('')}</table></div>`):''}
