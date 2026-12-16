@@ -412,7 +412,7 @@ const ANL_OFF=()=>{try{return localStorage.getItem('gs-noanl')==='1'||localStora
 function anlVid(){try{let v=localStorage.getItem('gs-vid');if(!v){v=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9-]/g,'');localStorage.setItem('gs-vid',v);}return v;}catch(e){return null;}}
 let ANL_LAST='';
 function anlHit(){try{if(ANL_OFF()||navigator.webdriver||/^(localhost|127\.|\[::1\])/.test(location.hostname))return;
-  const path=(location.hash.slice(1)||'home').split('?')[0].slice(0,80);if(path===ANL_LAST)return;ANL_LAST=path;const vid=anlVid();if(!vid)return;
+  const path=(location.hash.slice(1)||'home').split('?')[0].slice(0,80);if(path===ANL_LAST||/^(stats|reports|edit)/.test(path))return;ANL_LAST=path;const vid=anlVid();if(!vid)return;
   let ref='';try{if(document.referrer){const u=new URL(document.referrer);if(u.hostname!==location.hostname)ref=u.hostname;}}catch(e){}
   fetch(SB_URL+'/rest/v1/rpc/gs_hit',{method:'POST',keepalive:true,headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_vid:vid,p_path:path,p_lang:lang,p_ref:ref||null})}).catch(()=>{});}catch(e){}}
 /* ---------- error reports / messages ---------- */
@@ -442,7 +442,8 @@ document.addEventListener('submit',e=>{if(e.target.id!=='rptform')return;e.preve
 document.addEventListener('click',e=>{const b=e.target.closest('[data-report]');if(!b)return;RPT_PAGE=b.dataset.report;location.hash='report';});
 function admKey(){try{return localStorage.getItem('gs-admk')||'';}catch(e){return'';}}
 function isAdm(){try{return !!localStorage.getItem('gs-admk')&&localStorage.getItem('gs-admok')==='1';}catch(e){return false;}}
-function admSet(ok){try{if(ok)localStorage.setItem('gs-admok','1');else localStorage.removeItem('gs-admok');}catch(e){}if(typeof renderNav==='function')try{renderNav((location.hash.slice(1)||'home'));}catch(e){}}
+function admSet(ok){try{if(ok&&localStorage.getItem('gs-admfg')!=='1'){const v=localStorage.getItem('gs-vid');localStorage.setItem('gs-admfg','1');if(v)fetch(SB_URL+'/rest/v1/rpc/gs_forget_vid',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:admKey(),p_vid:v})}).catch(()=>{});}}catch(e){}
+  try{if(ok)localStorage.setItem('gs-admok','1');else localStorage.removeItem('gs-admok');}catch(e){}if(typeof renderNav==='function')try{renderNav((location.hash.slice(1)||'home'));}catch(e){}}
 function admForm(id,extra){return`<section class="card"><form id="${id}" class="bar admform"><input id="adm-k" type="password" value="${esc(admKey())}" placeholder="管理密碼" autocomplete="off"><button class="btn" type="submit">登入</button>${extra||''}${isAdm()?'<button type="button" class="btn" data-admout>登出</button>':''}</form></section>`;}
 function vReports(){setTimeout(loadReports,0);
   return`${crumb([['回報管理']])}<h1>回報管理</h1><p class="lead">只有站長用。輸入管理密碼後會記在這部裝置。</p>
