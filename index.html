@@ -26,6 +26,7 @@
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .cnd{margin:0;padding-left:1.1em;min-width:13em}.cnd li{margin:.1em 0}
 .mt .ml{display:none}
+@media(max-width:640px){.mt td,.mt .pmat,.mt a{white-space:normal;overflow-wrap:anywhere}}
 .stl{display:flex;align-items:center;gap:4px}.lvcs{display:flex;flex-wrap:wrap;gap:4px}.lvc{padding:2px 8px;border:1px solid var(--line);border-radius:999px;font-size:.85em;text-decoration:none;line-height:1.6}.lvc.ut{border-style:dashed}.lvc small{opacity:.7}.stico{width:48px;height:48px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 @media(max-width:640px){.mt.stk,.mt.stk tbody,.mt.stk tr,.mt.stk td{display:block;width:auto}.mt.stk tr:first-child{display:none}.mt.stk tr{padding:10px 0;border-bottom:1px solid var(--line,#ddd)}.mt.stk td{border:0;padding:3px 0}.mt.stk td:first-child{font-weight:600;font-size:1.05em}.mt.stk .ml{display:block;font-size:.8em;opacity:.65;margin-top:4px}.mt.stk .cnd{min-width:0}}
 /* layout: left sidebar of grouped sections on wide screens, drawer on phones; one reading column of cards */
@@ -319,7 +320,7 @@ const RNG={monsters:[['pr','打擊抵抗','≤'],['mr','法術抵抗','≤'],['h
 const SORTS={monsters:[['nm','名稱'],['exp','經驗值'],['hp','生命'],['ev','掉落期望價值'],['evn','自選賣法價值'],['pr','打擊抵抗（低至高）',1],['mr','法術抵抗（低至高）',1]],mercs:[['nm','名稱'],['base','基本能力']],skills:[['nm','名稱'],['cost','魔力消耗']],quests:[['lv','等級（低至高）',1],['nm','名稱']],combos:[['nm','名稱'],['cexp','經驗值'],['ev','掉落期望價值'],['evn','自選賣法價值']],items:[['nm','名稱'],['ilvd','裝備等級（高至低）'],['ilva','裝備等級（低至高）'],['atk','最大攻擊力'],['drop','掉落率（高至低）'],['pra','拍賣價（低至高）'],['prd','拍賣價（高至低）']]};
 const D={},BASE={},DBD={},SC={};TK.forEach(k=>{D[k]=new Map();BASE[k]={};DBD[k]=[];});
 let baseSrc={},dbSrc={},baseOk=false,ATL={},X={};
-const IMGV='20261217a';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
+const IMGV='20261217b';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -344,7 +345,7 @@ let FAV=LS.get('gs-fav',[]),RECENT=LS.get('gs-recent',[]);
 function rebuild(k){if(k==='quests')_qk=null;const m=new Map(Object.entries(BASE[k]));for(const [id,d] of DBD[k]){if(d&&d._del)m.delete(id);else m.set(id,d);}D[k]=m;for(const x in SC)if(x.startsWith(k+'|'))delete SC[x];}
 
 /* ---------- small pieces ---------- */
-function icon(e,px,fld){const g=e&&(fld&&e[fld]||(e.face&&e.img&&/^merc/.test(e.img[0])?e.face:0)||e.img||e.face);if(!g||!ATL[g[0]])return'';const [W,H,C]=ATL[g[0]],k=px/W,x=(g[1]%C)*W*k,y=Math.floor(g[1]/C)*H*k;
+function icon(e,px,fld){const g=e&&(fld&&e[fld]||(e.face&&(e.face[0]==='npcf'||e.img&&/^merc/.test(e.img[0]))?e.face:0)||e.img||e.face);if(!g||!ATL[g[0]])return'';const [W,H,C]=ATL[g[0]],k=px/W,x=(g[1]%C)*W*k,y=Math.floor(g[1]/C)*H*k;
   return`<span class="ic" aria-hidden="true" style="width:${px}px;height:${Math.round(H*k)}px;background-image:url(img/${g[0]}.${ATL[g[0]][4]||'png'}?v=${IMGV});background-size:${W*C*k}px auto;background-position:-${x}px -${y}px"></span>`;}
 function svgIcon(e,px,cx,cy){const g=e&&e.img;if(!g||!ATL[g[0]])return'';const [W,H,C,n]=ATL[g[0]];const sx=(g[1]%C)*W,sy=Math.floor(g[1]/C)*H;const rows=Math.ceil((n||C)/C);
   return`<svg x="${cx-px/2}" y="${cy-px/2}" width="${px}" height="${px}" viewBox="${sx} ${sy} ${W} ${H}" style="pointer-events:none" overflow="hidden"><image href="img/${g[0]}.${ATL[g[0]][4]||'png'}?v=${IMGV}" x="0" y="0" width="${W*C}" height="${H*rows}"/></svg>`;}
@@ -1961,7 +1962,7 @@ function mcell(c){if(c==null||c==='')return'';if(typeof c==='number')return fmt(
   if(c.pl){const e=get(c.pl);return e?`<a class="mci" href="#${esc(c.pl)}">${icon(e,24)}<span>${esc(nm(e))}</span></a>`:esc(c.pl);}
   if(c.q){const e=get(c.q);return e?`<a href="#${esc(c.q)}">${esc(nm(e))}</a>`:esc(c.q);}
   return`<span class="mci">${c.img?icon(c,26):''}<span>${esc(c.t||'')}${ex}</span></span>`;}
-function mtable(t){const st=t.cols.length>=5;return`<div class="tw"><table class="dt mt${st?' stk':''}"><tr>${t.cols.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${t.rows.map(r=>`<tr>${r.map((c,i)=>`<td>${st&&i?`<span class="ml">${esc(t.cols[i]||'')}</span>`:''}${mcell(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;}
+function mtable(t){const st=t.cols.length>=3;return`<div class="tw"><table class="dt mt${st?' stk':''}"><tr>${t.cols.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${t.rows.map(r=>`<tr>${r.map((c,i)=>`<td>${st&&i?`<span class="ml">${esc(t.cols[i]||'')}</span>`:''}${mcell(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;}
 function miscBody(k,sub){const m=(SY().misc||{})[k];if(!m)return'';const tabs=m.tabs;const ti=Math.min(+(ui['mt_'+k]||0),tabs.length-1);
   return`${tabs.length>1?`<div class="filters" role="group" style="margin:6px 0 8px">${tabs.map((t,i)=>`<button type="button" data-tab="mt_${k}" data-v="${i}" aria-pressed="${i===ti}">${esc(t.n||('表 '+(i+1)))} <span class="n">${t.rows.length}</span></button>`).join('')}</div>`:''}${mtable(tabs[ti])}<p class="small muted" style="margin:6px 0 0">資料來自遊戲檔 ${esc(m.src)}</p>`;}
 function miscSection(k,title){const m=(SY().misc||{})[k];return m?section(title||m.t,`<p class="small" style="margin:0 0 6px">${esc(m.d)}</p>${miscBody(k)}`):'';}
