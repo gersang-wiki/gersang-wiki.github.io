@@ -882,7 +882,7 @@ function mercDetail(id,e){let b='';const s=e.st||{};
   if(e.cat==='主角')b+=section('主角資料',statDl([['國家',e.nat],['性別',e.sex],['轉職',e.job],['職業',TXT(e.jobn)],['需要等級',s.lv||'']]));
   if((e.statue||[]).length)b+=section('幻獸石像',`<div class="pmats">${e.statue.map(([lv,it])=>`<a class="pmat" href="#${esc(it)}">${icon(get(it),22)}<span>Lv${lv}</span></a>`).join('')}</div>`);
   if(e.face&&e.img)b+=`<section class="card bodycard"><div class="bodyimg">${rotImg(e,120)}</div><div class="bodystat">${e.desc?`<p class="pre" style="margin:0">${esc(TXT(e.desc))}</p>`:''}${e.hire?`<p class="small muted" style="margin:8px 0 0">${esc(TXT(e.hire))}</p>`:''}</div></section>`;
-  else   b+=section(e.desc?'介紹':'',e.desc?`<p class="pre" style="margin:0">${esc(e.desc[lang==='en'?'en':'zh']||e.desc.zh||e.desc.en||'')}</p>`:'');
+  else   b+=section(e.desc||e.hire?'介紹':'',(e.desc?`<p class="pre" style="margin:0">${esc(e.desc[lang==='en'?'en':'zh']||e.desc.zh||e.desc.en||'')}</p>`:'')+(e.hire?`<p class="small muted" style="margin:8px 0 0">${esc(TXT(e.hire))}</p>`:''));
   b+=section('基本能力',statDl([['力量',s.str],['敏捷',s.dex],['體力',s.vit],['智力',s.int],['合計',e.base],['生命',s.hp],['魔力',s.mp],['防禦',s.ac],['打擊抵抗',s.pr?s.pr+'%':''],['法術抵抗',s.mr?s.mr+'%':''],['攻擊力',s.atk&&s.atk[1]?s.atk.join('–'):''],['移動速度',s.spd],['負重',s.lift]])
     +(s.fr>1||s.ir>1||s.tr>1||s.wr>1?`<p class="small muted" style="margin:8px 0 0">屬性抵抗：火 ${s.fr}　冰 ${s.ir}　雷 ${s.tr}　風 ${s.wr}</p>`:'')
     +(s.cost?`<p class="small muted" style="margin:8px 0 0">${(e.from||[]).length?'轉職費用':'僱用費用'} ${int(s.cost)} 兩${e.cat==='怪物'&&!(e.from||[]).length&&N(e.seal)>0?`（另外要封印珠 ${e.seal} 個）`:''}${s.credit?`，信用等級 ${s.credit}`:''}</p>`:''));
