@@ -26,6 +26,7 @@
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .cnd{margin:0;padding-left:1.1em;min-width:13em}.cnd li{margin:.1em 0}
 .mt .ml{display:none}
+.stl{display:flex;align-items:center;gap:4px}.lvcs{display:flex;flex-wrap:wrap;gap:4px}.lvc{padding:2px 8px;border:1px solid var(--line);border-radius:999px;font-size:.85em;text-decoration:none;line-height:1.6}.lvc.ut{border-style:dashed}.lvc small{opacity:.7}.stico{width:48px;height:48px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 @media(max-width:640px){.mt.stk,.mt.stk tbody,.mt.stk tr,.mt.stk td{display:block;width:auto}.mt.stk tr:first-child{display:none}.mt.stk tr{padding:10px 0;border-bottom:1px solid var(--line,#ddd)}.mt.stk td{border:0;padding:3px 0}.mt.stk td:first-child{font-weight:600;font-size:1.05em}.mt.stk .ml{display:block;font-size:.8em;opacity:.65;margin-top:4px}.mt.stk .cnd{min-width:0}}
 /* layout: left sidebar of grouped sections on wide screens, drawer on phones; one reading column of cards */
 :root{
@@ -1250,10 +1251,10 @@ function itemSrcHtml(id){if(!D.npcs.size)return'';const {S,U}=itemSources();cons
 
 function vStatue(){const L=SY().statue||[];
   const card=x=>{const m=x.mon&&get(x.mon);const it=x.l.map(([lv,id])=>({lv,id,e:get(id)})).filter(o=>o.e);const ut=o=>/不可交易/.test(nm(o.e));
-    const chips=a=>`<div class="pmats">${a.sort((p,q)=>p.lv-q.lv).map(o=>`<a class="pmat" href="#${esc(o.id)}">${icon(o.e,22)}<span>${o.lv?'Lv'+o.lv:esc(nm(o.e))}</span></a>`).join('')}</div>`;
+    const chips=(a,u)=>a.sort((p,q)=>p.lv-q.lv).map(o=>`<a class="lvc${u?' ut':''}" href="#${esc(o.id)}">${o.lv?'Lv'+o.lv:esc(nm(o.e))}${u?' <small>不可交易</small>':''}</a>`).join('');
     const st=it.filter(o=>o.lv&&!ut(o)),stU=it.filter(o=>o.lv&&ut(o)),root=it.filter(o=>!o.lv);
-    return`<div class="prow">${m?`<a class="pico" href="#${esc(x.mon)}">${icon(m,48,'face')||icon(m,48)}</a>`:''}<div class="pbody"><div class="phead">${m?`<a class="pname" href="#${esc(x.mon)}">${esc(nm(m))}</a>`:`<span class="pname">${esc(x.ko)}</span>`}</div>
-      ${st.length?`<div class="small muted">石像（${st.length} 個等級）</div>${chips(st)}`:''}${stU.length?`<div class="small muted">不可交易版</div>${chips(stU)}`:''}</div></div>`;};
+    return`<div class="prow">${m?`<a class="pico stico" href="#${esc(x.mon)}">${icon(m,48,'face')||icon(m,48)}</a>`:''}<div class="pbody"><div class="phead">${m?`<a class="pname" href="#${esc(x.mon)}">${esc(nm(m))}</a>`:`<span class="pname">${esc(x.ko)}</span>`}</div>
+      ${st.length||stU.length?`<div class="small muted stl">${icon((st[0]||stU[0]).e,22)}石像（${st.length} 個等級）</div><div class="lvcs">${chips(st)}${chips(stU,1)}</div>`:''}</div></div>`;};
   const roots=L.flatMap(x=>x.l.filter(([lv])=>!lv).map(([,id])=>[x.mon,id])).filter(([,id])=>get(id));
   const grp=c=>L.filter(x=>{const m=x.mon&&get(x.mon);return m&&m.cat===c&&x.l.some(([lv])=>lv);});
   return`${crumb([['幻獸・神獸石像']])}<h1>幻獸・神獸石像</h1><p class="lead">石像封印了幻獸或者神獸的力量，等級由 Lv100 到 Lv200，是合成上一級神獸的材料。神獸紅利 ＝ 用來合成的石像等級平均。麒麟沒有石像，是用 4 隻神獸合成。</p>
