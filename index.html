@@ -1264,12 +1264,17 @@ function gsStages(x){const cur=/(?:現階段|目前階段|現在階段|Current L
   if(!out.length&&x.desc[0]){const m=TXT(x.desc[0]).match(nxt);if(m)out[0]=clean(m[1]);}
   return out.filter(Boolean);}
 function vGskill(){const L=SY().gskill||[];const cats=[...new Set(L.map(x=>x.cat))];const t=+(ui.gsc||cats[0]||1);
-  const CN={1:'商團',2:'小商團'};
+  const CN={1:'商團',2:'小商團'},COLN={b1:'基本 1',b2:'基本 2',t1:'村莊 1',t2:'村莊 2',s:''};
+  const card=x=>{const pre=x.pre&&x.pre!==x.n?L.find(y=>y.cat===x.cat&&y.n===x.pre):null;let st=gsStages(x);const mx=x.mx||st.length;if(x.mx)st=st.slice(0,x.mx);
+    const body=st.length?`<ol class="gsl">${st.map((e,i)=>`<li><span class="chip">第 ${i+1} 階</span> <span>${esc(e)}</span></li>`).join('')}</ol>`:'<p class="small muted" style="margin:4px 0 0">暫時沒有效果說明。</p>';
+    return`<div class="prow"><div class="pbody"><div class="phead"><span class="pname">${esc(gsName(x))}</span><span class="chip hot">商團 Lv${x.plv}</span>${mx?`<span class="chip">共 ${mx} 階</span>`:''}</div>${pre?`<div class="small"><span>要先學</span>：<b>${esc(gsName(pre))}</b></div>`:''}${body}${(x.cat===1&&x.n===5)||(x.cat===2&&x.n===3)?'<p class="small" style="margin:6px 0 0"><a href="#exp">在經驗計算加入這個技能 →</a></p>':''}</div></div>`;};
+  const list=L.filter(x=>x.cat===t);const cols=['b1','b2','t1','t2','s'].filter(c=>list.some(x=>(x.col||'s')===c));
+  const body=cols.map(c=>{const g=list.filter(x=>(x.col||'s')===c).sort((p,q)=>(p.ord??p.n)-(q.ord??q.n));return`<section class="card">${COLN[c]?`<h2 style="margin-top:0">${esc(COLN[c])}</h2>`:''}<div class="plist">${g.map(card).join('')}</div></section>`;}).join('');
+  const T=(SY().gexp||{})[String(t)]||[];
   return`${crumb([['商團技能']])}<h1>商團技能</h1><p class="lead">商團升到指定等級就可以學的技能，有些要先學前置技能。每一階的效果列在下面。</p>
   ${tabsUI('gsc',cats.map(c=>[String(c),CN[c]||`第 ${c} 類`]),String(t))}
-  <section class="card"><div class="plist">${L.filter(x=>x.cat===t).map(x=>{const pre=x.pre&&x.pre!==x.n?L.find(y=>y.cat===x.cat&&y.n===x.pre):null;const st=gsStages(x);const mx=Math.max(x.mx||0,st.length);
-    const body=st.length?`<ol class="gsl">${st.map((e,i)=>`<li><span class="chip">第 ${i+1} 階</span> <span>${esc(e)}</span></li>`).join('')}</ol>`:'';
-    return`<div class="prow"><div class="pbody"><div class="phead"><span class="pname">${esc(gsName(x))}</span><span class="chip hot">商團 Lv${x.plv}</span>${mx?`<span class="chip">共 ${mx} 階</span>`:''}</div>${pre?`<div class="small"><span>要先學</span>：<b>${esc(gsName(pre))}</b></div>`:''}${body}${(x.cat===1&&x.n===6)||(x.cat===2&&x.n===3)?'<p class="small" style="margin:6px 0 0"><a href="#exp">在經驗計算加入這個技能 →</a></p>':''}</div></div>`;}).join('')}</div></section>${(()=>{const T=(SY().gexp||{})[String(t)]||[];if(!T.length)return'';return`<details class="fx"><summary>${esc(CN[t]||'')}等級經驗表（${T.length} 級）</summary><p class="small muted" style="margin:6px 0">每升一級可以多學技能的技術點數。</p><div class="tw"><table class="dt"><tr><th class="r">等級</th><th class="r">累積經驗</th><th class="r">升下一級要</th><th class="r">技術點數</th></tr>${T.map(r=>`<tr><td class="r">${r[0]}</td><td class="r">${int(r[1])}</td><td class="r">${r[2]?int(r[2]):'—'}</td><td class="r">+${r[3]}</td></tr>`).join('')}</table></div></details>`;})()}`;}
+  ${t===1?'<p class="small muted">按國際服遊戲內的分欄排列；「村莊」的技能要商團擁有村莊才可以學。</p>':''}${body}
+  ${T.length?`<details class="fx"><summary>${esc(CN[t]||'')}等級經驗表（${T.length} 級）</summary><p class="small muted" style="margin:6px 0">每升一級可以多學技能的技術點數。</p><div class="tw"><table class="dt"><tr><th class="r">等級</th><th class="r">累積經驗</th><th class="r">升下一級要</th><th class="r">技術點數</th></tr>${T.map(r=>`<tr><td class="r">${r[0]}</td><td class="r">${int(r[1])}</td><td class="r">${r[2]?int(r[2]):'—'}</td><td class="r">+${r[3]}</td></tr>`).join('')}</table></div></details>`:''}`;}
 function vRand(){const R=SY().rand||{a:[],pt:[]};const tot=R.a.reduce((s,x)=>s+N(x.p),0);
   return`${crumb([['隨機能力']])}<h1>隨機能力（均衡碎片）</h1><p class="lead">用均衡碎片幫裝備加隨機能力。先隨機抽能力種類，再抽等級；等級越高數值越大，機率越低。</p>
   ${section('碎片點數',rows(R.pt.filter(([i])=>get(i)).map(([i,p])=>row(i,chip(p+' 點','hot')))))}
@@ -1745,21 +1750,22 @@ function setWho(id){const d=C.d;d.who=id;const m=get(id);d.sk=((m&&m.sk)||[]).fi
 function comboExp(c){return(c.mons||[]).reduce((a,m)=>{const x=get(m.i);return a+(x?N(x.exp):0)*N(m.q||1);},0);}
 const EXPRE=[["火焰蟒蛇",[["火焰蟒蛇",150000,5,"gmG215"],["墮落的饕餮",200000,2,"gmG217"],["鳩子魔大長老",120000,3,"gmG216"]]],["閻羅王",[["閻羅王",8000,10,"gmM127"]]],["閻羅王",[["閻羅王",8000,8,"gmM127"]]],["閻羅王",[["閻羅王",8000,9,"gmM127"]]],["食魂獸",[["食魂獸",15000,12,"gmE86"]]],["野蠻親衛兵",[["野蠻親衛兵",24000,7,"gmD200"],["野蠻搜查兵",21000,3,"gmD199"]]],["野蠻親衛兵",[["野蠻親衛兵",24000,8,"gmD200"],["野蠻搜查兵",21000,3,"gmD199"]]],["陸地巨蟹",[["陸地巨蟹",100000,10,"gmG123"]]],["狂牛",[["狂牛",130,12,"gmM72"]]],["獨眼怪",[["獨眼怪",170,12,"gmM14"]]],["毒蜈蚣",[["毒蜈蚣",180,12,"gmM22"]]],["火龍",[["火龍",1600,12,"gmM15"]]],["火焰巨人",[["火焰巨人",100000,10,"gmG82"]]],["炎熊",[["炎熊",100000,5,"gmH53"],["火焰餓鬼",90000,5,"gmH54"]]],["池塘烏龜",[["池塘烏龜",125000,7,"gmH61"],["咒術師織怡",160000,3,"gmH63"]]],["食夢貘",[["食夢貘",200000,10,"gmH122"]]],["護衛隊長趙廣",[["護衛隊長趙廣",250000,3,"gmH49"],["護衛劍兵厚",150000,4,"gmH51"],["護衛槍兵忠",150000,3,"gmH50"]]],["煉獄童子",[["煉獄童子",290000,6,"gmH110"],["豪雄童子",280000,2,"gmH111"],["蜘蛛怪",200000,2,"gmH121"]]],["不死的秦始皇",[["不死的秦始皇",220000,4,"gmG173"],["李斯的邪念(强)",55000,6,"gmG175"]]],["烏龜弓手",[["烏龜弓手",50000,10,"gmG80"]]],["黑色商團治療師",[["黑色商團治療師",230000,10,"gmI136"]]],["被雷擊的鬼木",[["被雷擊的鬼木",250000,3,"gmG211"],["陸地巨蟹",100000,2,"gmG123"],["旱獺",100000,3,"gmG212"],["守護大狼",100000,2,"gmG209"]]],["暗靈的長老",[["暗靈的長老",220000,4,"gmI26"],["暗靈的雇主",210000,2,"gmI27"],["暗靈的飼育師",200000,2,"gmI28"],["暗靈的侍女",190000,2,"gmI29"]]]];
 /* g: k=尾刀(七福/新手) m=只主角吸 p=全隊吸 mir=壇君鏡 */
-const EXB=[['qf','七福',0.5,'k'],['nb','新手加倍',0.2,'k'],['bs','變身令書',1,'m'],['cb','翅膀',0.5,'m'],['gh','公會技能',0.3,'m','加入公會就有，戰鬥結束不顯示'],['jd','據點佔領',0.5,'m','戰勝國加成（Base Siege）'],['gsr','商團技能・高速疾走',0.05,'m'],['gsx','小商團技能・熟練',0.03,'m'],['fe','Feast',0.5,'p'],['st','商團宴會',1,'p'],['rj','日積月累',1,'p'],['jm','壇君鏡',0,'mir']];
-const EXST={gsr:[0.01,0.03,0.05],gsx:[0.03]};
+const EXB=[['qf','七福',0.5,'k'],['nb','新手加倍',0.2,'k'],['bs','變身令書',1,'m'],['cb','翅膀',0.5,'m'],['jd','據點佔領',0.5,'m','戰勝國加成（Base Siege）'],['gsr','商團技能・高速疾走',0.3,'m','戰鬥結束不顯示；第 2 階實測 = 0.3'],['gsx','小商團技能・熟練',0.3,'m','按高速疾走比例推算，未實測'],['fe','Feast',0.5,'p'],['st','商團宴會',1,'p'],['rj','日積月累',1,'p'],['jm','壇君鏡',0,'mir']];
+const EXST={gsr:[0.1,0.3,0.5],gsx:[0.3]};
+function exMig(e){e.on=e.on||{};e.val=e.val||{};if('gh' in e.on){if(!('gsr' in e.on)){e.on.gsr=e.on.gh;e.val.gsr=0.3;}delete e.on.gh;delete e.val.gh;}['gsr','gsx'].forEach(k=>{if(e.val[k]!=null&&!EXST[k].includes(N(e.val[k])))e.val[k]=EXST[k][Math.min(EXST[k].length-1,Math.max(0,[0.01,0.03,0.05].indexOf(N(e.val[k]))))]??EXST[k][0];});}
 const EXG={k:'尾刀加成（所有人都受影響）',m:'只加主角吸經',p:'主角和兵都加吸經',mir:'鏡兵'};
 function emExp(m){if(m[2]!=null&&m[2]!=='')return N(m[2]);const x=m[0]?get(m[0]):null;return x?N(x.exp):0;}
 function emName(m){const x=m[0]?get(m[0]):null;return x?nm(x):(m[3]||'自訂怪物');}
 let EXNM=null;function exN(z){if(lang==='zh')return z;if(!EXNM){EXNM=new Map();for(const [id,m] of D.monsters){const k=String(m.zh||'').replace(/[\s()（）]/g,'');if(!EXNM.has(k))EXNM.set(k,id);}}
   const base=String(z).replace(/\(\s*\d+\s*級\s*\)/,'').trim();const id=EXNM.get(base.replace(/[\s()（）]/g,''));if(id)return nm(get(id));
   const m=base.match(/^(.*?)\s*\(([^)]+)\)\s*$/);if(m){const id2=EXNM.get(m[1].replace(/[\s()（）]/g,''));if(id2)return nm(get(id2))+'('+m[2]+')';}return z;}
-function vExp(){const e=C.e;e.mons=e.mons||[];e.on=e.on||{};e.val=e.val||{};
+function vExp(){const e=C.e;exMig(e);e.mons=e.mons||[];e.on=e.on||{};e.val=e.val||{};
   const cl=sorted('combos');const q=(ui.eq||'').trim().toLowerCase();
   const hits=q?sorted('monsters').filter(([,m])=>hay(m).includes(q)).slice(0,8):[];
   const NZ=x=>String(x||'').toLowerCase().replace(/[\s()（）]/g,''),cq=NZ(ui.ecq);
   const chits=cq?[...cl.filter(([,c])=>NZ([nm(c),c.lead&&get(c.lead)?hay(get(c.lead)):'',...(c.mons||[]).map(m=>get(m.i)?hay(get(m.i)):'')].join(' ')).includes(cq)).map(([id,c])=>({v:id,l:nm(c)+(c.at&&get(c.at)?'（'+nm(get(c.at))+'）':''),s:(c.mons||[]).map(m=>(get(m.i)?nm(get(m.i)):m.i)+'×'+(m.q||1)).join('、')})),
     ...EXPRE.map((p,i)=>({p,i})).filter(({p})=>NZ(p[0]+p[1].map(m=>m[0]).join('')).includes(cq)).map(({p,i})=>({v:'x:'+i,l:exN(p[0])+(lang==='en'?' (player list)':lang==='ko'?' (유저 정리)':'（玩家整理）'),s:p[1].map(m=>exN(m[0])+'×'+m[2]).join('、')}))].slice(0,20):[];
-  const grp=g=>EXB.filter(x=>x[3]===g).map(([k,l,v,,hn])=>EXST[k]?(()=>{const T=EXST[k],cur=e.on[k]?Math.max(1,T.indexOf(N(e.val[k]==null?v:e.val[k]))+1||T.length):0;return`<div class="exr"><label class="f" style="flex:1;margin:0"><span class="exl">${esc(l)}</span><select data-estg="${k}" aria-label="${esc(l)}"><option value="0">未學</option>${T.map((x,i)=>`<option value="${i+1}" ${cur===i+1?'selected':''}>第 ${i+1} 階（+${x}）</option>`).join('')}</select></label></div>`;})():`<div class="exr"><label><input type="checkbox" data-eon="${k}" ${e.on[k]?'checked':''}> <span class="exl">${esc(l)}${hn?`<span class="exh">${esc(hn)}</span>`:''}</span></label>${g==='mir'?'<span class="small muted">尾刀吸經×2</span>':`<span class="small muted">+</span><input type="number" step="any" data-eval="${k}" value="${esc(e.val[k]==null?v:e.val[k])}" aria-label="${esc(l)} 倍數">`}</div>`).join('');
+  const grp=g=>EXB.filter(x=>x[3]===g).map(([k,l,v,,hn])=>EXST[k]?(()=>{const T=EXST[k],cur=e.on[k]?Math.max(1,T.indexOf(N(e.val[k]==null?v:e.val[k]))+1||T.length):0;return`<div class="exr"><label class="f" style="flex:1;margin:0"><span class="exl">${esc(l)}${hn?`<span class="exh">${esc(hn)}</span>`:''}</span><select data-estg="${k}" aria-label="${esc(l)}"><option value="0">未學</option>${T.map((x,i)=>`<option value="${i+1}" ${cur===i+1?'selected':''}>第 ${i+1} 階（+${x}）</option>`).join('')}</select></label></div>`;})():`<div class="exr"><label><input type="checkbox" data-eon="${k}" ${e.on[k]?'checked':''}> <span class="exl">${esc(l)}${hn?`<span class="exh">${esc(hn)}</span>`:''}</span></label>${g==='mir'?'<span class="small muted">尾刀吸經×2</span>':`<span class="small muted">+</span><input type="number" step="any" data-eval="${k}" value="${esc(e.val[k]==null?v:e.val[k])}" aria-label="${esc(l)} 倍數">`}</div>`).join('');
   return`${crumb([['經驗計算']])}<h1>經驗計算</h1><p class="lead">選打哪個怪物組合、開了什麼加成，就會計算打手、主角、兵和鏡兵每場取得多少經驗，要打多少場才到目標等級。</p>
   <section class="card"><h2>一、等級</h2><div class="grid2">${ci('e','a','現在等級','1','min="1" max="260"')}${ci('e','x','現在經驗（可以不填）')}${ci('e','b','目標等級','例如 250','min="1" max="260"')}${ci('e','sec','每場要多少秒','30')}${ci('e','pk','兵數目（不計主角）','11','min="1" max="30"')}${ci('e','pm','當中有壇君鏡的兵','1','min="0"')}</div></section>
   <section class="card" style="display:grid;gap:10px"><h2 style="margin:0">二、打什麼怪</h2>
@@ -1782,10 +1788,10 @@ function vExp(){const e=C.e;e.mons=e.mons||[];e.on=e.on||{};e.val=e.val||{};
     打手 ＝ 基礎 × M ＋ 兵吸經</div></details></section>
   <section class="card" aria-live="polite"><h2>結果</h2><div id="o-e" class="out"></div></section>
   <details class="fx"><summary>完整升級表</summary><div class="tw"><table class="dt"><tr><th class="r">等級</th><th class="r">累積經驗</th><th class="r">升下一級要</th><th class="r">當級能力點</th><th class="r">累積能力點</th></tr>${(X.lv||[]).map(r=>`<tr><td class="r">${r[0]}</td><td class="r">${int(r[1])}</td><td class="r">${int(r[2])}</td><td class="r">${r[0]>1?4+r[3]:0}</td><td class="r">${accAt(r[0])}</td></tr>`).join('')}</table></div></details>`;}
-function expRoles(e){const on=e.on||{},val=e.val||{};const V=k=>{const d=EXB.find(x=>x[0]===k);return on[k]?N(val[k]==null?d[2]:val[k]):0;};
+function expRoles(e){exMig(e);const on=e.on||{},val=e.val||{};const V=k=>{const d=EXB.find(x=>x[0]===k);return on[k]?N(val[k]==null?d[2]:val[k]):0;};
   const base=(e.mons||[]).reduce((s,m)=>s+emExp(m)*N(m[1]||1),0)*(on.tb?2:1);
   const s=V('qf')+V('nb'),k=1+s,r=e.r===''||e.r==null?1:N(e.r),M=r+s;
-  const P=['fe','st','rj'].reduce((a,x)=>a+V(x),0),A=P+['bs','cb','gh','jd','gsr','gsx'].reduce((a,x)=>a+V(x),0);
+  const P=['fe','st','rj'].reduce((a,x)=>a+V(x),0),A=P+['bs','cb','jd','gsr','gsx'].reduce((a,x)=>a+V(x),0);
   const main=base*(k+M*A)/10,merc=base*(k+M*P)/10,mir=merc+(on.jm?base*k/10:0),kill=base*M;
   return{base,k,M,A,P,main,merc,mir,kill,killer:kill+merc};}
 function calcExp(){const e=C.e,T=X.lv||[];if(!T.length)return;const by=L=>T.find(r=>r[0]===Math.floor(L));
