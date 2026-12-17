@@ -47,5 +47,23 @@ for k,rows in (('baekje',Y.get('baekje',[])),('formCraft',[(f[0],f[1]) for f in 
         m=sorted((a,int(b)) for a,b in ms)
         if o in P and not any(m==[x for x in v[3] if nm(x[0])!='一億銀票'] or m==v[3] for v in P[o]):
             errs.append((k,'recipe',nm(o),[(nm(a),b) for a,b in m],[(nm(a),b) for a,b in P[o][0][3]]))
+
+# monster drops (00673 slot table: id,name,rate/1000 % from column 32) + monster encyclopedia (00696)
+Mo=d['monsters'];DT={};EN={}
+for l in txt('00673').splitlines():
+    r=l.split('\t')
+    if len(r)>=62 and not l.startswith((';','#','$')): DT['gm'+r[0]]={'gi'+r[k]:int(r[k+2]) for k in range(32,62,3) if r[k] not in('0','') and r[k+2].isdigit()}
+for l in txt('00696').splitlines():
+    r=l.split('\t')
+    if len(r)>29 and r[0].isdigit(): EN.setdefault('gm'+r[2],set()).update('gi'+x for x in r[19:29] if x not in('0',''))
+pct=lambda v:f'{v/1000:.4f}'.rstrip('0').rstrip('.')+'%'
+for mid,m in Mo.items():
+    g=DT.get(mid,{});have={x['i'] for x in m.get('drops',[])}
+    for x in m.get('drops',[]):
+        if x['i'] in g:
+            if g[x['i']]>0 and x.get('p')!=pct(g[x['i']]): errs.append(('drops','rate',m['zh'],nm(x['i']),x.get('p'),pct(g[x['i']])))
+        elif x['i'] not in EN.get(mid,set()): errs.append(('drops','not in game',m['zh'],nm(x['i'])))
+    for i,v in g.items():
+        if i not in have: errs.append(('drops','missing on site',m['zh'],nm(i),pct(v)))
 for e in errs: print(*e)
 print(f'{len(errs)} mismatches ({len(P)} production, {len(V)} village rows checked)')
