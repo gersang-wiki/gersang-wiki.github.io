@@ -23,6 +23,10 @@
 <link rel="canonical" href="https://gersang-wiki.github.io/">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
 <style>
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.cnd{margin:0;padding-left:1.1em;min-width:13em}.cnd li{margin:.1em 0}
+.mt .ml{display:none}
+@media(max-width:640px){.mt.stk,.mt.stk tbody,.mt.stk tr,.mt.stk td{display:block;width:auto}.mt.stk tr:first-child{display:none}.mt.stk tr{padding:10px 0;border-bottom:1px solid var(--line,#ddd)}.mt.stk td{border:0;padding:3px 0}.mt.stk td:first-child{font-weight:600;font-size:1.05em}.mt.stk .ml{display:block;font-size:.8em;opacity:.65;margin-top:4px}.mt.stk .cnd{min-width:0}}
 /* layout: left sidebar of grouped sections on wide screens, drawer on phones; one reading column of cards */
 :root{
   --bg:#f2f5f4; --surface:#ffffff; --sunk:#e8eeec; --ink:#15211f; --muted:#5a6966; --line:#d3dbd9;
@@ -1947,7 +1951,7 @@ function vReinf(){const R=SY().reinf||{};const L=Object.keys(R.mat||{}).filter(g
 
 
 /* ---------- 其他系統（通用表格） ---------- */
-function mcell(c){if(c==null||c==='')return'';if(typeof c==='number')return fmt(c);if(typeof c==='string')return esc(c).replace(/\n/g,'<br>');
+function mcell(c){if(c==null||c==='')return'';if(typeof c==='number')return fmt(c);if(typeof c==='string'){if(c.length>40&&/（\d+%）、/.test(c))return'<ul class="cnd">'+c.split(/(?<=）)、/).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';return esc(c).replace(/\n/g,'<br>');}
   if(Array.isArray(c)&&c.length===2&&typeof c[1]==='string'&&c[0]&&typeof c[0]==='object'&&!Array.isArray(c[0]))return`<span class="mci">${mcell(c[0])}<span class="muted">${esc(c[1])}</span></span>`;
   if(Array.isArray(c))return c.length?`<div class="mcl">${c.map(mcell).join('')}</div>`:'<span class="muted">—</span>';
   const ex=(c.q!=null?` ×${fmt(c.q)}`:'')+(c.p?` <span class="muted">${esc(c.p)}</span>`:'')+(c.lv!=null&&c.lv!==0?` <span class="muted">Lv${c.lv}</span>`:'');
@@ -1956,7 +1960,7 @@ function mcell(c){if(c==null||c==='')return'';if(typeof c==='number')return fmt(
   if(c.pl){const e=get(c.pl);return e?`<a class="mci" href="#${esc(c.pl)}">${icon(e,24)}<span>${esc(nm(e))}</span></a>`:esc(c.pl);}
   if(c.q){const e=get(c.q);return e?`<a href="#${esc(c.q)}">${esc(nm(e))}</a>`:esc(c.q);}
   return`<span class="mci">${c.img?icon(c,26):''}<span>${esc(c.t||'')}${ex}</span></span>`;}
-function mtable(t){return`<div class="tw"><table class="dt mt"><tr>${t.cols.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${mcell(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;}
+function mtable(t){const st=t.cols.length>=5;return`<div class="tw"><table class="dt mt${st?' stk':''}"><tr>${t.cols.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${t.rows.map(r=>`<tr>${r.map((c,i)=>`<td>${st&&i?`<span class="ml">${esc(t.cols[i]||'')}</span>`:''}${mcell(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;}
 function miscBody(k,sub){const m=(SY().misc||{})[k];if(!m)return'';const tabs=m.tabs;const ti=Math.min(+(ui['mt_'+k]||0),tabs.length-1);
   return`${tabs.length>1?`<div class="filters" role="group" style="margin:6px 0 8px">${tabs.map((t,i)=>`<button type="button" data-tab="mt_${k}" data-v="${i}" aria-pressed="${i===ti}">${esc(t.n||('表 '+(i+1)))} <span class="n">${t.rows.length}</span></button>`).join('')}</div>`:''}${mtable(tabs[ti])}<p class="small muted" style="margin:6px 0 0">資料來自遊戲檔 ${esc(m.src)}</p>`;}
 function miscSection(k,title){const m=(SY().misc||{})[k];return m?section(title||m.t,`<p class="small" style="margin:0 0 6px">${esc(m.d)}</p>${miscBody(k)}`):'';}
