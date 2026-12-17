@@ -319,7 +319,7 @@ const RNG={monsters:[['pr','打擊抵抗','≤'],['mr','法術抵抗','≤'],['h
 const SORTS={monsters:[['nm','名稱'],['exp','經驗值'],['hp','生命'],['ev','掉落期望價值'],['evn','自選賣法價值'],['pr','打擊抵抗（低至高）',1],['mr','法術抵抗（低至高）',1]],mercs:[['nm','名稱'],['base','基本能力']],skills:[['nm','名稱'],['cost','魔力消耗']],quests:[['lv','等級（低至高）',1],['nm','名稱']],combos:[['nm','名稱'],['cexp','經驗值'],['ev','掉落期望價值'],['evn','自選賣法價值']],items:[['nm','名稱'],['ilvd','裝備等級（高至低）'],['ilva','裝備等級（低至高）'],['atk','最大攻擊力'],['drop','掉落率（高至低）'],['pra','拍賣價（低至高）'],['prd','拍賣價（高至低）']]};
 const D={},BASE={},DBD={},SC={};TK.forEach(k=>{D[k]=new Map();BASE[k]={};DBD[k]=[];});
 let baseSrc={},dbSrc={},baseOk=false,ATL={},X={};
-const IMGV='20261114d';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
+const IMGV='20261217a';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -888,7 +888,7 @@ function treeHtml(id,me,seen){seen=seen||new Set();if(seen.has(id))return'';seen
 const TXT=x=>x?(x[lang==='en'?'en':'zh']||x.zh||x.en||''):'';
 function mercDetail(id,e){let b='';const s=e.st||{};
   if(e.cat==='主角')b+=section('主角資料',statDl([['國家',e.nat],['性別',e.sex],['轉職',e.job],['職業',TXT(e.jobn)],['需要等級',s.lv||'']]));
-  if((e.statue||[]).length)b+=section('幻獸石像',`<div class="pmats">${e.statue.map(([lv,it])=>`<a class="pmat" href="#${esc(it)}">${icon(get(it),22)}<span>Lv${lv}</span></a>`).join('')}</div>`);
+  if((e.statue||[]).length){const S=e.statue.filter(([,it])=>get(it)).map(([lv,it])=>({lv:+lv,it,u:/不可交易/.test(nm(get(it)))})).sort((a,b)=>a.u-b.u||a.lv-b.lv);b+=section('幻獸石像',S.length?`<div class="small muted stl">${icon(get(S[0].it),22)}石像（${S.filter(x=>!x.u).length} 個等級）</div><div class="lvcs">${S.map(x=>`<a class="lvc${x.u?' ut':''}" href="#${esc(x.it)}">Lv${x.lv}${x.u?' <small>不可交易</small>':''}</a>`).join('')}</div>`:'');}
   if(e.face&&e.img)b+=`<section class="card bodycard"><div class="bodyimg">${rotImg(e,120)}</div><div class="bodystat">${e.desc?`<p class="pre" style="margin:0">${esc(TXT(e.desc))}</p>`:''}${e.hire?`<p class="small muted" style="margin:8px 0 0">${esc(TXT(e.hire))}</p>`:''}${certLinks(id)}</div></section>`;
   else   b+=section(e.desc||e.hire?'介紹':'',(e.desc?`<p class="pre" style="margin:0">${esc(e.desc[lang==='en'?'en':'zh']||e.desc.zh||e.desc.en||'')}</p>`:'')+(e.hire?`<p class="small muted" style="margin:8px 0 0">${esc(TXT(e.hire))}</p>`:'')+certLinks(id));
   b+=section('基本能力',statDl([['力量',s.str],['敏捷',s.dex],['體力',s.vit],['智力',s.int],['合計',e.base],['生命',s.hp],['魔力',s.mp],['防禦',s.ac],['打擊抵抗',s.pr?s.pr+'%':''],['法術抵抗',s.mr?s.mr+'%':''],['攻擊力',s.atk&&s.atk[1]?s.atk.join('–'):''],['移動速度',s.spd],['負重',s.lift]])
