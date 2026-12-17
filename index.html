@@ -983,7 +983,17 @@ function vCraft(){const L=craftList();const k=ui.ck||'';const q=(ui.cq||'').trim
 function altPick(r){if(!r.alt)return r.i;let best=r.i,bp=Infinity;for(const a of r.alt){const p=realPrice(a);if(p>0&&p<bp){bp=p;best=a;}}return best;}
 let MFEE=LS.get('gs-mfee',{}),MWAGE=LS.get('gs-mwage',{});const wageOf=id=>MWAGE[id]!=null&&MWAGE[id]!==''?N(MWAGE[id]):WLR;
 function altPickN(r){const P=a=>{const p=realPrice(a);return p>0?p:Infinity;};return [...r.alt].sort((a,b)=>P(a)-P(b)).slice(0,Math.min(+r.q,r.alt.length));}
-function recipeFor(id){const r=recipeFor0(id);if(r){r.fee0=r.fee||0;r.fee0x=r.feeX||0;if(MFEE[id]!==''&&MFEE[id]!=null){r.fee=N(MFEE[id]);r.ownFee=1;}}return r;}
+/* 一樣道具有幾種做法（主要配方、專業技能、NPC 兌換、陣法／百濟等）：自動揀每個成本最平的 */
+function recipesAll(id){const L=[];const r0=recipeFor0(id);if(r0)L.push(r0);
+  proOf(id).forEach((p,i)=>{if(i===0&&r0&&r0.how===PRO_L[p[0]])return;if(p[1].m.length)L.push({y:p[1].n||1,m:p[1].m.map(m=>[m[0],m[1]]),tools:[],how:PRO_L[p[0]],fee:p[1].fee});});
+  if(D.npcs.size){const mk=m=>JSON.stringify(m.filter(x=>!/銀票$/.test(nm(get(x[0])||{}))).map(x=>[x[0],+x[1]]).sort());const seen=new Set(L.map(r=>mk(r.m)));const ve=get(id),vil=ve&&vilOf(ve)&&(ve.recipe||[]).length;(itemSources().S[id]||[]).forEach(x=>{if(!(x.m||[]).length||x.p||x.k==='黑市'||x.k==='強化'||(vil&&x.k==='印度村莊製作'))return;const m=[...(x.from?[[x.from,1]]:[]),...x.m.map(([i,q])=>[i,N(q)])];const k=mk(m);if(seen.has(k))return;seen.add(k);L.push({y:N(x.q)||1,m,tools:[],how:x.k+(x.npc&&get(x.npc)?'（'+nm(get(x.npc))+'）':''),fee:N(x.pr)});});}
+  return L;}
+const RBUSY=new Set();
+function recipeFor(id){let r;const L=RBUSY.has(id)?null:recipesAll(id);
+  if(L&&L.length>1){RBUSY.add(id);try{let best=Infinity;for(const x of L){const c=unitCost(x.m,x===L[0]&&MFEE[id]!==''&&MFEE[id]!=null?N(MFEE[id]):x.fee,x.y,id);if(c<best){best=c;r=x;}}if(!r)r=L[0];r={...r,alts:L.length,main:r===L[0]};}finally{RBUSY.delete(id);}}
+  else{r=L?L[0]||null:recipeFor0(id);if(r)r.main=true;}
+  if(r){r.fee0=r.fee||0;r.fee0x=r.feeX||0;if(MFEE[id]!==''&&MFEE[id]!=null&&r.main){r.fee=N(MFEE[id]);r.ownFee=1;}}return r;}
+function recipeFor_old(id){const r=recipeFor0(id);if(r){r.fee0=r.fee||0;r.fee0x=r.feeX||0;if(MFEE[id]!==''&&MFEE[id]!=null){r.fee=N(MFEE[id]);r.ownFee=1;}}return r;}
 const vilOf=e=>{const m=String(e&&e.note||'').match(/^(?:村莊生產（|在印度村莊)([^，（(]+?)(?:，|製作)/);return m?m[1]:'';};
 function recipeFor0(id){const st=statOf(id);if(st){const R=routeItems(st.mon);return R.m.length||R.f?{y:1,m:R.m,tools:[],how:'合成再封印',fee:R.f}:null;}
   const e=get(id);if(e&&(e.recipe||[]).length){const sr=e.affix&&!e.sock?e.recipe.map(r=>get(r.i)).find(x=>x&&x.eb&&N(x.eb.rate)>0&&N(x.eb.rate)<100):null;const R={y:+((String(e.note||'').match(/每次\s*(\d+)\s*個/)||[])[1]||1),feeX:craftFee(e),fee:craftFee(e)+wlOf(e)*wageOf(id),wl:wlOf(e),wage:wageOf(id),m:e.recipe.filter(r=>/^\d+$/.test(String(r.q))).flatMap(r=>r.alt?(r.d?altPickN(r).map(a=>[a,1,r.g]):[[altPick(r),+r.q,r.g]]):[[r.i,+r.q]]),tools:e.recipe.filter(r=>!/^\d+$/.test(String(r.q))).map(r=>r.i),how:vilOf(e)?'印度村莊 '+vilOf(e):e.by?'NPC':'製作'};if(sr){R.rate=N(sr.eb.rate);R.y=R.rate/100;R.how='咒術磨練';}return R;}
