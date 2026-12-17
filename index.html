@@ -1109,7 +1109,7 @@ function priceHist(id){const m=MKT[id];if(!m||!N(m.p))return'';
 /* ---------- professional skills ---------- */
 const PROM={ore:[['gn177','北京附近'],['gn182','詭異的洞窟內']],herb:[['gn178','大屯山上方'],['gn183','匡廬山附近']],smith:[['gn179','江界附近'],['gn184','匡廬山附近']],alchemy:[['gn180','大邱下方'],['gn185','匡廬山附近']],jewelry:[['gn181','築前下方'],['gn186','匡廬山附近']]};
 function proMasters(k){const L=(PROM[k]||[]).filter(([id])=>get(id));if(!L.length)return'';
-  return`<section class="card"><h2 style="margin-top:0">向誰學</h2><p class="small muted" style="margin:0 0 8px">${esc(PRO_L[k])}由以下 NPC 教授：名稱有「專業」的是進階師傅。</p>${rows(L.map(([id,w])=>row(id,/專業/.test(get(id).zh||'')?chip('進階','hot'):chip('基礎'),'位置：'+w)))}</section>`;}
+  return`<section class="card"><h2 style="margin-top:0">向誰學</h2><p class="small muted" style="margin:0 0 8px">${esc(PRO_L[k])}由以下 NPC 教授：名稱有「專業」的是進階師傅。</p><p class="small" style="margin:0 0 8px">大約 Lv150 以下向基礎師傅學，以上向進階師傅學；剛好 Lv150 屬於哪一位未確定。</p>${rows(L.map(([id,w])=>row(id,/專業/.test(get(id).zh||'')?chip('進階','hot'):chip('基礎'),'位置：'+w)))}</section>`;}
 function vPro(){const k=ui.pk||'smith';const L=X.pro?X.pro[k]:[];
   const tab=`<div class="tabs" role="group" aria-label="專業技能">${Object.entries(PRO_L).map(([a,l])=>`<button type="button" data-pk="${a}" aria-pressed="${k===a}">${l}</button>`).join('')}</div>`;
   let body='';
