@@ -161,6 +161,19 @@ with open('sitemap.xml', 'w', encoding='utf-8') as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
     for u in urls: f.write(f'<url><loc>{u}</loc><lastmod>{LM.get(u, today)}</lastmod></url>\n')
     f.write('</urlset>\n')
+# 分拆版：每個 5000 條，加一個索引（Search Console 讀大檔時有時會顯示「無法擷取」）
+os.makedirs('sm', exist_ok=True)
+for fn in os.listdir('sm'): os.remove('sm/' + fn)
+parts = [urls[i:i + 5000] for i in range(0, len(urls), 5000)]
+for n, part in enumerate(parts, 1):
+    with open(f'sm/{n}.xml', 'w', encoding='utf-8') as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+        for u in part: f.write(f'<url><loc>{u}</loc><lastmod>{LM.get(u, today)}</lastmod></url>\n')
+        f.write('</urlset>\n')
+with open('sitemap_index.xml', 'w', encoding='utf-8') as f:
+    f.write('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
+    for n, part in enumerate(parts, 1): f.write(f'<sitemap><loc>{SITE}/sm/{n}.xml</loc><lastmod>{max(LM.get(u, today) for u in part)}</lastmod></sitemap>\n')
+    f.write('</sitemapindex>\n')
 keep = {u.rsplit('/', 1)[1] for u in urls if '/w/' in u} | {'s.css'}
 for fn in os.listdir(OUT):
     if fn not in keep: os.remove(f'{OUT}/{fn}')
