@@ -565,16 +565,16 @@ function vSearch(q){let h='';let total=0;let hidUT=0;const aq=QALIAS[q]?QALIAS[q
    {const th=(S.towns||[]).filter(x=>hy(x).includes(q));if(th.length&&th.length<=8)sys.push(...th.map(t=>`<a class="row" href="#town-${esc(t.c)}"><span class="nm">${esc(nm(t))}<span class="sub">城鎮・${esc(t.nat)}</span></span><span class="side">${chip(t.goods.length+' 種特產')}</span></a>`));}
    if(sys.length){const sh=section('遊戲系統',`<div class="rows">${sys.join('')}</div>`);h=topExact?h+sh:sh+h;}}
   return`${crumb([['搜尋']])}<h1>「${esc($('#q').value.trim())}」的搜尋結果</h1><p class="lead">${total} 筆，中、英、韓名都搜到。${aq?`<span>（「${esc(q)}」即是「${esc(QALIAS[q])}」）</span>`:''}</p>${statusBox()}${h||'<p class="muted">找不到相關資料。試試用另一個語言的名，或者縮短關鍵字。</p>'}`;}
-/* 首頁卡片圖案：遊戲本身嘅介面圖示（uiic；15 起係快捷欄 Shortcut_Icon：巨大頭目、商團、生態地圖、陣法、隊伍、中央鍛造、修練書、祖先、背包；出席、客棧、迷宮、巨大頭目、活動、經驗、隨機、組合技、新手、星宿、錢、裝備、隊伍、戰鬥、藏寶圖），其餘用代表道具/怪物/傭兵 */
-const TILEIC={monsters:'gmM12',mercs:'guV17',spirits:['spf',0],skills:'gs34',items:['uiic',23],npcs:'gn1012',
+/* 首頁卡片圖案：遊戲本身嘅介面圖示（uiic；15 起係快捷欄 Shortcut_Icon：巨大頭目、商團、生態地圖、陣法、隊伍、中央鍛造、修練書、祖先；24 起係右下角主選單 main_menu_icon：背包、資產、任務；出席、客棧、迷宮、巨大頭目、活動、經驗、隨機、組合技、新手、星宿、錢、裝備、隊伍、戰鬥、藏寶圖），其餘用代表道具/怪物/傭兵 */
+const TILEIC={monsters:'gmM12',mercs:'guV17',spirits:['spf',0],skills:'gs34',items:['uiic',24],npcs:'gn1012',
  places:['uiic',17],towns:['uiic',10],combos:'gmM06',tmap:['uiic',14],'x-ordeal':'gi12222','x-begin':['uiic',8],
  battle:'gi4699',abyss:'gi4105','x-maze':['uiic',2],'x-fable':'gmD51','x-huge':['uiic',15],
- quests:['uiic',21],jobs:'gi3632','x-inn':['uiic',1],'x-exam':'gi896',ach:'gi2295',titles:'gi3382','x-mbook':'gi1040',soul:['uiic',22],
+ quests:['uiic',26],jobs:'gi3632','x-inn':['uiic',1],'x-exam':'gi896',ach:'gi2295',titles:'gi3382','x-mbook':['uiic',21],soul:['uiic',22],
  cskill:['uiic',7],bond:'guT81',form:['uiic',18],'x-sup':'gi3619',mounts:['hp',1],
  sets:'gi5001',ench:'gi1194',upg:['uiic',20],'x-clothes':'gi6362',
  craft:'gi4640',pro:'gi13343',
  stars:['uiic',9],statue:'gi3807',cinta:'gi3922',rand:['uiic',6],relic:'gi10651',
- trade:'gi12863',black:'gmO193',attend:['uiic',0],'x-event':['uiic',4],
+ trade:['uiic',25],black:'gmO193',attend:['uiic',0],'x-event':['uiic',4],
  gskill:['uiic',16],
  bonus:'gi3524',damage:['uiic',13],mats:'gi11351',team:['uiic',19],exp:['uiic',5],farm:'gmM24',gear:['uiic',11],nation:'gi1074'};
 const tileIco=k=>{const v=TILEIC[k];if(!v)return'';const e=Array.isArray(v)?{img:v}:get(v);if(!e)return'';const fld=typeof v==='string'&&/^g[mu]/.test(v)&&e.face?'face':null;return`<span class="tico">${icon(e,40,fld)}</span>`;};
