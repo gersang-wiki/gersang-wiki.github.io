@@ -90,6 +90,7 @@ h2{font-size:1rem;margin:0 0 8px;color:var(--muted);font-weight:700;letter-spaci
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .tile{display:grid;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;text-decoration:none;color:var(--ink);min-height:84px}
+.tile{position:relative}.tile .tico{position:absolute;top:10px;right:10px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;pointer-events:none}.tile .tico img,.tile .tico span{max-width:40px;max-height:40px}.tile:has(.tico)>.num,.tile:has(.tico)>b{margin-right:46px}.tile:has(.tico):not(:has(.num))>span:not(.tico){margin-right:46px}
 .tile:hover{border-color:var(--accent)}
 .tile b{font-size:1.02rem}
 .tile .num{font-family:var(--display);font-size:1.35rem;font-variant-numeric:tabular-nums;color:var(--accent)}
@@ -564,12 +565,24 @@ function vSearch(q){let h='';let total=0;let hidUT=0;const aq=QALIAS[q]?QALIAS[q
    {const th=(S.towns||[]).filter(x=>hy(x).includes(q));if(th.length&&th.length<=8)sys.push(...th.map(t=>`<a class="row" href="#town-${esc(t.c)}"><span class="nm">${esc(nm(t))}<span class="sub">城鎮・${esc(t.nat)}</span></span><span class="side">${chip(t.goods.length+' 種特產')}</span></a>`));}
    if(sys.length){const sh=section('遊戲系統',`<div class="rows">${sys.join('')}</div>`);h=topExact?h+sh:sh+h;}}
   return`${crumb([['搜尋']])}<h1>「${esc($('#q').value.trim())}」的搜尋結果</h1><p class="lead">${total} 筆，中、英、韓名都搜到。${aq?`<span>（「${esc(q)}」即是「${esc(QALIAS[q])}」）</span>`:''}</p>${statusBox()}${h||'<p class="muted">找不到相關資料。試試用另一個語言的名，或者縮短關鍵字。</p>'}`;}
+const TILEIC={monsters:'gmM12',mercs:'guV17',spirits:['spf',0],skills:'gs34',items:'gi5588',npcs:'gn1012',
+ places:'gi3621',towns:'gi3523',combos:'gmM06',tmap:'gi5243','x-ordeal':'gi12222','x-begin':'gi11385',
+ battle:'gi4699',abyss:'gi4105','x-maze':'gi11346','x-fable':'gmD51','x-huge':'gmM15',
+ quests:'gi2567',jobs:'gi3632','x-inn':'gi2219','x-exam':'gi896',ach:'gi2295',titles:'gi3382','x-mbook':'gi1040',soul:'gi13251',
+ cskill:'gs35',bond:'guT81',form:'gi6348','x-sup':'gi3619',mounts:['hp',1],
+ sets:'gi5001',ench:'gi1194',upg:'gi201','x-clothes':'gi6362',
+ craft:'gi4640',pro:'gi13343',
+ stars:'gi9577',statue:'gi3807',cinta:'gi3922',rand:'gi5978',relic:'gi10651',
+ trade:'gi12863',black:'gmO193',attend:'gi9027','x-event':'gi5923',
+ gskill:['gskill_i',5],
+ bonus:'gi3524',damage:'gi5588',mats:'gi11351',team:'guU30',exp:'gi2564',farm:'gmM24',gear:'gi1079',nation:'gi1074'};
+const tileIco=k=>{const v=TILEIC[k];if(!v)return'';const e=Array.isArray(v)?{img:v}:get(v);if(!e)return'';const fld=typeof v==='string'&&/^g[mu]/.test(v)&&e.face?'face':null;return`<span class="tico">${icon(e,40,fld)}</span>`;};
 function vHome(){
   const q=qv();if(q)return vSearch(q);
-  const t1=TK.map(t=>`<a class="tile" href="#${t}"><span class="num">${D[t].size.toLocaleString('en-US')}</span><b>${TYPES[t].l}</b><span>${TDESC[t]}</span></a>`).join('');
+  const t1=TK.map(t=>`<a class="tile" href="#${t}">${tileIco(t)}<span class="num">${D[t].size.toLocaleString('en-US')}</span><b>${TYPES[t].l}</b><span>${TDESC[t]}</span></a>`).join('');
   const sys=[['jobs','轉職路線','由傭兵一直到傳說將帥'],['craft','製作配方',`${craftList().length.toLocaleString('en-US')} 條配方，NPC、設施、專業技能`],['pro','專業技能','鍛造、煉金、珠寶、採藥、採礦'],['stars','星宿系統','五方七宿、每級效果和所需點數']];
   const tools=[['bonus','紅利計算','按遊戲升級表計，選角色自動帶入'],['damage','傷害計算','用遊戲內技能公式計'],['mats','材料計算','一直拆到原材料，計算總數'],['exp','經驗計算','由現在等級計算到目標等級'],['nation','轉國計算','選傳說將帥，計算最少轉國次數']];
-  const tl=a=>a.map(([k,l,d])=>`<a class="tile" href="#${k}"><b>${l}</b><span>${d}</span></a>`).join('');
+  const tl=a=>a.map(([k,l,d])=>`<a class="tile" href="#${k}">${tileIco(k)}<b>${l}</b><span>${d}</span></a>`).join('');
   const rec=RECENT.filter(id=>get(id)).slice(0,8),fav=FAV.filter(id=>get(id)).slice(0,8);
   return`<div><h1>巨商資料，一站查齊</h1><p class="lead">所有資料直接由台港服和國際服遊戲檔讀出，中英韓對照，全部互相連結。</p></div>
   ${statusBox()}
@@ -577,7 +590,7 @@ function vHome(){
   ${fav.length?section('我的收藏',`<div class="pmats">${fav.map(id=>`<a class="pmat" href="#${esc(id)}">${icon(get(id),22)}<span>${esc(nm(get(id)))}</span></a>`).join('')}</div>`):''}
   ${rec.length?section('最近看過',`<div class="pmats">${rec.map(id=>`<a class="pmat" href="#${esc(id)}">${icon(get(id),22)}<span>${esc(nm(get(id)))}</span></a>`).join('')}</div>`):''}
   ${X.fresh&&X.fresh.ids.length?section(esc(X.fresh.title),rows(X.fresh.ids.filter(get).slice(0,6).map(id=>row(id,chip(TYPES[typeOf(id)].l))))+`<div class="more"><a class="btn" href="#fresh">查看全部 ${X.fresh.ids.length} 筆新資料</a></div>`):''}
-  ${NAVG.filter(g=>!['開始','管理'].includes(g[0])).map(([g,a])=>`<section><h2>${g}</h2><div class="tiles">${a.map(([k,l])=>{const n=navCount(k);return`<a class="tile" href="#${k}">${n?`<span class="num">${Number(n).toLocaleString('en-US')}</span>`:''}<b>${l}</b><span>${NDESC[k]||(k.startsWith('x-')?(((SY().misc||{})[k.slice(2)]||{}).d||'').split(/[。，]/)[0]:'')}</span></a>`;}).join('')}</div></section>`).join('')}
+  ${NAVG.filter(g=>!['開始','管理'].includes(g[0])).map(([g,a])=>`<section><h2>${g}</h2><div class="tiles">${a.map(([k,l])=>{const n=navCount(k);return`<a class="tile" href="#${k}">${tileIco(k)}${n?`<span class="num">${Number(n).toLocaleString('en-US')}</span>`:''}<b>${l}</b><span>${NDESC[k]||(k.startsWith('x-')?(((SY().misc||{})[k.slice(2)]||{}).d||'').split(/[。，]/)[0]:'')}</span></a>`;}).join('')}</div></section>`).join('')}
   <p class="small muted" style="margin:0">提示：在任何頁面頂部輸入文字就可以搜尋全站；每頁右上角的 ☆ 可以收藏，收藏會出現在首頁。</p>`;}
 
 /* ---------- lists ---------- */
