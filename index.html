@@ -1093,10 +1093,10 @@ function loadMkt(){fetch('prices.json?v='+Date.now().toString(36).slice(0,-4)).t
   {const now=x.t||Date.now(),d0=new Date(now);d0.setHours(0,0,0,0);const day0=d0.getTime(),cutN=n=>day0-(n-1)*864e5;for(const m of Object.values(M)){const out=new Set(m.out||[]);const H=m.h.filter(h=>N(h[1])>0&&!out.has(h));if(!H.length)continue;
     const lo=H.reduce((a,h)=>N(h[1])<N(a[1])?h:a);m.lo=N(lo[1]);m.lots=lo[0];
     const W30=H.filter(h=>h[0]>=cutN(MKT_WIN));m.a30=W30.length?Math.round(W30.reduce((t,h)=>t+N(h[1]),0)/W30.length):0;m.n30=W30.length;
-    const W7=H.filter(h=>h[0]>=cutN(7));m.p30=m.p;m.ts30=m.ts;if(W7.length){const b=W7.reduce((a,h)=>N(h[1])<N(a[1])?h:a);m.p=N(b[1]);m.ts=b[0];m.pk=7;}else m.pk=MKT_WIN;m.p7=m.p;m.ts7=m.ts;}pApply();}
+    const W7=H.filter(h=>h[0]>=cutN(7));m.p30=m.p;m.ts30=m.ts;if(W7.length){const b=W7.reduce((a,h)=>N(h[1])<N(a[1])?h:a);m.p=N(b[1]);m.ts=b[0];m.pk=7;}else m.pk=MKT_WIN;m.p7=m.p;m.ts7=m.ts;}}
   MKV=Object.entries(x.v||{}).filter(([k,v])=>v&&Array.isArray(v.p)&&N(v.p[0])>0).map(([k,v])=>({k,ids:v.ids||[],zh:v.zh||'',p:N(v.p[0]),ts:v.p[2]?T(v.p[2]):x.t,h:(v.h||[]).map(a=>[T(a[0]),N(a[1])])}));
   VARMAP=0;
-  MKT=M;MKT_T=x.t;if(ui.mid||/^#gi/.test(location.hash))schedule();}).catch(()=>{});}
+  MKT=M;MKT_T=x.t;pApply();/* 要在 MKT=M 之後：之前在舊 MKT 上套用，重新載入後歷史最低／30 日平均無效 */if(ui.mid||/^#gi/.test(location.hash))schedule();}).catch(()=>{});}
 let MKT_WIN=30,MKT_T=0,MKV=[];let ENCHB=null;
 // 附魔／強化版（拍賣所名有 <前綴>）：prices.json 的 v，和原裝分開計；在原裝道具頁和對應的附魔道具頁顯示
 function varSection(id,EL,SL){const G=varGroups(),b0=G.of.get(id);
