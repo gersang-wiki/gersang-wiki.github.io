@@ -2092,10 +2092,11 @@ function natPlanExact(ids,start,pri,end){end=NATS.includes(end)&&end!=='印度'?
           const who=L.findIndex((_,li)=>!(done>>li&1)&&needL[li].includes(i));if(who<0)continue;held.add(i);work.push([lnM[i],L[who].id]);}
         const ready=[];for(let li=0;li<nL;li++)if(!(done>>li&1)&&!skip.has(li)&&needL[li].every(i=>held.has(i)))ready.push(li);
         if(!ready.length)break;
+        // 一次只合成一隻：兩隻將帥要同一隻材料時，合成第一隻會用走材料，要再做先夠第二隻
         // 爭用：合成會用走另一隻未合成將帥都要、而呢國又做唔到嘅材料（呢國做得到嘅，合成完即刻再做就得）
         const cont=li=>needL[li].some(i=>!(lnNat[i]===nat||lnNat[i]==='印度')&&L.some((_,lj)=>lj!==li&&!(done>>lj&1)&&needL[lj].includes(i)));
         const free=ready.filter(li=>!cont(li));
-        if(free.length){free.forEach(li=>{done|=1<<li;needL[li].forEach(i=>held.delete(i));made.push(L[li]);});continue;}
+        if(free.length){const li=free[0];done|=1<<li;needL[li].forEach(i=>held.delete(i));made.push(L[li]);continue;}
         const li=ready[0];
         {const h=new Set(held);needL[li].forEach(i=>h.delete(i));rec(h,done|1<<li,work,made.concat([L[li]]),skip);}
         rec(held,done,work,made,new Set([...skip,li]));
