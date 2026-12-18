@@ -2052,12 +2052,69 @@ function natPlan(ids,start,home,pri,end){pri=pri||[];end=NATS.includes(end)&&end
   if(end&&best[best.length-1].n!==end)best=best.concat([{n:end,work:[],made:[],fin:1}]);
   const dup=[...new Set(SL.map(s=>s.line))].filter(l=>SL.filter(s=>s.line===l).length>1);
   return{changes:best.length-1,steps:best,L,dup,priAt};}
-/* 計法係啟發式搜尋，結果會受將帥次序影響：同一組將帥一律用固定次序計，揀最少轉國次數（同次數揀優先將帥最早做完），結果唔會因為取消再選而變 */
-const NPB={};function natPlanBest(sel,st,home,pri,en){const ids=sel.slice().sort();const key=JSON.stringify([ids,st,pri.slice().sort(),en]);if(NPB[key])return NPB[key];
-  let seed=11;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};const O=[ids,ids.slice().reverse()];
-  for(let i=0;i<6;i++){const o=ids.slice();for(let j=o.length-1;j>0;j--){const k=Math.floor(rnd()*(j+1));[o[j],o[k]]=[o[k],o[j]];}O.push(o);}
-  let best=null;for(const o of O.slice(0,1)){const P=natPlan(o,st,home,pri,en);if(!P)continue;if(!best||P.changes<best.changes||(P.changes===best.changes&&pri.length&&P.priAt<best.priAt))best=P;}
-  return NPB[key]=best;}
+
+/* 精確計法：逐層（每轉一次國）試晒所有可能，保證轉國次數最少；同一條將帥線有幾隻要做，就試晒先做邊隻。
+   狀態＝（身處國家、已做好未用的材料、已合成的將帥）；同一狀態只留第一次（最少轉國）到達的。 */
+function natPlanExact(ids,start,pri,end){end=NATS.includes(end)&&end!=='印度'?end:'';const L=ids.map(legendNeeds);const SL=[];
+  L.forEach((x,li)=>x.mats.forEach(m=>{const ns=x.matNat[m]||[];SL.push({li,m,line:natLine(m),nat:(get(m)&&get(m).nat)||ns[0]});}));
+  const nL=L.length,all=(1<<nL)-1;const slotsOf=L.map((_,li)=>SL.map((s,k)=>s.li===li?k:-1).filter(k=>k>=0));
+  const MOV=NATS.filter(n=>n!=='印度');const PM=L.reduce((a,x,i)=>pri.includes(x.id)?a|(1<<i):a,0);
+  const okN=(s,nat)=>s.nat===nat||s.nat==='印度';
+  // 同一條線幾隻將帥要嘅都係同一隻材料：做好未用嘅材料只記「邊條線有一隻」，合成時先決定俾邊隻將帥
+  const LN=[...new Set(SL.map(s=>s.line))];const lineIx=Object.fromEntries(LN.map((l,i)=>[l,i]));
+  const lnNat=LN.map(l=>SL.find(s=>s.line===l).nat);const lnM=LN.map(l=>SL.find(s=>s.line===l).m);
+  const needL=L.map((_,li)=>slotsOf[li].map(k=>lineIx[SL[k].line]));
+  // 一次停留：做材料→齊料即合成→騰出的線再做…；兩隻將帥爭同一隻材料而呢國又唔可以即刻再做，先要分支
+  const visit=(nat,held0,done0)=>{const out=new Map();
+    // skip：今次停留決定暫時唔合成嘅將帥（留住材料俾其他將帥用）
+    const rec=(held,done,work,made,skip)=>{held=new Set(held);work=work.slice();made=made.slice();
+      for(;;){
+        for(let i=0;i<LN.length;i++){if(held.has(i)||!(lnNat[i]===nat||lnNat[i]==='印度'))continue;
+          const who=L.findIndex((_,li)=>!(done>>li&1)&&needL[li].includes(i));if(who<0)continue;held.add(i);work.push([lnM[i],L[who].id]);}
+        const ready=[];for(let li=0;li<nL;li++)if(!(done>>li&1)&&!skip.has(li)&&needL[li].every(i=>held.has(i)))ready.push(li);
+        if(!ready.length)break;
+        // 爭用：合成會用走另一隻未合成將帥都要、而呢國又做唔到嘅材料（呢國做得到嘅，合成完即刻再做就得）
+        const cont=li=>needL[li].some(i=>!(lnNat[i]===nat||lnNat[i]==='印度')&&L.some((_,lj)=>lj!==li&&!(done>>lj&1)&&needL[lj].includes(i)));
+        const free=ready.filter(li=>!cont(li));
+        if(free.length){free.forEach(li=>{done|=1<<li;needL[li].forEach(i=>held.delete(i));made.push(L[li]);});continue;}
+        const li=ready[0];
+        {const h=new Set(held);needL[li].forEach(i=>h.delete(i));rec(h,done|1<<li,work,made.concat([L[li]]),skip);}
+        rec(held,done,work,made,new Set([...skip,li]));
+        return;}
+      const key=done+'|'+[...held].sort((a,b)=>a-b).join(',');if(!out.has(key))out.set(key,{held,done,work,made});};
+    rec(held0,done0,[],[],new Set());return[...out.values()];};
+  const firsts=start&&NATS.includes(start)?[start]:MOV;
+  const hk=h=>[...h].sort((a,b)=>a-b).join(',');
+  // 仲要去邊幾國（未做好、未合成嘅材料屬嘅國家）：每國最少要去一次 → 用嚟剪枝
+  const needN=(held,done,mask)=>{const S=new Set();for(let li=0;li<nL;li++){if((done>>li&1)||!(mask>>li&1))continue;for(const i of needL[li])if(!held.has(i)&&lnNat[i]!=='印度')S.add(lnNat[i]);}return S;};
+  // 逐步加深搜尋（IDDFS）：rem＝仲可以轉幾多次國；失敗過嘅狀態記低唔再試。
+  // PDL：優先將帥最遲要喺第幾站（由 0 計）做完；G：目標
+  let FAIL=new Set(),G=null,PDL=-1;
+  const dfs=(rem,idx,nat,held,done)=>{if(PDL>=0&&idx>=PDL&&(done&PM)!==PM)return null;if(G(done,nat))return[];if(rem<=0)return null;
+    const need=needN(held,done,G.mask);need.delete(nat);if(need.size>rem)return null;
+    if(PDL>=0&&(done&PM)!==PM){const np=needN(held,done,PM);np.delete(nat);if(np.size>PDL-idx)return null;}
+    const key=rem+'|'+idx+'|'+nat+'|'+done+'|'+hk(held);if(FAIL.has(key))return null;
+    for(const n of MOV){if(n===nat)continue;for(const r of visit(n,held,done)){const p=dfs(rem-1,idx+1,n,r.held,r.done);if(p)return[{n,work:r.work,made:r.made}].concat(p);}}
+    FAIL.add(key);return null;};
+  const solve=(goal,mask,maxR,pdl)=>{G=goal;G.mask=mask;PDL=pdl;for(let R=0;R<=maxR;R++){FAIL=new Set();
+      for(const f of firsts)for(const r of visit(f,new Set(),0)){const p=dfs(R,0,f,r.held,r.done);if(p)return[{n:f,work:r.work,made:r.made}].concat(p);}}
+    return null;};
+  let path,priAt=-1;const fin=p=>p.length-1+(end&&p[p.length-1].n!==end?1:0);
+  const gA=d=>d===all;
+  if(PM&&PM!==all){const a=solve(d=>(d&PM)===PM,PM,12,-1);if(!a)return null;priAt=a.length-1;
+    path=solve(gA,all,12,priAt);if(!path)return null;}
+  else{path=solve(gA,all,12,-1);if(!path)return null;if(PM)priAt=path.length-1;}
+  // 有指定最後國家：如果最後一站唔係，試下多轉一次但最後喺目標國完成會唔會一樣少
+  if(end&&path[path.length-1].n!==end){const c1=fin(path);
+    const g=(d,n)=>d===all&&n===end;let alt=solve(g,all,path.length-1,PM&&PM!==all?priAt:-1);if(alt&&fin(alt)>=c1)alt=null;
+    path=alt||path.concat([{n:end,work:[],made:[],fin:1}]);}
+  if(PM&&priAt<0){path.forEach((x,i)=>{if(x.made.some(m=>pri.includes(m.id)))priAt=i;});}
+  // 材料係邊隻將帥用：按做出嚟嘅先後，合成時先到先用
+  {const Q={};const units=[];path.forEach(st=>{st.work.forEach(w=>{const u={w};units.push(u);(Q[w[0]]=Q[w[0]]||[]).push(u);});st.made.forEach(x=>x.mats.forEach(m=>{const q=Q[m];if(q&&q.length){const u=q.shift();u.w[1]=x.id;}}));});}
+  const dup=[...new Set(SL.map(s=>s.line))].filter(l=>SL.filter(s=>s.line===l).length>1);
+  return{changes:path.length-1,steps:path,L,dup,priAt};}
+/* 轉國計算用精確計法（natPlanExact），同一組設定永遠得出最少次數，同揀將帥嘅先後無關 */
+const NPB={};function natPlanBest(sel,st,home,pri,en){const ids=sel.slice().sort();const key=JSON.stringify([ids,st,pri.slice().sort(),en]);if(!(key in NPB))NPB[key]=natPlanExact(ids,st,pri,en);return NPB[key];}
 function vNation(){const sel=(C.nat&&C.nat.sel)||[];const pel=(C.nat&&C.nat.pel)||[];const pri0=(C.nat&&C.nat.pri)||[];const priL=sel.filter(id=>pri0.includes(id)||pel.includes(get(id)&&get(id).el));const st=(C.nat&&C.nat.start)||'';const en=(C.nat&&C.nat.end)||'';const home=false;
   const LG=sorted('mercs').filter(([,e])=>e.cat==='傳說將帥'&&(e.from||[]).some(f=>f.k==='傳說'));
   const pick=`<div class="bpick">${LG.map(([id,e])=>`<button type="button" class="bpk${sel.includes(id)?' on':''}" data-natpick="${esc(id)}" title="${esc(nm(e))}">${icon(e,56,'face')||icon(e,56)}<span class="bpn">${esc(nm(e))}</span><span class="bpn muted">${esc(e.nat||'')}</span></button>`).join('')}</div>`;
@@ -2077,7 +2134,7 @@ function vNation(){const sel=(C.nat&&C.nat.sel)||[];const pel=(C.nat&&C.nat.pel)
   <section class="card"><div class="grid2"><label class="f">主角現在國家<select id="natstart"><option value="">（自動選）</option>${NATS.filter(n=>n!=='印度').map(n=>`<option ${n===st?'selected':''}>${n}</option>`).join('')}</select></label>
 <label class="f">最終目標國家<select id="natend"><option value="">（不選）</option>${NATS.filter(n=>n!=='印度').map(n=>`<option ${n===en?'selected':''}>${n}</option>`).join('')}</select></label></div></section>
   <section class="card" aria-live="polite"><h2>結果</h2>${res||'<p class="small muted" style="margin:0">選了傳說將帥才會計。</p>'}</section>
-  <details class="fx"><summary>計法</summary><div class="small" style="line-height:1.8">每隻傳說將帥要 4 隻材料，每隻材料由傭兵一直轉職上去，成條轉職線都要在那隻兵的國家做。印度兵和印度將帥在任何國家都可以轉，不用轉去印度。同一條將帥線（例如 1 轉、2 轉、覺醒）同一時間只可以有一隻，所以兩隻傳說將帥用同一條線的材料，就要合成了第一隻才可以再做。程式會試全部所有轉國次序，找次數最少那個。傳說將帥本身在哪國都合成到，不用返本國。</div></details>`;}
+  <details class="fx"><summary>計法</summary><div class="small" style="line-height:1.8">每隻傳說將帥要 4 隻材料，每隻材料由傭兵一直轉職上去，成條轉職線都要在那隻兵的國家做。印度兵和印度將帥在任何國家都可以轉，不用轉去印度。同一條將帥線（例如 1 轉、2 轉、覺醒）同一時間只可以有一隻，所以兩隻傳說將帥用同一條線的材料，就要合成了第一隻才可以再做。程式會試盡所有可能（轉國次序、每次在哪國做哪些材料、材料先給哪隻將帥合成），保證轉國次數最少；同一組設定一定得出同一個答案，和選將帥的先後無關。傳說將帥本身在哪國都合成到，不用返本國。</div></details>`;}
 /* ---------- 傳說將帥羈絆 ---------- */
 const fmtMoney=v=>v>=1e8?(v/1e8).toLocaleString('en-US',{maximumFractionDigits:2})+' 億兩':v>=1e4?(v/1e4).toLocaleString('en-US',{maximumFractionDigits:1})+' 萬兩':v+' 兩';
 function bondReq(st){return`<div class="small" style="margin:4px 0"><b>升到第 ${st.lv} 階段</b>：羈絆值 ${fmt(st.pt)}${st.items.map(x=>{const it=x.i&&get(x.i);return'、'+(it?`<a href="#${esc(x.i)}">${icon(it,20)}${esc(nm(it))}</a>`:esc(x.ko))+' ×'+x.q;}).join('')}、${fmtMoney(st.money)}</div>`;}
