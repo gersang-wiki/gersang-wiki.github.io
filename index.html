@@ -587,7 +587,7 @@ function vHome(){
   const rec=RECENT.filter(id=>get(id)).slice(0,8),fav=FAV.filter(id=>get(id)).slice(0,8);
   return`<div><h1>巨商資料，一站查齊</h1><p class="lead">所有資料直接由台港服和國際服遊戲檔讀出，中英韓對照，全部互相連結。</p></div>
   ${statusBox()}
-  <nav class="quick" aria-label="常用工具">${[['damage','傷害計算'],['farm','練功地點'],['bonus','紅利計算'],['sets','套裝效果'],['team','我的隊伍'],['craft','製作配方']].map(([k,l])=>`<a class="btn small" href="#${k}">${l}</a>`).join('')}</nav>
+  <nav class="quick" aria-label="常用工具">${[['mats','材料計算'],['nation','轉國計算'],['team','我的隊伍'],['damage','傷害計算'],['bonus','紅利計算'],['farm','練功地點'],['exp','經驗計算'],['gear','裝備搜尋'],['sets','套裝效果'],['craft','製作配方']].map(([k,l])=>`<a class="btn small" href="#${k}">${l}</a>`).join('')}</nav>
   ${fav.length?section('我的收藏',`<div class="pmats">${fav.map(id=>`<a class="pmat" href="#${esc(id)}">${icon(get(id),22)}<span>${esc(nm(get(id)))}</span></a>`).join('')}</div>`):''}
   ${rec.length?section('最近看過',`<div class="pmats">${rec.map(id=>`<a class="pmat" href="#${esc(id)}">${icon(get(id),22)}<span>${esc(nm(get(id)))}</span></a>`).join('')}</div>`):''}
   ${X.fresh&&X.fresh.ids.length?section(esc(X.fresh.title),rows(X.fresh.ids.filter(get).slice(0,6).map(id=>row(id,chip(TYPES[typeOf(id)].l))))+`<div class="more"><a class="btn" href="#fresh">查看全部 ${X.fresh.ids.length} 筆新資料</a></div>`):''}
