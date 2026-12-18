@@ -2052,11 +2052,17 @@ function natPlan(ids,start,home,pri,end){pri=pri||[];end=NATS.includes(end)&&end
   if(end&&best[best.length-1].n!==end)best=best.concat([{n:end,work:[],made:[],fin:1}]);
   const dup=[...new Set(SL.map(s=>s.line))].filter(l=>SL.filter(s=>s.line===l).length>1);
   return{changes:best.length-1,steps:best,L,dup,priAt};}
+/* 計法係啟發式搜尋，結果會受將帥次序影響：同一組將帥一律用固定次序計，揀最少轉國次數（同次數揀優先將帥最早做完），結果唔會因為取消再選而變 */
+const NPB={};function natPlanBest(sel,st,home,pri,en){const ids=sel.slice().sort();const key=JSON.stringify([ids,st,pri.slice().sort(),en]);if(NPB[key])return NPB[key];
+  let seed=11;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};const O=[ids,ids.slice().reverse()];
+  for(let i=0;i<6;i++){const o=ids.slice();for(let j=o.length-1;j>0;j--){const k=Math.floor(rnd()*(j+1));[o[j],o[k]]=[o[k],o[j]];}O.push(o);}
+  let best=null;for(const o of O.slice(0,1)){const P=natPlan(o,st,home,pri,en);if(!P)continue;if(!best||P.changes<best.changes||(P.changes===best.changes&&pri.length&&P.priAt<best.priAt))best=P;}
+  return NPB[key]=best;}
 function vNation(){const sel=(C.nat&&C.nat.sel)||[];const pel=(C.nat&&C.nat.pel)||[];const pri0=(C.nat&&C.nat.pri)||[];const priL=sel.filter(id=>pri0.includes(id)||pel.includes(get(id)&&get(id).el));const st=(C.nat&&C.nat.start)||'';const en=(C.nat&&C.nat.end)||'';const home=false;
   const LG=sorted('mercs').filter(([,e])=>e.cat==='傳說將帥'&&(e.from||[]).some(f=>f.k==='傳說'));
   const pick=`<div class="bpick">${LG.map(([id,e])=>`<button type="button" class="bpk${sel.includes(id)?' on':''}" data-natpick="${esc(id)}" title="${esc(nm(e))}">${icon(e,56,'face')||icon(e,56)}<span class="bpn">${esc(nm(e))}</span><span class="bpn muted">${esc(e.nat||'')}</span></button>`).join('')}</div>`;
   let res='';
-  if(sel.length){const P=natPlan(sel,st,home,priL,en);
+  if(sel.length){const P=natPlanBest(sel,st,home,priL,en);
     if(!P)res='<p class="note">計不到，請減少選的將帥。</p>';
     else res=`<div class="big">${P.changes} 次</div><div class="small muted">${st?`由${esc(st)}出發，`:'由最好的國家出發，'}最少要轉國 ${P.changes} 次${en?`，最後要在${esc(en)}`:''}${priL.length?`；優先的 ${priL.length} 隻在第 ${P.priAt+1} 站做全部`:''}</div>
      ${P.dup.length?`<p class="small" style="margin:8px 0 0">⚠ 同一條將帥線同一時間只可以有一隻：${P.dup.map(l=>esc(nm(get(l)))+' 線').join('、')} 要做兩次，要等第一隻用了來合成才能做第二隻。</p>`:''}
