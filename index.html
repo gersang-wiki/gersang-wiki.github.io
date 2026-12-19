@@ -986,6 +986,7 @@ function skillDetail(id,e){let b='';
   b+=protHtml(id,e);
   if(e.f){}else if(e.fbody)b+=section('效果公式',`<p class="pre formula" style="margin:0;font-weight:500">${esc(luaText(e.fbody))}</p><p class="small muted" style="margin:6px 0 0">由遊戲檔公式翻譯過來；有條件判斷或者不是直接傷害，所以未能在傷害計算中直接計。</p>`);
   else b+=`<p class="note">${e.mon?'這個是怪物專用技能，遊戲檔沒有寫玩家用的公式。':'遊戲檔裡面這個技能沒有公式，多數是輔助、召喚或者特殊效果技能。'}</p>`;
+  b+=smnHtml(e);
   b+=section(`會這個技能的角色（${(e.users||[]).length}）`,rows((e.users||[]).filter(get).map(u=>row(u,chip(get(u).cat)))));
   if(e.tf)b+=section('附身變身',tfHtml(e).replace(/^<div style="margin-top:10px"><div class="flabel">附身變身<\/div>/,'<div>'));
   if((e.wi||[]).length)b+=section(`裝備了就可以用這個技能的武器（${e.wi.length}）`,rows(e.wi.filter(get).map(i=>{const it=get(i);const o=it.eq&&it.eq.only&&get('gu'+it.eq.only);return row(i,o?chip(nm(o)+'專用'):'',it.eq&&it.eq.lv?'需求等級 '+it.eq.lv:'');})));
@@ -1132,6 +1133,11 @@ function ambNote(id){const e=get(id);if(!e||!e.en)return'';const k=String(e.en).
   return o.length?`<p class="small" style="margin:4px 0;color:var(--warn,#e0b050)">⚠ 國際服英文名和 ${o.map(x=>`<a href="#${esc(x)}">${esc(nm(get(x)))}</a>`).join('、')} 一樣（${esc(e.en)}），拍賣所分不到是哪件，這個價可能是那件的。</p>`:'';}
 const TIERL=['最初就整到','要升級到第 1 階段','要升級到第 2 階段','要升級到第 3 階段'];
 function gfxHtml(e){const g=e.gfx;if(!g)return'';return section('守護神效果',`<ul class="cnd" style="margin:0">${g.t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${g.sk&&get(g.sk)?rows([row(g.sk,chip('技能'))]):''}<p class="small muted" style="margin:8px 0 0">效果來自遊戲檔（護符表 00916 和技能表）；遊戲檔沒有寫明加多少，所以沒有數值。</p>`);}
+function smnHtml(e){const L0=e.smn;if(!L0||!L0.length)return'';const L=['力量','敏捷','體力','智力','生命','魔力','防禦','打抗','法抗'];
+  const one=s=>{const z=s.st.slice(0,6).every(x=>!x)&&!s.atk[0];const st=L.map((l,i)=>[l,fmt(s.st[i])]).concat([['攻擊',s.atk[0]===s.atk[1]?fmt(s.atk[0]):fmt(s.atk[0])+'–'+fmt(s.atk[1])],['屬性',s.el?s.el+(s.ea?' +'+s.ea:''):''],['移動速度',s.mv||'']]);
+    const nm=`<span class="nm">${s.id&&get(s.id)?`<a href="#${s.id}">${esc(s.zh)}</a>`:esc(s.zh)}${s.unoff?' <span class="small muted">（非官方譯名）</span>':''}<span class="sub"><span data-notr>${esc(s.en)}${s.en&&s.ko?' ・ ':''}${esc(s.ko)}</span></span></span>`;
+    return`<div style="margin:0 0 12px"><div class="row" style="margin:0 0 8px">${nm}<span class="side">${s.el?elChip(s.el):''}</span></div>${z?'<p class="small muted" style="margin:0">遊戲能力表沒有固定數值，能力按召喚者計算。</p>':statDl(st)}</div>`;};
+  return section('召喚物',L0.map(one).join('')+'<p class="small muted" style="margin:0">能力是遊戲能力表（00673）的基本數值；部分召喚物會按召喚者的能力加成，見上面的效果公式。</p>');}
 function sdHtml(e){const s=e.sd;if(!s)return'';const L=['力量','敏捷','體力','智力','生命','魔力','防禦','打抗','法抗'];
   const st=L.map((l,i)=>[l,fmt(s.st[i])]).concat([['攻擊',s.atk[0]===s.atk[1]?fmt(s.atk[0]):fmt(s.atk[0])+'–'+fmt(s.atk[1])],['屬性',s.el?s.el+(s.ea?' +'+s.ea:''):''],['移動速度',s.mv||'']]);
   return section(e.sub==='天王符'||e.sub==='明王符'?'召喚的小小天王／明王':'召喚的守護神',`${s.n>1?`<p class="small" style="margin:0 0 6px">每次召喚 ${s.n} 隻</p>`:''}<div class="row" style="margin:0 0 8px"><span class="nm">${esc(s.zh)}<span class="sub"><span data-notr>${esc(s.en)} ・ ${esc(s.ko)}</span></span></span><span class="side">${s.el?elChip(s.el):''}</span></div>${statDl(st)}${s.sk.length?`<h3 style="margin:12px 0 6px;font-size:1rem">技能</h3><ul class="cnd" style="margin:0">${s.sk.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<p class="small muted" style="margin:8px 0 0">${s.sk.length?'能力和技能來自遊戲檔（00673 能力表、技能表和傷害公式）；技能名稱和說明是從遊戲內部註解翻譯，未必是遊戲的正式譯名。':'能力來自遊戲檔（護符表 00916 和 00673 能力表）。'}</p>`);}
