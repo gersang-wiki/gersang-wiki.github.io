@@ -986,6 +986,7 @@ function skillDetail(id,e){let b='';
   b+=protHtml(id,e);
   if(e.f){}else if(e.fbody)b+=section('效果公式',`<p class="pre formula" style="margin:0;font-weight:500">${esc(luaText(e.fbody))}</p><p class="small muted" style="margin:6px 0 0">由遊戲檔公式翻譯過來；有條件判斷或者不是直接傷害，所以未能在傷害計算中直接計。</p>`);
   else b+=`<p class="note">${e.mon?'這個是怪物專用技能，遊戲檔沒有寫玩家用的公式。':'遊戲檔裡面這個技能沒有公式，多數是輔助、召喚或者特殊效果技能。'}</p>`;
+  if(e.sby&&e.sby.length)b+=section('召喚物技能',`<p class="small" style="margin:0 0 6px">這是召喚物自己的技能，公式用召喚物的能力計。召喚它的技能：</p>${rows(e.sby.filter(get).map(k=>row(k)))}`);
   b+=smnHtml(e);
   b+=section(`會這個技能的角色（${(e.users||[]).length}）`,rows((e.users||[]).filter(get).map(u=>row(u,chip(get(u).cat)))));
   if(e.tf)b+=section('附身變身',tfHtml(e).replace(/^<div style="margin-top:10px"><div class="flabel">附身變身<\/div>/,'<div>'));
@@ -1136,9 +1137,8 @@ function gfxHtml(e){const g=e.gfx;if(!g)return'';return section('守護神效果
 function smnHtml(e){const L0=e.smn;if(!L0||!L0.length)return'';const L=['力量','敏捷','體力','智力','生命','魔力','防禦','打抗','法抗'];
   const one=s=>{const z=s.st.slice(0,6).every(x=>!x)&&!s.atk[0];const st=L.map((l,i)=>[l,fmt(s.st[i])]).concat([['攻擊',s.atk[0]===s.atk[1]?fmt(s.atk[0]):fmt(s.atk[0])+'–'+fmt(s.atk[1])],['屬性',s.el?s.el+(s.ea?' +'+s.ea:''):''],['移動速度',s.mv||'']]);
     const nm=`<span class="nm">${s.id&&get(s.id)?`<a href="#${s.id}">${esc(s.zh)}</a>`:esc(s.zh)}${s.unoff?' <span class="small muted">（非官方譯名）</span>':''}<span class="sub"><span data-notr>${esc(s.en)}${s.en&&s.ko?' ・ ':''}${esc(s.ko)}</span></span></span>`;
-    const sks=(s.sk||[]).map(x=>{const g=x.k&&get(x.k);const n=x.zh?esc(x.zh):g?esc(nm(g)):'';const a=g?`<a href="#${x.k}">${n}</a>`:n;const f=x.f?String(x.f).replace(/;\s*$/,''):'';
-      const t=[f?`<span>傷害 ＝ ${prettyF(f)}</span>`:'',x.nt?`<span>${esc(x.nt)}</span>`:'',x.r>1?`<span>射程 ${x.r} 格</span>`:''].filter(Boolean).join('，');return`<li><b>${a}</b>${x.unoff?' <span class="small muted">（非官方譯名）</span>':''}${t?'：'+t:''}</li>`;}).join('');
-    return`<div style="margin:0 0 12px"><div class="row" style="margin:0 0 8px">${nm}<span class="side">${s.el?elChip(s.el):''}</span></div>${z?'<p class="small muted" style="margin:0">遊戲能力表沒有固定數值，能力按召喚者計算。</p>':statDl(st)}${sks?`<h3 style="margin:12px 0 6px;font-size:1rem">技能</h3><ul class="cnd" style="margin:0">${sks}</ul>`:''}</div>`;};
+    const sks=(s.sk||[]).filter(get).map(k=>{const x=get(k);return row(k,x.f?chip('可計傷害','hot'):'',[mpTxt(x),TXT(x.mdesc||x.desc)].filter(Boolean).join('｜'));}).join('');
+    return`<div style="margin:0 0 12px"><div class="row" style="margin:0 0 8px">${nm}<span class="side">${s.el?elChip(s.el):''}</span></div>${z?'<p class="small muted" style="margin:0">遊戲能力表沒有固定數值，能力按召喚者計算。</p>':statDl(st)}${sks?`<h3 style="margin:12px 0 6px;font-size:1rem">技能</h3>${rows([sks])}`:''}</div>`;};
   return section('召喚物',L0.map(one).join('')+'<p class="small muted" style="margin:0">能力是遊戲能力表（00673）的基本數值；部分召喚物會按召喚者的能力加成，見上面的效果公式。效果公式裡的「傷害」是交給召喚物用的數值，不是這個技能直接打出的傷害。召喚物技能的公式用召喚物自己的能力計。</p>');}
 function sdHtml(e){const s=e.sd;if(!s)return'';const L=['力量','敏捷','體力','智力','生命','魔力','防禦','打抗','法抗'];
   const st=L.map((l,i)=>[l,fmt(s.st[i])]).concat([['攻擊',s.atk[0]===s.atk[1]?fmt(s.atk[0]):fmt(s.atk[0])+'–'+fmt(s.atk[1])],['屬性',s.el?s.el+(s.ea?' +'+s.ea:''):''],['移動速度',s.mv||'']]);
