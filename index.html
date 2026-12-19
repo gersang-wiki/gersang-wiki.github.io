@@ -274,6 +274,7 @@ img.rot{display:block;margin:auto;image-rendering:auto}
 .gstree{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.gst h3{margin:0 0 8px;font-size:.95em;color:var(--muted)}.gsr{display:flex;align-items:center;gap:6px;margin:0 0 8px}.gsn{flex:1 1 0;min-width:0;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 8px;cursor:pointer;color:inherit;font:inherit;display:flex;align-items:center;gap:8px}.gsn>.ic,.gsn>span:first-child{flex:none}.gsnt{display:flex;flex-direction:column;gap:2px;min-width:0}.gsn b{font-size:.92em;overflow-wrap:anywhere}.gsn span{font-size:.75em;color:var(--muted)}.gsn.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}.gsa{color:var(--muted);flex:none}
 .exi{flex:none;display:inline-flex;margin-right:6px;align-self:center}
 .pgtabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.pgtabs a{border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-decoration:none;color:inherit;font-size:.92em;background:var(--card)}.pgtabs a.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+.sma{width:130px;height:130px;margin:0 auto 8px;background:url(img/sma.webp?v=20261219a) 0 var(--y)/1820px auto no-repeat;animation:smaA var(--d) steps(var(--n)) infinite}@keyframes smaA{from{background-position:0 var(--y)}to{background-position:calc(var(--n)*-130px) var(--y)}}@media (prefers-reduced-motion:reduce){.sma{animation:none}}
 </style>
 </head>
 <body>
@@ -322,7 +323,7 @@ const RNG={monsters:[['pr','打擊抵抗','≤'],['mr','法術抵抗','≤'],['h
 const SORTS={monsters:[['nm','名稱'],['exp','經驗值'],['hp','生命'],['ev','掉落期望價值'],['evn','自選賣法價值'],['pr','打擊抵抗（低至高）',1],['mr','法術抵抗（低至高）',1]],mercs:[['nm','名稱'],['base','基本能力']],skills:[['nm','名稱'],['cost','魔力消耗']],quests:[['lv','等級（低至高）',1],['nm','名稱']],combos:[['nm','名稱'],['cexp','經驗值'],['ev','掉落期望價值'],['evn','自選賣法價值']],items:[['nm','名稱'],['ilvd','裝備等級（高至低）'],['ilva','裝備等級（低至高）'],['atk','最大攻擊力'],['drop','掉落率（高至低）'],['pra','拍賣價（低至高）'],['prd','拍賣價（高至低）']]};
 const D={},BASE={},DBD={},SC={};TK.forEach(k=>{D[k]=new Map();BASE[k]={};DBD[k]=[];});
 let baseSrc={},dbSrc={},baseOk=false,ATL={},X={};
-const IMGV='20261217b',BUILD='202612191016';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
+const IMGV='20261217b',BUILD='202612191021';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1138,7 +1139,8 @@ function smnHtml(e){const L0=e.smn;if(!L0||!L0.length)return'';const L=['力量'
   const one=s=>{const z=s.st.slice(0,6).every(x=>!x)&&!s.atk[0];const st=L.map((l,i)=>[l,fmt(s.st[i])]).concat([['攻擊',s.atk[0]===s.atk[1]?fmt(s.atk[0]):fmt(s.atk[0])+'–'+fmt(s.atk[1])],['屬性',s.el?s.el+(s.ea?' +'+s.ea:''):''],['移動速度',s.mv||'']]);
     const nm=`<span class="nm">${s.id&&get(s.id)?`<a href="#${s.id}">${esc(s.zh)}</a>`:esc(s.zh)}${s.unoff?' <span class="small muted">（非官方譯名）</span>':''}<span class="sub"><span data-notr>${esc(s.en)}${s.en&&s.ko?' ・ ':''}${esc(s.ko)}</span></span></span>`;
     const sks=(s.sk||[]).filter(get).map(k=>{const x=get(k);return row(k,x.f?chip('可計傷害','hot'):'',[mpTxt(x),TXT(x.mdesc||x.desc)].filter(Boolean).join('｜'));}).join('');
-    return`<div style="margin:0 0 12px"><div class="row" style="margin:0 0 8px">${nm}<span class="side">${s.el?elChip(s.el):''}</span></div>${z?'<p class="small muted" style="margin:0">遊戲能力表沒有固定數值，能力按召喚者計算。</p>':statDl(st)}${sks?`<h3 style="margin:12px 0 6px;font-size:1rem">技能</h3>${rows([sks])}`:''}</div>`;};
+    const an=s.ani?`<div class="sma" role="img" aria-label="${esc(s.zh)}" style="--n:${s.ani[1]};--y:-${s.ani[0]*130}px;--d:${s.ani[1]*s.ani[2]}ms"></div>`:'';
+    return`<div style="margin:0 0 12px"><div class="row" style="margin:0 0 8px">${s.face?icon(s,56,'face'):''}${nm}<span class="side">${s.el?elChip(s.el):''}</span></div>${an}${z?'<p class="small muted" style="margin:0">遊戲能力表沒有固定數值，能力按召喚者計算。</p>':statDl(st)}${sks?`<h3 style="margin:12px 0 6px;font-size:1rem">技能</h3>${rows([sks])}`:''}</div>`;};
   return section('召喚物',L0.map(one).join('')+'<p class="small muted" style="margin:0">能力是遊戲能力表（00673）的基本數值；部分召喚物會按召喚者的能力加成，見上面的效果公式。效果公式裡的「傷害」是交給召喚物用的數值，不是這個技能直接打出的傷害。召喚物技能的公式用召喚物自己的能力計。</p>');}
 function sdHtml(e){const s=e.sd;if(!s)return'';const L=['力量','敏捷','體力','智力','生命','魔力','防禦','打抗','法抗'];
   const st=L.map((l,i)=>[l,fmt(s.st[i])]).concat([['攻擊',s.atk[0]===s.atk[1]?fmt(s.atk[0]):fmt(s.atk[0])+'–'+fmt(s.atk[1])],['屬性',s.el?s.el+(s.ea?' +'+s.ea:''):''],['移動速度',s.mv||'']]);
