@@ -762,6 +762,7 @@ function vDetail(id,t,e){
        if(SO)h+=`<div class="prow"><div class="pbody"><div class="phead"><span class="pname">1. 開孔（變成「有孔的」）</span><span class="chip hot">成功率 ${SO[0]}%</span>${SO[4]?`<span class="chip">${int(SO[4])} 兩</span>`:''}</div>${matsHtml([[SO[1],1],[SO[2],1]].filter(x=>x[0]))}${SO[3]?`<div class="small muted">用安定劑成功率 +${SO[3]}%</div>`:''}</div></div>`;
        if(GS)h+=GS.map(([pre,rt,g,st,ad,fee])=>`<div class="prow"><div class="pbody"><div class="phead"><span class="pname">2. 鑲寶石 → ${esc(pre||'')}</span><span class="chip hot">成功率 ${rt}%</span>${fee?`<span class="chip">${int(fee)} 兩</span>`:''}</div>${String(g||'').startsWith('~')?`<div class="small">寶石：<b>${esc(g.slice(1))}</b> ×1</div>`:''}${matsHtml([[String(g||'').startsWith('~')?null:g,1],[st,1]].filter(x=>x[0]))}${ad?`<div class="small muted">用安定劑成功率 +${ad}%</div>`:''}</div></div>`).join('');
        b+=section('開孔和鑲寶石（珠寶專業技能）',h);}}
+    b+=sdHtml(e);
     b+=itemBuyHtml(id);
     b+=itemBattleHtml(id);
     b+=itemSrcHtml(id);
@@ -1128,6 +1129,9 @@ const unitPrice=id=>{if(MPR[id]!==''&&MPR[id]!=null)return N(MPR[id]);const b=bu
 function ambNote(id){const e=get(id);if(!e||!e.en)return'';const k=String(e.en).trim().toLowerCase();const o=[];for(const [x,y] of D.items)if(x!==id&&y.en&&String(y.en).trim().toLowerCase()===k&&y.zh!==e.zh&&MKT[x])o.push(x);
   return o.length?`<p class="small" style="margin:4px 0;color:var(--warn,#e0b050)">⚠ 國際服英文名和 ${o.map(x=>`<a href="#${esc(x)}">${esc(nm(get(x)))}</a>`).join('、')} 一樣（${esc(e.en)}），拍賣所分不到是哪件，這個價可能是那件的。</p>`:'';}
 const TIERL=['最初就整到','要升級到第 1 階段','要升級到第 2 階段','要升級到第 3 階段'];
+function sdHtml(e){const s=e.sd;if(!s)return'';const L=['力量','敏捷','體力','智力','生命','魔力','防禦','打抗','法抗'];
+  const st=L.map((l,i)=>[l,fmt(s.st[i])]).concat([['攻擊',fmt(s.atk[0])+'–'+fmt(s.atk[1])],['屬性',s.el?s.el+' +'+s.ea:''],['移動速度',s.mv||'']]);
+  return section('召喚的小小天王／明王',`<div class="row" style="margin:0 0 8px"><span class="nm">${esc(s.zh)}<span class="sub"><span data-notr>${esc(s.en)} ・ ${esc(s.ko)}</span></span></span><span class="side">${s.el?elChip(s.el):''}</span></div>${statDl(st)}<h3 style="margin:12px 0 6px;font-size:1rem">技能</h3><ul class="cnd" style="margin:0">${s.sk.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="small muted" style="margin:8px 0 0">能力和技能來自遊戲檔（00673 能力表、技能表和傷害公式）；技能名稱和說明是從遊戲內部註解翻譯，未必是遊戲的正式譯名。</p>`);}
 function vilHtml(e){const v=e.vil;if(!v)return'';const vl=vilOf(e)||String(e.note||'').replace(/^在印度村莊|製作.*$/g,'');const P=[];if(vl)P.push(`<span>印度村莊</span>：${esc(vl)}`);if(v.fr)P.push(`<span>印度友好度</span> ${fmt(N(v.fr))}`);if(v.fee)P.push(`<span>費用</span> ${fmt(N(v.fee))} <span>兩</span>`);if(v.days)P.push(`<span>製作時間</span> ${v.days} <span>日</span>`);return P.length?`<p class="small" style="margin:0 0 8px">${P.join('・')}</p>`:'';}
 function facHtml(e){if(!/生產設施/.test(e.note||'')||e.by)return'';const F=e.fac||[];
   const wl=wlOf(e);if(!F.length)return`<p class="small muted" style="margin:0 0 8px"><span>要在生產設施製作</span>${wl?`（<span>作業量</span> ${fmt(wl)}）`:''}<span>，但遊戲的生產設施表沒有列這件，可能已經不可以在設施生產。</span></p>`;
