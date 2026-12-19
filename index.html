@@ -355,6 +355,8 @@ const icoPx=(t,e)=>{if(!e)return 0;if((t==='mercs'||t==='monsters')&&e.face)retu
 const elChip=el=>el?`<span class="chip el el-${esc(el)}">${esc(el)}</span>`:'';
 const chip=(s,c)=>s==null||s===''?'':`<span class="chip${c?' '+c:''}">${esc(s)}</span>`;
 const svChips=e=>(e.sv||[]).map(s=>chip(SV[s]||s)).join('');
+const mpTxt=x=>{if(!x)return'';const m=x.mc,h=x.hc,a=[];if(m&&m.f)a.push(`魔力 ${m.f}`);else if(m&&m.all)a.push('魔力：用光全部');else if(m&&m.pct)a.push(`魔力 最大魔力的 ${m.pct}%`);else if(x.cost)a.push(`魔力 ${x.cost}`);
+  if(h&&h.f)a.push(`生命 ${h.f}`);else if(h&&h.tol1)a.push('生命：扣到只剩 1');else if(h&&h.pct)a.push(`生命 最大生命的 ${h.pct}%`);return a.join('｜');};
 function row(id,side,subExtra){const e=get(id);if(!e)return`<div class="row"><span class="nm muted">（已刪除的資料）</span></div>`;
   const a=alt(e);const sub=[a,subExtra].filter(Boolean).join(' ｜ ');const t=typeOf(id);
   return`<a class="row" href="#${esc(id)}">${icon(e,icoPx(t,e),t==='mercs'||t==='monsters'?'face':null)}<span class="nm">${esc(nm(e))}${sub?`<span class="sub">${a?`<span data-notr>${esc(a)}</span>`:''}${a&&subExtra?' ｜ ':''}${subExtra?esc(subExtra):''}</span>`:''}</span><span class="side">${side||''}${t==='skills'&&e.tg===2?'<span class="chip">對空</span>':''}${t==='skills'&&e.pas?'<span class="chip">被動／自動</span>':''}${t==='items'&&!String(side||'').includes('兩')&&typeof MKT!=='undefined'&&MKT&&MKT[id]&&N(MKT[id].p)>0?`<span class="chip pchip" title="${PMODE==='lo'?'拍賣歷史最低':PMODE==='avg'?'拍賣 30 日平均':'拍賣 7 日最低'}">${fmtMoney(N(MKT[id].p))}</span>`:t==='items'&&!String(side||'').includes('兩')&&typeof MKT!=='undefined'&&MKT&&ctrOf(id)&&MKT[ctrOf(id)[0]]&&N(MKT[ctrOf(id)[0]].p)>0?`<span class="chip pchip" title="可以轉成可交易版，價值等同可交易版">≈${fmtMoney(N(MKT[ctrOf(id)[0]].p)*ctrOf(id)[1])}</span>`:''}</span></a>`;}
@@ -387,7 +389,7 @@ function itemInfo(e){const L=(e.desc||'').split('\n');const txt=[],get_=[],kv=[]
     +(only?`<p class="small" style="margin:10px 0 0">專用：<a href="#gu${esc(q.only)}">${esc(nm(only))}</a></p>`:'')
     +(e.affix&&e.sock?`<p class="small" style="margin:10px 0 0">${e.sock===1?'<span>開孔版本，沒有額外能力；可以再入寶石。</span>':`寶石加成 <b>${esc(e.affix.n)}</b>：${e.affix.st.map(([k,v])=>esc(k)+' +'+v).join('、')}，已經計入上面能力。`}${N(e.rate)?` <span>成功率 ${N(e.rate)}%。</span>`:''}</p>`:'')
     +(e.affix&&!e.sock?`<p class="small" style="margin:10px 0 0">詞綴 <b>${affLink(e.affix.n)}</b>（${e.affix.g} 級）：${e.affix.st.map(([k,v])=>esc(k)+' +'+v).join('、')}，已經計入上面能力。${e.gsn?`磨練大成功會變成 ${affLink(e.gsn)}。`:''}<a href="#ench">咒術磨練（鬼道）›</a></p>`:'')
-    +(e.wsk&&get(e.wsk)?(()=>{const w=get(e.wsk);return`<div style="margin-top:12px"><div class="flabel">武器技能（裝備了就可以用）</div><div class="rows">${row(e.wsk,w.f?chip('可計傷害','hot'):'',[w.cost?`魔力 ${w.cost}`:'',w.range?`射程 ${w.range} 格`:''].filter(Boolean).join('｜'))}</div>${TXT(w.mdesc)||TXT(w.desc)?`<p class="pre small" style="margin:6px 0 0">${esc(TXT(w.mdesc)||TXT(w.desc))}</p>`:''}${tfHtml(w)}</div>`;})():'')
+    +(e.wsk&&get(e.wsk)?(()=>{const w=get(e.wsk);return`<div style="margin-top:12px"><div class="flabel">武器技能（裝備了就可以用）</div><div class="rows">${row(e.wsk,w.f?chip('可計傷害','hot'):'',[mpTxt(w),w.range?`射程 ${w.range} 格`:''].filter(Boolean).join('｜'))}</div>${TXT(w.mdesc)||TXT(w.desc)?`<p class="pre small" style="margin:6px 0 0">${esc(TXT(w.mdesc)||TXT(w.desc))}</p>`:''}${tfHtml(w)}</div>`;})():'')
     +(q.wt?`<p class="small" style="margin:10px 0 0">武器類型：${esc(q.wt)}（<span>只有用這類武器的傭兵才能裝備</span>）</p>`:'')
     +(get_.length?`<div style="margin-top:12px"><div class="flabel">取得方法</div>${get_.map(x=>`<p class="pre small" style="margin:0 0 4px">${esc(x)}</p>`).join('')}</div>`:'');
   return section('說明',body);}
@@ -611,7 +613,7 @@ function sideFor(t,e){
 function subFor(t,e){
   if(t==='monsters')return placeNames(e.at);
   if(t==='mercs')return e.base?`基本能力 ${e.base}`:'';
-  if(t==='skills')return[e.cost?`魔力 ${e.cost}`:'',TXT(e.mdesc||e.desc)].filter(Boolean).join('｜');
+  if(t==='skills')return[mpTxt(e),TXT(e.mdesc||e.desc)].filter(Boolean).join('｜');
   if(t==='npcs')return e.at?nm(get(e.at)):'';
   if(t==='places')return e.region||'';
   if(t==='quests')return[e.npc?nm(get(e.npc)):'',e.qt||''].filter(Boolean).join('，');
@@ -923,7 +925,7 @@ function mercDetail(id,e){let b='';const s=e.st||{};
   b+=section('基本能力',statDl([['力量',s.str],['敏捷',s.dex],['體力',s.vit],['智力',s.int],['合計',e.base],['生命',s.hp],['魔力',s.mp],['防禦',s.ac],['打擊抵抗',s.pr?s.pr+'%':''],['法術抵抗',s.mr?s.mr+'%':''],['攻擊力',s.atk&&s.atk[1]?s.atk.join('–'):''],['移動速度',s.spd],['負重',s.lift]])
     +(s.fr>1||s.ir>1||s.tr>1||s.wr>1?`<p class="small muted" style="margin:8px 0 0">屬性抵抗：火 ${s.fr}　冰 ${s.ir}　雷 ${s.tr}　風 ${s.wr}</p>`:'')
     +(s.cost?`<p class="small muted" style="margin:8px 0 0">${(e.from||[]).length?'轉職費用':'僱用費用'} ${int(s.cost)} 兩${e.cat==='怪物'&&!(e.from||[]).length&&N(e.seal)>0?`（另外要封印珠 ${e.seal} 個）`:''}${s.credit?`，信用等級 ${s.credit}`:''}</p>`:''));
-  b+=section('技能',rows((e.sk||[]).map(k=>{const x=get(k);return row(k,((e.wsk||[]).includes(k)?chip('專用武器技能'):'')+(x&&x.pas?chip('被動／自動'):'')+(x&&x.f?chip('可計傷害','hot'):''),[x&&x.cost?`魔力 ${x.cost}`:'',TXT(x&&(x.mdesc||x.desc))].filter(Boolean).join('｜'));})));
+  b+=section('技能',rows((e.sk||[]).map(k=>{const x=get(k);return row(k,((e.wsk||[]).includes(k)?chip('專用武器技能'):'')+(x&&x.pas?chip('被動／自動'):'')+(x&&x.f?chip('可計傷害','hot'):''),[mpTxt(x),TXT(x&&(x.mdesc||x.desc))].filter(Boolean).join('｜'));})));
   if((e.tr||[]).length)b+=section('特性',`<div class="rows">${e.tr.map(t=>{const lines=(t.ex||[]).map((x,j)=>{const v=t.st[j]||t.st[0]||[];const r=v.length?(v[0]===v[v.length-1]?fmt(v[0]):fmt(v[0])+'～'+fmt(v[v.length-1])):'';return esc(TXT(x).replace(/%%/g,'%').replace(/%[gd]/,r).replace(/\\n|\n/g,'').trim());}).join('');
     const mx=Math.max(0,...t.st.map(v=>v.length));
     return`<div class="row" style="align-items:flex-start">${icon(t,34)}<span class="nm" style="flex:1">${esc(TXT(t.n))}<span class="sub">${lines}</span>${mx>1?`<details class="fx" style="margin-top:6px"><summary class="small">每點數值</summary><div class="tw"><table class="dt"><tr><th>點數</th>${Array.from({length:mx},(_,i)=>`<th class="r">${i+1}</th>`).join('')}</tr>${t.st.map((v,j)=>`<tr><td>${j+1}</td>${v.map(x=>`<td class="r">${fmt(x)}</td>`).join('')}</tr>`).join('')}</table></div></details>`:''}</span></div>`;}).join('')}</div><p class="small muted" style="margin:8px 0 0">特性要用特性點數升級，範圍是 1 點到滿點的效果。</p>`);
@@ -963,7 +965,7 @@ function luaText(b){return b.split('\n').map(l=>{l=l.replace(/--.*$/,'').trim();
   return l.replace(/math\.floor/g,'捨去').replace(/math\.min/g,'取最細').replace(/math\.max/g,'取最大').replace(/~=/g,'≠').replace(/==/g,' 等於 ').replace(/\band\b/g,'而且').replace(/\bor\b/g,'或者')
    .replace(/[A-Za-z_]\w*/g,w=>LUAW[w]||camelZh(w)).replace(/\*/g,' × ').replace(/\//g,' ÷ ').replace(/\s+/g,' ');}).filter(Boolean).join('\n');}
 function tfHtml(w){const t=w&&w.tf;if(!t)return'';const n=TXT(t.n)||t.n.ko||'';
-  return`<div style="margin-top:10px"><div class="flabel">附身變身</div><p class="small" style="margin:0 0 6px">裝備後進入戰鬥會自動變身${n?'為<b>'+esc(n)+'</b>':''}，變身後可以用：</p>${rows((t.sk||[]).filter(get).map(k=>{const x=get(k);return row(k,x.f?chip('可計傷害','hot'):'',[x.cost?`魔力 ${x.cost}`:'',TXT(x.mdesc)||TXT(x.desc)].filter(Boolean).join('｜'));}))}</div>`;}
+  return`<div style="margin-top:10px"><div class="flabel">附身變身</div><p class="small" style="margin:0 0 6px">裝備後進入戰鬥會自動變身${n?'為<b>'+esc(n)+'</b>':''}，變身後可以用：</p>${rows((t.sk||[]).filter(get).map(k=>{const x=get(k);return row(k,x.f?chip('可計傷害','hot'):'',[mpTxt(x),TXT(x.mdesc)||TXT(x.desc)].filter(Boolean).join('｜'));}))}</div>`;}
 function protOf(e){const fb=String(e&&e.fbody||'');if(!/siProtect\s*=\s*100\s*-\s*\(\s*Level\s*\*\s*siProtectPercent\s*\)/.test(fb))return null;
   const m=fb.match(/local\s+siProtectPercent\s*=\s*([\d.]+)/);if(!m)return null;const base=+m[1],ov={};
   for(const x of fb.matchAll(/(\d+)\s*==\s*Level\s+then\s+siProtectPercent\s*=\s*([\d.]+)/g))ov[+x[1]]=+x[2];
@@ -977,7 +979,7 @@ function skillDetail(id,e){let b='';
   if(e.unoff)b+=`<p class="note" style="margin:0 0 10px">怪物專用技能，遊戲內不顯示名稱；名稱由本站按遊戲內部代號整理，並非官方名稱。</p>`;
   if(e.pas)b+=`<p class="note" style="margin:0 0 10px">這是被動／自動技能：遊戲裡沒有技能按鈕，戰鬥時會自動發動。</p>`;
   if((e.via||[]).length)b+=`<p class="note" style="margin:0 0 10px">這招要先用${e.via.filter(get).map(v=>`<a href="#${esc(v)}">${esc(nm(get(v)))}</a>`).join('／')}附身變身之後才能使用。</p>`;
-  b+=section('技能說明',(d?`<p class="pre" style="margin:0">${esc(d)}</p>`:'')+(e.mdesc&&e.desc&&TXT(e.desc)!==TXT(e.mdesc)?`<p class="pre small muted" style="margin:8px 0 0">${esc(TXT(e.desc))}</p>`:'')+statDl([['魔力消耗',e.cost],['射程',e.range?e.range+' 格':''],['攻擊對象',e.tg===2?'地面和空中':e.tg===1?'只打空中':e.tg===0&&e.f?'只打地面':'']]).replace('<dl','<dl style="margin-top:10px"'));
+  b+=section('技能說明',(d?`<p class="pre" style="margin:0">${esc(d)}</p>`:'')+(e.mdesc&&e.desc&&TXT(e.desc)!==TXT(e.mdesc)?`<p class="pre small muted" style="margin:8px 0 0">${esc(TXT(e.desc))}</p>`:'')+statDl([['魔力消耗',e.mc&&e.mc.f?`${e.mc.f}（Lv 1：${fmt(e.mc.lo)}，Lv 250：${fmt(e.mc.hi)}）`:e.mc&&e.mc.all?'用光全部魔力':e.mc&&e.mc.pct?`最大魔力的 ${e.mc.pct}%`:e.cost],['生命消耗',e.hc&&e.hc.f?`${e.hc.f}（Lv 1：${fmt(e.hc.lo)}，Lv 250：${fmt(e.hc.hi)}）`:e.hc&&e.hc.tol1?'扣到只剩 1':e.hc&&e.hc.pct?`最大生命的 ${e.hc.pct}%`:''],['射程',e.range?e.range+' 格':''],['攻擊對象',e.tg===2?'地面和空中':e.tg===1?'只打空中':e.tg===0&&e.f?'只打地面':'']]).replace('<dl','<dl style="margin-top:10px"'));
   if(e.f)b+=section('傷害公式',`<p class="formula" style="margin:0">傷害 ＝ ${prettyF(e.f)}</p>${e.rate?`<p class="small muted" style="margin:6px 0 0">再乘魔法命中率 ÷ 70（命中率 70 時等於原數）。之後再按對方抗性和屬性計算。</p>`:''}
     <div class="bar" style="margin-top:10px"><a class="btn pri" href="#damage" data-dmgskill="${esc(id)}">用這個技能計傷害</a></div>`);
   if(e.f&&e.fbody&&(/return\s+[^\n]*,/.test(String(e.fbody).replace(/return local_CalcDamgeUsingMagicApplyRate\([^)]*\)/g,''))||/\bif\b/.test(e.fbody)))b+=section('其他效果數值',`<p class="small muted" style="margin:0 0 6px">遊戲檔公式除了傷害，還計入以下數值（例如持續時間、機率、減抗）。時間單位多數是毫秒（1000 ＝ 1 秒）。</p><p class="pre formula" style="margin:0;font-weight:500">${esc(luaText(e.fbody))}</p>`);
