@@ -323,7 +323,7 @@ const RNG={monsters:[['pr','打擊抵抗','≤'],['mr','法術抵抗','≤'],['h
 const SORTS={monsters:[['nm','名稱'],['exp','經驗值'],['hp','生命'],['ev','掉落期望價值'],['evn','自選賣法價值'],['pr','打擊抵抗（低至高）',1],['mr','法術抵抗（低至高）',1]],mercs:[['nm','名稱'],['base','基本能力']],skills:[['nm','名稱'],['cost','魔力消耗']],quests:[['lv','等級（低至高）',1],['nm','名稱']],combos:[['nm','名稱'],['cexp','經驗值'],['ev','掉落期望價值'],['evn','自選賣法價值']],items:[['nm','名稱'],['ilvd','裝備等級（高至低）'],['ilva','裝備等級（低至高）'],['atk','最大攻擊力'],['drop','掉落率（高至低）'],['pra','拍賣價（低至高）'],['prd','拍賣價（高至低）']]};
 const D={},BASE={},DBD={},SC={};TK.forEach(k=>{D[k]=new Map();BASE[k]={};DBD[k]=[];});
 let baseSrc={},dbSrc={},baseOk=false,ATL={},X={};
-const IMGV='20261217b',BUILD='202612191132';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
+const IMGV='20261217b',BUILD='202612191155';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -981,7 +981,6 @@ function skillDetail(id,e){let b='';
   if(e.pas)b+=`<p class="note" style="margin:0 0 10px">這是被動／自動技能：遊戲裡沒有技能按鈕，戰鬥時會自動發動。</p>`;
   if((e.via||[]).length)b+=`<p class="note" style="margin:0 0 10px">這招要先用${e.via.filter(get).map(v=>`<a href="#${esc(v)}">${esc(nm(get(v)))}</a>`).join('／')}附身變身之後才能使用。</p>`;
   b+=section('技能說明',(d?`<p class="pre" style="margin:0">${esc(d)}</p>`:'')+(e.mdesc&&e.desc&&TXT(e.desc)!==TXT(e.mdesc)?`<p class="pre small muted" style="margin:8px 0 0">${esc(TXT(e.desc))}</p>`:'')+statDl([['魔力消耗',e.mc&&e.mc.f?`${e.mc.f}（Lv 1：${fmt(e.mc.lo)}，Lv 250：${fmt(e.mc.hi)}）`:e.mc&&e.mc.all?'用光全部魔力':e.mc&&e.mc.pct?`最大魔力的 ${e.mc.pct}%`:e.cost],['生命消耗',e.hc&&e.hc.f?`${e.hc.f}（Lv 1：${fmt(e.hc.lo)}，Lv 250：${fmt(e.hc.hi)}）`:e.hc&&e.hc.tol1?'扣到只剩 1':e.hc&&e.hc.pct?`最大生命的 ${e.hc.pct}%`:''],['射程',e.range?e.range+' 格':''],['攻擊對象',e.tg===2?'地面和空中':e.tg===1?'只打空中':e.tg===0&&e.f?'只打地面':'']]).replace('<dl','<dl style="margin-top:10px"'));
-  if(e.sfx&&/github\.io$|^localhost$|^127\./.test(location.hostname))b+=section('技能特效',`<div class="sfx" role="img" aria-label="${esc(nm(e))}" style="background-image:url(img/fx/${e.sfx[0]}.webp?v=3);--n:${e.sfx[1]};--d:${e.sfx[1]*e.sfx[2]}ms"></div><p class="small muted" style="margin:8px 0 0;text-align:center">遊戲檔內的技能特效動畫；播放次序和落點位置是按特效名稱和技能範圍重組，未必和遊戲完全一樣</p>`);
   if(e.f)b+=section('傷害公式',`<p class="formula" style="margin:0">傷害 ＝ ${prettyF(e.f)}</p>${e.rate?`<p class="small muted" style="margin:6px 0 0">再乘魔法命中率 ÷ 70（命中率 70 時等於原數）。之後再按對方抗性和屬性計算。</p>`:''}
     <div class="bar" style="margin-top:10px"><a class="btn pri" href="#damage" data-dmgskill="${esc(id)}">用這個技能計傷害</a></div>`);
   if(e.f&&e.fbody&&(/return\s+[^\n]*,/.test(String(e.fbody).replace(/return local_CalcDamgeUsingMagicApplyRate\([^)]*\)/g,''))||/\bif\b/.test(e.fbody)))b+=section('其他效果數值',`<p class="small muted" style="margin:0 0 6px">遊戲檔公式除了傷害，還計入以下數值（例如持續時間、機率、減抗）。時間單位多數是毫秒（1000 ＝ 1 秒）。</p><p class="pre formula" style="margin:0;font-weight:500">${esc(luaText(e.fbody))}</p>`);
