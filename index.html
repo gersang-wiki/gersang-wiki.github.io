@@ -279,13 +279,11 @@ img.rot{display:block;margin:auto;image-rendering:auto}
 .malltitle,.mallgp,.mallvalue{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}.mallgp,.mallvalue{font-variant-numeric:tabular-nums}.mallvalue b{color:var(--accent)}
 .mallfilters{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;align-items:end}.mallfilters input[type=search],.mallfilters select{min-height:44px}.mallfilters>label:last-child{grid-column:1/-1;min-height:44px;display:flex;align-items:center;gap:6px}
 @media(max-width:580px){.mallrow{grid-template-columns:minmax(0,1fr) auto;gap:7px}.mallrow>.mallvalue{grid-column:1/-1;border-top:1px solid var(--line);padding-top:6px}.mallfilters{grid-template-columns:1fr}.mallgp{text-align:right}}
-#mall-results .malltitle{display:flex;align-items:center;gap:8px;min-width:0}
-.mallpic{width:64px;height:54px;flex:0 0 64px;display:inline-grid;place-items:center;position:relative;border:1px solid #8690a555;border-radius:8px;background:#181f32;overflow:hidden}
-.mallpic img{position:absolute;inset:0;object-fit:contain;width:100%;height:100%;background:#0c1019}
-.mallpic img.mallbroken{display:none}
-.mallplaceholder{font-size:.72rem;font-weight:700;color:#f3d078}
-.malloffer{display:flex;align-items:center;gap:10px;margin:0 0 10px}
-@media(max-width:500px){.mallpic{width:56px;height:48px;flex-basis:56px}.malloffer{align-items:flex-start}}
+#mall-results .malltitle{flex-direction:row;align-items:center;gap:8px}
+.mallname{display:flex;flex-direction:column;min-width:0}
+.mallpic{flex:0 0 38px;display:inline-grid;place-items:center;min-height:38px}
+.malloffer{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px}
+.malloffer>div{min-width:0}
 </style>
 </head>
 <body>
@@ -1098,7 +1096,6 @@ function mStart(sug){if(sug)return'<p class="muted">沒有符合的道具。</p>
 
 /* ---------- Official Global Item Shop (GP; separate from auction silver) ---------- */
 const SHOP_SOURCE='https://www.thegreatmerchant.com/pub/item/item/itemshop.gs';
-const SHOP_IMG=/^https:\/\/img\.thegreatmerchant\.com\/Item\/[a-z0-9_]+\.(?:jpg|png|gif)$/i;
 const SHOP_ID=/^gi\d+$/;
 let SHOP_FEED=null,SHOP_FAILED=false;
 const SHOP_UI={query:'',kind:'all',rank:false};
@@ -1120,8 +1117,8 @@ function shopPageUrl(r){
 const shopDetailId=r=>'mall-'+r.kind+'-'+r.sku;
 const shopLink=r=>r.item?'#'+r.item:'#'+shopDetailId(r);
 function shopImage(r){
- const it=r.item&&get(r.item);
- return `<span class="mallpic" aria-hidden="true">${it&&!r.units?icon(it,36):'<span class="mallplaceholder">GP</span>'}${SHOP_IMG.test(r.image||'')?`<img src="${esc(r.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="54">`:''}</span>`;
+ const sprite=r.item?icon(get(r.item),36):'';
+ return sprite?`<span class="mallpic" aria-hidden="true">${sprite}</span>`:'';
 }
 function shopComparison(r){
  const a=shopAuction(r);
@@ -1142,7 +1139,7 @@ function shopRows(){
  if(SHOP_UI.rank)matches.sort((a,b)=>(shopAuction(b)?.ratio??-1)-(shopAuction(a)?.ratio??-1)||a.sku-b.sku);
  return `<p class="small muted" role="status">${matches.length} 項商品</p><div class="mallgrid">${matches.map(r=>{
  const label=r.zh||r.name;
- return `<article class="card mallrow" data-shop-sku="${r.sku}"><div class="malltitle">${shopImage(r)}<div><a href="${esc(shopLink(r))}">${esc(label)}</a><span class="small muted">${r.zh?'<span data-notr>'+esc(r.name)+'</span>':''}</span></div></div><div class="mallgp"><b>${int(r.gp)} GP${r.units?'／'+r.units+' 件':''}</b><span class="small muted">${esc(shopKinds[r.kind])} · <a href="${esc(shopPageUrl(r))}" target="_blank" rel="noopener noreferrer">官網</a></span></div>${shopComparison(r)}</article>`}).join('')||'<p class="muted">沒有符合條件的商品。</p>'}</div>`;
+ return `<article class="card mallrow" data-shop-sku="${r.sku}"><div class="malltitle">${shopImage(r)}<div class="mallname"><a href="${esc(shopLink(r))}">${esc(label)}</a><span class="small muted">${r.zh?'<span data-notr>'+esc(r.name)+'</span>':''}</span></div></div><div class="mallgp"><b>${int(r.gp)} GP${r.units?'／'+r.units+' 件':''}</b><span class="small muted">${esc(shopKinds[r.kind])} · <a href="${esc(shopPageUrl(r))}" target="_blank" rel="noopener noreferrer">官網</a></span></div>${shopComparison(r)}</article>`}).join('')||'<p class="muted">沒有符合條件的商品。</p>'}</div>`;
 }
 function vOfficialMall(){
  if(!SHOP_FEED)return `<h1>國際服官方商城</h1><p class="muted">${SHOP_FAILED?'商城資料暫時未能載入。':'正在載入商城資料…'}</p><p><a href="${SHOP_SOURCE}">直接查看官方商城</a></p>`;
@@ -2610,7 +2607,6 @@ app.addEventListener('compositionstart',()=>{IME=true;});
 app.addEventListener('compositionend',e=>{IME=false;shopOnFilter(e);onAppInput(e);});
 app.addEventListener('input',e=>{if(e.isComposing||IME)return;shopOnFilter(e);onAppInput(e);});
 app.addEventListener('change',shopOnFilter);
-app.addEventListener('error',e=>{if(e.target.matches?.('.mallpic img'))e.target.classList.add('mallbroken');},true);
 function onAppInput(e){const t=e.target;
   if(t.dataset.f&&draft){draft.d[t.dataset.f]=t.dataset.num?(t.value===''?'':N(t.value)):t.value;return;}
   if(t.dataset.sv&&draft){const s=new Set(draft.d.sv||[]);t.checked?s.add(t.dataset.sv):s.delete(t.dataset.sv);draft.d.sv=[...s];return;}
