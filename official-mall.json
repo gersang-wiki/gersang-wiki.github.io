@@ -2,7 +2,7 @@
   "source": "https://www.thegreatmerchant.com/pub/item/item/itemshop.gs",
   "currency": "GP",
   "region": "global",
-  "checked": "2026-12-20T20:20:03+00:00",
+  "checked": "2026-12-20T20:32:54+00:00",
   "rows": [
     {
       "sku": 4,
@@ -10,7 +10,11 @@
       "gp": 24000,
       "kind": "catalog",
       "page": 5,
+      "image": "https://img.thegreatmerchant.com/Item/item_33472443296247472_45624215.jpg",
       "item": "gi895",
+      "categories": [
+        "4"
+      ],
       "zh": "孫子兵法"
     },
     {
@@ -19,7 +23,11 @@
       "gp": 15000,
       "kind": "catalog",
       "page": 5,
+      "image": "https://img.thegreatmerchant.com/Item/item_40826033296427626_29794289.jpg",
       "item": "gi847",
+      "categories": [
+        "4"
+      ],
       "zh": "歸化誓約(中國)"
     },
     {
@@ -28,7 +36,11 @@
       "gp": 5000,
       "kind": "catalog",
       "page": 5,
+      "image": "https://img.thegreatmerchant.com/Item/item_41763233296428563_78661476.jpg",
       "item": "gi840",
+      "categories": [
+        "4"
+      ],
       "zh": "不死鳥羽毛"
     },
     {
@@ -37,7 +49,11 @@
       "gp": 15000,
       "kind": "catalog",
       "page": 5,
+      "image": "https://img.thegreatmerchant.com/Item/item_42034693296428834_56063973.jpg",
       "item": "gi846",
+      "categories": [
+        "4"
+      ],
       "zh": "歸化誓約(台灣)"
     },
     {
@@ -46,7 +62,11 @@
       "gp": 15000,
       "kind": "catalog",
       "page": 1,
+      "image": "https://img.thegreatmerchant.com/Item/item_42196143296428996_13733651.jpg",
       "item": "gi844",
+      "categories": [
+        "4"
+      ],
       "zh": "歸化誓約(朝鮮)"
     },
     {
@@ -54,7 +74,13 @@
       "name": "Double Exp - 30 days",
       "gp": 2800,
       "kind": "catalog",
-      "page": 6
+      "page": 6,
+      "image": "https://img.thegreatmerchant.com/Item/item_42367553296429167_99170204.jpg",
+      "item": "gi3337",
+      "categories": [
+        "4"
+      ],
+      "zh": "日積月累-30日"
     },
     {
       "sku": 10,
@@ -62,7 +88,11 @@
       "gp": 5000,
       "kind": "catalog",
       "page": 6,
+      "image": "https://img.thegreatmerchant.com/Item/item_46758693296433558_35093819.jpg",
       "item": "gi853",
+      "categories": [
+        "4"
+      ],
       "zh": "封印珠"
     },
     {
@@ -71,7 +101,11 @@
       "gp": 15000,
       "kind": "catalog",
       "page": 4,
+      "image": "https://img.thegreatmerchant.com/Item/item_46884393296433684_68235451.jpg",
       "item": "gi845",
+      "categories": [
+        "4"
+      ],
       "zh": "歸化誓約(日本)"
     },
     {
@@ -80,7 +114,11 @@
       "gp": 8000,
       "kind": "catalog",
       "page": 6,
+      "image": "https://img.thegreatmerchant.com/Item/item_4697373296433773_94388405.jpg",
       "item": "gi3432",
+      "categories": [
+        "4"
+      ],
       "zh": "解封符"
     },
     {
@@ -88,7 +126,13 @@
       "name": "Guest Book for Heros",
       "gp": 12000,
       "kind": "catalog",
-      "page": 6
+      "page": 6,
+      "image": "https://img.thegreatmerchant.com/Item/item_47454023296434254_29330117.jpg",
+      "item": "gi2225",
+      "categories": [
+        "4"
+      ],
+      "zh": "食客名簿-2轉武將倉庫"
     },
     {
       "sku": 15,
@@ -96,7 +140,11 @@
       "gp": 5000,
       "kind": "catalog",
       "page": 7,
+      "image": "https://img.thegreatmerchant.com/Item/item_53972973296440772_61010567.jpg",
       "item": "gi842",
+      "categories": [
+        "4"
+      ],
       "zh": "壇君之鏡"
     },
     {
@@ -105,9 +153,13 @@
       "gp": 100,
       "kind": "catalog",
       "page": 7,
+      "image": "https://img.thegreatmerchant.com/Item/item_54124063296440924_14863869.jpg",
       "item": "gi2218",
+      "categories": [
+        "4"
+      ],
       "zh": "糧食",
-      "compare": false
+      "reason": "官網未標明每份糧食數量"
     },
     {
       "sku": 17,
@@ -115,7 +167,11 @@
       "gp": 500,
       "kind": "catalog",
       "page": 7,
+      "image": "https://img.thegreatmerchant.com/Item/item_54448553296441248_31125008.jpg",
       "item": "gi2266",
+      "categories": [
+        "6"
+      ],
       "zh": "天下壯士-力"
     },
     {
@@ -124,7 +180,11 @@
       "gp": 1500,
       "kind": "catalog",
       "page": 7,
+      "image": "https://img.thegreatmerchant.com/Item/item_55082383296441882_74514138.jpg",
       "item": "gi2219",
+      "categories": [
+        "4"
+      ],
       "zh": "客棧使用卷-30天"
     },
     {
@@ -133,7 +193,11 @@
       "gp": 5000,
       "kind": "catalog",
       "page": 7,
+      "image": "https://img.thegreatmerchant.com/Item/item_55347283296442147_85688607.jpg",
       "item": "gi3634",
+      "categories": [
+        "4"
+      ],
       "zh": "鳳凰之羽"
     },
     {
@@ -141,14 +205,26 @@
       "name": "Double Exp - 15 days",
       "gp": 1800,
       "kind": "catalog",
-      "page": 7
+      "page": 7,
+      "image": "https://img.thegreatmerchant.com/Item/item_55455863296442255_36041390.jpg",
+      "item": "gi3336",
+      "categories": [
+        "4"
+      ],
+      "zh": "日積月累-15日"
     },
     {
       "sku": 22,
       "name": "Samgyetang",
       "gp": 90,
       "kind": "catalog",
-      "page": 7
+      "page": 7,
+      "image": "https://img.thegreatmerchant.com/Item/item_555613296442361_53796669.jpg",
+      "item": "gi880",
+      "categories": [
+        "6"
+      ],
+      "zh": "蔘雞湯"
     },
     {
       "sku": 23,
@@ -156,7 +232,11 @@
       "gp": 6800,
       "kind": "catalog",
       "page": 5,
+      "image": "https://img.thegreatmerchant.com/Item/item_55749863296442549_60646645.jpg",
       "item": "gi1039",
+      "categories": [
+        "4"
+      ],
       "zh": "無影風"
     },
     {
@@ -165,7 +245,11 @@
       "gp": 15900,
       "kind": "catalog",
       "page": 8,
+      "image": "https://img.thegreatmerchant.com/Item/item_55849883296442649_71991402.jpg",
       "item": "gi1018",
+      "categories": [
+        "4"
+      ],
       "zh": "護身符[午]"
     },
     {
@@ -173,7 +257,14 @@
       "name": "Wind Suit(Soulbound)",
       "gp": 4800,
       "kind": "catalog",
-      "page": 7
+      "page": 7,
+      "image": "https://img.thegreatmerchant.com/Item/item_56110833296442910_56035134.jpg",
+      "item": "gi3796",
+      "categories": [
+        "8"
+      ],
+      "zh": "風雲服(綁定)",
+      "reason": "商城商品為綁定版本，不使用可交易版的拍賣價"
     },
     {
       "sku": 27,
@@ -181,7 +272,11 @@
       "gp": 15900,
       "kind": "catalog",
       "page": 9,
+      "image": "https://img.thegreatmerchant.com/Item/item_56193663296442993_98953225.jpg",
       "item": "gi1019",
+      "categories": [
+        "4"
+      ],
       "zh": "護身符[未]"
     },
     {
@@ -189,7 +284,14 @@
       "name": "Blue Suit(Soulbound)",
       "gp": 4800,
       "kind": "catalog",
-      "page": 7
+      "page": 7,
+      "image": "https://img.thegreatmerchant.com/Item/item_56265473296443065_45581642.jpg",
+      "item": "gi3797",
+      "categories": [
+        "8"
+      ],
+      "zh": "青雅服(綁定)",
+      "reason": "商城商品為綁定版本，不使用可交易版的拍賣價"
     },
     {
       "sku": 29,
@@ -197,7 +299,11 @@
       "gp": 7000,
       "kind": "catalog",
       "page": 8,
+      "image": "https://img.thegreatmerchant.com/Item/item_56362633296443162_25505501.jpg",
       "item": "gi3037",
+      "categories": [
+        "4"
+      ],
       "zh": "白衣從軍"
     },
     {
@@ -206,7 +312,11 @@
       "gp": 5000,
       "kind": "catalog",
       "page": 8,
+      "image": "https://img.thegreatmerchant.com/Item/item_56458223296443258_12673470.jpg",
       "item": "gi3506",
+      "categories": [
+        "4"
+      ],
       "zh": "封印書"
     },
     {
@@ -214,7 +324,14 @@
       "name": "Hercules set(10)",
       "gp": 3500,
       "kind": "catalog",
-      "page": 6
+      "page": 6,
+      "image": "https://img.thegreatmerchant.com/Item/item_56759443296443559_91243569.jpg",
+      "item": "gi2266",
+      "units": 10,
+      "categories": [
+        "6"
+      ],
+      "zh": "天下壯士-力 ×10"
     },
     {
       "sku": 34,
@@ -222,7 +339,11 @@
       "gp": 15900,
       "kind": "catalog",
       "page": 8,
+      "image": "https://img.thegreatmerchant.com/Item/item_75546483302251146_88598610.jpg",
       "item": "gi1012",
+      "categories": [
+        "4"
+      ],
       "zh": "護身符[子]"
     },
     {
@@ -231,7 +352,11 @@
       "gp": 15900,
       "kind": "catalog",
       "page": 8,
+      "image": "https://img.thegreatmerchant.com/Item/item_75617253302251217_63308083.jpg",
       "item": "gi1013",
+      "categories": [
+        "4"
+      ],
       "zh": "護身符[丑]"
     },
     {
@@ -240,7 +365,11 @@
       "gp": 15900,
       "kind": "catalog",
       "page": 8,
+      "image": "https://img.thegreatmerchant.com/Item/item_72792233302939592_61002327.jpg",
       "item": "gi1014",
+      "categories": [
+        "4"
+      ],
       "zh": "護身符[寅]"
     },
     {
@@ -249,7 +378,11 @@
       "gp": 15900,
       "kind": "catalog",
       "page": 8,
+      "image": "https://img.thegreatmerchant.com/Item/item_72840913302939640_12860237.jpg",
       "item": "gi1015",
+      "categories": [
+        "4"
+      ],
       "zh": "護身符[卯]"
     },
     {
@@ -258,7 +391,11 @@
       "gp": 15900,
       "kind": "catalog",
       "page": 8,
+      "image": "https://img.thegreatmerchant.com/Item/item_72913593302939713_71134468.jpg",
       "item": "gi1016",
+      "categories": [
+        "4"
+      ],
       "zh": "護身符[辰]"
     },
     {
@@ -267,7 +404,11 @@
       "gp": 15900,
       "kind": "catalog",
       "page": 8,
+      "image": "https://img.thegreatmerchant.com/Item/item_72975273302939775_38392464.jpg",
       "item": "gi1017",
+      "categories": [
+        "4"
+      ],
       "zh": "護身符[巳]"
     },
     {
@@ -276,7 +417,11 @@
       "gp": 15900,
       "kind": "catalog",
       "page": 9,
+      "image": "https://img.thegreatmerchant.com/Item/item_73138773302939938_91341072.jpg",
       "item": "gi1020",
+      "categories": [
+        "4"
+      ],
       "zh": "護身符[申]"
     },
     {
@@ -285,7 +430,11 @@
       "gp": 15900,
       "kind": "catalog",
       "page": 9,
+      "image": "https://img.thegreatmerchant.com/Item/item_73253413302940053_96363198.jpg",
       "item": "gi1021",
+      "categories": [
+        "4"
+      ],
       "zh": "護身符[酉]"
     },
     {
@@ -294,7 +443,11 @@
       "gp": 15900,
       "kind": "catalog",
       "page": 9,
+      "image": "https://img.thegreatmerchant.com/Item/item_73286333302940086_86678749.jpg",
       "item": "gi1022",
+      "categories": [
+        "4"
+      ],
       "zh": "護身符[戌]"
     },
     {
@@ -303,7 +456,11 @@
       "gp": 15900,
       "kind": "catalog",
       "page": 9,
+      "image": "https://img.thegreatmerchant.com/Item/item_73311643302940111_65898110.jpg",
       "item": "gi1023",
+      "categories": [
+        "4"
+      ],
       "zh": "護身符[亥]"
     },
     {
@@ -311,14 +468,27 @@
       "name": "Daily Package",
       "gp": 1200,
       "kind": "catalog",
-      "page": 9
+      "page": 9,
+      "image": "https://img.thegreatmerchant.com/Item/item_15030633302968230_17339913.jpg",
+      "zh": "每日禮包",
+      "refs": [],
+      "reason": "禮包內容未能完整核實",
+      "categories": [
+        "7"
+      ]
     },
     {
       "sku": 45,
       "name": "Floaters(Neo Shadowless)",
       "gp": 7900,
       "kind": "catalog",
-      "page": 1
+      "page": 1,
+      "image": "https://img.thegreatmerchant.com/Item/item_74515813323590915_95860573.jpg",
+      "item": "gi3799",
+      "categories": [
+        "4"
+      ],
+      "zh": "至尊無影風"
     },
     {
       "sku": 46,
@@ -326,7 +496,11 @@
       "gp": 10000,
       "kind": "catalog",
       "page": 4,
+      "image": "https://img.thegreatmerchant.com/Item/item_7497753323591377_90739571.jpg",
       "item": "gi3760",
+      "categories": [
+        "4"
+      ],
       "zh": "更名許可書"
     },
     {
@@ -335,7 +509,11 @@
       "gp": 9000,
       "kind": "catalog",
       "page": 5,
+      "image": "https://img.thegreatmerchant.com/Item/item_75099083323591499_45626961.jpg",
       "item": "gi3798",
+      "categories": [
+        "4"
+      ],
       "zh": "物品保管牌"
     },
     {
@@ -344,7 +522,11 @@
       "gp": 2800,
       "kind": "catalog",
       "page": 5,
+      "image": "https://img.thegreatmerchant.com/Item/item_75299983323591699_11708046.jpg",
       "item": "gi4005",
+      "categories": [
+        "4"
+      ],
       "zh": "兵法二十四篇-15日"
     },
     {
@@ -352,63 +534,127 @@
       "name": "Guest Book for Mercenaries",
       "gp": 6000,
       "kind": "catalog",
-      "page": 5
+      "page": 5,
+      "image": "https://img.thegreatmerchant.com/Item/item_77049833323593449_69695259.jpg",
+      "item": "gi2223",
+      "categories": [
+        "4"
+      ],
+      "zh": "食客名簿-共用傭兵倉庫"
     },
     {
       "sku": 52,
       "name": "Guest Book for Generals",
       "gp": 12000,
       "kind": "catalog",
-      "page": 5
+      "page": 5,
+      "image": "https://img.thegreatmerchant.com/Item/item_77142533323593542_82249886.jpg",
+      "item": "gi2224",
+      "categories": [
+        "4"
+      ],
+      "zh": "食客名簿-1轉武將倉庫"
     },
     {
       "sku": 53,
       "name": "Guest Book for Monsters",
       "gp": 6000,
       "kind": "catalog",
-      "page": 6
+      "page": 6,
+      "image": "https://img.thegreatmerchant.com/Item/item_772503323593650_59678475.jpg",
+      "item": "gi2226",
+      "categories": [],
+      "zh": "食客名簿-怪物倉庫"
     },
     {
       "sku": 54,
       "name": "Hongrang Custume(Soulbound)",
       "gp": 3800,
       "kind": "catalog",
-      "page": 6
+      "page": 6,
+      "image": "https://img.thegreatmerchant.com/Item/item_77391143323593791_54837624.jpg",
+      "item": "gi3052",
+      "categories": [
+        "8"
+      ],
+      "zh": "紅娘的服裝(綁定)",
+      "reason": "商城商品為綁定版本，不使用可交易版的拍賣價"
     },
     {
       "sku": 55,
       "name": "Soseono Clothes(Soulbound)",
       "gp": 3300,
       "kind": "catalog",
-      "page": 6
+      "page": 6,
+      "image": "https://img.thegreatmerchant.com/Item/item_7752953323593929_23408486.jpg",
+      "item": "gi2606",
+      "categories": [
+        "8"
+      ],
+      "zh": "召西奴服裝(綁定)",
+      "reason": "商城商品為綁定版本，不使用可交易版的拍賣價"
     },
     {
       "sku": 56,
       "name": "Jumong`s Clothes(Soulbound)",
       "gp": 3300,
       "kind": "catalog",
-      "page": 6
+      "page": 6,
+      "image": "https://img.thegreatmerchant.com/Item/item_77603273323594003_27874428.jpg",
+      "item": "gi2604",
+      "categories": [
+        "8"
+      ],
+      "zh": "朱蒙服裝(綁定)",
+      "reason": "商城商品為綁定版本，不使用可交易版的拍賣價"
     },
     {
       "sku": 57,
       "name": "Dongbok(Soulbound)",
       "gp": 2800,
       "kind": "catalog",
-      "page": 6
+      "page": 6,
+      "image": "https://img.thegreatmerchant.com/Item/item_77912233323594312_18806588.jpg",
+      "item": "gi2260",
+      "categories": [
+        "8"
+      ],
+      "zh": "冬服(綁定)",
+      "reason": "商城商品為綁定版本，不使用可交易版的拍賣價"
     },
     {
       "sku": 59,
       "name": "Sari Set",
       "gp": 6800,
       "kind": "catalog",
-      "page": 4
+      "page": 4,
+      "image": "https://img.thegreatmerchant.com/Item/item_34184373401971018_98554970.jpg",
+      "zh": "紗麗套裝",
+      "refs": [
+        "gi4577",
+        "gi4673"
+      ],
+      "reason": "套裝不等於單件服裝，尚未核實所有內容",
+      "categories": [
+        "8"
+      ]
     },
     {
       "sku": 60,
       "name": "Dino sleepwear set",
       "gp": 15000,
       "kind": "catalog",
-      "page": 4
+      "page": 4,
+      "image": "https://img.thegreatmerchant.com/Item/item_60412653401973641_43999611.jpg",
+      "zh": "恐龍睡衣套裝",
+      "refs": [
+        "gi4667",
+        "gi4671"
+      ],
+      "reason": "套裝不等於單件服裝，尚未核實所有內容",
+      "categories": [
+        "8"
+      ]
     },
     {
       "sku": 61,
@@ -416,7 +662,11 @@
       "gp": 6800,
       "kind": "catalog",
       "page": 4,
+      "image": "https://img.thegreatmerchant.com/Item/item_60568283401973656_48770424.jpg",
       "item": "gi4759",
+      "categories": [
+        "8"
+      ],
       "zh": "小龍運動服"
     },
     {
@@ -425,7 +675,11 @@
       "gp": 6800,
       "kind": "catalog",
       "page": 4,
+      "image": "https://img.thegreatmerchant.com/Item/item_60698123401973669_57934395.jpg",
       "item": "gi4757",
+      "categories": [
+        "8"
+      ],
       "zh": "雨衣"
     },
     {
@@ -434,7 +688,11 @@
       "gp": 4500,
       "kind": "catalog",
       "page": 1,
+      "image": "https://img.thegreatmerchant.com/Item/item_6104143401973704_28499276.jpg",
       "item": "gi4479",
+      "categories": [
+        "4"
+      ],
       "zh": "七福御膳-15日"
     },
     {
@@ -443,7 +701,11 @@
       "gp": 7000,
       "kind": "catalog",
       "page": 1,
+      "image": "https://img.thegreatmerchant.com/Item/item_61112183401973711_14568611.jpg",
       "item": "gi4480",
+      "categories": [
+        "4"
+      ],
       "zh": "七福御膳-30日"
     },
     {
@@ -452,7 +714,11 @@
       "gp": 3000,
       "kind": "catalog",
       "page": 1,
+      "image": "https://img.thegreatmerchant.com/Item/item_61200933401973720_94465309.jpg",
       "item": "gi4750",
+      "categories": [
+        "4"
+      ],
       "zh": "一馳千里-15日"
     },
     {
@@ -461,7 +727,11 @@
       "gp": 5000,
       "kind": "catalog",
       "page": 1,
+      "image": "https://img.thegreatmerchant.com/Item/item_6127253401973727_77634255.jpg",
       "item": "gi4751",
+      "categories": [
+        "4"
+      ],
       "zh": "一馳千里-30日"
     },
     {
@@ -470,7 +740,11 @@
       "gp": 12000,
       "kind": "catalog",
       "page": 1,
+      "image": "https://img.thegreatmerchant.com/Item/item_61403593401973740_16542031.jpg",
       "item": "gi4637",
+      "categories": [
+        "4"
+      ],
       "zh": "梵天的權能"
     },
     {
@@ -479,7 +753,11 @@
       "gp": 15000,
       "kind": "catalog",
       "page": 9,
+      "image": "https://img.thegreatmerchant.com/Item/item_62059683401973805_30880562.jpg",
       "item": "gi4775",
+      "categories": [
+        "4"
+      ],
       "zh": "職業書 - 武鬥家"
     },
     {
@@ -488,7 +766,11 @@
       "gp": 10000,
       "kind": "catalog",
       "page": 1,
+      "image": "https://img.thegreatmerchant.com/Item/item_74415483444982815_15297829.jpg",
       "item": "gi5250",
+      "categories": [
+        "4"
+      ],
       "zh": "紅色蛋"
     },
     {
@@ -497,7 +779,11 @@
       "gp": 10000,
       "kind": "catalog",
       "page": 1,
+      "image": "https://img.thegreatmerchant.com/Item/item_74811363444983211_25782906.jpg",
       "item": "gi5251",
+      "categories": [
+        "4"
+      ],
       "zh": "藍色蛋"
     },
     {
@@ -506,7 +792,11 @@
       "gp": 10000,
       "kind": "catalog",
       "page": 1,
+      "image": "https://img.thegreatmerchant.com/Item/item_7479383444983193_63880745.jpg",
       "item": "gi5252",
+      "categories": [
+        "4"
+      ],
       "zh": "銀白色蛋"
     },
     {
@@ -514,56 +804,126 @@
       "name": "Transformation Scroll (Observer)",
       "gp": 1000,
       "kind": "catalog",
-      "page": 2
+      "page": 2,
+      "image": "https://img.thegreatmerchant.com/Item/item_15031173508081831_35070473.jpg",
+      "zh": "變身令書（監視者）",
+      "refs": [
+        "gi3465"
+      ],
+      "reason": "官網未標示持續日數",
+      "categories": [
+        "4"
+      ]
     },
     {
       "sku": 74,
       "name": "Transformation Scroll (Bad Wolf)",
       "gp": 1000,
       "kind": "catalog",
-      "page": 2
+      "page": 2,
+      "image": "https://img.thegreatmerchant.com/Item/item_15273443508082073_64903847.jpg",
+      "zh": "變身令書（惡狼）",
+      "refs": [
+        "gi3461"
+      ],
+      "reason": "官網未標示持續日數",
+      "categories": [
+        "4"
+      ]
     },
     {
       "sku": 75,
       "name": "Transformation Scroll (Oni)",
       "gp": 1000,
       "kind": "catalog",
-      "page": 2
+      "page": 2,
+      "image": "https://img.thegreatmerchant.com/Item/item_15719343508082519_41685616.jpg",
+      "zh": "變身令書（鬼怪）",
+      "refs": [
+        "gi3469"
+      ],
+      "reason": "官網未標示持續日數",
+      "categories": [
+        "4"
+      ]
     },
     {
       "sku": 76,
       "name": "Transformation Scroll (Jade Rabbit)",
       "gp": 1000,
       "kind": "catalog",
-      "page": 2
+      "page": 2,
+      "image": "https://img.thegreatmerchant.com/Item/item_15832343508082632_93725106.jpg",
+      "zh": "變身令書（玉兔）",
+      "refs": [
+        "gi3470"
+      ],
+      "reason": "官網未標示持續日數",
+      "categories": [
+        "4"
+      ]
     },
     {
       "sku": 77,
       "name": "Transformation Scroll (Panda)",
       "gp": 1000,
       "kind": "catalog",
-      "page": 2
+      "page": 2,
+      "image": "https://img.thegreatmerchant.com/Item/item_15964223508082764_29573189.jpg",
+      "zh": "變身令書（熊貓）",
+      "refs": [
+        "gi3459"
+      ],
+      "reason": "官網未標示持續日數",
+      "categories": [
+        "4"
+      ]
     },
     {
       "sku": 78,
       "name": "Transformation Scroll (Walking Bone)",
       "gp": 1000,
       "kind": "catalog",
-      "page": 2
+      "page": 2,
+      "image": "https://img.thegreatmerchant.com/Item/item_16062593508082862_44870278.jpg",
+      "zh": "變身令書（骷髏）",
+      "refs": [
+        "gi3464"
+      ],
+      "reason": "官網未標示持續日數",
+      "categories": [
+        "4"
+      ]
     },
     {
       "sku": 79,
       "name": "Transformation Scroll (Flower Ghost)",
       "gp": 1000,
       "kind": "catalog",
-      "page": 2
+      "page": 2,
+      "image": "https://img.thegreatmerchant.com/Item/item_16147423508082947_70520607.jpg",
+      "zh": "變身令書（花靈）",
+      "refs": [
+        "gi3468"
+      ],
+      "reason": "官網未標示持續日數",
+      "categories": [
+        "4"
+      ]
     },
     {
       "sku": 80,
       "name": "Gold Egg",
       "gp": 10000,
       "kind": "catalog",
-      "page": 2
+      "page": 2,
+      "image": "https://img.thegreatmerchant.com/Item/item_16370173508083170_40650154.jpg",
+      "item": "gi5331",
+      "categories": [
+        "4"
+      ],
+      "zh": "金色蛋",
+      "reason": "拍賣資料把同名的金色精靈蛋和增加信用度的金蛋合併，未能分辨掛牌"
     },
     {
       "sku": 81,
@@ -571,7 +931,11 @@
       "gp": 10000,
       "kind": "catalog",
       "page": 2,
+      "image": "https://img.thegreatmerchant.com/Item/item_1644953508083249_50471932.jpg",
       "item": "gi5332",
+      "categories": [
+        "4"
+      ],
       "zh": "綠色蛋"
     },
     {
@@ -580,7 +944,11 @@
       "gp": 6000,
       "kind": "catalog",
       "page": 2,
+      "image": "https://img.thegreatmerchant.com/Item/item_16636553508083436_24353310.jpg",
       "item": "gi4904",
+      "categories": [
+        "4"
+      ],
       "zh": "縮地術- 30日"
     },
     {
@@ -588,7 +956,14 @@
       "name": "Book of Reincarnation",
       "gp": 20000,
       "kind": "catalog",
-      "page": 3
+      "page": 3,
+      "image": "https://img.thegreatmerchant.com/Item/item_16801363508083601_44779641.jpg",
+      "item": "gi5131",
+      "categories": [
+        "4"
+      ],
+      "zh": "重生之書",
+      "reason": "重生之書有兩個道具編號，拍賣資料未分開版本"
     },
     {
       "sku": 84,
@@ -596,7 +971,11 @@
       "gp": 7000,
       "kind": "catalog",
       "page": 3,
+      "image": "https://img.thegreatmerchant.com/Item/item_10563953523456563_97802407.jpg",
       "item": "gi5860",
+      "categories": [
+        "4"
+      ],
       "zh": "覺醒石"
     },
     {
@@ -605,7 +984,11 @@
       "gp": 12000,
       "kind": "catalog",
       "page": 9,
+      "image": "https://img.thegreatmerchant.com/Item/item_77119773567932719_37509438.jpg",
       "item": "gi6211",
+      "categories": [
+        "4"
+      ],
       "zh": "袋子擴張證書"
     },
     {
@@ -613,7 +996,17 @@
       "name": "Military Uniform set",
       "gp": 9800,
       "kind": "catalog",
-      "page": 3
+      "page": 3,
+      "image": "https://img.thegreatmerchant.com/Item/item_74557623569485357_26705757.jpg",
+      "zh": "軍服套裝",
+      "refs": [
+        "gi4866",
+        "gi4878"
+      ],
+      "reason": "套裝不等於單件軍服，尚未核實所有內容",
+      "categories": [
+        "8"
+      ]
     },
     {
       "sku": 143,
@@ -621,7 +1014,11 @@
       "gp": 15000,
       "kind": "catalog",
       "page": 9,
+      "image": "https://img.thegreatmerchant.com/Item/item_75517083589358317_94502388.jpg",
       "item": "gi4776",
+      "categories": [
+        "4"
+      ],
       "zh": "職業書 - 樂師"
     },
     {
@@ -630,7 +1027,11 @@
       "gp": 4000,
       "kind": "catalog",
       "page": 9,
+      "image": "https://img.thegreatmerchant.com/Item/item_10201153590070601_47994515.jpg",
       "item": "gi5048",
+      "categories": [
+        "4"
+      ],
       "zh": "挑釁符 - 7日"
     },
     {
@@ -639,7 +1040,11 @@
       "gp": 20000,
       "kind": "catalog",
       "page": 10,
+      "image": "https://img.thegreatmerchant.com/Item/item_78896863604481696_50697152.jpg",
       "item": "gi6059",
+      "categories": [
+        "4"
+      ],
       "zh": "多才多藝"
     },
     {
@@ -648,7 +1053,11 @@
       "gp": 10000,
       "kind": "catalog",
       "page": 10,
+      "image": "https://img.thegreatmerchant.com/Item/item_13502763614784302_87215706.jpg",
       "item": "gi843",
+      "categories": [
+        "4"
+      ],
       "zh": "葵花寶典"
     },
     {
@@ -657,7 +1066,11 @@
       "gp": 300,
       "kind": "catalog",
       "page": 10,
+      "image": "https://img.thegreatmerchant.com/Item/item_99717743648735971_72084786.jpg",
       "item": "gi5015",
+      "categories": [
+        "6"
+      ],
       "zh": "魔力丹藥 - 1日"
     },
     {
@@ -665,7 +1078,14 @@
       "name": "Work Master",
       "gp": 1000,
       "kind": "catalog",
-      "page": 5
+      "page": 5,
+      "image": "https://img.thegreatmerchant.com/Item/item_11667913684680067_54600045.png",
+      "item": "gi5056",
+      "categories": [
+        "4"
+      ],
+      "zh": "作業的達人(不可交易)",
+      "reason": "不可交易"
     },
     {
       "sku": 189,
@@ -673,7 +1093,11 @@
       "gp": 500,
       "kind": "catalog",
       "page": 3,
+      "image": "https://img.thegreatmerchant.com/Item/item_24658143687435665_25219857.png",
       "item": "gi5023",
+      "categories": [
+        "6"
+      ],
       "zh": "神仙丹藥 - 1日"
     },
     {
@@ -681,49 +1105,98 @@
       "name": "Wolhwa Dress (Soulbound)",
       "gp": 2800,
       "kind": "catalog",
-      "page": 3
+      "page": 3,
+      "image": "https://img.thegreatmerchant.com/Item/item_12539133688655339_78684822.png",
+      "item": "gi2232",
+      "categories": [
+        "8"
+      ],
+      "zh": "月華裙(綁定)",
+      "reason": "商城商品為綁定版本，不使用可交易版的拍賣價"
     },
     {
       "sku": 193,
       "name": "Homeless Costume (Soulbound)",
       "gp": 3000,
       "kind": "catalog",
-      "page": 3
+      "page": 3,
+      "image": "https://img.thegreatmerchant.com/Item/item_13685933688656485_16256386.png",
+      "item": "gi2243",
+      "categories": [
+        "8"
+      ],
+      "zh": "乞丐服裝(綁定)",
+      "reason": "商城商品為綁定版本，不使用可交易版的拍賣價"
     },
     {
       "sku": 194,
       "name": "Elderly Costume (Soulbound)",
       "gp": 2500,
       "kind": "catalog",
-      "page": 3
+      "page": 3,
+      "image": "https://img.thegreatmerchant.com/Item/item_92687143688824868_94811379.png",
+      "item": "gi2231",
+      "categories": [
+        "8"
+      ],
+      "zh": "老人服裝(綁定)",
+      "reason": "商城商品為綁定版本，不使用可交易版的拍賣價"
     },
     {
       "sku": 195,
       "name": "Homeless Wig (Soulbound)",
       "gp": 1000,
       "kind": "catalog",
-      "page": 8
+      "page": 8,
+      "image": "https://img.thegreatmerchant.com/Item/item_97019853688825301_45832955.png",
+      "item": "gi2233",
+      "categories": [
+        "8"
+      ],
+      "zh": "乞丐假髮(綁定)",
+      "reason": "商城商品為綁定版本，不使用可交易版的拍賣價"
     },
     {
       "sku": 196,
       "name": "Horsehair Cap(Soulbound)",
       "gp": 1000,
       "kind": "catalog",
-      "page": 7
+      "page": 7,
+      "image": "https://img.thegreatmerchant.com/Item/item_62826763691327482_33064095.png",
+      "item": "gi2235",
+      "categories": [
+        "8"
+      ],
+      "zh": "唐巾(綁定)",
+      "reason": "商城商品為綁定版本，不使用可交易版的拍賣價"
     },
     {
       "sku": 207,
       "name": "Daily Package 2",
       "gp": 2000,
       "kind": "catalog",
-      "page": 3
+      "page": 3,
+      "image": "https://img.thegreatmerchant.com/Item/item_75559863699777559_52945229.jpg",
+      "zh": "每日禮包 2",
+      "refs": [],
+      "reason": "禮包內容未能完整核實",
+      "categories": [
+        "7"
+      ]
     },
     {
       "sku": 217,
       "name": "Happy TGM Package",
       "gp": 8400,
       "kind": "catalog",
-      "page": 3
+      "page": 3,
+      "image": "https://img.thegreatmerchant.com/Item/item_14408213715959608_43578011.jpg",
+      "zh": "Happy TGM 禮包",
+      "refs": [],
+      "reason": "禮包內容未能完整核實",
+      "categories": [
+        "4"
+      ]
     },
     {
       "sku": 245,
@@ -731,7 +1204,11 @@
       "gp": 5000,
       "kind": "catalog",
       "page": 3,
+      "image": "https://img.thegreatmerchant.com/Item/item_55855693758373185_73355080.jpg",
       "item": "gi6415",
+      "categories": [
+        "4"
+      ],
       "zh": "一石二鳥 - 15日"
     },
     {
@@ -740,7 +1217,11 @@
       "gp": 5000,
       "kind": "catalog",
       "page": 4,
+      "image": "https://img.thegreatmerchant.com/Item/item_51240313815223924_82687966.png",
       "item": "gi4565",
+      "categories": [
+        "4"
+      ],
       "zh": "督房的印章"
     },
     {
@@ -748,7 +1229,17 @@
       "name": "Radiant Kirin",
       "gp": 21800,
       "kind": "catalog",
-      "page": 4
+      "page": 4,
+      "image": "https://img.thegreatmerchant.com/Item/item_83000483823682600_93234841.png",
+      "zh": "輝煌麒麟馬",
+      "refs": [
+        "gi13262",
+        "gi13334"
+      ],
+      "reason": "官網未註明證書的可交易版本",
+      "categories": [
+        "4"
+      ]
     },
     {
       "sku": 271,
@@ -756,7 +1247,11 @@
       "gp": 1000,
       "kind": "catalog",
       "page": 4,
+      "image": "https://img.thegreatmerchant.com/Item/item_833083823682908_96738106.png",
       "item": "gi13193",
+      "categories": [
+        "4"
+      ],
       "zh": "任務的達人"
     },
     {
@@ -764,7 +1259,14 @@
       "name": "Dispatch Master Package(x10)",
       "gp": 9000,
       "kind": "catalog",
-      "page": 4
+      "page": 4,
+      "image": "https://img.thegreatmerchant.com/Item/item_83968553823683568_95771309.png",
+      "item": "gi13193",
+      "units": 10,
+      "categories": [
+        "4"
+      ],
+      "zh": "任務的達人 ×10"
     }
   ]
 }
