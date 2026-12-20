@@ -275,15 +275,56 @@ img.rot{display:block;margin:auto;image-rendering:auto}
 .exi{flex:none;display:inline-flex;margin-right:6px;align-self:center}
 .pgtabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.pgtabs a{border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-decoration:none;color:inherit;font-size:.92em;background:var(--card)}.pgtabs a.on{border-color:var(--accent);color:var(--accent);font-weight:600}
 .sma{width:130px;height:130px;margin:0 auto 8px;background:url(img/sma.webp?v=20261219a) 0 var(--y)/1820px auto no-repeat;animation:smaA var(--d) steps(var(--n)) infinite;--w:130px}@keyframes smaA{from{background-position:0 var(--y)}to{background-position:calc(var(--n)*var(--w)*-1) var(--y)}}.sfx{width:180px;height:180px;margin:0 auto;border-radius:10px;background-color:#15191a;background-repeat:no-repeat;background-size:auto 180px;--w:180px;--y:0px;animation:smaA var(--d) steps(var(--n)) infinite}@media (prefers-reduced-motion:reduce){.sfx{animation:none}}@media (prefers-reduced-motion:reduce){.sma{animation:none}}
-[id=mall-results] .mallgrid{display:grid;gap:8px}.mallrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(95px,.45fr) minmax(0,.9fr);gap:10px;align-items:center;margin:0}
-.malltitle,.mallgp,.mallvalue{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}.mallgp,.mallvalue{font-variant-numeric:tabular-nums}.mallvalue b{color:var(--accent)}
-.mallfilters{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;align-items:end}.mallfilters input[type=search],.mallfilters select{min-height:44px}.mallfilters>label:last-child{grid-column:1/-1;min-height:44px;display:flex;align-items:center;gap:6px}
-@media(max-width:580px){.mallrow{grid-template-columns:minmax(0,1fr) auto;gap:7px}.mallrow>.mallvalue{grid-column:1/-1;border-top:1px solid var(--line);padding-top:6px}.mallfilters{grid-template-columns:1fr}.mallgp{text-align:right}}
-#mall-results .malltitle{flex-direction:row;align-items:center;gap:8px}
-.mallname{display:flex;flex-direction:column;min-width:0}
-.mallpic{flex:0 0 38px;display:inline-grid;place-items:center;min-height:38px}
-.malloffer{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px}
-.malloffer>div{min-width:0}
+/* Mall list and item-page price panel share the Wiki's own icon and price styles. */
+.mallgrid{display:grid;gap:6px}
+.mallrow,.mallcolumns{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(102px,.56fr) minmax(0,1.12fr);column-gap:16px;align-items:center}
+.mallcolumns{padding:0 12px 6px;color:var(--muted);font-size:.78rem;font-weight:600}
+.mallrow{margin:0;padding:10px 12px;row-gap:6px}
+.malltitle{display:flex;gap:8px;align-items:center;min-width:0}
+.mallname,.mallgp,.mallvalue{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
+.mallname>a{font-weight:650;line-height:1.25}
+.mallen,.mallmeta,.mallsource,.mallstatus{font-size:.78rem;line-height:1.3;color:var(--muted)}
+.mallen:empty{display:none}
+.mallpic{flex:0 0 36px;display:inline-grid;place-items:center;min-height:36px}
+.mallgp,.mallvalue{font-variant-numeric:tabular-nums}
+.mallgp>b,.mallvalue>b{font-size:1rem;line-height:1.25}
+.mallvalue>b{color:var(--accent)}
+.mallmeta time{white-space:nowrap}
+.mallsource a,.mallofferhead a{white-space:nowrap}
+.mallstatus{margin:6px 0}
+.mallinfo{margin:0 0 12px}
+.mallinfo summary{cursor:pointer;color:var(--muted);font-size:.84rem;padding:5px 0;min-height:32px}
+.mallinfo p{margin:4px 0;font-size:.82rem;line-height:1.45}
+.mallfilters{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(116px,.65fr) auto;gap:8px 12px;align-items:end;margin-bottom:8px;padding:10px 12px}
+.mallfilters .f{margin:0;min-width:0}
+.mallfilters input[type=search],.mallfilters select{min-height:42px;width:100%;min-width:0}
+.mallrank{display:flex;align-items:center;gap:6px;min-height:42px;font-size:.85rem;white-space:nowrap}
+.mallrank input{accent-color:var(--accent)}
+.malloffer{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1fr);gap:7px 12px;padding:9px 0;margin:0}
+.malloffer+.malloffer{border-top:1px solid var(--line)}
+.mallofferhead{grid-column:1/-1;display:flex;gap:8px;align-items:center;min-width:0}
+.mallofferhead .mallen{flex:1;min-width:0;overflow-wrap:anywhere}
+.mallofferhead a{margin-inline-start:auto;font-size:.8rem}
+.malloffer .mallpic{min-height:31px;flex-basis:34px}
+.malloffer .mallgp,.malloffer .mallvalue{align-self:start}
+.malloffer .mallgp>b,.malloffer .mallvalue>b{font-size:1.05rem}
+.mallfoot{margin:7px 0 0;font-size:.79rem}
+@media(max-width:680px){
+ .mallcolumns{display:none}
+ .mallrow{grid-template-columns:minmax(0,1fr) fit-content(39%);column-gap:8px;padding:8px 10px}
+ .mallrow>.mallgp{text-align:right}
+ .mallrow>.mallvalue{grid-column:1/-1;border-top:1px solid var(--line);padding-top:5px;display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;gap:2px 8px}
+ .mallrow>.mallvalue:has(.mallstatus){grid-template-columns:minmax(0,1fr)}
+ .mallrow>.mallvalue>.mallstatus{margin:0}
+ .mallfilters{grid-template-columns:minmax(0,1fr) minmax(96px,.68fr);gap:4px 8px}
+ .mallrank{grid-column:1/-1;min-height:35px}
+}
+@media(max-width:359px){
+ .mallrow>.mallvalue{grid-template-columns:minmax(0,1fr)}
+ .mallpic{flex-basis:32px}
+ .mallrow .mallgp>b{font-size:.9rem}
+ .malloffer{grid-template-columns:minmax(0,.82fr) minmax(0,1fr)}
+}
 </style>
 </head>
 <body>
@@ -1124,35 +1165,40 @@ function shopComparison(r){
  const a=shopAuction(r);
  if(a){
   const pack=a.qty>1?`／件 × ${a.qty} 件（${int(a.price*a.qty)} 兩）`:'';
-  return `<div class="mallvalue"><b>${shopRatioFmt.format(a.ratio)} 兩／GP</b><span class="small muted">拍賣 ${esc(a.basis)} ${int(a.price)} 兩${pack} · ${esc(a.date)}${a.stale?' · 舊紀錄':''}</span></div>`;
+  return `<div class="mallvalue"><b>${shopRatioFmt.format(a.ratio)} 兩／GP</b><span class="mallmeta">拍賣 ${esc(a.basis)} ${int(a.price)} 兩${pack} · <time>${esc(a.date)}</time>${a.stale?' · 舊紀錄':''}</span></div>`;
  }
  const reason=r.reason||(!r.item?'尚未核對相同道具':r.compare===false?'未確認商城包裝數量':!MKT_T?'拍賣資料未載入':'沒有可比較的拍賣紀錄');
- return `<div class="mallvalue"><span class="small muted">${esc(reason)}，不計比率</span></div>`;
+ return `<div class="mallvalue"><span class="mallstatus">${esc(reason)}，不計比率</span></div>`;
 }
 function shopOffer(r){
- return `<div class="malloffer">${shopImage(r)}<div><b>${int(r.gp)} GP${r.units?`／${r.units} 件`:' '}</b> · <span data-notr>${esc(r.name)}</span> · <a href="${esc(shopPageUrl(r))}" target="_blank" rel="noopener noreferrer">官網</a>${shopComparison(r)}</div></div>`;
+ return `<div class="malloffer"><div class="mallofferhead">${shopImage(r)}<span class="mallen" data-notr>${esc(r.name)}</span><a href="${esc(shopPageUrl(r))}" target="_blank" rel="noopener noreferrer">官網 ↗</a></div>
+ <div class="mallgp"><span class="mallmeta">商城標價</span><b>${int(r.gp)} GP${r.units?`／${r.units} 件`:''}</b></div>${shopComparison(r)}</div>`;
 }
 function shopRows(){
  if(!SHOP_FEED)return '';
  const needle=SHOP_UI.query.normalize('NFKC').toLowerCase().trim();
  const matches=SHOP_FEED.rows.filter(r=>(SHOP_UI.kind==='all'||SHOP_UI.kind===r.kind)&& (!needle||[r.name,r.zh,r.item].some(x=>String(x||'').normalize('NFKC').toLowerCase().includes(needle))));
  if(SHOP_UI.rank)matches.sort((a,b)=>(shopAuction(b)?.ratio??-1)-(shopAuction(a)?.ratio??-1)||a.sku-b.sku);
- return `<p class="small muted" role="status">${matches.length} 項商品</p><div class="mallgrid">${matches.map(r=>{
+ return `<p class="mallstatus" role="status">顯示 ${matches.length} 項商品</p>${matches.length?'<div class="mallcolumns" aria-hidden="true"><span>道具</span><span>商城標價</span><span>兩／GP 與拍賣價</span></div>':''}<div class="mallgrid">${matches.map(r=>{
  const label=r.zh||r.name;
- return `<article class="card mallrow" data-shop-sku="${r.sku}"><div class="malltitle">${shopImage(r)}<div class="mallname"><a href="${esc(shopLink(r))}">${esc(label)}</a><span class="small muted">${r.zh?'<span data-notr>'+esc(r.name)+'</span>':''}</span></div></div><div class="mallgp"><b>${int(r.gp)} GP${r.units?'／'+r.units+' 件':''}</b><span class="small muted">${esc(shopKinds[r.kind])} · <a href="${esc(shopPageUrl(r))}" target="_blank" rel="noopener noreferrer">官網</a></span></div>${shopComparison(r)}</article>`}).join('')||'<p class="muted">沒有符合條件的商品。</p>'}</div>`;
+ return `<article class="card mallrow" data-shop-sku="${r.sku}"><div class="malltitle">${shopImage(r)}<div class="mallname"><a href="${esc(shopLink(r))}">${esc(label)}</a>${r.zh?`<span class="mallen" data-notr>${esc(r.name)}</span>`:''}</div></div><div class="mallgp"><b>${int(r.gp)} GP${r.units?'／'+r.units+' 件':''}</b><span class="mallsource">${esc(shopKinds[r.kind])} · <a href="${esc(shopPageUrl(r))}" target="_blank" rel="noopener noreferrer">官網</a></span></div>${shopComparison(r)}</article>`}).join('')||'<p class="muted">沒有符合條件的商品。</p>'}</div>`;
 }
 function vOfficialMall(){
  if(!SHOP_FEED)return `<h1>國際服官方商城</h1><p class="muted">${SHOP_FAILED?'商城資料暫時未能載入。':'正在載入商城資料…'}</p><p><a href="${SHOP_SOURCE}">直接查看官方商城</a></p>`;
  const dated=MKT_T?shopDate(MKT_T):'未載入';
  const stale=MKT_T&&Date.now()-MKT_T>86400000*(MKT_WIN||30);
  const total=SHOP_FEED.rows.length, paired=SHOP_FEED.rows.filter(r=>r.item).length, prices=SHOP_FEED.rows.filter(shopAuction).length;
- return `${crumb([['官方商城']])}<h1>國際服官方商城</h1><p class="lead">比較官方商城 GP 標價和國際服拍賣銀兩。每 GP 參考價＝同款拍賣單價 × 商品件數 ÷ 官網 GP 標價，不扣交易費；不是成交價。</p>
-  <p class="small muted">商城 ${total} 項 · 已對應百科道具 ${paired} 項 · 可計比率 ${prices} 項 · 未確認同一版本 ${total-paired} 項</p>
-  <p class="small muted">官方商城查核：${esc(shopDate(SHOP_FEED.checked))}（韓國時間） · <a href="${SHOP_SOURCE}">The Great Merchant</a>｜拍賣資料最後更新：${esc(dated)}（韓國時間）。比率採用百科 7 日最低掛牌單價；7 日內無紀錄則採 ${int(MKT_WIN||30)} 日最低，逐項標示。</p>${stale?'<p class="warnbox">拍賣資料已逾比較期，以下比例只供歷史參考，不代表今日行情。</p>':''}
-  ${!SHOP_FEED.rows.some(r=>r.kind!=='catalog')?'<p class="small muted">查核時，官網限時活動及特惠分類未列出商品；不將一般標價當作折扣。</p>':''}
-  <section class="card mallfilters"><label class="f">搜尋商城道具<input id="mall-query" type="search" value="${esc(SHOP_UI.query)}" placeholder="中文或官方英文名稱"></label>
+ return `${crumb([['官方商城']])}<h1>國際服官方商城</h1>
+  <p class="mallstatus">共 ${total} 項 · ${paired} 項已對應道具 · ${prices} 項可比價</p>
+  ${stale?'<p class="warnbox">拍賣資料已逾比較期，以下比率只供歷史參考。</p>':''}
+  <section class="card mallfilters"><label class="f">道具搜尋<input id="mall-query" type="search" value="${esc(SHOP_UI.query)}" placeholder="中文或英文名稱"></label>
   <label class="f">商品分類<select id="mall-kind"><option value="all">全部</option>${Object.entries(shopKinds).map(([k,n])=>`<option value="${k}" ${SHOP_UI.kind===k?'selected':''}>${n}</option>`).join('')}</select></label>
-  <label><input id="mall-rank" type="checkbox" ${SHOP_UI.rank?'checked':''}> 按兩／GP 由高至低排序</label></section>
+  <label class="mallrank"><input id="mall-rank" type="checkbox" ${SHOP_UI.rank?'checked':''}> 按兩／GP 由高至低</label></section>
+  <details class="mallinfo"><summary>資料來源與比率算法</summary>
+   <p>同款拍賣單價 × 商品件數 ÷ 官網 GP 標價。不扣交易費；掛牌並非成交價。使用 7 日最低掛牌單價，7 日內無紀錄則採 ${int(MKT_WIN||30)} 日最低。</p>
+   <p>商城查核：${esc(shopDate(SHOP_FEED.checked))} · <a href="${SHOP_SOURCE}">官方商城</a>｜拍賣更新：${esc(dated)}（韓國時間）。${total-paired} 項尚未確認為相同版本。</p>
+   ${!SHOP_FEED.rows.some(r=>r.kind!=='catalog')?'<p>查核時限時活動及特惠分類未列出商品。</p>':''}
+  </details>
   <div id="mall-results">${shopRows()}</div>`;
 }
 function shopOnFilter(e){
@@ -1177,7 +1223,7 @@ function shopItemPrice(id){
  if(!(offers.length||related.length))return '';
  return section('國際服官方商城（GP）',offers.map(shopOffer).join('')+
  (related.length?`<p class="small muted">相關商城商品，未確認為相同版本：${related.map(r=>`<a href="#${shopDetailId(r)}">${esc(r.zh||r.name)}</a>`).join('、')}。商品標價不當作本道具售價。</p>`:'')+
- `<p class="small muted">商城查核：${esc(shopDate(SHOP_FEED.checked))}（韓國時間）。<a href="#official-mall">查看商城及比率算法 ›</a></p>`);
+ `<p class="mallfoot muted">商城查核：${esc(shopDate(SHOP_FEED.checked))}（韓國時間） · <a href="#official-mall">查看全部商品 ›</a></p>`);
 }
 const shopRefreshView=()=>/^#(?:official-mall|mall-(?:catalog|event|outlet)-\d+|gi\d+)$/.test(location.hash);
 function loadOfficialMall(){
