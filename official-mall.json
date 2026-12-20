@@ -1,0 +1,770 @@
+{
+  "source": "https://www.thegreatmerchant.com/pub/item/item/itemshop.gs",
+  "currency": "GP",
+  "region": "global",
+  "checked": "2026-12-20T20:20:03+00:00",
+  "rows": [
+    {
+      "sku": 4,
+      "name": "Art of War",
+      "gp": 24000,
+      "kind": "catalog",
+      "page": 5,
+      "item": "gi895",
+      "zh": "孫子兵法"
+    },
+    {
+      "sku": 5,
+      "name": "Naturalization Paper (China)",
+      "gp": 15000,
+      "kind": "catalog",
+      "page": 5,
+      "item": "gi847",
+      "zh": "歸化誓約(中國)"
+    },
+    {
+      "sku": 6,
+      "name": "Phoenix Feather",
+      "gp": 5000,
+      "kind": "catalog",
+      "page": 5,
+      "item": "gi840",
+      "zh": "不死鳥羽毛"
+    },
+    {
+      "sku": 7,
+      "name": "Naturalization Paper (Taiwan)",
+      "gp": 15000,
+      "kind": "catalog",
+      "page": 5,
+      "item": "gi846",
+      "zh": "歸化誓約(台灣)"
+    },
+    {
+      "sku": 8,
+      "name": "Naturalization Paper (Korea)",
+      "gp": 15000,
+      "kind": "catalog",
+      "page": 1,
+      "item": "gi844",
+      "zh": "歸化誓約(朝鮮)"
+    },
+    {
+      "sku": 9,
+      "name": "Double Exp - 30 days",
+      "gp": 2800,
+      "kind": "catalog",
+      "page": 6
+    },
+    {
+      "sku": 10,
+      "name": "Sealing Stone",
+      "gp": 5000,
+      "kind": "catalog",
+      "page": 6,
+      "item": "gi853",
+      "zh": "封印珠"
+    },
+    {
+      "sku": 11,
+      "name": "Naturalization Paper (Japan)",
+      "gp": 15000,
+      "kind": "catalog",
+      "page": 4,
+      "item": "gi845",
+      "zh": "歸化誓約(日本)"
+    },
+    {
+      "sku": 12,
+      "name": "Bonggiboo",
+      "gp": 8000,
+      "kind": "catalog",
+      "page": 6,
+      "item": "gi3432",
+      "zh": "解封符"
+    },
+    {
+      "sku": 14,
+      "name": "Guest Book for Heros",
+      "gp": 12000,
+      "kind": "catalog",
+      "page": 6
+    },
+    {
+      "sku": 15,
+      "name": "Dangun Mirror",
+      "gp": 5000,
+      "kind": "catalog",
+      "page": 7,
+      "item": "gi842",
+      "zh": "壇君之鏡"
+    },
+    {
+      "sku": 16,
+      "name": "Food",
+      "gp": 100,
+      "kind": "catalog",
+      "page": 7,
+      "item": "gi2218",
+      "zh": "糧食",
+      "compare": false
+    },
+    {
+      "sku": 17,
+      "name": "Hercules",
+      "gp": 500,
+      "kind": "catalog",
+      "page": 7,
+      "item": "gi2266",
+      "zh": "天下壯士-力"
+    },
+    {
+      "sku": 18,
+      "name": "Tavern Pass - 30 days",
+      "gp": 1500,
+      "kind": "catalog",
+      "page": 7,
+      "item": "gi2219",
+      "zh": "客棧使用卷-30天"
+    },
+    {
+      "sku": 20,
+      "name": "Vermillion Feather",
+      "gp": 5000,
+      "kind": "catalog",
+      "page": 7,
+      "item": "gi3634",
+      "zh": "鳳凰之羽"
+    },
+    {
+      "sku": 21,
+      "name": "Double Exp - 15 days",
+      "gp": 1800,
+      "kind": "catalog",
+      "page": 7
+    },
+    {
+      "sku": 22,
+      "name": "Samgyetang",
+      "gp": 90,
+      "kind": "catalog",
+      "page": 7
+    },
+    {
+      "sku": 23,
+      "name": "Shadowless",
+      "gp": 6800,
+      "kind": "catalog",
+      "page": 5,
+      "item": "gi1039",
+      "zh": "無影風"
+    },
+    {
+      "sku": 24,
+      "name": "Guardian Horse",
+      "gp": 15900,
+      "kind": "catalog",
+      "page": 8,
+      "item": "gi1018",
+      "zh": "護身符[午]"
+    },
+    {
+      "sku": 26,
+      "name": "Wind Suit(Soulbound)",
+      "gp": 4800,
+      "kind": "catalog",
+      "page": 7
+    },
+    {
+      "sku": 27,
+      "name": "Guardian Ram",
+      "gp": 15900,
+      "kind": "catalog",
+      "page": 9,
+      "item": "gi1019",
+      "zh": "護身符[未]"
+    },
+    {
+      "sku": 28,
+      "name": "Blue Suit(Soulbound)",
+      "gp": 4800,
+      "kind": "catalog",
+      "page": 7
+    },
+    {
+      "sku": 29,
+      "name": "Rebirth",
+      "gp": 7000,
+      "kind": "catalog",
+      "page": 8,
+      "item": "gi3037",
+      "zh": "白衣從軍"
+    },
+    {
+      "sku": 30,
+      "name": "Sealed Scroll",
+      "gp": 5000,
+      "kind": "catalog",
+      "page": 8,
+      "item": "gi3506",
+      "zh": "封印書"
+    },
+    {
+      "sku": 32,
+      "name": "Hercules set(10)",
+      "gp": 3500,
+      "kind": "catalog",
+      "page": 6
+    },
+    {
+      "sku": 34,
+      "name": "Guardian Rat",
+      "gp": 15900,
+      "kind": "catalog",
+      "page": 8,
+      "item": "gi1012",
+      "zh": "護身符[子]"
+    },
+    {
+      "sku": 35,
+      "name": "Guardian Ox",
+      "gp": 15900,
+      "kind": "catalog",
+      "page": 8,
+      "item": "gi1013",
+      "zh": "護身符[丑]"
+    },
+    {
+      "sku": 36,
+      "name": "Guardian Tiger",
+      "gp": 15900,
+      "kind": "catalog",
+      "page": 8,
+      "item": "gi1014",
+      "zh": "護身符[寅]"
+    },
+    {
+      "sku": 37,
+      "name": "Guardian Rabbit",
+      "gp": 15900,
+      "kind": "catalog",
+      "page": 8,
+      "item": "gi1015",
+      "zh": "護身符[卯]"
+    },
+    {
+      "sku": 38,
+      "name": "Guardian Dragon",
+      "gp": 15900,
+      "kind": "catalog",
+      "page": 8,
+      "item": "gi1016",
+      "zh": "護身符[辰]"
+    },
+    {
+      "sku": 39,
+      "name": "Guardian Snake",
+      "gp": 15900,
+      "kind": "catalog",
+      "page": 8,
+      "item": "gi1017",
+      "zh": "護身符[巳]"
+    },
+    {
+      "sku": 40,
+      "name": "Guardian Monkey",
+      "gp": 15900,
+      "kind": "catalog",
+      "page": 9,
+      "item": "gi1020",
+      "zh": "護身符[申]"
+    },
+    {
+      "sku": 41,
+      "name": "Guardian Rooster",
+      "gp": 15900,
+      "kind": "catalog",
+      "page": 9,
+      "item": "gi1021",
+      "zh": "護身符[酉]"
+    },
+    {
+      "sku": 42,
+      "name": "Guardian Dog",
+      "gp": 15900,
+      "kind": "catalog",
+      "page": 9,
+      "item": "gi1022",
+      "zh": "護身符[戌]"
+    },
+    {
+      "sku": 43,
+      "name": "Guardian Pig",
+      "gp": 15900,
+      "kind": "catalog",
+      "page": 9,
+      "item": "gi1023",
+      "zh": "護身符[亥]"
+    },
+    {
+      "sku": 44,
+      "name": "Daily Package",
+      "gp": 1200,
+      "kind": "catalog",
+      "page": 9
+    },
+    {
+      "sku": 45,
+      "name": "Floaters(Neo Shadowless)",
+      "gp": 7900,
+      "kind": "catalog",
+      "page": 1
+    },
+    {
+      "sku": 46,
+      "name": "Name Change Request",
+      "gp": 10000,
+      "kind": "catalog",
+      "page": 4,
+      "item": "gi3760",
+      "zh": "更名許可書"
+    },
+    {
+      "sku": 47,
+      "name": "Storage Ticket",
+      "gp": 9000,
+      "kind": "catalog",
+      "page": 5,
+      "item": "gi3798",
+      "zh": "物品保管牌"
+    },
+    {
+      "sku": 49,
+      "name": "The Art of War Vol 24 - 15 days",
+      "gp": 2800,
+      "kind": "catalog",
+      "page": 5,
+      "item": "gi4005",
+      "zh": "兵法二十四篇-15日"
+    },
+    {
+      "sku": 51,
+      "name": "Guest Book for Mercenaries",
+      "gp": 6000,
+      "kind": "catalog",
+      "page": 5
+    },
+    {
+      "sku": 52,
+      "name": "Guest Book for Generals",
+      "gp": 12000,
+      "kind": "catalog",
+      "page": 5
+    },
+    {
+      "sku": 53,
+      "name": "Guest Book for Monsters",
+      "gp": 6000,
+      "kind": "catalog",
+      "page": 6
+    },
+    {
+      "sku": 54,
+      "name": "Hongrang Custume(Soulbound)",
+      "gp": 3800,
+      "kind": "catalog",
+      "page": 6
+    },
+    {
+      "sku": 55,
+      "name": "Soseono Clothes(Soulbound)",
+      "gp": 3300,
+      "kind": "catalog",
+      "page": 6
+    },
+    {
+      "sku": 56,
+      "name": "Jumong`s Clothes(Soulbound)",
+      "gp": 3300,
+      "kind": "catalog",
+      "page": 6
+    },
+    {
+      "sku": 57,
+      "name": "Dongbok(Soulbound)",
+      "gp": 2800,
+      "kind": "catalog",
+      "page": 6
+    },
+    {
+      "sku": 59,
+      "name": "Sari Set",
+      "gp": 6800,
+      "kind": "catalog",
+      "page": 4
+    },
+    {
+      "sku": 60,
+      "name": "Dino sleepwear set",
+      "gp": 15000,
+      "kind": "catalog",
+      "page": 4
+    },
+    {
+      "sku": 61,
+      "name": "Lee's Training Uniform",
+      "gp": 6800,
+      "kind": "catalog",
+      "page": 4,
+      "item": "gi4759",
+      "zh": "小龍運動服"
+    },
+    {
+      "sku": 62,
+      "name": "Rain Coat",
+      "gp": 6800,
+      "kind": "catalog",
+      "page": 4,
+      "item": "gi4757",
+      "zh": "雨衣"
+    },
+    {
+      "sku": 63,
+      "name": "Everything Goes - 15 days",
+      "gp": 4500,
+      "kind": "catalog",
+      "page": 1,
+      "item": "gi4479",
+      "zh": "七福御膳-15日"
+    },
+    {
+      "sku": 64,
+      "name": "Everything Goes - 30 days",
+      "gp": 7000,
+      "kind": "catalog",
+      "page": 1,
+      "item": "gi4480",
+      "zh": "七福御膳-30日"
+    },
+    {
+      "sku": 65,
+      "name": "Mass Effect - 15 days",
+      "gp": 3000,
+      "kind": "catalog",
+      "page": 1,
+      "item": "gi4750",
+      "zh": "一馳千里-15日"
+    },
+    {
+      "sku": 66,
+      "name": "Mass Effect - 30 days",
+      "gp": 5000,
+      "kind": "catalog",
+      "page": 1,
+      "item": "gi4751",
+      "zh": "一馳千里-30日"
+    },
+    {
+      "sku": 67,
+      "name": "Brahma`s Authority",
+      "gp": 12000,
+      "kind": "catalog",
+      "page": 1,
+      "item": "gi4637",
+      "zh": "梵天的權能"
+    },
+    {
+      "sku": 69,
+      "name": "Book of the Brawler",
+      "gp": 15000,
+      "kind": "catalog",
+      "page": 9,
+      "item": "gi4775",
+      "zh": "職業書 - 武鬥家"
+    },
+    {
+      "sku": 70,
+      "name": "Red Egg",
+      "gp": 10000,
+      "kind": "catalog",
+      "page": 1,
+      "item": "gi5250",
+      "zh": "紅色蛋"
+    },
+    {
+      "sku": 71,
+      "name": "Sapphire egg",
+      "gp": 10000,
+      "kind": "catalog",
+      "page": 1,
+      "item": "gi5251",
+      "zh": "藍色蛋"
+    },
+    {
+      "sku": 72,
+      "name": "Silver Egg",
+      "gp": 10000,
+      "kind": "catalog",
+      "page": 1,
+      "item": "gi5252",
+      "zh": "銀白色蛋"
+    },
+    {
+      "sku": 73,
+      "name": "Transformation Scroll (Observer)",
+      "gp": 1000,
+      "kind": "catalog",
+      "page": 2
+    },
+    {
+      "sku": 74,
+      "name": "Transformation Scroll (Bad Wolf)",
+      "gp": 1000,
+      "kind": "catalog",
+      "page": 2
+    },
+    {
+      "sku": 75,
+      "name": "Transformation Scroll (Oni)",
+      "gp": 1000,
+      "kind": "catalog",
+      "page": 2
+    },
+    {
+      "sku": 76,
+      "name": "Transformation Scroll (Jade Rabbit)",
+      "gp": 1000,
+      "kind": "catalog",
+      "page": 2
+    },
+    {
+      "sku": 77,
+      "name": "Transformation Scroll (Panda)",
+      "gp": 1000,
+      "kind": "catalog",
+      "page": 2
+    },
+    {
+      "sku": 78,
+      "name": "Transformation Scroll (Walking Bone)",
+      "gp": 1000,
+      "kind": "catalog",
+      "page": 2
+    },
+    {
+      "sku": 79,
+      "name": "Transformation Scroll (Flower Ghost)",
+      "gp": 1000,
+      "kind": "catalog",
+      "page": 2
+    },
+    {
+      "sku": 80,
+      "name": "Gold Egg",
+      "gp": 10000,
+      "kind": "catalog",
+      "page": 2
+    },
+    {
+      "sku": 81,
+      "name": "Green Egg",
+      "gp": 10000,
+      "kind": "catalog",
+      "page": 2,
+      "item": "gi5332",
+      "zh": "綠色蛋"
+    },
+    {
+      "sku": 82,
+      "name": "Speedy Travel - 30 Days",
+      "gp": 6000,
+      "kind": "catalog",
+      "page": 2,
+      "item": "gi4904",
+      "zh": "縮地術- 30日"
+    },
+    {
+      "sku": 83,
+      "name": "Book of Reincarnation",
+      "gp": 20000,
+      "kind": "catalog",
+      "page": 3
+    },
+    {
+      "sku": 84,
+      "name": "Awaken Stone",
+      "gp": 7000,
+      "kind": "catalog",
+      "page": 3,
+      "item": "gi5860",
+      "zh": "覺醒石"
+    },
+    {
+      "sku": 88,
+      "name": "Pocket Expansion Certi",
+      "gp": 12000,
+      "kind": "catalog",
+      "page": 9,
+      "item": "gi6211",
+      "zh": "袋子擴張證書"
+    },
+    {
+      "sku": 91,
+      "name": "Military Uniform set",
+      "gp": 9800,
+      "kind": "catalog",
+      "page": 3
+    },
+    {
+      "sku": 143,
+      "name": "Book of the Bard",
+      "gp": 15000,
+      "kind": "catalog",
+      "page": 9,
+      "item": "gi4776",
+      "zh": "職業書 - 樂師"
+    },
+    {
+      "sku": 144,
+      "name": "Provoke-7 days",
+      "gp": 4000,
+      "kind": "catalog",
+      "page": 9,
+      "item": "gi5048",
+      "zh": "挑釁符 - 7日"
+    },
+    {
+      "sku": 162,
+      "name": "Versatile",
+      "gp": 20000,
+      "kind": "catalog",
+      "page": 10,
+      "item": "gi6059",
+      "zh": "多才多藝"
+    },
+    {
+      "sku": 175,
+      "name": "Transfiguration Manual",
+      "gp": 10000,
+      "kind": "catalog",
+      "page": 10,
+      "item": "gi843",
+      "zh": "葵花寶典"
+    },
+    {
+      "sku": 180,
+      "name": "Mana Pill - 1day",
+      "gp": 300,
+      "kind": "catalog",
+      "page": 10,
+      "item": "gi5015",
+      "zh": "魔力丹藥 - 1日"
+    },
+    {
+      "sku": 188,
+      "name": "Work Master",
+      "gp": 1000,
+      "kind": "catalog",
+      "page": 5
+    },
+    {
+      "sku": 189,
+      "name": "Spirit Pill - 1 day",
+      "gp": 500,
+      "kind": "catalog",
+      "page": 3,
+      "item": "gi5023",
+      "zh": "神仙丹藥 - 1日"
+    },
+    {
+      "sku": 192,
+      "name": "Wolhwa Dress (Soulbound)",
+      "gp": 2800,
+      "kind": "catalog",
+      "page": 3
+    },
+    {
+      "sku": 193,
+      "name": "Homeless Costume (Soulbound)",
+      "gp": 3000,
+      "kind": "catalog",
+      "page": 3
+    },
+    {
+      "sku": 194,
+      "name": "Elderly Costume (Soulbound)",
+      "gp": 2500,
+      "kind": "catalog",
+      "page": 3
+    },
+    {
+      "sku": 195,
+      "name": "Homeless Wig (Soulbound)",
+      "gp": 1000,
+      "kind": "catalog",
+      "page": 8
+    },
+    {
+      "sku": 196,
+      "name": "Horsehair Cap(Soulbound)",
+      "gp": 1000,
+      "kind": "catalog",
+      "page": 7
+    },
+    {
+      "sku": 207,
+      "name": "Daily Package 2",
+      "gp": 2000,
+      "kind": "catalog",
+      "page": 3
+    },
+    {
+      "sku": 217,
+      "name": "Happy TGM Package",
+      "gp": 8400,
+      "kind": "catalog",
+      "page": 3
+    },
+    {
+      "sku": 245,
+      "name": "Companion - 15 days",
+      "gp": 5000,
+      "kind": "catalog",
+      "page": 3,
+      "item": "gi6415",
+      "zh": "一石二鳥 - 15日"
+    },
+    {
+      "sku": 260,
+      "name": "Boss`s Seal",
+      "gp": 5000,
+      "kind": "catalog",
+      "page": 4,
+      "item": "gi4565",
+      "zh": "督房的印章"
+    },
+    {
+      "sku": 270,
+      "name": "Radiant Kirin",
+      "gp": 21800,
+      "kind": "catalog",
+      "page": 4
+    },
+    {
+      "sku": 271,
+      "name": "Dispatch Master",
+      "gp": 1000,
+      "kind": "catalog",
+      "page": 4,
+      "item": "gi13193",
+      "zh": "任務的達人"
+    },
+    {
+      "sku": 272,
+      "name": "Dispatch Master Package(x10)",
+      "gp": 9000,
+      "kind": "catalog",
+      "page": 4
+    }
+  ]
+}
