@@ -1277,6 +1277,7 @@ function mercDetail(id,e){let b='';const s=e.st||{};
   if((e.tr||[]).length)b+=section('特性',`<div class="rows">${e.tr.map(t=>{const lines=(t.ex||[]).map((x,j)=>{const v=t.st[j]||t.st[0]||[];const r=v.length?(v[0]===v[v.length-1]?fmt(v[0]):fmt(v[0])+'～'+fmt(v[v.length-1])):'';return esc(TXT(x).replace(/%%/g,'%').replace(/%[gd]/,r).replace(/\\n|\n/g,'').trim());}).join('');
     const mx=Math.max(0,...t.st.map(v=>v.length));
     return`<div class="row" style="align-items:flex-start">${icon(t,34)}<span class="nm" style="flex:1">${esc(TXT(t.n))}<span class="sub">${lines}</span>${mx>1?`<details class="fx" style="margin-top:6px"><summary class="small">每點數值</summary><div class="tw"><table class="dt"><tr><th>點數</th>${Array.from({length:mx},(_,i)=>`<th class="r">${i+1}</th>`).join('')}</tr>${t.st.map((v,j)=>`<tr><td>${j+1}</td>${v.map(x=>`<td class="r">${fmt(x)}</td>`).join('')}</tr>`).join('')}</table></div></details>`:''}</span></div>`;}).join('')}</div><p class="small muted" style="margin:8px 0 0">特性要用特性點數升級，範圍是 1 點到滿點的效果。</p>`);
+  b+=asceticTotemLinks(id);
   b+=mwMercWeapons(id)+oldMingMerc(id)+kingMercWeapons(id);
   const fr=(e.from||[]).filter(x=>get(x.id));
   if(fr.length)b+=section(e.legend?'傳說將帥材料':'由哪個轉過來',rows(fr.map(x=>row(x.id,(e.legend?(get(x.id).cat?chip(get(x.id).cat):''):chip(x.k,'cond'))+(x.lv?chip('Lv '+x.lv):''))))
@@ -1326,13 +1327,14 @@ function skillDetail(id,e){let b='';
   const daewhui=id==='gshdaewhui_spear'?'basic':id==='gshdaewhui_high_spear'?'high':id==='gs527'?'base':'';
   const native=WEAPON_NATIVE[id]||GENERAL_NATIVE[id];
   if(daewhui)b+=daewhuiFormula(daewhui);
+  b+=asceticTotemLinks(id);
   if(native)b+=nativeWeaponCard(id,true);
   const d=TXT(e.mdesc)||TXT(e.desc);
   if(e.alt)b+=`<p class="small muted" style="margin:0 0 8px"><span>遊戲技能表裡面叫</span>「<span>${esc(e.alt)}</span>」<span>，這裡用特性描述裡面的叫法。</span></p>`;
   if(e.unoff)b+=`<p class="note" style="margin:0 0 10px">怪物專用技能，遊戲內不顯示名稱；名稱由本站按遊戲內部代號整理，並非官方名稱。</p>`;
   if(e.pas)b+=`<p class="note" style="margin:0 0 10px">這是被動／自動技能：遊戲裡沒有技能按鈕，戰鬥時會自動發動。</p>`;
   if((e.via||[]).length)b+=`<p class="note" style="margin:0 0 10px">這招要先用${e.via.filter(get).map(v=>`<a href="#${esc(v)}">${esc(nm(get(v)))}</a>`).join('／')}附身變身之後才能使用。</p>`;
-  if(!daewhui)b+=section('技能說明',(d?`<p class="pre" style="margin:0">${esc(d)}</p>`:'')+(e.mdesc&&e.desc&&TXT(e.desc)!==TXT(e.mdesc)?`<p class="pre small muted" style="margin:8px 0 0">${esc(TXT(e.desc))}</p>`:'')+(native?'':statDl([['魔力消耗',e.mc&&e.mc.f?`${e.mc.f}（Lv 1：${fmt(e.mc.lo)}，Lv 250：${fmt(e.mc.hi)}）`:e.mc&&e.mc.all?'用光全部魔力':e.mc&&e.mc.pct?`最大魔力的 ${e.mc.pct}%`:e.cost],['生命消耗',e.hc&&e.hc.f?`${e.hc.f}（Lv 1：${fmt(e.hc.lo)}，Lv 250：${fmt(e.hc.hi)}）`:e.hc&&e.hc.tol1?'扣到只剩 1':e.hc&&e.hc.pct?`最大生命的 ${e.hc.pct}%`:''],['射程',e.range?e.range+' 格':''],['攻擊對象',e.tg===2?'地面和空中':e.tg===1?'只打空中':e.tg===0&&e.f?'只打地面':'']]).replace('<dl','<dl style="margin-top:10px"')));
+  if(!daewhui&&id!==ASCETIC_TOTEM.heal)b+=section('技能說明',(d?`<p class="pre" style="margin:0">${esc(d)}</p>`:'')+(e.mdesc&&e.desc&&TXT(e.desc)!==TXT(e.mdesc)?`<p class="pre small muted" style="margin:8px 0 0">${esc(TXT(e.desc))}</p>`:'')+(native?'':statDl([['魔力消耗',e.mc&&e.mc.f?`${e.mc.f}（Lv 1：${fmt(e.mc.lo)}，Lv 250：${fmt(e.mc.hi)}）`:e.mc&&e.mc.all?'用光全部魔力':e.mc&&e.mc.pct?`最大魔力的 ${e.mc.pct}%`:e.cost],['生命消耗',e.hc&&e.hc.f?`${e.hc.f}（Lv 1：${fmt(e.hc.lo)}，Lv 250：${fmt(e.hc.hi)}）`:e.hc&&e.hc.tol1?'扣到只剩 1':e.hc&&e.hc.pct?`最大生命的 ${e.hc.pct}%`:''],['射程',e.range?e.range+' 格':''],['攻擊對象',e.tg===2?'地面和空中':e.tg===1?'只打空中':e.tg===0&&e.f?'只打地面':'']]).replace('<dl','<dl style="margin-top:10px"')));
   if(!daewhui&&!native)b+=`<p class="small muted" style="margin:0 0 8px" data-notr>${esc(mwText('此技能的公式和附加數值尚待逐項核對；未列出的資料不代表 0。','Formula and additional values have not yet been fully reviewed; missing values do not mean zero.','공식과 추가 수치는 항목별 검토 중이며 미표기 값은 0을 뜻하지 않는다.'))}</p>`;
   if(!daewhui&&!native&&e.f)b+=section('傷害公式',`<p class="formula" style="margin:0">傷害 ＝ ${prettyF(e.f)}</p>${e.rate?`<p class="small muted" style="margin:6px 0 0">再乘魔法命中率 ÷ 70（命中率 70 時等於原數）。之後再按對方抗性和屬性計算。</p>`:''}
     <div class="bar" style="margin-top:10px"><a class="btn pri" href="#damage" data-dmgskill="${esc(id)}">用這個技能計傷害</a></div>`);
@@ -1417,7 +1419,7 @@ const GENERAL_NATIVE={
  gs251:[[['Shield amount','護盾量','보호막 수치'],[0,'int',3,10],{mpf:['100 ＋ 等級 × 2','100 + Level × 2','100 + 레벨 × 2'],range:15,area:5,duration:15}]],
  gs252:[[['Shield amount','護盾量','보호막 수치'],[0,'int',3,10],{mpf:['250 ＋ 等級 × 3','250 + Level × 3','250 + 레벨 × 3'],range:15,area:5,duration:15}]],
  gs542:[[['Shield amount','護盾量','보호막 수치'],[0,'int',4,10],{mp:2000,range:15,area:6,duration:20},['打擊抵抗及法術抵抗各 +5。','Physical and magic resistance +5 each.','타격저항 및 마법저항 각각 +5.']]],
- gshascetic_totem_heal:[[['HP restored per pulse','每次回復生命','회당 체력 회복'],[0,'int',.6,10],{area:20,healGap:1.3},['以原檔公式的施法者數值計算；不是傷害。','Uses the caster stats in the native formula; this is not damage.','원본 공식의 시전자 능력치를 사용하며 피해 수치가 아니다.']]],
+ gshascetic_totem_heal:[[['HP restored per pulse','每次回復生命','회당 체력 회복'],[0,'int',.6,10],{area:20,healGap:1.3},['守護物自動回血，不會對敵人造成傷害。','The totem heals automatically; this does not damage enemies.','수호물이 자동으로 치유하며 적에게 피해를 주지 않는다.']]],
  gs795:[[['Ground impact','地面命中','지상 타격'],[25,'vit',47,17],{mp:200,range:16,area:7,duration:1.5,tick:.5,target:'ground'},['撞擊特性效果持續 15 秒；不是槍擊持續時間。','The Collision trait lasts 15 seconds, separately from the spear impact.','충돌 특성 지속시간은 15초이며 창 타격 지속시간과 별개다.']]],
  gshfrost_shock:[[['Ice-rock blast','冰岩爆炸','빙암 폭발'],[15,'int',30,50],{area:5,damageTime:.5,ticks:1,target:'both'},['原檔冰凍機率 30%。','The native freeze chance is 30%.','원본 결빙 확률은 30%.']]],
  gs348:[[null,[15,'vit',28,15],{mpf:['50 ＋ 等級','50 + Level','50 + 레벨'],range:15,area:7,duration:2,tick:.6}]],
@@ -1453,6 +1455,31 @@ function nativeWeaponCard(key,skillPage=false){
 }
 const NATIVE_CALC=new Set(['gs795','gshfrost_shock','gs348','gs139','gshgs_jiguk_weapon2','gshgs_gwangmok_weapon','gshgs_jungjang_weapon','gshdarkking_jump','gshgundari_bow','gshgundari_high_bow','gshgs_yacha_weapon','gs854']);
 const NATIVE_TARGET={gshgundari_bow:2,gshgundari_high_bow:1,gshgs_jiguk_weapon2:2,gshgs_jungjang_weapon:2,gshgs_yacha_weapon:2};
+
+const ASCETIC_TOTEM={master:'guB16',summon:'gshascetic_recall_totem',heal:'gshascetic_totem_heal'};
+function applyAsceticTotemLinks(skills){
+ const parent=skills?.[ASCETIC_TOTEM.summon],child=skills?.[ASCETIC_TOTEM.heal];
+ if(!parent||!child||!Array.isArray(parent.img))return;
+ // Native hidden order #631 uses placeholder icon ID 3. Use the actual summon icon (native #630 / 389).
+ child.img=[...parent.img];
+ child.en='Guardian Totem Healing';
+ child.mdesc={zh:'治療守護物自動為範圍內我軍回復生命；角色不能直接施放此效果。',en:'The Healing Guardian Totem automatically restores HP to allies in range. The character cannot cast this effect directly.',ko:'치유 수호물이 범위 안 아군의 체력을 자동으로 회복한다. 캐릭터가 직접 시전하는 기술은 아니다.'};
+}
+function asceticTotemLinks(id){
+ const {master,summon,heal}=ASCETIC_TOTEM;
+ if(![master,summon,heal].includes(id)||![master,summon,heal].every(get))return '';
+ const l=mwText,native=l('由治療守護物自動施放','Cast automatically by the Healing Guardian Totem','치유 수호물이 자동 시전');
+ const mana=l('召喚治療守護物的主動技能','Active skill that places the Healing Guardian Totem','치유 수호물을 설치하는 능동 기술');
+ const caster=l('可施放「設置守護物」的角色','Character who can place the Healing Guardian Totem','치유 수호물을 설치하는 캐릭터');
+ const title=id===heal?l('施放來源','Who uses this effect','사용 주체'):l('治療守護物的技能','Healing Guardian Totem skill','치유 수호물 기술');
+ const body=id===heal?
+ '<p style="margin:0 0 8px">'+esc(l('天師王孝龍先設置守護物，再由守護物自動回血。此效果沒有獨立的角色技能按鈕，故沿用「設置守護物」的原有圖示。','Master Taoist places the totem, and the totem heals automatically. This effect has no separate character skill button, so it uses the existing Place Guardian Totem icon.','도사 왕소룡이 수호물을 설치하면 수호물이 자동으로 치유한다. 별도의 캐릭터 스킬 버튼이 없어 수호물 설치 아이콘을 사용한다.'))+'</p>'+
+ rows([row(master,'',caster),row(summon,'',mana)]):
+ rows([row(heal,'',native)]);
+ const source=id===heal?'<p class="small muted" style="margin:8px 0 0"><a href="https://gs.mangot5.com/game/gs/notice/detail?contentNo=44111" target="_blank" rel="noopener noreferrer">'+esc(l('台服官方職業說明','Official Taiwan class notes','대만 서버 공식 직업 안내'))+'</a></p>':'';
+ return section(title,body+source,' data-ascetic-totem-links data-notr');
+}
+
 function applyNativeWeaponRoles(skills){
  for(const key of [...Object.keys(WEAPON_NATIVE),...Object.keys(GENERAL_NATIVE)]){
   const row=skills?.[key]; if(!row)continue;
@@ -3330,6 +3357,7 @@ async function loadBase(){try{const r=await fetch('data.json',{cache:'no-cache'}
     });
     applyDaewhuiCorrection(j.skills);
     applyNativeWeaponRoles(j.skills);
+    applyAsceticTotemLinks(j.skills);
     TK.forEach(k=>{const o=j[k]||{};for(const id in o){const e=o[id];if(!e.sv)e.sv=['tw','gl'];if(!e.src)e.src='t';}BASE[k]=o;rebuild(k);});
     baseSrc=j.src||{};ATL=j.atl||{};ALIAS=j.alias||{};SRC={...baseSrc,...dbSrc};X={lvm:Object.fromEntries((j.lv||[]).map(r=>[r[0],r])),qcat:j.qcat||{},fresh:j.fresh,lv:j.lv,pro:j.pro,const:j.const,constCreate:j.constCreate,constEx:j.constEx,grp:j.grp||{},sys:j.sys2||{}};buildAcc();_craft=null;baseOk=true;}
   catch(e){baseOk=false;}schedule();if(!draft)render();}
