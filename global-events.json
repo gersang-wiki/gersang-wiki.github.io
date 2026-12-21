@@ -75,6 +75,12 @@
   ],
   "announcements": [
     {
+      "title": "[Sale] Christmas Discount Event",
+      "url": "https://www.thegreatmerchant.com/board/bbsNotice.gs?GSbid=95801&GSuid=10608&page=1",
+      "published": "2026-12-21",
+      "followup": false
+    },
+    {
       "title": "[Edited] Event Error Notice",
       "url": "https://www.thegreatmerchant.com/board/bbsNotice.gs?GSbid=95801&GSuid=10607&page=1",
       "published": "2026-11-20",
@@ -97,13 +103,7 @@
       "url": "https://www.thegreatmerchant.com/board/bbsNotice.gs?GSbid=95801&GSuid=10599&page=1",
       "published": "2026-10-26",
       "followup": false
-    },
-    {
-      "title": "Event Winner Notice",
-      "url": "https://www.thegreatmerchant.com/board/bbsNotice.gs?GSbid=95801&GSuid=10598&page=1",
-      "published": "2026-09-28",
-      "followup": true
     }
   ],
-  "updatedAt": "2026-12-21T06:51:29Z"
+  "updatedAt": "2026-12-21T08:48:32Z"
 }
