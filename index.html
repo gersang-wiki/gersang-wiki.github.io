@@ -185,7 +185,12 @@ details.fx[open] summary{margin-bottom:10px}
 .xsale-meta b{color:var(--accent)}
 .xsale-parts{margin:0 10px 9px;border-top:1px dashed var(--line);padding:6px 0 0;list-style:none}
 .xsale-parts li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:5px 7px;padding:3px 0;overflow-wrap:anywhere}
-.xsale-parts li span{text-align:right;color:var(--muted);font-size:.77rem}
+.xsale-parts li{align-items:center}
+.xsale-parts li>span{text-align:right;color:var(--muted);font-size:.77rem}
+.xsale-part-link{display:flex;min-width:0;gap:7px;align-items:center}
+.xsale-part-link .ic{flex:0 0 auto}
+.xsale-part-link>span:last-child{min-width:0;overflow-wrap:anywhere}
+@media(max-width:560px){.xsale-parts li>span{padding-inline-start:29px}}
 .xsale-ranklist{padding-inline-start:24px;margin:0}
 .xsale-ranklist li{padding:2px 0}
 .xsale-ranklist button{width:100%;display:flex;justify-content:space-between;flex-wrap:wrap;text-align:start;gap:3px 10px;background:transparent;color:inherit;border:1px solid var(--line);border-radius:7px;padding:5px 8px;font:inherit;cursor:pointer}
@@ -194,7 +199,7 @@ details.fx[open] summary{margin-bottom:10px}
 .xsale-more summary{cursor:pointer}
 .xsale-notes{padding-top:6px;border-top:1px solid var(--line)}
 @media(max-width:1040px){.xsale-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.xsale-grid,.xsale-hero{grid-template-columns:minmax(0,1fr)}.xsale-window{text-align:left}.xsale-parts li{grid-template-columns:minmax(0,1fr)}.xsale-parts li span{text-align:left}}
+@media(max-width:560px){.xsale-grid,.xsale-hero{grid-template-columns:minmax(0,1fr)}.xsale-window{text-align:left}.xsale-parts li{grid-template-columns:minmax(0,1fr)}.xsale-parts li>span{text-align:left}}
 
 [data-daewhui-formula] .stats>div,[data-native-weapon] .stats>div{min-width:0;overflow-wrap:anywhere}
 @media(max-width:600px){
@@ -3780,11 +3785,12 @@ function xmasSaleHtml(snapshot){
  const card=r=>{
   const discount=r.discount===null?l('原價未核實','Regular price unverified','정가 미확인'):r.discount<0?l('高於原價 ','Above regular price by ','정가보다 높음 ')+pct.format(-r.discount)+'%':l('折扣 ','Discount ','할인 ')+pct.format(r.discount)+'%';
   const badge='<span class="xsale-discount'+(r.discount>0?' xsale-discount-positive':'')+'" data-xsale-discount="'+(r.discount===null?'':r.discount)+'">'+esc(discount)+'</span>';
+  const detailLink=(id,label,qty)=>'<a class="xsale-part-link" href="#'+esc(id)+'">'+icon(get(id),22)+'<span>'+esc(label)+' × '+qty+'</span></a>';
   const parts=r.parts.map(p=>{
    const value=p.price?won(p.price.price)+' · '+p.price.date+' · '+l(p.price.basis.startsWith('7')?'7 日':'30 日',p.price.basis.startsWith('7')?'7 days':'30 days',p.price.basis.startsWith('7')?'7일':'30일'):p.id==='gi5131'?l('同名版本無法區分','Auction variants not distinguished','동명 버전 구분 불가'):noPrice;
-   return '<li><a href="#'+p.id+'">'+esc(xmasTitle(p.id))+' × '+p.qty+'</a><span>'+esc(value)+'</span></li>';
+   return '<li>'+detailLink(p.id,xmasTitle(p.id),p.qty)+'<span>'+esc(value)+'</span></li>';
   }).join('');
-  const gift=r.gifts?'<li><a href="#gi4763">'+esc(giftAlt)+' × '+r.gifts+'</a><span>'+esc(l('贈品，不計入估值','Bonus, excluded from estimates','증정품, 추정가 제외'))+'</span></li>':'';
+  const gift=r.gifts?'<li>'+detailLink('gi4763',giftAlt,r.gifts)+'<span>'+esc(l('贈品，不計入估值','Bonus, excluded from estimates','증정품, 추정가 제외'))+'</span></li>':'';
   const assets=(r.key.startsWith('gi')?r.parts:r.parts.slice(0,2)).map(p=>icon(get(p.id),r.parts.length>1?26:37)).join('');
   const compact=!r.key.startsWith('gi')&&r.parts.length>1?'<span class="xsale-pack">'+esc(r.parts.map(p=>xmasTitle(p.id)+' ×'+p.qty).join(' · '))+'</span>':'';
   const regularLabel=r.key.startsWith('gi')?l('活動前原價','Pre-sale price','행사 전 정가'):l('活動前逐件購買','Pre-sale price when bought separately','행사 전 개별 구매가');
