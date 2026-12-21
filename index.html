@@ -1088,6 +1088,8 @@ function vDetail(id,t,e){
   if(t==='mercs'){const L=(SY().battle||{}).merc?.[id];if(L)b+=section(`傭兵試煉（${L.length} 關）`,mercStageHtml(id,L));const dp=(SY().disp||[]).filter(x=>x.need===id);if(dp.length)b+=section('解鎖的屬性陣法',`<div class="chips">${dp.map(x=>`<a class="chip hot" href="#form" data-tab="fmi" data-v="d${(SY().disp||[]).indexOf(x)}">${esc(x.n)}</a>`).join('')}</div>`);}
   if(t==='skills'){if(e.twin&&get(e.twin))b+=section('傭兵版本',rows([row(e.twin,'','怪物用的是同一招（或者強化版）')]));b+=skillDetail(id,e);}
   if(t==='items'){
+    const oldWeapon=oldKingItem(id,e); const nativeKey=e.wsk||kingItem(id,e)?.[5]||(oldWeapon&&oldWeapon[0][2+oldWeapon[1]]);
+    if(nativeKey)b+=nativeWeaponCard(nativeKey);
     b+=shopItemPrice(id)+itemInfo(e,id)+mwItemEffects(id)+oldMingEffects(id,e)+kingEffects(id,e)+oldKingEffects(id,e)+priceHist(id)+varHist(id);
     {if(!ENCHB){ENCHB={};for(const [k,x] of D.items)if(x.base&&x.affix){const g=x.sock?'s':'e';ENCHB[g+x.base]=ENCHB[g+x.base]||[];ENCHB[g+x.base].push(k);}}
      const EL=(ENCHB['e'+id]||[]).slice().sort((a,b)=>(get(a).affix.g-get(b).affix.g)||String(get(a).affix.n).localeCompare(get(b).affix.n));
@@ -1322,18 +1324,21 @@ function protHtml(id,e){const P=protOf(e);if(!P)return'';const LV=[1,100,150,200
   return section('盾牌減傷',`${PROTNOTE[id]?`<p style="margin:0 0 8px">${PROTNOTE[id]}</p>`:''}<p class="small muted" style="margin:0 0 6px">遊戲檔公式：受到傷害的（100 − 等級 × 0.385）% 會扣（251–260 級每級用另一個係數）。</p><div class="tw"><table class="dt"><tr><th class="r">等級</th><th class="r">受到傷害的百分比</th><th class="r">擋走</th></tr>${LV.map(L=>{const v=P(L);return`<tr><td class="r">${L}</td><td class="r">${fmt(Math.round(v*100)/100)}%</td><td class="r">${fmt(Math.round((100-v)*100)/100)}%</td></tr>`;}).join('')}</table></div>`);}
 function skillDetail(id,e){let b='';
   const daewhui=id==='gshdaewhui_spear'?'basic':id==='gshdaewhui_high_spear'?'high':id==='gs527'?'base':'';
+  const native=WEAPON_NATIVE[id]||GENERAL_NATIVE[id];
   if(daewhui)b+=daewhuiFormula(daewhui);
+  if(native)b+=nativeWeaponCard(id,true);
   const d=TXT(e.mdesc)||TXT(e.desc);
   if(e.alt)b+=`<p class="small muted" style="margin:0 0 8px"><span>遊戲技能表裡面叫</span>「<span>${esc(e.alt)}</span>」<span>，這裡用特性描述裡面的叫法。</span></p>`;
   if(e.unoff)b+=`<p class="note" style="margin:0 0 10px">怪物專用技能，遊戲內不顯示名稱；名稱由本站按遊戲內部代號整理，並非官方名稱。</p>`;
   if(e.pas)b+=`<p class="note" style="margin:0 0 10px">這是被動／自動技能：遊戲裡沒有技能按鈕，戰鬥時會自動發動。</p>`;
   if((e.via||[]).length)b+=`<p class="note" style="margin:0 0 10px">這招要先用${e.via.filter(get).map(v=>`<a href="#${esc(v)}">${esc(nm(get(v)))}</a>`).join('／')}附身變身之後才能使用。</p>`;
-  if(!daewhui)b+=section('技能說明',(d?`<p class="pre" style="margin:0">${esc(d)}</p>`:'')+(e.mdesc&&e.desc&&TXT(e.desc)!==TXT(e.mdesc)?`<p class="pre small muted" style="margin:8px 0 0">${esc(TXT(e.desc))}</p>`:'')+statDl([['魔力消耗',e.mc&&e.mc.f?`${e.mc.f}（Lv 1：${fmt(e.mc.lo)}，Lv 250：${fmt(e.mc.hi)}）`:e.mc&&e.mc.all?'用光全部魔力':e.mc&&e.mc.pct?`最大魔力的 ${e.mc.pct}%`:e.cost],['生命消耗',e.hc&&e.hc.f?`${e.hc.f}（Lv 1：${fmt(e.hc.lo)}，Lv 250：${fmt(e.hc.hi)}）`:e.hc&&e.hc.tol1?'扣到只剩 1':e.hc&&e.hc.pct?`最大生命的 ${e.hc.pct}%`:''],['射程',e.range?e.range+' 格':''],['攻擊對象',e.tg===2?'地面和空中':e.tg===1?'只打空中':e.tg===0&&e.f?'只打地面':'']]).replace('<dl','<dl style="margin-top:10px"'));
-  if(!daewhui&&e.f)b+=section('傷害公式',`<p class="formula" style="margin:0">傷害 ＝ ${prettyF(e.f)}</p>${e.rate?`<p class="small muted" style="margin:6px 0 0">再乘魔法命中率 ÷ 70（命中率 70 時等於原數）。之後再按對方抗性和屬性計算。</p>`:''}
+  if(!daewhui)b+=section('技能說明',(d?`<p class="pre" style="margin:0">${esc(d)}</p>`:'')+(e.mdesc&&e.desc&&TXT(e.desc)!==TXT(e.mdesc)?`<p class="pre small muted" style="margin:8px 0 0">${esc(TXT(e.desc))}</p>`:'')+(native?'':statDl([['魔力消耗',e.mc&&e.mc.f?`${e.mc.f}（Lv 1：${fmt(e.mc.lo)}，Lv 250：${fmt(e.mc.hi)}）`:e.mc&&e.mc.all?'用光全部魔力':e.mc&&e.mc.pct?`最大魔力的 ${e.mc.pct}%`:e.cost],['生命消耗',e.hc&&e.hc.f?`${e.hc.f}（Lv 1：${fmt(e.hc.lo)}，Lv 250：${fmt(e.hc.hi)}）`:e.hc&&e.hc.tol1?'扣到只剩 1':e.hc&&e.hc.pct?`最大生命的 ${e.hc.pct}%`:''],['射程',e.range?e.range+' 格':''],['攻擊對象',e.tg===2?'地面和空中':e.tg===1?'只打空中':e.tg===0&&e.f?'只打地面':'']]).replace('<dl','<dl style="margin-top:10px"')));
+  if(!daewhui&&!native)b+=`<p class="small muted" style="margin:0 0 8px" data-notr>${esc(mwText('此技能的公式和附加數值尚待逐項核對；未列出的資料不代表 0。','Formula and additional values have not yet been fully reviewed; missing values do not mean zero.','공식과 추가 수치는 항목별 검토 중이며 미표기 값은 0을 뜻하지 않는다.'))}</p>`;
+  if(!daewhui&&!native&&e.f)b+=section('傷害公式',`<p class="formula" style="margin:0">傷害 ＝ ${prettyF(e.f)}</p>${e.rate?`<p class="small muted" style="margin:6px 0 0">再乘魔法命中率 ÷ 70（命中率 70 時等於原數）。之後再按對方抗性和屬性計算。</p>`:''}
     <div class="bar" style="margin-top:10px"><a class="btn pri" href="#damage" data-dmgskill="${esc(id)}">用這個技能計傷害</a></div>`);
-  if(!daewhui&&e.f&&e.fbody&&(/return\s+[^\n]*,/.test(String(e.fbody).replace(/return local_CalcDamgeUsingMagicApplyRate\([^)]*\)/g,''))||/\bif\b/.test(e.fbody)))b+=section('其他效果數值',`<p class="small muted" style="margin:0 0 6px">遊戲檔公式除了傷害，還計入以下數值（例如持續時間、機率、減抗）。時間單位多數是毫秒（1000 ＝ 1 秒）。</p><p class="pre formula" style="margin:0;font-weight:500">${esc(luaText(e.fbody))}</p>`);
+  if(!daewhui&&!native&&e.f&&e.fbody&&(/return\s+[^\n]*,/.test(String(e.fbody).replace(/return local_CalcDamgeUsingMagicApplyRate\([^)]*\)/g,''))||/\bif\b/.test(e.fbody)))b+=section('其他效果數值',`<p class="small muted" style="margin:0 0 6px">遊戲檔公式除了傷害，還計入以下數值（例如持續時間、機率、減抗）。時間單位多數是毫秒（1000 ＝ 1 秒）。</p><p class="pre formula" style="margin:0;font-weight:500">${esc(luaText(e.fbody))}</p>`);
   b+=protHtml(id,e);
-  if(daewhui||e.f){}else if(e.fbody)b+=section('效果公式',`<p class="pre formula" style="margin:0;font-weight:500">${esc(luaText(e.fbody))}</p><p class="small muted" style="margin:6px 0 0">由遊戲檔公式翻譯過來；有條件判斷或者不是直接傷害，所以未能在傷害計算中直接計。</p>`);
+  if(daewhui||native||e.f){}else if(e.fbody)b+=section('效果公式',`<p class="pre formula" style="margin:0;font-weight:500">${esc(luaText(e.fbody))}</p><p class="small muted" style="margin:6px 0 0">由遊戲檔公式翻譯過來；有條件判斷或者不是直接傷害，所以未能在傷害計算中直接計。</p>`);
   else b+=`<p class="note">${e.mon?'這個是怪物專用技能，遊戲檔沒有寫玩家用的公式。':'遊戲檔裡面這個技能沒有公式，多數是輔助、召喚或者特殊效果技能。'}</p>`;
   if(e.sby&&e.sby.length)b+=section('召喚物技能',`<p class="small" style="margin:0 0 6px">這是召喚物自己的技能，公式用召喚物的能力計。召喚它的技能：</p>${rows(e.sby.filter(get).map(k=>row(k)))}`);
   b+=smnHtml(e);
@@ -1342,6 +1347,120 @@ function skillDetail(id,e){let b='';
   if((e.wi||[]).length)b+=section(`裝備了就可以用這個技能的武器（${e.wi.length}）`,rows(e.wi.filter(get).map(i=>{const it=get(i);const o=it.eq&&it.eq.only&&get('gu'+it.eq.only);return row(i,o?chip(nm(o)+'專用'):'',it.eq&&it.eq.lv?'需求等級 '+it.eq.lv:'');})));
   b+=section(`會用這個技能的怪物（${(e.musers||[]).length}）`,rows((e.musers||[]).filter(get).map(u=>row(u,elChip(get(u).el),placeNames(get(u).at)))));
   return b;}
+
+
+/* Audited native skill roles. Use exact skill keys, never translated-name matching. */
+const WEAPON_NATIVE={
+ gshjiguk_firesword:[[
+  ['Firebird landing and spread','火鳥落地及擴散','불새 착지 및 확산'],[100,'str',100,0],{area:7,delay:3}
+ ]],
+ gshjiguk_high_weapon:[[
+  ['Flame Dragon follow-up','火龍追擊','화룡 추가 타격'],[130,'str',130,0],{area:7,delay:.6}
+ ],[['Strength buff','力量加成','힘 증가'],null,{duration:5},['力量 +20%。','Strength +20%.','힘 +20%.']]],
+ gshkwangmok_weapon:[[null,null,{},['旋風本身是加成，沒有獨立傷害公式。','Whirlwind is a buff, not a separate damage hit.','선풍 자체는 강화 효과이며 별도 피해 공식이 없다.']]],
+ gshkwangmok_high_weapon:[[null,null,{},['疾風本身不造成傷害：移動速度 +60%，體力 +20%。','Storm Wind itself deals no damage: Movement Speed +60%, Vitality +20%.','질풍 자체는 피해를 주지 않으며 이동속도 +60%, 생명력 +20%를 부여한다.']],
+  [['Separate Wind Dust cast','獨立風塵技能','별도의 풍진 시전'],null,{mp:500,range:18,duration:15}]],
+ gshnoeryong_weapon:[[null,null,{},['武器雷龍是裝備效果；資料中的 100 並非角色施展雷龍擊的傷害。','The weapon entry is a modifier; its value of 100 is not the damage of the active Thunder Dragon skill.','무기 뇌룡은 장비 효과다. 원본의 100은 능동 뇌룡격 피해가 아니다.']],
+  [['Thunder Dragon cast','角色施展雷龍擊','뇌룡격 시전'],[7,'dex',13,10],{mp:200,range:21,area:4,duration:2.1,tick:.7}]],
+ gshjengjang_high_weapon:[[null,null,{},['黃龍是裝備加成，沒有獨立傷害公式。敏捷 +15%，對空傷害 +10%，施放雷龍擊時回復 75 點法力。','Gold Dragon is a modifier, not a separate hit. Agility +15%, air damage +10%, and 75 MP restored on Thunder Dragon Ascension.','황룡은 별도 공격이 없는 장비 효과다. 민첩 +15%, 공중 피해 +10%, 뇌룡격 시전 시 마법력 75 회복.']],
+  [['Thunder Dragon cast (before weapon bonus)','角色雷龍擊（未計武器加成）','뇌룡격 (무기 보정 전)'],[7,'dex',13,10],{mp:200,range:21,area:4,duration:2.1,tick:.7}]],
+ gshdamun_ice_guardian:[[
+  ['Guardian Archer summon','召喚守護弓手','수호궁수 소환'],null,{},['召喚物傷害參數為裝備者敏捷 × 100，並非召喚時直接傷害。','Summon damage parameter: wearer Agility × 100. The cast itself does not hit.','소환수 피해 인수는 착용자 민첩 × 100이며 소환 시 직접 타격은 없다.']
+ ],[['Archer’s Ice Triple Arrow','守護弓手的冰箭三連射','수호궁수의 빙삼연사'],[15,'int',30,15,'magic'],{mp:100},['按召喚物自身能力計算。','Uses the summon’s own stats.','소환수 자신의 능력치를 사용한다.']]],
+ gshgs_jiguk_weapon2:[
+  [['Lower Flame Dragon follow-up','下火龍追擊','하화룡 추가 타격'],[500,'str',500,50],{area:6,target:'both'},['法術抵抗每層 −5，最多 6 層。','Magic resistance −5 per stack, up to 6 stacks.','마법저항 중첩당 −5, 최대 6중첩.']],
+  [['Separate Upper Flame Dragon','獨立上火龍','별도의 상화룡'],[250,'str',250,10],{mp:250,range:24,area:6,target:'both'}]],
+ gshgs_gwangmok_weapon:[[
+  ['Wind Dragon spear impact','風龍槍命中','풍룡창 명중'],[90,'vit',165,10],{effect:15},['原檔記載自身生命 +20%、敵方移動速度 −35%。打擊抵抗每層 −2，檔中上限參數為 15。','The data specify +20% self HP and −35% enemy movement speed; physical resistance −2 per stack with a cap parameter of 15.','데이터상 자신 생명력 +20%, 적 이동속도 −35%, 타격저항 중첩당 −2이며 상한 인수는 15다.']]],
+ gshrecall_guardian_crossbow:[
+  [['Guardian summon','召喚守護者','수호자 소환'],null,{},['召喚屬性取施法者的力量 ×3、敏捷 ×3、體力 ×2、智力 ×1；不是直接傷害。','Summoned stats use caster Strength ×3, Agility ×3, Vitality ×2 and Intelligence ×1. The summon cast does not deal direct damage.','소환 능력치는 시전자 힘 ×3, 민첩 ×3, 생명력 ×2, 지력 ×1이다. 소환 시 직접 피해는 없다.']],
+  [['Separate Ancient Glacial Dragon','獨立古代冰龍','별도의 고대빙룡'],[13,'int',101,15],{target:'',area:3},['傷害時間參數 2 秒、5 次打擊；每層降低法術抵抗 3 點，最多降低 30 點。','The damage-time parameter is 2 seconds with 5 ticks; magic resistance falls 3 per stack, to a maximum reduction of 30.','피해 시간 인수는 2초, 타격 수는 5회이며 마법저항은 중첩당 3씩 최대 30 감소한다.']]],
+ gshgs_jungjang_weapon:[[
+  ['Awakened dragon attack','覺醒雷龍攻擊','각성 뇌룡 공격'],[50,'dex',35,50],{mp:250,range:24,area:5,duration:1,tick:.5,target:'both'},['法術抵抗 −3，最多降低 30；敏捷 +20%，施展天宮雷擊回復 100 點法力。','Magic resistance −3, up to −30; Agility +20% and 100 MP returned on Heavenly Thunder Strike.','마법저항 −3, 최대 −30. 민첩 +20%, 천궁뇌격 시 마법력 100 회복.']]],
+ gshhangsam_sword:[[
+  ['Shield amount','護盾量','보호막 수치'],[0,'str',2,0],{area:6,duration:2}
+ ],[['Avatar’s fire ring','化身火焰之環','화신의 화염 고리'],[20,'vit',6,10],{area:4,tick:.7}]],
+ gshup_provocation:[[
+  ['Shield amount','護盾量','보호막 수치'],[0,'str',2,0],{area:6,duration:4}
+ ],[['Upgraded avatar’s fire ring','強化化身火焰之環','강화 화신의 화염 고리'],[20,'vit',7,10],{area:4,tick:.7}]],
+ gshyacha_sword:[[
+  ['Ward damage','庇護傷害','가호 피해'],[20,'int',30,0],{target:'ground'},['爆炸傷害＝最大法力 × 100；法力門檻為 20%，回復量為最大法力的 50%。','Explosion damage = maximum MP × 100; MP threshold is 20%, and recovery is 50% of maximum MP.','폭발 피해 = 최대 마법력 × 100. 발동 기준은 마법력 20%, 회복량은 최대 마법력의 50%.']]],
+ gshdarkking_jump:[
+  [['Leap damage','穿空傷害','도약 피해'],[44,'int',273,571]],
+  [['Separate upgraded ward','獨立強化庇護','별도의 강화 가호'],[20,'int',30,0],{},['爆炸傷害＝最大法力 × 100；法力門檻為 20%，回復量為最大法力的 100%。','Explosion damage = maximum MP × 100; MP threshold is 20%, and recovery is 100% of maximum MP.','폭발 피해 = 최대 마법력 × 100. 발동 기준은 마법력 20%, 회복량은 최대 마법력의 100%.']]],
+ gshgundari_bow:[[
+  ['Nether Thunder hit','冥界的雷鳴傷害','명계의 우뢰 피해'],[30,'dex',110,20],{target:'both',ticks:1},['空中傷害為地面的 50%；9 級以下怪物必定昏厥 1 秒。','Air damage is 50% of ground damage; grade 9 and lower monsters are always stunned for 1 second.','공중 피해는 지상 피해의 50%. 9등급 이하 몬스터는 반드시 1초간 기절한다.']]],
+ gshgundari_high_bow:[[
+  ['Binding strike','天束傷害','속박 피해'],[50,'dex',150,30],{target:'air',mp:500,range:22,area:7,cooldown:10},['定身 5 秒，不封鎖攻擊或施法。','Roots for 5 seconds without blocking attacks or casts.','5초간 이동 불가. 공격과 스킬은 막지 않는다.']]],
+ gshbudong_sword:[[
+  ['Weapon-enhanced Wave Formation','武器強化波動震','무기 강화 파동진'],null,{mp:500,effect:10},['抵抗降低 25；此效果與地震普攻分開，沒有獨立傷害公式。','Lowers resistance by 25; separate from the earthquake normal attack, with no direct damage formula.','저항을 25 낮춘다. 지진 일반 공격과 별개이며 직접 피해 공식이 없다.']]],
+ gshbudong_high_sword:[[
+  ['Annihilation Strike','破滅擊','파멸격'],null,{mp:500,effect:10},['抵抗降低 25、屬性值降低 10；此效果與地震普攻分開。','Lowers resistance by 25 and elemental attribute by 10; separate from the earthquake normal attack.','저항을 25, 속성값을 10 낮춘다. 지진 일반 공격과 별개다.']]],
+ gs847:[[
+  ['Shield amount','天結護盾量','천결 보호막 수치'],null,{effect:4},['護盾量＝max（5,000，2 ×（力量 − 3,000）＋ 力量）；不是傷害。','Shield = max(5,000, 2 × (Strength − 3,000) + Strength); this is not damage.','보호막 = max(5,000, 2 × (힘 − 3,000) + 힘). 피해 수치가 아니다.']]],
+ gs851:[
+  [['Initial slash','先斬傷害','선참 피해'],[15,'vit',55,20],{ticks:1}],
+  [['Bleeding damage','出血傷害','출혈 피해'],[10,'vit',20,10],{tick:1},['每施放指定技能 4 次觸發先斬；初斬時間參數 0.5 秒。','Triggers after four uses of the relevant skill; initial slash timing parameter: 0.5s.','지정 스킬 4회 사용 시 발동. 선참 타격 시간 인수는 0.5초.']]],
+ gshgs_yacha_weapon:[[
+  ['Annihilation damage','殲滅傷害','섬멸 피해'],[50,'int',40,20],{target:'both',area:5},['命中 3 次觸發；對無護盾目標傷害 ×2。原檔另列 15% 護盾傷害、每 4 秒回復 10% 法力。','Triggers on three hits; damage ×2 against unshielded targets. Separate data specify 15% shield damage and 10% MP recovered every 4s.','3회 명중 시 발동. 보호막 없는 대상에게 피해 ×2. 별도 데이터의 보호막 피해 15%, 마법력 회복 4초마다 10%.']]],
+ gs854:[[
+  ['Obliterate damage','燃盡傷害','전소 피해'],[20,'dex',166,20],{area:6,tick:.8,duration:2.5,ticks:2},['每施放指定技能 4 次觸發；最後一擊後 2 秒內，符合條件的前 3 次傷害必定爆擊。','Triggers after four relevant skill uses. After the last burn hit, the first three eligible hits within 2s are guaranteed critical hits.','지정 스킬 4회 사용 시 발동. 전소 마지막 타격 후 2초 내 조건에 맞는 처음 3회 피해는 치명타.']]]
+};
+
+
+/* Selected general skills with a verified native menu/order identity. */
+const GENERAL_NATIVE={
+ gs74:[[null,null,{mp:100,range:15,target:'ground'},['控制敵人，不直接造成傷害；原檔未能確認控制時間。','Controls an enemy without dealing direct damage. Control duration is not confirmed in the files.','적을 조종하며 직접 피해는 없다. 조종 지속시간은 원본에서 확인되지 않았다.']]],
+ gs103:[[
+  ['Native formula output','原始公式回傳值','원본 공식 반환값'],null,{range:14,area:2},['施法者目前法力大於 0 時，結果＝（目前法力 × 4 ＋ 智力）× 3；否則為 0。實際消耗法力按等級計算。','When the caster has current MP above 0, the formula returns (current MP × 4 + Intelligence) × 3; otherwise it returns 0. MP cost scales with level.','시전자의 현재 마법력이 0보다 크면 (현재 마법력 × 4 + 지력) × 3을 반환한다. 아니면 0이다. 소모 마법력은 레벨에 따라 달라진다.']]],
+ gs434:[[null,null,{mp:100,effect:60},['力量及體力 +50%；不直接造成傷害。','Strength and Vitality +50%; no direct damage.','힘과 생명력 +50%. 직접 피해는 없다.']]],
+ gs251:[[['Shield amount','護盾量','보호막 수치'],[0,'int',3,10],{mpf:['100 ＋ 等級 × 2','100 + Level × 2','100 + 레벨 × 2'],range:15,area:5,duration:15}]],
+ gs252:[[['Shield amount','護盾量','보호막 수치'],[0,'int',3,10],{mpf:['250 ＋ 等級 × 3','250 + Level × 3','250 + 레벨 × 3'],range:15,area:5,duration:15}]],
+ gs542:[[['Shield amount','護盾量','보호막 수치'],[0,'int',4,10],{mp:2000,range:15,area:6,duration:20},['打擊抵抗及法術抵抗各 +5。','Physical and magic resistance +5 each.','타격저항 및 마법저항 각각 +5.']]],
+ gshascetic_totem_heal:[[['HP restored per pulse','每次回復生命','회당 체력 회복'],[0,'int',.6,10],{area:20,healGap:1.3},['以原檔公式的施法者數值計算；不是傷害。','Uses the caster stats in the native formula; this is not damage.','원본 공식의 시전자 능력치를 사용하며 피해 수치가 아니다.']]],
+ gs795:[[['Ground impact','地面命中','지상 타격'],[25,'vit',47,17],{mp:200,range:16,area:7,duration:1.5,tick:.5,target:'ground'},['撞擊特性效果持續 15 秒；不是槍擊持續時間。','The Collision trait lasts 15 seconds, separately from the spear impact.','충돌 특성 지속시간은 15초이며 창 타격 지속시간과 별개다.']]],
+ gshfrost_shock:[[['Ice-rock blast','冰岩爆炸','빙암 폭발'],[15,'int',30,50],{area:5,damageTime:.5,ticks:1,target:'both'},['原檔冰凍機率 30%。','The native freeze chance is 30%.','원본 결빙 확률은 30%.']]],
+ gs348:[[null,[15,'vit',28,15],{mpf:['50 ＋ 等級','50 + Level','50 + 레벨'],range:15,area:7,duration:2,tick:.6}]],
+ gs856:[[null,null,{mp:50,effect:10},['挑撥是引敵效果，不直接造成傷害；不把原檔中未使用的範圍欄視為有效射程。','Taunt redirects enemies but does not damage them. The unused area field is not a cast range.','도발은 적의 공격을 유도하며 직접 피해는 없다. 미사용 범위 값은 시전 거리로 표시하지 않는다.']]],
+ gs139:[[['Player version','玩家版本','플레이어 버전'],{terms:[['ap',5],['vit',3],['str',4]]},{mp:300,range:18,area:3,duration:5,tick:.6,target:'ground'}]]
+};
+
+const WFX_LABELS={
+ ap:['攻擊力','Attack power','공격력'],str:['力量','Strength','힘'],dex:['敏捷','Agility','민첩'],vit:['體力','Vitality','생명력'],int:['智力','Intelligence','지력'],lv:['等級','Level','레벨'],
+ mpf:['消耗法力','MP cost','마법력 소모'],healGap:['回血間隔','Healing interval','회복 간격'],damageTime:['傷害時間參數','Damage-time parameter','피해 시간 인수'],
+ mp:['消耗法力','MP cost','마법력 소모'],range:['射程','Cast range','시전 거리'],area:['範圍','Area','범위'],duration:['技能持續時間','Skill duration','스킬 지속시간'],effect:['效果持續時間','Effect duration','효과 지속시간'],tick:['打擊間隔','Hit interval','타격 간격'],delay:['打擊延遲','Hit delay','타격 지연'],ticks:['打擊次數','Hits','타격 횟수'],cooldown:['冷卻時間','Cooldown','재사용 대기시간'],target:['命中對象','Targets','명중 대상'],
+ both:['地面及空中','Ground and air','지상 및 공중'],air:['只限空中','Air only','공중만'],ground:['只限地面','Ground only','지상만']
+};
+function nativeWeaponCard(key,skillPage=false){
+ const data=WEAPON_NATIVE[key]||GENERAL_NATIVE[key];if(!data)return '';
+ const l=mwText, word=k=>mwTri(WFX_LABELS[k]),sec=n=>l(n+' 秒',n+'s',n+'초'),tile=n=>l(n+' 格',n+' tiles',n+'칸');
+ const title=l('技能公式與時間','Skill formulas and timing','스킬 공식과 시간');
+ const note=l('來源：遊戲技能設定與公式。傷害為基礎值，未計抗性、屬性與其他加成。未列出的數值未確認或不適用。','Source: game skill setup and formulas. Damage is shown before resistance, element and other modifiers. Unlisted values are unverified or do not apply.','출처: 게임 스킬 설정 및 공식. 피해는 저항과 속성 등 보정 전 값이다. 표기하지 않은 값은 미확인 또는 해당 없음.');
+ const formula=coeff=>{
+  const [ap,s,n,lv,extra]=Array.isArray(coeff)?coeff:[];
+  const terms=(coeff.terms||[['ap',ap],[s,n],['lv',lv]]).filter(([,v])=>v).map(([k,v])=>word(k)+' × '+v).join(' + ');
+  return extra==='magic'?'('+terms+') × '+l('法力充沛率','Magic application rate','마력충만율')+' ÷ 70':terms;
+ };
+ const body=data.map(([caption,coeff,props={},hint])=>{
+  const facts=Object.entries(props).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>[esc(word(k)),k==='target'?word(v):k==='mpf'?mwTri(v):['range','area'].includes(k)?tile(v):['duration','effect','tick','delay','cooldown','healGap','damageTime'].includes(k)?sec(v):v]);
+  return '<div style="padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere">'+
+   (caption?'<h3 class="flabel" style="margin:0 0 6px">'+esc(l(caption[1],caption[0],caption[2]))+'</h3>':'')+
+   (coeff?'<p class="formula" style="margin:0 0 7px;white-space:normal;overflow-wrap:anywhere">'+esc(formula(coeff))+'</p>':'')+
+   statDl(facts)+(hint?'<p class="small" style="margin:5px 0 0">'+esc(mwTri(hint))+'</p>':'')+'</div>';
+ }).join('');
+ const calc=skillPage&&NATIVE_CALC.has(key)&&get(key)?.f?'<div class="bar"><a class="btn pri" href="#damage" data-dmgskill="'+esc(key)+'">'+esc(l('用此基礎公式計算傷害','Calculate using the base formula','기본 공식으로 피해 계산'))+'</a></div>':'';
+ return section(title,body+calc+'<p class="small muted" style="margin:8px 0 0">'+esc(note)+'</p>',' data-native-weapon="'+esc(key)+'" data-notr');
+}
+const NATIVE_CALC=new Set(['gs795','gshfrost_shock','gs348','gs139','gshgs_jiguk_weapon2','gshgs_gwangmok_weapon','gshgs_jungjang_weapon','gshdarkking_jump','gshgundari_bow','gshgundari_high_bow','gshgs_yacha_weapon','gs854']);
+const NATIVE_TARGET={gshgundari_bow:2,gshgundari_high_bow:1,gshgs_jiguk_weapon2:2,gshgs_jungjang_weapon:2,gshgs_yacha_weapon:2};
+function applyNativeWeaponRoles(skills){
+ for(const key of [...Object.keys(WEAPON_NATIVE),...Object.keys(GENERAL_NATIVE)]){
+  const row=skills?.[key]; if(!row)continue;
+  if(!NATIVE_CALC.has(key)){delete row.f;delete row.rate;}
+  if(Object.hasOwn(NATIVE_TARGET,key))row.tg=NATIVE_TARGET[key];
+  if(key==='gs434'){row.aka=[...new Set([...(row.aka||[]),row.en].filter(Boolean))];row.en='Enhanced Beast Frenzy';}
+ }
+}
 
 /* ---------- crafting ---------- */
 let _craft=null;
@@ -3210,6 +3329,7 @@ async function loadBase(){try{const r=await fetch('data.json',{cache:'no-cache'}
       mdesc:{zh:'覺醒天王琵琶召喚守護者。古代冰龍是另一個追加效果。',en:'The Awakened Heavenly King’s Lute summons a Guardian. Ancient Glacial Dragon is a separate extra effect.',ko:'각성 천왕비는 수호자를 소환한다. 고대 빙룡은 별도 추가 효과다.'}
     });
     applyDaewhuiCorrection(j.skills);
+    applyNativeWeaponRoles(j.skills);
     TK.forEach(k=>{const o=j[k]||{};for(const id in o){const e=o[id];if(!e.sv)e.sv=['tw','gl'];if(!e.src)e.src='t';}BASE[k]=o;rebuild(k);});
     baseSrc=j.src||{};ATL=j.atl||{};ALIAS=j.alias||{};SRC={...baseSrc,...dbSrc};X={lvm:Object.fromEntries((j.lv||[]).map(r=>[r[0],r])),qcat:j.qcat||{},fresh:j.fresh,lv:j.lv,pro:j.pro,const:j.const,constCreate:j.constCreate,constEx:j.constEx,grp:j.grp||{},sys:j.sys2||{}};buildAcc();_craft=null;baseOk=true;}
   catch(e){baseOk=false;}schedule();if(!draft)render();}
