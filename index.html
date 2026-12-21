@@ -585,7 +585,19 @@ const KING_LEGACY_DATA=[
  ]]
 ];
 const KING_LEGACY=new Map(KING_LEGACY_DATA.flatMap(r=>[[r[0],[r,0]],[r[1],[r,1]]]));
-const oldKingItem=(id,e)=>KING_LEGACY.get(id)||KING_LEGACY.get(e?.base);
+/* Timed/test versions have distinct IDs and do not carry a base field. */
+const KING_TIMED=new Map([
+  ...[7644,7648,11421,12249,12253,12257].map(n=>['gi'+n,'gi5756']),
+  ...[7641,7645,11422,12250,12254,12258].map(n=>['gi'+n,'gi5781']),
+  ...[7642,7646,11423,12251,12255,12259].map(n=>['gi'+n,'gi5783']),
+  ...[7643,7647,11420,12248,12252,12256].map(n=>['gi'+n,'gi5754'])
+]);
+function oldKingItem(id,e){
+  const inherited=KING_LEGACY.get(id)||KING_LEGACY.get(e?.base);
+  if(inherited)return inherited;
+  const timed=KING_LEGACY.get(KING_TIMED.get(id));
+  return timed&&e?.wsk===timed[0][3]?timed:null;
+}
 function oldKingEffects(id,e){
   const rec=oldKingItem(id,e);
   if(!rec)return '';
