@@ -134,28 +134,58 @@ details.fx[open] summary{margin-bottom:10px}
 .skill-effects dt{font-size:.9rem;font-weight:700}
 .skill-effects dd{margin:0;line-height:1.55;overflow-wrap:anywhere}
 .skill-effect-sources{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0}
-.xsale{border-color:var(--accent)}
-.xsale-head{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
-.xsale-head h2{margin:0}
-.xsale-desc{margin:8px 0 10px;line-height:1.55}
-.xsale-row{padding:8px 0;border-bottom:1px solid var(--line);min-width:0}
-.xsale-row summary{cursor:pointer}
-.xsale-line{display:inline-grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr);gap:4px 10px;width:calc(100% - 1.2em);vertical-align:top;align-items:baseline}
-.xsale-label,.xsale-meta{min-width:0;overflow-wrap:anywhere}
-.xsale-meta{text-align:right;color:var(--muted);font-size:.85rem}
+.xsale{--xsale-gold:#e4bd78;--xsale-green:#153a31;border-color:var(--line);padding:0;overflow:clip}
+.xsale-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:clamp(15px,3.2vw,30px);background:linear-gradient(115deg,#12342c,#225749);color:#fff7e4}
+.xsale-hero h2{margin:2px 0 6px;font-size:clamp(1.45rem,4.2vw,2.6rem);line-height:1.15;color:inherit}
+.xsale-hero p{margin:0;line-height:1.5;color:#e6ecdf}
+.xsale-hero .xsale-kicker{color:var(--xsale-gold);font-size:.77rem;font-weight:750;letter-spacing:.08em}
+.xsale-window{display:grid;gap:4px;padding:9px 12px;border:1px solid var(--xsale-gold);border-radius:10px;text-align:center}
+.xsale-window span{color:#e6ecdf;font-size:.75rem}
+.xsale-nav{display:flex;flex-wrap:wrap;gap:6px;padding:8px clamp(10px,2vw,22px);border-bottom:1px solid var(--line)}
+.xsale-nav button{padding:4px 9px;border:1px solid var(--line);border-radius:6px;color:var(--accent);background:transparent;font:inherit;font-size:.82rem;cursor:pointer}
+.xsale-group,.xsale-ranking,.xsale-row{scroll-margin-top:80px}
+.xsale-rules,.xsale-ranking,.xsale-notes,.xsale-group{margin:14px clamp(10px,2vw,22px)}
+.xsale-rules{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.xsale-rules div{flex:1 1 360px}
+.xsale-rules p,.xsale-notes p{margin:4px 0;color:var(--muted);line-height:1.5}
+.xsale-group h3,.xsale-ranking h3{margin:0 0 8px;padding-bottom:5px;border-bottom:2px solid var(--line);font-size:1rem}
+.xsale-count{display:inline-block;font-size:.73rem;border:1px solid var(--line);border-radius:1em;padding:0 6px;color:var(--muted)}
+.xsale-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}
+.xsale-row{border:1px solid var(--line);border-radius:10px;min-width:0}
+.xsale-best{border-color:var(--xsale-gold)}
+.xsale-row>summary{cursor:pointer;padding:10px;list-style:none}
+.xsale-row>summary::-webkit-details-marker{display:none}
+.xsale-row>summary:focus-visible,.xsale-ranklist button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.xsale-line{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 8px;align-items:center;overflow-wrap:anywhere}
+.xsale-art{grid-row:span 2;display:flex;align-items:center;justify-content:center;min-height:40px;isolation:isolate}
+.xsale-art:empty{display:none}
+.xsale-art:empty+.xsale-label{grid-column:1/-1}
+.xsale-art>*+*{margin-left:-9px}
+.xsale-label{min-width:0;line-height:1.25}
+.xsale-price{display:flex;align-items:baseline;justify-content:flex-start;flex-wrap:wrap;gap:3px 8px}
+.xsale-price strong{color:var(--accent);font-size:1.06rem;white-space:nowrap}
+.xsale-price del{color:var(--muted);font-size:.82rem}
+.xsale-badges,.xsale-meta,.xsale-pack{grid-column:1/-1}
+.xsale-badges{display:flex;flex-wrap:wrap;gap:5px}
+.xsale-discount,.xsale-gift{display:inline-flex;gap:4px;align-items:center;padding:2px 6px;border:1px solid var(--line);border-radius:5px;color:var(--muted);font-size:.75rem;line-height:1.25}
+.xsale-discount-positive{color:var(--accent);font-weight:750}
+.xsale-gift{border-color:#ad915c}
+.xsale-pack,.xsale-meta,.xsale-notes{color:var(--muted);font-size:.8rem;line-height:1.4}
+.xsale-meta::before{content:'›';display:inline-block;margin-inline-end:5px;color:var(--accent);font-weight:700}
+.xsale-row[open] .xsale-meta::before{transform:rotate(90deg)}
 .xsale-meta b{color:var(--accent)}
-.xsale-discount{display:inline-block;margin-inline-start:6px;padding:1px 6px;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:.75rem;font-weight:600;white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
-.xsale-discount-positive{color:var(--accent)}
-.xsale-parts{margin:5px 0 0;padding:0;list-style:none}
-.xsale-parts li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:4px 10px;padding:4px 0;overflow-wrap:anywhere}
-.xsale-parts li span{text-align:right}
-.xsale-group{margin:9px 0 0}
-.xsale-group>summary{cursor:pointer;font-weight:700;padding:6px 0}
-@media(max-width:550px){
- .xsale-line,.xsale-parts li{grid-template-columns:minmax(0,1fr)}
- .xsale-meta,.xsale-parts li span{text-align:left}
- .xsale-parts li{border-top:1px solid var(--line)}
-}
+.xsale-parts{margin:0 10px 9px;border-top:1px dashed var(--line);padding:6px 0 0;list-style:none}
+.xsale-parts li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:5px 7px;padding:3px 0;overflow-wrap:anywhere}
+.xsale-parts li span{text-align:right;color:var(--muted);font-size:.77rem}
+.xsale-ranklist{padding-inline-start:24px;margin:0}
+.xsale-ranklist li{padding:2px 0}
+.xsale-ranklist button{width:100%;display:flex;justify-content:space-between;flex-wrap:wrap;text-align:start;gap:3px 10px;background:transparent;color:inherit;border:1px solid var(--line);border-radius:7px;padding:5px 8px;font:inherit;cursor:pointer}
+.xsale-ranklist b{color:var(--accent)}
+.xsale-more{margin-top:7px}
+.xsale-more summary{cursor:pointer}
+.xsale-notes{padding-top:6px;border-top:1px solid var(--line)}
+@media(max-width:1040px){.xsale-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.xsale-grid,.xsale-hero{grid-template-columns:minmax(0,1fr)}.xsale-window{text-align:left}.xsale-parts li{grid-template-columns:minmax(0,1fr)}.xsale-parts li span{text-align:left}}
 
 [data-daewhui-formula] .stats>div,[data-native-weapon] .stats>div{min-width:0;overflow-wrap:anywhere}
 @media(max-width:600px){
@@ -3716,41 +3746,62 @@ function xmasQuote(o){
 function xmasSaleHtml(snapshot){
  const notice=snapshot?.announcements?.find(r=>{try{return new URL(r.url).searchParams.get('GSuid')===String(XMAS_SALE_NOTICE)}catch{return false}});
  if(!notice)return '';
- const l=mwText, num=new Intl.NumberFormat(lang==='en'?'en-CA':lang==='ko'?'ko-KR':'zh-Hant',{maximumFractionDigits:0});
- const percent=new Intl.NumberFormat(lang==='en'?'en-CA':lang==='ko'?'ko-KR':'zh-Hant',{maximumFractionDigits:1});
- const n=v=>num.format(v), won=v=>n(v)+' '+l('兩','taels','냥'), gp=v=>n(v)+' GP',per=l('兩／GP','taels/GP','냥/GP');
- const quotes=XMAS_SALE_OFFERS.map(xmasQuote);
- const ok=quotes.filter(r=>r.all).sort((a,b)=>b.ratio-a.ratio), pending=quotes.filter(r=>!r.all&&!r.appearance), looks=quotes.filter(r=>r.appearance);
- const title=l('聖誕商城優惠｜GP 性價比','Christmas Shop Sale | Value per GP','크리스마스 상점 할인 | GP당 가치');
- const windowText=l('公告時間：2026/12/22 00:00 至 12/30 07:00，官方未註明時區。','Announced window: Dec 22 at 00:00 to Dec 30 at 07:00, 2026. No time zone stated.','공지 기간: 2026년 12월 22일 00:00~12월 30일 07:00. 시간대 미기재.');
- const basis=l('以國際服拍賣所近 7 日最低價估值，缺少時採用 30 日最低價。套裝以可核實的同版本商品逐件加總；缺價不當作零，也不參與排行。','Uses the international auction’s 7-day low, or the 30-day low when no 7-day price is available. Bundles sum matched variants; missing prices are not treated as zero or ranked.','국제 서버 경매장 7일 최저가를 사용하며 없으면 30일 최저가를 사용한다. 묶음은 확인된 동일 버전을 합산한다. 시세 미확인 품목은 0으로 간주하거나 순위에 넣지 않는다.');
- const fees=l('公告指活動品原為不可交易，除服裝外可在客棧轉換。本頁是拍賣參考值，不是成交保證；未扣兌換或交易費用。','Sale items are initially untradeable; the official notice says non-clothing items can be converted at the Tavern. These are gross reference values, not guaranteed sales, before conversion or transaction costs.','할인 상품은 처음 거래 불가이며, 공지에 따르면 의상 외에는 주막에서 교환할 수 있다. 거래 보장 금액이 아닌 참고 시세이며 교환·거래 비용은 포함하지 않는다.');
- const giftNote=l('贈送鐵西的禮盒不計入排行，也不估算開盒回報。','Bonus giftboxes are excluded from the rankings, and random rewards are not valued.','증정 철희의 선물상자는 순위에서 제외하며 무작위 보상은 평가하지 않는다.');
+ const l=mwText, locale=lang==='en'?'en-CA':lang==='ko'?'ko-KR':'zh-Hant';
+ const num=new Intl.NumberFormat(locale,{maximumFractionDigits:0}), pct=new Intl.NumberFormat(locale,{maximumFractionDigits:1});
+ const n=v=>num.format(v), won=v=>n(v)+' '+l('兩','taels','냥'), gp=v=>n(v)+' GP', per=l('兩／GP','taels/GP','냥/GP');
+ const offers=XMAS_SALE_OFFERS.map(xmasQuote), ranked=offers.filter(r=>r.all).sort((a,b)=>b.ratio-a.ratio);
+ const singles=offers.filter(r=>r.key.startsWith('gi')), sets=offers.filter(r=>!r.key.startsWith('gi')&&!r.appearance), looks=offers.filter(r=>r.appearance);
+ const basis=l('拍賣估值優先採近 7 日最低價，其次採近 30 日最低價；缺價不參與排行。未扣兌換或交易費用。','Auction estimates use the 7-day low, then the 30-day low. Incomplete values are not ranked. Conversion and transaction fees are excluded.','경매 추정가는 7일 최저가, 없으면 30일 최저가를 사용한다. 시세 미확인 품목은 순위에서 제외되며 교환·거래 비용은 포함하지 않는다.');
  const noPrice=l('無可核實拍賣價','No verified auction price','확인된 경매가 없음');
- const discountNote=l('折扣按 12 月 20 日國際服商城的活動前價格計算。套裝以相同物品及數量逐件加總，贈品不計；原價未核實則不顯示百分比。','Discounts use the international shop prices checked on Dec 20 before the sale. Bundles use the same items and quantities bought separately; gifts are excluded. No percentage is shown when regular prices cannot be verified.','할인율은 행사 전인 12월 20일 국제 서버 상점 정가 기준이다. 묶음은 동일 구성과 수량의 개별 정가를 합산하며 증정품은 제외한다. 정가 미확인 시 할인율을 표시하지 않는다.');
+ const giftAlt=l('鐵西的禮盒','Cho Chul Hee’s Giftbox','철희의 선물상자');
+ const giftBadge=r=>r.gifts?'<span class="xsale-gift" title="'+esc(giftAlt)+'">'+icon(get('gi4763'),15)+' '+esc(l('禮盒','Giftbox','선물상자')+' ×'+r.gifts)+'</span>':'';
+ const rankMap=new Map(ranked.map((r,i)=>[r.key,i+1]));
  const card=r=>{
-  const discount=r.discount===null?l('原價未核實','Regular price unverified','정가 미확인'):r.discount<0?l('高於原價 ','Above regular price by ','정가보다 높음 ')+percent.format(-r.discount)+'%':l('折扣 ','Discount ','할인 ')+percent.format(r.discount)+'%';
+  const discount=r.discount===null?l('原價未核實','Regular price unverified','정가 미확인'):r.discount<0?l('高於原價 ','Above regular price by ','정가보다 높음 ')+pct.format(-r.discount)+'%':l('折扣 ','Discount ','할인 ')+pct.format(r.discount)+'%';
   const badge='<span class="xsale-discount'+(r.discount>0?' xsale-discount-positive':'')+'" data-xsale-discount="'+(r.discount===null?'':r.discount)+'">'+esc(discount)+'</span>';
-  const total=r.all?'<b>'+n(r.ratio)+' '+esc(per)+'</b> · '+won(r.known):r.appearance?esc(l('不作轉售排行','Not ranked for resale','재판매 순위 제외')):r.known?esc(l('已知小計','Known subtotal','확인된 소계'))+' '+won(r.known):esc(noPrice);
-  const label='<span class="xsale-label">'+esc(r.label)+'</span>'+badge;
-  const prices=r.parts.map(p=>{
-    const price=p.price?won(p.price.price)+' · '+p.price.date+' · '+esc(p.price.basis.startsWith('7')?l('7 日','7 days','7일'):l('30 日','30 days','30일')):esc(p.id==='gi5131'?l('同名版本無法區分','Auction variants not distinguished','동명 버전 구분 불가'):noPrice);
-    return '<li><a href="#'+p.id+'">'+esc(xmasTitle(p.id))+' × '+p.qty+'</a><span>'+price+'</span></li>';
+  const parts=r.parts.map(p=>{
+   const value=p.price?won(p.price.price)+' · '+p.price.date+' · '+l(p.price.basis.startsWith('7')?'7 日':'30 日',p.price.basis.startsWith('7')?'7 days':'30 days',p.price.basis.startsWith('7')?'7일':'30일'):p.id==='gi5131'?l('同名版本無法區分','Auction variants not distinguished','동명 버전 구분 불가'):noPrice;
+   return '<li><a href="#'+p.id+'">'+esc(xmasTitle(p.id))+' × '+p.qty+'</a><span>'+esc(value)+'</span></li>';
   }).join('');
-  const gift=r.gifts?'<li><a href="#gi4763">'+esc(xmasTitle('gi4763'))+' × '+r.gifts+'</a><span>'+esc(l('贈品，未計入','Bonus, excluded','증정품, 제외'))+'</span></li>':'';
-  const save=r.reg!==null?'<p class="small muted">'+esc(l('與可核實的商城原價相比：','Compared with verified regular shop prices: ','확인된 정가와 비교: '))+gp(r.reg)+' → '+gp(r.gp)+'</p>':'';
-  return '<details class="xsale-row" data-xsale="'+r.key+'" data-xsale-gp="'+r.gp+'" data-xsale-value="'+(r.all?r.known:'')+'"><summary><span class="xsale-line"><b>'+label+'</b><span class="xsale-meta">'+gp(r.gp)+' · '+total+'</span></span></summary><ul class="xsale-parts">'+prices+gift+'</ul>'+save+'</details>';
+  const gift=r.gifts?'<li><a href="#gi4763">'+esc(giftAlt)+' × '+r.gifts+'</a><span>'+esc(l('贈品，不計入估值','Bonus, excluded from estimates','증정품, 추정가 제외'))+'</span></li>':'';
+  const assets=(r.key.startsWith('gi')?r.parts:r.parts.slice(0,2)).map(p=>icon(get(p.id),r.parts.length>1?26:37)).join('');
+  const compact=!r.key.startsWith('gi')&&r.parts.length>1?'<span class="xsale-pack">'+esc(r.parts.map(p=>xmasTitle(p.id)+' ×'+p.qty).join(' · '))+'</span>':'';
+  const regularLabel=r.key.startsWith('gi')?l('活動前原價','Pre-sale price','행사 전 정가'):l('活動前逐件購買','Pre-sale price when bought separately','행사 전 개별 구매가');
+  const regular=r.reg!==null?'<del aria-label="'+esc(regularLabel+' '+gp(r.reg))+'" title="'+esc(regularLabel)+'">'+gp(r.reg)+'</del>':'';
+  const value=r.all?'<b>'+esc(n(r.ratio)+' '+per)+'</b> · '+esc(won(r.known)):r.appearance?esc(l('不作轉售排行','Not ranked for resale','재판매 순위 제외')):r.known?esc(l('已知拍賣小計','Known auction subtotal','확인된 경매 소계')+' '+won(r.known)):esc(noPrice);
+  const rank=rankMap.get(r.key);
+  return '<details class="xsale-row'+(rank===1?' xsale-best':'')+'" data-xsale="'+esc(r.key)+'" data-xsale-gp="'+r.gp+'" data-xsale-value="'+(r.all?r.known:'')+'"><summary>'+
+   '<span class="xsale-line"><span class="xsale-art" aria-hidden="true">'+assets+'</span><b class="xsale-label">'+esc(r.label)+'</b>'+
+   '<span class="xsale-price">'+regular+'<strong>'+gp(r.gp)+'</strong></span><span class="xsale-badges">'+badge+giftBadge(r)+'</span>'+
+   compact+'<span class="xsale-meta">'+value+'</span></span></summary><ul class="xsale-parts">'+parts+gift+'</ul></details>';
  };
- const group=(label,list)=>list.length?'<details class="xsale-group"><summary>'+esc(label)+'（'+list.length+'）</summary>'+list.map(card).join('')+'</details>':'';
- const date=MKT_T?'<p class="small muted">'+esc(l('拍賣快照','Auction snapshot','경매 스냅샷'))+' '+esc(new Date(MKT_T).toISOString().slice(0,16).replace('T',' '))+' UTC</p>':'';
- return '<section class="card xsale" data-xsale-root data-notr><header class="xsale-head"><h2>'+esc(title)+'</h2>'+geLink(notice.url,l('查看官方優惠公告','Official sale notice','공식 할인 공지'))+'</header><p class="xsale-desc">'+esc(windowText)+'</p>'
- +'<p class="small muted">'+esc(basis)+'</p><p class="small muted">'+esc(discountNote)+' <a href="#official-mall">'+esc(l('商城價格','Shop prices','상점 가격'))+'</a></p>'+date
- +(ok.length?'<h3>'+esc(l('每 GP 估值最高','Highest value per GP','GP당 가치 상위'))+'</h3>'+ok.slice(0,5).map(card).join(''):'')
- +group(l('其餘可比較商品','More ranked offers','그 외 비교 가능 상품'),ok.slice(5))
- +group(l('缺價商品與禮包','Offers with missing prices','시세 미확인 상품과 묶음'),pending)
- +group(l('外觀與坐騎','Cosmetics and mount','외형과 탈것'),looks)
- +'<p class="small muted xsale-desc">'+esc(fees)+' '+esc(giftNote)+'</p></section>';
+ const groups=[
+  ['single',l('單品特價','Single-item offers','단품 할인'),singles],
+  ['set',l('組合禮包','Bundles','묶음 상품'),sets],
+  ['look',l('外觀與坐騎','Costumes & mount','외형 및 탈것'),looks]
+ ];
+ const nav='<nav class="xsale-nav" aria-label="'+esc(l('特賣分類','Sale categories','할인 상품 분류'))+'">'+[...groups,...(ranked.length?[['rank',l('性價比排行','Value ranking','가치 순위')]]:[])].map(([key,title])=>'<button type="button" data-xsale-section="'+key+'">'+esc(title)+'</button>').join('')+'</nav>';
+ const decks=groups.map(([key,title,rows])=>'<section class="xsale-group" data-xsale-group="'+key+'"><h3>'+esc(title)+' <span class="xsale-count">'+rows.length+'</span></h3><div class="xsale-grid">'+rows.map(card).join('')+'</div></section>').join('');
+ const rankItems=rows=>rows.map(r=>'<li><button type="button" data-xsale-jump="'+esc(r.key)+'"><span>'+esc(r.label)+'</span><b>'+esc(n(r.ratio)+' '+per)+'</b></button></li>').join('');
+ const rankHtml=ranked.length?'<section class="xsale-ranking" data-xsale-group="rank"><h3>'+esc(l('拍賣性價比','Auction value per GP','GP당 경매 가치'))+'</h3><ol class="xsale-ranklist">'+rankItems(ranked.slice(0,3))+'</ol>'+
+ (ranked.length>3?'<details class="xsale-more"><summary>'+esc(l('展開其餘排行','See the rest of the rankings','나머지 순위 보기'))+'</summary><ol class="xsale-ranklist" start="4">'+rankItems(ranked.slice(3))+'</ol></details>':'')+'</section>':'';
+ const rules=l('特賣商品原為不可交易；依官方公告，服裝以外可到客棧轉換。禮盒內容隨機，不計入拍賣估值或折扣。','Sale items start untradeable. Per the official notice, non-clothing items can be converted at the Tavern. Random giftbox contents are excluded from auction estimates and discounts.','할인 상품은 처음 거래 불가이며, 공식 공지에 따르면 의상 외에는 주막에서 교환할 수 있다. 무작위 선물상자는 경매 추정가와 할인율에 포함하지 않는다.');
+ const discountNote=l('折扣以 12 月 20 日核對的活動前商城價為準；禮包以同款同數量逐件加總。無法核實原價的商品不估折扣。','Discounts use pre-sale shop prices checked on Dec 20. Bundle benchmarks sum the same items and quantities bought separately. No discount is estimated without a verified regular price.','할인율은 12월 20일 확인한 행사 전 상점가 기준이다. 묶음은 동일 품목과 수량의 개별 정가를 합산한다. 정가를 확인할 수 없으면 할인율을 추정하지 않는다.');
+ const date=MKT_T?'<span>'+esc(l('拍賣快照','Auction snapshot','경매 스냅샷')+' '+new Date(MKT_T).toISOString().slice(0,16).replace('T',' ')+' UTC')+'</span>':'';
+ return '<section class="card xsale" data-xsale-root data-notr><header class="xsale-hero"><div><p class="xsale-kicker">'+esc(l('巨商國際服商城','The Great Merchant Global Shop','거상 국제 서버 상점'))+'</p><h2>'+esc(l('聖誕商城優惠','Christmas Shop Sale','크리스마스 상점 할인'))+'</h2><p>'+esc(l('對照原價、特價與贈品','Compare regular prices, sale prices and bonus gifts','정가·할인가·증정품 비교'))+'</p></div><div class="xsale-window"><strong>'+esc(l('12/22 00:00 至 12/30 07:00','Dec 22 00:00 to Dec 30 07:00','12월 22일 00:00~12월 30일 07:00'))+'</strong><span>'+esc(l('2026 年・公告未註明時區','2026 · notice does not specify a time zone','2026년 · 공지 시간대 미기재'))+'</span></div></header>'+
+ '<div class="xsale-rules"><div><b>'+esc(l('購買與兌換提醒','Buying and exchange notes','구매 및 교환 안내'))+'</b><p>'+esc(rules)+'</p></div>'+geLink(notice.url,l('官方優惠公告','Official sale notice','공식 할인 공지'))+'</div>'+nav+decks+rankHtml+
+ '<footer class="xsale-notes"><p>'+esc(discountNote)+' <a href="#official-mall">'+esc(l('商城價格','Shop prices','상점 가격'))+'</a></p><p>'+esc(basis)+'</p>'+date+'</footer></section>';
 }
+function openXmasOffer(ev){
+ const jump=ev.target.closest?.('[data-xsale-section]');
+ if(jump){const dest=[...(jump.closest('[data-xsale-root]')?.querySelectorAll('[data-xsale-group]')||[])].find(x=>x.dataset.xsaleGroup===jump.dataset.xsaleSection); if(dest){const h=dest.querySelector('h3');h?.setAttribute('tabindex','-1');h?.focus({preventScroll:true});dest.scrollIntoView({block:'start'});}return;}
+ const button=ev.target.closest?.('[data-xsale-jump]');
+ if(!button)return;
+ const row=[...(button.closest('[data-xsale-root]')?.querySelectorAll('[data-xsale]')||[])].find(r=>r.dataset.xsale===button.dataset.xsaleJump);
+ if(row){row.open=true;row.querySelector('summary')?.focus({preventScroll:true});row.scrollIntoView({block:'nearest'});}
+}
+document.addEventListener('click',openXmasOffer);
+
 function vGlobalEvents(){
   geLoad();
   const s=GE.snapshot,updated=s&&typeof s.updatedAt==='string'&&/^\d{4}-\d{2}-\d{2}T\d\d:\d\d:\d\dZ$/.test(s.updatedAt)?s.updatedAt.replace('T',' ').slice(0,16):'';
