@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "highlights": [
+    {
+      "title": "Merchant's Beginning",
+      "url": "https://www.thegreatmerchant.com/event/2026/20261207_M2rchAntYF1N/intro.gs",
+      "claimBy": "2027-02-07T23:59:59"
+    },
+    {
+      "title": "Mind-Match Bingo Time!",
+      "url": "https://www.thegreatmerchant.com/event/2026/20261119_B1n6otIM2/main.gs"
+    }
+  ],
+  "archive": [
+    {
+      "title": "Where Memories Linger",
+      "url": "https://www.thegreatmerchant.com/board/bbsEvent.gs?GSbid=42102&GSuid=150&page=1",
+      "start": "2026-08-20",
+      "end": "2026-09-23"
+    },
+    {
+      "title": "Summer Vacatio with Lu Xiuyan",
+      "url": "https://www.thegreatmerchant.com/board/bbsEvent.gs?GSbid=42102&GSuid=149&page=1",
+      "start": "2026-07-13",
+      "end": "2026-07-26"
+    },
+    {
+      "title": "Yuki Onna's Treasure Within the Ice",
+      "url": "https://www.thegreatmerchant.com/board/bbsEvent.gs?GSbid=42102&GSuid=148&page=1",
+      "start": "2026-05-14",
+      "end": "2026-06-17"
+    },
+    {
+      "title": "The Great Challenge (Glory and Fortu..",
+      "url": "https://www.thegreatmerchant.com/board/bbsEvent.gs?GSbid=42102&GSuid=147&page=1",
+      "start": "2026-05-01",
+      "end": "2026-05-31"
+    },
+    {
+      "title": "Treasure Island Expedition!",
+      "url": "https://www.thegreatmerchant.com/board/bbsEvent.gs?GSbid=42102&GSuid=146&page=1",
+      "start": "2026-03-30",
+      "end": "2026-05-03"
+    },
+    {
+      "title": "Dark Cleaving Light",
+      "url": "https://www.thegreatmerchant.com/board/bbsEvent.gs?GSbid=42102&GSuid=145&page=1",
+      "start": "2026-02-05",
+      "end": "2026-03-11"
+    },
+    {
+      "title": "New Year Lucky Pouch",
+      "url": "https://www.thegreatmerchant.com/board/bbsEvent.gs?GSbid=42102&GSuid=144&page=1",
+      "start": "2025-12-29",
+      "end": "2026-01-25"
+    },
+    {
+      "title": "Fire Suppression",
+      "url": "https://www.thegreatmerchant.com/board/bbsEvent.gs?GSbid=42102&GSuid=143&page=1",
+      "start": "2025-11-13",
+      "end": "2025-12-17"
+    },
+    {
+      "title": "Miho's Late Summer Vacation",
+      "url": "https://www.thegreatmerchant.com/board/bbsEvent.gs?GSbid=42102&GSuid=142&page=1",
+      "start": "2025-09-29",
+      "end": "2025-10-12"
+    },
+    {
+      "title": "The Journey of a New Great Merchant",
+      "url": "https://www.thegreatmerchant.com/board/bbsEvent.gs?GSbid=42102&GSuid=141&page=1",
+      "start": "2025-09-22",
+      "end": "2025-11-20"
+    }
+  ],
+  "announcements": [
+    {
+      "title": "[Edited] Event Error Notice",
+      "url": "https://www.thegreatmerchant.com/board/bbsNotice.gs?GSbid=95801&GSuid=10607&page=1",
+      "published": "2026-11-20",
+      "followup": true
+    },
+    {
+      "title": "Exp Boost Event",
+      "url": "https://www.thegreatmerchant.com/board/bbsNotice.gs?GSbid=95801&GSuid=10606&page=1",
+      "published": "2026-11-19",
+      "followup": false
+    },
+    {
+      "title": "Web Event Errors Notice",
+      "url": "https://www.thegreatmerchant.com/board/bbsNotice.gs?GSbid=95801&GSuid=10603&page=1",
+      "published": "2026-11-12",
+      "followup": true
+    },
+    {
+      "title": "Costume Sales Event",
+      "url": "https://www.thegreatmerchant.com/board/bbsNotice.gs?GSbid=95801&GSuid=10599&page=1",
+      "published": "2026-10-26",
+      "followup": false
+    },
+    {
+      "title": "Event Winner Notice",
+      "url": "https://www.thegreatmerchant.com/board/bbsNotice.gs?GSbid=95801&GSuid=10598&page=1",
+      "published": "2026-09-28",
+      "followup": true
+    }
+  ],
+  "updatedAt": "2026-12-21T06:51:29Z"
+}

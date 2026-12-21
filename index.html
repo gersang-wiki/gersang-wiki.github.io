@@ -102,6 +102,9 @@ h2{font-size:1rem;margin:0 0 8px;color:var(--muted);font-weight:700;letter-spaci
 .ic{flex:none;display:inline-block;background-repeat:no-repeat}
 .row .sub{display:block;color:var(--muted);font-size:.82rem;font-weight:400}
 .row .side{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:45%}
+.geentry{display:flex;flex-direction:column;gap:5px;padding:9px 0;border-bottom:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
+.geentry:last-child{border-bottom:0}
+.gelink{font-weight:600;line-height:1.4;padding:3px 0}
 .searchtools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
 .searchtools:empty{display:none}
 @media (pointer:coarse){.searchkeys{display:none}}
@@ -827,14 +830,14 @@ const NAVG=[
  ['裝備和強化',[['sets','套裝效果'],['ench','鬼道・正宗冶煉'],['upg','強化・進化'],['x-clothes','忠義服裝']]],
  ['製作和採集',[['craft','製作配方'],['pro','專業技能']]],
  ['收集',[['stars','星宿系統'],['statue','幻獸・神獸石像'],['cinta','如意寶珠'],['rand','隨機能力'],['relic','遺物・考古']]],
- ['交易和兌換',[['trade','兌換・回收'],['black','黑市'],['attend','出席獎勵'],['x-event','活動']]],
+ ['交易和兌換',[['trade','兌換・回收'],['black','黑市'],['attend','出席獎勵'],['x-event','活動'],['global-events','國際服官方活動']]],
  ['商團',[['gskill','商團技能・研究']]],
  ['計算工具',[['bonus','紅利計算'],['damage','傷害計算'],['mats','材料計算'],['team','我的隊伍'],['exp','經驗計算'],['farm','練功地點'],['gear','裝備搜尋'],['nation','轉國計算']]],
  ['管理',[['edit','編輯資料'],['stats','瀏覽統計'],['reports','回報管理']]]];
 const NDESC={report:'報告錯誤或者留言給站長',monsters:'能力、掉落、技能、出沒地點',mercs:'主角、傭兵、將帥、天王',spirits:'進化線、效果、材料',skills:'說明、公式、射程',items:'能力、製作、掉落、用途',npcs:'位置、任務、可以做什麼',places:'有怪和沒有怪的地圖',towns:'人口和市場特產',combos:'進入戰鬥後出現的怪物',tmap:'碎片和尋寶地圖',quests:'任務線、需求、獎勵、修練書',jobs:'由傭兵一直到傳說將帥',ach:'成就和官品',titles:'稱號能力',soul:'祝福、共鳴、祖先、繼承',craft:'NPC、設施、專業技能配方',pro:'鍛造、煉金、珠寶、採藥、採礦',ench:'詞綴和正宗冶煉',upg:'+1～+5 強化和裝備進化',trade:'兌換和分解',black:'材料和機率',stars:'五方七宿每級效果',mounts:'坐騎能力和騎術',relic:'遺物和收集獎勵',attend:'每月出席獎勵',statue:'石像和神獸之根源',cinta:'龍寶珠強化數值',rand:'均衡碎片隨機能力',gskill:'商團升級技能',bonus:'合成紅利，一鍵最大',damage:'技能傷害，計入扣抗和增益',mats:'一直拆到原材料',exp:'要打多少場才升到目標',farm:'按經驗和抗性排地圖',nation:'選傳說將帥，計算最少轉國次數',gear:'按部位、傭兵、能力找裝備',team:'組隊、記住等級和裝備，一鍵計算傷害',sets:'夠件數就有額外能力',form:'陣型位置、效果和升級材料',cskill:'指定傭兵組合解鎖主角技能',bond:'羈絆階段、效果和升階材料',abyss:'四大暗黑明王、每層獎勵',battle:'武道場、血戰場、試煉獎勵'};
 const NAVL=Object.fromEntries(NAVG.flatMap(g=>g[1]));
 const navCount=k=>{const S=X.sys||{};return TYPES[k]?D[k].size:k==='craft'?craftList().length:k==='fav'?FAV.length:k==='spirits'?(S.spirits||[]).length:k==='towns'?(S.towns||[]).length:k==='ach'?(S.ach||[]).length:k==='titles'?(S.titles||[]).length:k==='black'?(S.black||[]).length:k==='sets'?tradeSets().length:'';};
-function renderNav(cur){$('#nav').innerHTML=NAVG.filter(g=>g[0]!=='管理'||isAdm()).map(([g,a])=>`<div class="ngroup"><h3>${g}</h3>${a.map(([k,l])=>{const n=navCount(k);return`<a href="#${k}" ${k===cur?'aria-current="page"':''}><span>${l}</span>${n?`<span class="n">${Number(n).toLocaleString('en-US')}</span>`:''}</a>`;}).join('')}</div>`).join('');}
+function renderNav(cur){$('#nav').innerHTML=NAVG.filter(g=>g[0]!=='管理'||isAdm()).map(([g,a])=>`<div class="ngroup"><h3>${g}</h3>${a.map(([k,l])=>{const n=navCount(k);return`<a href="#${k}" ${k===cur?'aria-current="page"':''}><span${k==='global-events'?' data-notr':''}>${k==='global-events'?esc(geT('title')):l}</span>${n?`<span class="n">${Number(n).toLocaleString('en-US')}</span>`:''}</a>`;}).join('')}</div>`).join('');}
 /* 手機打開目錄時鎖住背景：唔鎖的話 iPhone 有時會拉咗背景而唔係目錄 */
 let NAVY=0;function setMenu(o){const was=$('#side').classList.contains('open');$('#side').classList.toggle('open',o);$('#menu').setAttribute('aria-expanded',o);
   const b=document.body;if(!o&&b.classList.contains('navlock')){b.classList.remove('navlock');b.style.top='';scrollTo(0,NAVY);return;}
@@ -880,7 +883,7 @@ const TILEIC={monsters:'gmM12',mercs:'guV17',spirits:['uiic',27],skills:'gs34',i
  sets:'gi5001',ench:'gi1194',upg:'gi201','x-clothes':'gi6362',
  craft:['uiic',20],pro:'gi13343',
  stars:['uiic',9],statue:'gi3807',cinta:'gi3922',rand:['uiic',6],relic:'gi10651',
- trade:'gi12863',black:'gmO193',attend:['uiic',0],'x-event':['uiic',4],
+ trade:'gi12863',black:'gmO193',attend:['uiic',0],'x-event':['uiic',4],'global-events':['uiic',4],
  gskill:['uiic',16],
  bonus:'gi3524',damage:['uiic',13],mats:'gi11351',team:['uiic',19],exp:['uiic',5],farm:'gmM24',gear:['uiic',11],nation:'gi1074'};
 const tileIco=k=>{const v=TILEIC[k];if(!v)return'';const e=Array.isArray(v)?{img:v}:get(v);if(!e)return'';const fld=typeof v==='string'&&/^g[mu]/.test(v)&&e.face?'face':null;return`<span class="tico">${icon(e,40,fld)}</span>`;};
@@ -897,7 +900,7 @@ function vHome(){
   ${fav.length?section('我的收藏',`<div class="pmats">${fav.map(id=>`<a class="pmat" href="#${esc(id)}">${icon(get(id),22)}<span>${esc(nm(get(id)))}</span></a>`).join('')}</div>`):''}
   ${rec.length?section('最近看過',`<div class="pmats">${rec.map(id=>`<a class="pmat" href="#${esc(id)}">${icon(get(id),22)}<span>${esc(nm(get(id)))}</span></a>`).join('')}</div>`):''}
   ${X.fresh&&X.fresh.ids.length?section(esc(X.fresh.title),rows(X.fresh.ids.filter(get).slice(0,6).map(id=>row(id,chip(TYPES[typeOf(id)].l))))+`<div class="more"><a class="btn" href="#fresh">查看全部 ${X.fresh.ids.length} 筆新資料</a></div>`):''}
-  ${NAVG.filter(g=>!['開始','管理'].includes(g[0])).map(([g,a])=>`<section><h2>${g}</h2><div class="tiles">${a.map(([k,l])=>{const n=navCount(k);return`<a class="tile" href="#${k}">${tileIco(k)}${n?`<span class="num">${Number(n).toLocaleString('en-US')}</span>`:''}<b>${l}</b><span>${NDESC[k]||(k.startsWith('x-')?(((SY().misc||{})[k.slice(2)]||{}).d||'').split(/[。，]/)[0]:'')}</span></a>`;}).join('')}</div></section>`).join('')}
+  ${NAVG.filter(g=>!['開始','管理'].includes(g[0])).map(([g,a])=>`<section><h2>${g}</h2><div class="tiles">${a.map(([k,l])=>{const n=navCount(k);return`<a class="tile" href="#${k}">${tileIco(k)}${n?`<span class="num">${Number(n).toLocaleString('en-US')}</span>`:''}<b${k==='global-events'?' data-notr':''}>${k==='global-events'?esc(geT('title')):l}</b><span>${NDESC[k]||(k.startsWith('x-')?(((SY().misc||{})[k.slice(2)]||{}).d||'').split(/[。，]/)[0]:'')}</span></a>`;}).join('')}</div></section>`).join('')}
   <p class="small muted" style="margin:0">提示：在任何頁面頂部輸入文字就可以搜尋全站；每頁右上角的 ☆ 可以收藏，收藏會出現在首頁。</p>`;}
 
 /* ---------- lists ---------- */
@@ -2805,7 +2808,91 @@ const PGRP={pro:[['pro','專業技能'],['x-g_herb','採藥地點'],['x-g_ore','
 const PGOF=Object.fromEntries(Object.entries(PGRP).flatMap(([g,L])=>L.map(([k])=>[k,g])));
 function pgTabs(h){const g=PGOF[h];if(!g)return'';return`<nav class="pgtabs" aria-label="分頁">${PGRP[g].map(([k,l])=>`<a href="#${k}"${k===h?' aria-current="page" class="on"':''}>${esc(k==='official-mall'?ml('tab'):l)}</a>`).join('')}</nav>`;}
 function route(h){const r=route0(h);if(PGOF[h]&&r[1]){const t=pgTabs(h);const i=r[1].indexOf('<h1');r[1]=i>=0?r[1].slice(0,i)+t+r[1].slice(i):t+r[1];r[0]=PGOF[h];}return r;}
+/* Same-origin snapshot of the publisher's Global server event links. */
+const GE_HOST='www.thegreatmerchant.com', GE_ROOT='https://'+GE_HOST+'/';
+const GE_ARCH=GE_ROOT+'board/bbsEvent.gs?GSbid=42102',GE_NOTICE=GE_ROOT+'board/bbsNotice.gs?GSbid=95801';
+const GE={snapshot:null,pending:null,error:false};
+const geS={
+ title:['國際服官方活動','Official Global Events','글로벌 서버 공식 이벤트'],
+ desc:['跟進國際服官網推介、活動公告與活動列表。標題沿用官方原文；活動條件及時間以官網伺服器為準。','Publisher highlights, notices and the event archive for the Global server. Titles use the original wording; the official server’s rules and times apply.','글로벌 서버 공식 홈페이지 추천, 공지, 이벤트 목록을 모았다. 제목은 원문이며 일정과 참여 조건은 공식 서버 기준이다.'],
+ home:['官網首頁','Official home','공식 홈페이지'],
+ sourceEvents:['官方活動列表','Official event list','공식 이벤트 목록'],
+ sourceNotices:['官方公告','Official notices','공식 공지'],
+ highlight:['官網首頁推介','Publisher highlights','공식 홈페이지 추천'],
+ warning:['首頁推介不等於活動仍可參加；請到官方頁核對。另列的領獎期限不等於活動結束日期。','A homepage promotion does not guarantee an event is open. Check the official page. A reward-claim deadline is not the event end date.','공식 추천에 올라 있어도 참가가 종료되었을 수 있다. 공식 페이지를 확인하자. 보상 수령 기한은 이벤트 종료일이 아니다.'],
+ notices:['活動相關公告','Event announcements','이벤트 관련 공지'],
+ archive:['官方活動列表（最近刊登）','Latest archive entries','공식 이벤트 목록 (최근 게시)'],
+ post:['公布日期','Posted','게시일'],
+ period:['活動日期','Event dates','이벤트 기간'],
+ claims:['領獎期限・伺服器時間','Claim by · server time','보상 수령 기한 · 서버 시간'],
+ write:['清單最近變更・UTC','List last changed · UTC','목록 최종 변경 · UTC'],
+ follow:['後續公告','Follow-up','후속 공지'],
+ loading:['載入官方活動清單…','Loading the official event list…','공식 이벤트 목록 불러오는 중…'],
+ failed:['目前無法載入百科的活動清單。仍可直接查看官網。','The wiki’s event list could not be loaded. The official links still work.','위키 이벤트 목록을 불러오지 못했다. 공식 링크는 바로 열 수 있다.'],
+ retry:['重新載入','Retry','다시 불러오기'],
+ none:['此部分沒有可顯示的項目。','No entries in this section.','표시할 항목이 없다.']
+};
+const geT=k=>mwText(...geS[k]);
+function geUrl(u){
+  try{
+    const p=new URL(u);
+    if(p.origin!==GE_ROOT.slice(0,-1)||p.username||p.password||p.hash)return '';
+    if(/^\/event\/20\d\d\/20\d{6}_[A-Za-z0-9_-]+\/(intro|main(?:_\d+)?)\.gs$/i.test(p.pathname)&&!p.search)return p.href;
+    const board=p.pathname==='/board/bbsEvent.gs'?'42102':p.pathname==='/board/bbsNotice.gs'?'95801':'';
+    if(!board||p.searchParams.get('GSbid')!==board)return '';
+    if(p.search!==`?GSbid=${board}`&&!new RegExp('^\\?GSbid='+board+'&GSuid=\\d+&page=1$').test(p.search))return '';
+    return p.href;
+  }catch(_){return '';}
+}
+function geLink(u,label,cls=''){
+  const link=geUrl(u)||(!u||u!==GE_ROOT?'':GE_ROOT);
+  return link?`<a ${cls?'class="'+cls+'" ':''}href="${esc(link)}" target="_blank" rel="noopener noreferrer"><span>${esc(label)}</span></a>`:'';
+}
+function geLoad(){
+  if(GE.pending||GE.snapshot||GE.error)return;
+  GE.pending=fetch('global-events.json',{cache:'no-cache'}).then(r=>{
+    if(!r.ok)throw Error('unavailable');
+    return r.json();
+  }).then(d=>{
+    if(d.schema!==1||!['highlights','announcements','archive'].every(k=>Array.isArray(d[k])))throw Error('invalid snapshot');
+    GE.snapshot=d;
+  }).catch(()=>{GE.error=true;}).finally(()=>{
+    GE.pending=null;
+    if(location.hash==='#global-events')schedule();
+  });
+}
+function geRows(list,sectionKey){
+  const day=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)?s:'';
+  const content=list.slice(0,12).map(e=>{
+    if(!e||typeof e.title!=='string'||!geUrl(e.url))return '';
+    const claim=typeof e.claimBy==='string'&&/^\d{4}-\d{2}-\d{2}T\d\d:\d\d:\d\d$/.test(e.claimBy)?e.claimBy.replace('T',' '):'';
+    const sub=[
+      day(e.start)&&day(e.end)?geT('period')+' · '+day(e.start)+' – '+day(e.end):'',
+      day(e.published)?geT('post')+' · '+day(e.published):'',
+      claim?geT('claims')+' · '+claim:'',
+      e.followup===true?geT('follow'):''
+    ].filter(Boolean);
+    return `<article class="geentry">${geLink(e.url,e.title,'gelink')}${sub.length?`<span class="small muted">${esc(sub.join('　｜　'))}</span>`:''}</article>`;
+  }).filter(Boolean).join('');
+  return section(geT(sectionKey),content||`<p class="small muted">${esc(geT('none'))}</p>`,
+    ` data-ge-section="${sectionKey}" data-notr`);
+}
+function vGlobalEvents(){
+  geLoad();
+  const s=GE.snapshot,updated=s&&typeof s.updatedAt==='string'&&/^\d{4}-\d{2}-\d{2}T\d\d:\d\d:\d\dZ$/.test(s.updatedAt)?s.updatedAt.replace('T',' ').slice(0,16):'';
+  return `${crumb([['活動','x-event'],[geT('title')]])}<header data-notr data-ge-title>
+    <h1>${esc(geT('title'))}</h1><p class="lead">${esc(geT('desc'))}</p>
+    <div class="bar" style="flex-wrap:wrap">${geLink(GE_ROOT,geT('home'),'btn small')} ${geLink(GE_ARCH,geT('sourceEvents'),'btn small')} ${geLink(GE_NOTICE,geT('sourceNotices'),'btn small')}</div>
+  </header><p class="small muted" data-notr>${esc(geT('warning'))}</p>
+  ${s?geRows(s.highlights,'highlight')+geRows(s.announcements,'notices')+geRows(s.archive,'archive'):
+    `<div class="card" role="status" data-notr>${esc(geT(GE.error?'failed':'loading'))}
+    ${GE.error?` <button type="button" class="btn" data-ge-retry>${esc(geT('retry'))}</button>`:''}</div>`}
+  ${updated?`<p class="small muted" data-notr>${esc(geT('write'))}：${esc(updated)}</p>`:''}`;
+}
+
 function route0(h){
+  if(h==='global-events')return[h,vGlobalEvents()];
+  if(h==='x-event'){const base=vMisc('event'), link=`<p data-notr><a class="btn" href="#global-events">${esc(geT('title'))}</a></p>`;const at=base.indexOf('</h1>');return[h,at<0?link+base:base.slice(0,at+5)+link+base.slice(at+5)];}
   if(h==='home')return['home',vHome()];
   if(h==='official-mall')return[h,vOfficialMall()];
   if(/^mall-(?:catalog|event|outlet)-\d+$/.test(h))return['trade',vMallOffer(h)];
@@ -2862,7 +2949,7 @@ function render(){ROUTE={};STATM=null;const h=location.hash.replace(/^#/,'')||'h
   searchRoute=h;
   searchGuide(h);
   if(ref){const match=searchRows(h).find(a=>a.getAttribute('href')===ref);(match||$('#q')).focus({preventScroll:true});}
-  document.title=(NAVL[cur]&&cur!=='home'?NAVL[cur]+'｜':'')+'巨商百科';
+  document.title=(cur==='global-events'?geT('title')+'｜':NAVL[cur]&&cur!=='home'?NAVL[cur]+'｜':'')+'巨商百科';
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
   try{if(h==='bonus'){calcBonus();if(ui.bsyn){ui.bsyn=0;requestAnimationFrame(()=>{const x=document.getElementById('synbox');if(x)x.scrollIntoView({block:'start'});});}}}catch(e){console.error(e);toast('紅利計算出錯：'+(e&&e.message||e));}if(h==='damage')calcDamage();if(h==='exp')calcExp();setTimeout(()=>buildToc(h),60);
   if(ui.enchgo&&h==='ench'){const n=ui.enchgo;ui.enchgo='';const el=[...document.querySelectorAll('[data-affix]')].find(x=>x.dataset.affix===n);if(el){el.classList.add('flash');setTimeout(()=>el.scrollIntoView({block:'center'}),60);}}}
@@ -2925,6 +3012,7 @@ function trAll(){trBusy=true;try{trEl(document.body);document.documentElement.la
 
 const H=()=>location.hash.replace(/^#/,'');
 app.addEventListener('click',async e=>{const t=e.target;let b;
+  if(t.closest('[data-ge-retry]')){GE.error=false;render();return;}
   if((b=t.closest('[data-gsort]'))){ui.gSort=b.dataset.gsort;render();return;}
   if((b=t.closest('[data-rngclr]'))){const ty=H();if(ui.rng)ui.rng[ty]={};shown[ty]=0;render();return;}
   if((b=t.closest('[data-filt]'))){const ty=H();const ff=filt[ty]=filt[ty]||{};ff[b.dataset.filt]=b.dataset.v;for(const [k,,dep] of FAC[ty]||[])if(dep===b.dataset.filt)ff[k]='';shown[ty]=0;render();return;}
