@@ -462,9 +462,9 @@ const MW_WEAPON=[
    ]},
   {base:'gi12567',trueId:'gi13271',owner:'guV28',baseSource:'tw2',trueSource:'kr',
    skill:[
-     '每 3 次普通攻擊自動發動殲滅，削去目標 15% 防護罩；對無防護罩的目標造成 2 倍傷害。裝備後亦每 3 秒按法力消耗量恢復法力。',
-     'Every third basic attack triggers Annihilation Rite. It removes 15% of the target’s shield and deals double damage to unshielded targets. The armor also restores MP every 3 seconds based on MP consumption.',
-     '일반 공격 3회마다 섬멸이 발동한다. 대상 보호막의 15%를 제거하고 보호막이 없는 대상에게 2배 피해를 준다. 장착하면 소모한 마법력에 따라 3초마다 마법력을 회복한다.'
+     '每 3 次普通攻擊自動發動殲滅，削去目標 15% 防護罩；對無防護罩的目標造成 2 倍傷害。裝備後亦有回復法力效果。',
+     'Every third basic attack triggers Annihilation Rite. It removes 15% of the target’s shield and deals double damage to unshielded targets. The armor also restores MP.',
+     '일반 공격 3회마다 섬멸이 발동한다. 대상 보호막의 15%를 제거하고 보호막이 없는 대상에게 2배 피해를 준다. 장착하면 마법력 회복 효과도 적용된다.'
    ],powers:[
      [['神秘','Mystery','신비'],['額外將裝備者智力的 20% 加給指定目標；點選特性可指定。','Grants a chosen target an extra 20% of the wearer’s Intelligence. Select the trait to choose the target.','지정 대상에게 착용자 지력의 20%를 추가로 부여한다. 특성을 눌러 대상을 지정한다.']],
      [['庇護','Protection','가호'],['野性解放的攻擊力增幅提高，並移除該技能的副作用。','Increases Wild Release’s Attack Power bonus and removes its penalty.','야성해방의 공격력 증가량이 커지고 불이익이 사라진다.']],
@@ -502,20 +502,63 @@ function mwSkillDesc(id,w){
   const d=TXT(w.mdesc)||TXT(w.desc);
   return d?`<p class="pre small" style="margin:6px 0 0">${esc(d)}</p>`:'';
 }
+
+/* Compare the same rank-5 trait before and after equipping the true weapon. */
+const MW_TRAIT_COMPARE={
+ guV26:{
+ '破壞':[['自動移轉力量給符合條件的盟友。','Automatically transfers Strength to an eligible ally.','조건에 맞는 아군에게 힘을 자동 이전한다.']],
+ '化身（百科特性：火神）':[['火武神生命 +100%、傷害減少 +20%；炎狼無此昏厥效果。','Fire Avatar HP +100% and damage reduction +20%; Flame Wolf does not gain this stun.','화신 생명력 +100%, 피해 감소 +20%. 염랑에 이 기절 효과는 없다.'],['炎狼命中 9 級或以下敵人時，有 20% 機率使其昏厥。','Flame Wolf hits have a 20% chance to stun grade 9 or lower enemies.','염랑이 9등급 이하 적을 명중하면 20% 확률로 기절시킨다.'],'火神'],
+ '蠶食':[['疊加上限 5 層。','Up to 5 stacks.','최대 5중첩.'],['疊加上限提高至 8 層，每次增加 2 層。','Up to 8 stacks, gaining 2 per application.','최대 8중첩, 적용당 2중첩.']],
+ '御靈':[['炎狼傷害 +300%，火武神可再次降臨。','Flame Wolf damage +300%; the Fire Avatar can be summoned again.','염랑 피해 +300%. 화신을 다시 소환할 수 있다.'],['另外增加 30% 連擊機率，所有冷卻時間縮短 5%。','Adds 30% combo chance and reduces all cooldowns by 5%.','연격 확률이 30% 증가하고 모든 재사용 대기시간이 5% 감소한다.']]
+ },
+ guV27:{
+ '堅毅':[['自動移轉體力給符合條件的盟友。','Automatically transfers Vitality to an eligible ally.','조건에 맞는 아군에게 생명력을 자동 이전한다.']],
+ '暴風':[['旋風滅塵傷害 +200%，範圍 +2。','Devouring Maelstrom damage +200%, area +2.','흡풍멸진 피해 +200%, 범위 +2.'],['暴風特性帶來的傷害增幅額外提高 50%；不推算最終傷害或範圍。','The trait’s bonus damage increases by a further 50%; no inferred final damage or area.','특성의 추가 피해가 50% 더 증가한다. 최종 피해나 범위는 추정하지 않는다.']],
+ '永續':[['降低敵人的攻擊速度、移動速度及打擊抵抗。','Reduces enemy attack speed, movement speed, and physical resistance.','적의 공격속도, 이동속도 및 타격저항을 낮춘다.'],['旋風滅塵另外降低敵人攻擊力 10%。','Devouring Maelstrom also reduces enemy attack power by 10%.','흡풍멸진이 적 공격력을 추가로 10% 낮춘다.']],
+ '忿天':[['敵人的屬性值降低 5。','Enemy elemental attribute decreases by 5.','적 속성값이 5 감소한다.'],['敵人的屬性值降低 12。','Enemy elemental attribute decreases by 12.','적 속성값이 12 감소한다.']]
+ },
+ guV28:{
+ '神秘':[['自動移轉智力給符合條件的盟友。','Automatically transfers Intelligence to an eligible ally.','조건에 맞는 아군에게 지력을 자동 이전한다.']],
+ '庇護':[['野性解放提高攻擊力，但附帶副作用。','Wild Release increases attack power but has a penalty.','야성해방으로 공격력이 증가하지만 불이익이 있다.']],
+ '影壁':[['守護連結保護一名盟友。','Guardian Link protects one ally.','수호의 연결이 아군 한 명을 보호한다.'],['守護連結保護兩名盟友；新增目標為其餘盟友中生命比例最低者，連結結束後回滿生命。','Guardian Link protects two allies. The added target has the lowest HP percentage among the other allies, and HP is fully restored when the link ends.','수호의 연결이 아군 두 명을 보호한다. 추가 대상은 남은 아군 중 체력 비율이 가장 낮으며, 연결 종료 시 체력을 전부 회복한다.']],
+ '盛怒':[['上限 50 層，攻擊速度 +20%。','Up to 50 stacks; Attack Speed +20%.','최대 50중첩, 공격속도 +20%.'],['疊加上限翻倍至 100 層；攻擊速度增幅提高，官方未列新數值。','The cap doubles to 100; Attack Speed bonus increases, but the new value was not stated.','최대 100중첩으로 두 배가 된다. 공격속도 증가량이 커지지만 변경 수치는 미공개다.']]
+ },
+ guV29:{
+ '神速':[['自動移轉敏捷給符合條件的盟友。','Automatically transfers Agility to an eligible ally.','조건에 맞는 아군에게 민첩성을 자동 이전한다.']],
+ '雷鳴':[['增加落天閃光傷害，延長空中目標的法術抵抗降低時間。','Increases damage and extends magic-resistance reduction on airborne targets.','피해가 증가하고 공중 대상의 마법저항 감소 시간이 늘어난다.']],
+ '蜂擁':[['自身爆擊時，我軍傷害 +8%，持續 3 秒。','On the wearer’s critical hit, allies gain +8% damage for 3 seconds.','착용자가 치명타를 내면 아군 피해 +8%가 3초간 적용된다.']],
+ '烙印':[['按與落天閃光施展地點的距離提高傷害及爆擊傷害。','Increases damage and critical damage with distance from the cast point.','시전 지점과의 거리에 따라 피해와 치명타 피해가 증가한다.']]
+ }
+};
+function mwCompareCells(before,after,tag=''){
+ const names=[mwText('強化前','Before','강화 전'),mwText('強化後','After','강화 후')];
+ return '<dl '+tag+' style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:6px 14px;margin:0">'+
+ [before,after].map((t,i)=>'<div><dt class="small muted" style="margin:0 0 3px">'+esc(names[i])+'</dt><dd style="margin:0;overflow-wrap:anywhere">'+esc(t)+'</dd></div>').join('')+'</dl>';
+}
+function mwTraitComparisons(w){
+ const owner=get(w.owner), list=owner?.tr||[], mapping=MW_TRAIT_COMPARE[w.owner]||{};
+ return '<div style="display:grid;gap:8px;margin:8px 0">'+w.powers.map(([name,description])=>{
+  const change=mapping[name[0]],t=list.find(x=>x.n?.zh===(change?.[2]||name[0])),label=mwTri(name);
+  const heading='<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px">'+(t?.img?'<span aria-hidden="true">'+icon(t,34)+'</span>':'')+'<b>'+esc(label)+'</b></div>';
+  const body=change?mwCompareCells(mwTri(change[0]),mwTri(change[1]||description),'data-trait-compare'):'<p style="margin:0">'+esc(mwTri(description))+'</p>';
+  return '<div data-mw-trait="'+esc(change?.[2]||name[0])+'" style="padding:8px 0;border-top:1px solid var(--line)">'+heading+body+'</div>';
+ }).join('')+'</div>';
+}
+
 function mwItemEffects(id){
   const rec=MW_ITEM.get(id);
   if(!rec)return '';
   const [w,asc]=rec,source=asc?w.trueSource:w.baseSource,pct=asc?25:20,other=asc?w.base:w.trueId;
   const labels=asc?mwText('真覺強化效果','True Awakening bonuses','진각 강화 효과'):mwText('覺醒裝備效果','Awakened weapon effects','각성 장비 효과');
   const aura=mwText(`同屬性的所有盟友，屬性值增加量為裝備者自身屬性值的 ${pct}%。`,`All allies of the same element gain ${pct}% of the wearer’s own elemental attribute.`,`동일 속성 아군 모두에게 착용자 속성값의 ${pct}%를 추가한다.`);
-  const req=mwText('須裝備此真覺武器，並將要解鎖的固有特性升至 5 級。','Equip this True Awakened weapon and raise the individual innate trait to rank 5 to unlock its power.','해당 진각 무기를 착용하고 개별 고유 특성을 5레벨까지 올려야 권능이 열린다.');
+  const req=mwText('以下比較同一特性在 5 級時，覺醒與真覺武器的差異；須裝備真覺武器才解鎖權能。','Compares the same rank-5 trait with the Awakened and True Awakened weapons. Its power requires the True Awakened weapon.','같은 5레벨 특성을 각성 무기와 진각 무기에서 비교한다. 진각 무기를 착용해야 권능이 열린다.');
   const single=mwText('兩個指定目標型權能不能疊加於同一目標；若選中同一盟友，按傭兵欄順序判定。','The two targeted powers from this update do not stack on one ally. Roster order determines priority.','이 업데이트의 두 지정형 권능은 같은 대상에게 중첩되지 않는다. 대상이 같으면 용병창 순서대로 적용한다.');
   const unknown=mwText('公告未列明的機率、數值和時間不作推算。','Chances, values and timings not given in the notes are not estimated.','공지에 없는 확률, 수치, 시간은 추정하지 않았다.');
   const notTw=mwText('以下真覺數據來自韓服公告；台服開放狀態未確認。','These True Awakening effects come from Korea’s patch notes; Taiwan availability is unconfirmed.','아래 진각 효과는 한국 서버 공지 기준이며 대만 서버 적용 여부는 확인되지 않았다.');
   const label=mwText('官方改版公告','Official patch notes','공식 패치 공지');
   return section(labels,`<div data-notr style="overflow-wrap:anywhere">
-    <p style="margin:0 0 8px"><b>${esc(aura)}</b> ${asc?'(20% → 25%)':''}</p>
-    ${asc?`<p class="small muted" style="margin:0 0 6px">${esc(req)}</p><ul style="padding-inline-start:1.25rem;margin:0 0 8px">${w.powers.map(([name,body])=>`<li style="margin-bottom:5px"><b>${esc(mwTri(name))}</b> · ${esc(mwTri(body))}</li>`).join('')}</ul><p class="small muted" style="margin:0 0 8px">${esc(single)} ${esc(unknown)}</p>`:''}
+    ${asc?`<p style="margin:0 0 6px"><b>${esc(mwText('同屬性盟友加成（按裝備者屬性值計）','Same-element ally bonus (% of wearer’s elemental attribute)','동일 속성 아군 보너스 (착용자 속성값 기준)'))}</b></p>${mwCompareCells('20%','25%','data-element-compare')}`:`<p style="margin:0 0 8px"><b>${esc(aura)}</b></p>`}
+    ${asc?`<p class="small muted" style="margin:0 0 6px">${esc(req)}</p>${mwTraitComparisons(w)}<p class="small muted" style="margin:0 0 8px">${esc(single)} ${esc(unknown)}</p>`:''}
     ${source==='kr'?`<p class="small" style="margin:0 0 8px">${esc(notTw)}</p>`:''}
     <p class="small" style="margin:0">${esc(mwRegion(source))} · <a href="${esc(MW_SOURCE[source])}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>
     ${get(other)?` · <a href="#${esc(other)}">${esc(nm(get(other)))}</a>`:''}
@@ -558,7 +601,8 @@ function kingEffects(id,e){
   const newer=mwText('對應覺醒原件','Base awakened weapon','기본 각성 무기');
   const previous=mwText('前一階武器','Previous-tier weapon','이전 단계 무기');
   const tier=mwText('覺醒裝備效果','Awakened weapon effects','각성 장비 효과');
-  return section(tier,`<ul style="overflow-wrap:anywhere;padding-inline-start:1.25rem;margin:0 0 8px">${r[7].map(v=>`<li style="margin-bottom:5px">${esc(mwTri(v))}</li>`).join('')}</ul>
+  const cmp=KING_EQUIP_COMPARE[r[4]], bonus=mwTri(KING_EQUIP_DELTA[r[4]]);
+  return section(tier,`<div style="margin:0 0 8px">${cmp?mwCompareCells(mwTri(cmp[0]),bonus,'data-king-compare'):esc(bonus)}</div>
     <p class="small" style="margin:0"><a href="https://gs.mangot5.com/game/gs/notice/detail?contentNo=${esc(r[6])}" target="_blank" rel="noopener noreferrer">${esc(from)}</a>
     ${isVariant&&base?` · ${esc(newer)}：<a href="#${esc(r[4])}">${esc(nm(base))}</a>`:''}
     ${high?` · ${esc(previous)}：<a href="#${esc(r[3])}">${esc(nm(high))}</a>`:''}</p>`,' data-king-effects data-notr');
@@ -610,9 +654,8 @@ function oldKingEffects(id,e){
   if(!rec)return '';
   const [r,tier]=rec,other=r[1-tier],wsk=e?.wsk||r[2+tier];
   const heading=tier?mwText('高級武器技能與效果','Advanced weapon skill & effects','고급 무기 스킬과 효과'):mwText('普通武器技能與效果','Basic weapon skill & effects','기본 무기 스킬과 효과');
-  const scope=mwText('此處比較武器階段；開孔、詞綴及其他強化數值另看裝備能力。','This comparison is by weapon tier. Socket, affix and other enhancement stats are listed with the equipment stats.','무기 단계별 효과다. 소켓·접두사 및 그 밖의 강화 수치는 장비 능력에서 확인할 수 있다.');
-  const source=mwText('來源：原始武器表與技能檔；未能核實的觸發率或數值不作推算。','Source: original weapon and skill files. Unverified rates and values are not estimated.','출처: 원본 무기·스킬 데이터. 확인되지 않은 확률·수치는 추정하지 않았다.');
-  return section(heading,`${legacySkillRow(wsk)}<p style="overflow-wrap:anywhere;margin:0 0 8px">${esc(mwTri(r[4][tier]))}</p><p class="small muted" style="margin:0 0 8px">${esc(scope)} ${esc(source)}</p>
+  const same=tier&&r[0]==='gi5782'?mwText('與普通天王琵琶共用同一技能。','Shares the basic Heavenly King Lute’s skill.','기본 천왕비와 같은 스킬을 사용한다.'):'';
+  return section(heading,`${legacySkillRow(wsk)}${same?`<p class="small muted" style="margin:0 0 8px">${esc(same)}</p>`:''}
     ${get(other)?`<p class="small" style="margin:0"><a href="#${esc(other)}">${esc(nm(get(other)))}</a></p>`:''}`,' data-king-legacy data-notr');
 }
 
@@ -624,7 +667,7 @@ const MING_LEGACY=[
   ['天蓋須場上有憤怒化身，令敵人 4 秒內只對其普攻，冷卻 10 秒；同時為附近我軍加冥界防護罩。護罩由 2 秒延長至 4 秒，受其保護的火屬性傭兵提高技能傷害。力量移轉率不變；自身與符合條件的火屬性目標，屬性值加成提高至 10。','With the Avatar of Rage present, the taunt forces enemies to use only basic attacks against it for 4 seconds (10-second cooldown), and shields nearby allies. Shield duration rises from 2 to 4 seconds and shielded Fire mercenaries deal more skill damage. Transfer is unchanged; the elemental bonus rises to 10 for the wearer and the eligible Fire recipient.','분노한 화신이 있을 때 강화 도발을 써서 적이 4초간 화신에게 일반 공격만 하게 한다(재사용 10초). 주변 아군에게 주는 명계의 보호막이 2초에서 4초로 늘고, 보호받는 화속성 용병의 스킬 피해가 증가한다. 이전율은 같으며 착용자와 해당 화속성 대상의 속성값 보너스는 10이 된다.']
  ]],
  ['guT88','gi9033','gi11137','53856','59174',[
-  ['體力基本移轉率由 5% 升至 15%；自身及符合條件的風屬性移轉目標，屬性值各加 5。冥界暴風可同時命中地面與空中敵人，另見下方傷害公式及拉怪範圍。','Base Vitality transfer rises from 5% to 15%. The wearer and eligible Wind recipient each gain 5 elemental attribute. The squall hits ground and air targets; see the comparison below for damage and pull radius.','생명력 기본 이전율이 5%에서 15%로 오른다. 착용자와 해당 풍속성 대상은 속성값 +5를 얻는다. 돌풍은 지상과 공중을 모두 공격하며, 피해와 끌어당기는 범위는 아래 비교에 표시된다.'],
+  ['體力基本移轉率由 5% 升至 15%；自身及符合條件的風屬性移轉目標，屬性值各加 5。冥界暴風可同時命中地面與空中敵人。','Base Vitality transfer rises from 5% to 15%. The wearer and eligible Wind recipient each gain 5 elemental attribute. The squall hits ground and air targets.','생명력 기본 이전율이 5%에서 15%로 오른다. 착용자와 해당 풍속성 대상은 속성값 +5를 얻는다. 돌풍은 지상과 공중을 모두 공격한다.'],
   ['新增「天海」，可獨立多放一道冥界暴風。體力移轉率不變；自身與符合條件的風屬性目標，屬性值加成提高至 10。','Grants a second, independent squall. Transfer is unchanged; the elemental bonus rises to 10 for the wearer and eligible Wind recipient.','독립적으로 시전하는 명계의 돌풍이 하나 추가된다. 이전율은 같으며 착용자와 해당 풍속성 대상의 속성값 보너스는 10이 된다.']
  ]],
  ['guT87','gi8675','gi10540','50720','58140',[
@@ -676,7 +719,7 @@ function daewhuiFormula(mode){
     [l('作用範圍','Effect radius','효과 범위'),tiles(5)],[l('傷害間隔','Damage interval','피해 간격'),sec(0.9)],
     [l('冷卻時間','Cooldown','재사용 대기시간'),sec(10)],[l('暴風結束後回復法力','MP restored after the squall','돌풍 종료 후 마법력 회복'),l('周圍 5 格內回復 100','100 within 5 tiles','주변 5칸 내 100 회복')]
   ],mode==='high'?'gshdaewhui_high_spear':'');
-  const intro=mode==='basic'?l('明王戟的裝備效果本身不直接造成傷害；它把基礎體力移轉率由 5% 提高至 15%，並強化實際施放的暴風。','The spear modifier deals no direct damage: it raises base Vitality transfer from 5% to 15% and enhances the actual squall.','장비 효과 자체는 직접 피해를 주지 않는다. 기본 생명력 이전율을 5%에서 15%로 높이고 실제 돌풍을 강화한다.'):mode==='high'?l('天海是獨立施放的追加暴風，並非普通暴風的傷害倍率。','The advanced skill casts a separate squall, not a damage multiplier on the ordinary one.','추가 돌풍은 별도로 시전되며 기존 돌풍의 피해 배율이 아니다.'):'';
+  const intro=mode==='basic'?l('明王戟的裝備效果不直接造成傷害；下方比較實際施放的暴風。','The spear modifier deals no direct damage. Below are the formulas for the actual squall.','장비 효과 자체는 직접 피해를 주지 않는다. 아래는 실제 돌풍의 공식이다.'):mode==='high'?l('天海是獨立施放的追加暴風，並非普通暴風的傷害倍率。','The advanced skill casts a separate squall, not a damage multiplier on the ordinary one.','추가 돌풍은 별도로 시전되며 기존 돌풍의 피해 배율이 아니다.'):'';
   const raw=l('公式為遊戲資料中的基礎傷害，未計目標抗性、屬性或其他加成。','These are base damage formulas from the game data, before target resistance, elemental effects, or other modifiers.','게임 데이터의 기본 피해 공식이며 대상 저항, 속성 및 기타 보정은 제외한다.');
   const source=l('台服官方改版公告','Official Taiwan patch notes','대만 서버 공식 패치 공지');
   return section(title,`${intro?`<p style="margin:0 0 8px">${esc(intro)}</p>`:''}${high?extra:base+equipped}
@@ -696,7 +739,7 @@ function oldMingEffects(id,e){
   const [r,tier]=rec,other=r[2-tier],next=MING_NEXT.get(r[2]);
   const title=tier?mwText('高級明王武器技能與效果','Advanced Ming Wang weapon skill & effects','고급 명왕 무기 스킬과 효과'):mwText('普通明王武器技能與效果','Basic Ming Wang weapon skill & effects','기본 명왕 무기 스킬과 효과');
   const source=mwText('台服官方公告','Official Taiwan patch notes','대만 서버 공식 패치 공지');
-  return section(title,`${legacySkillRow(e?.wsk)}<p style="overflow-wrap:anywhere;margin:0 0 8px">${esc(mwTri(r[5][tier]))}</p>
+  return section(title,`${legacySkillRow(e?.wsk)}<p style="overflow-wrap:anywhere;margin:0 0 8px">${esc(mwTri(MING_EQUIP_DELTA[id]))}</p>
     <p class="small" style="margin:0"><a href="https://gs.mangot5.com/game/gs/notice/detail?contentNo=${esc(r[3+tier])}" target="_blank" rel="noopener noreferrer">${esc(source)}</a>
     ${get(other)?` · <a href="#${esc(other)}">${esc(nm(get(other)))}</a>`:''}
     ${next&&get(next)?` · <a href="#${esc(next)}">${esc(nm(get(next)))}</a>`:''}</p>`, ' data-mw-legacy data-notr')+(id==='gi12816'?koreanFudoEffects():'');
@@ -713,17 +756,68 @@ function oldMingMerc(id){
 }
 
 /* The curated effect already explains this skill; render one link and one description. */
+function weaponSkillLink(key){
+  const e=get(key);if(!e)return '';
+  return `<a class="row" href="#${esc(key)}">${icon(e,icoPx('skills',e))}<span class="nm" data-notr>${esc(nm(e))}</span><span class="side" aria-hidden="true">›</span></a>`;
+}
 function legacySkillRow(wsk){
-  const w=wsk&&get(wsk);
-  if(!w)return '';
-  const summary=[mpTxt(w),w.range?mwText(`射程 ${w.range} 格`,`Range ${w.range}`,`사거리 ${w.range}`):''].filter(Boolean).join('｜');
-  return `<div class="rows" style="margin-bottom:8px" data-merged-weapon-skill>${row(wsk,'',summary)}</div>${tfHtml(w)}`;
+  return wsk&&get(wsk)?`<div class="rows" style="margin-bottom:8px" data-merged-weapon-skill>${weaponSkillLink(wsk)}</div>`:'';
 }
 function itemSkillBlock(e,id,standalone=false){const king=kingItem(id,e),wsk=e.wsk||king?.[5],w=wsk&&get(wsk);
   if(!w||MING_LEGACY_ITEM.has(id)||oldKingItem(id,e))return '';
+  if(standalone)return '<div class="rows" data-weapon-skill-link>'+weaponSkillLink(wsk)+'</div>';
   const label=standalone&&!king&&!MW_ITEM.has(id)?'':`<div class="flabel">${king?`<span data-notr>${mwText('武器技能（裝備觸發）','Weapon-triggered skill','무기 착용 시 발동')}</span>`:mwSkillLabel(id)}</div>`;
   return `<div style="margin-top:${standalone?0:12}px">${label}<div class="rows">${row(wsk,w.f?chip('可計傷害','hot'):'',[mpTxt(w),w.range?`射程 ${w.range} 格`:''].filter(Boolean).join('｜'))}</div>${mwSkillDesc(id,w)}${tfHtml(w)}</div>`;
 }
+
+/* Item pages retain the equipment delta; shared mechanics belong to the linked skill. */
+const MING_EQUIP_DELTA={
+ gi9032:['力量移轉率由 10% 提高至 20%；自身及符合條件的火屬性移轉目標，屬性值各加 5。','Strength transfer rises from 10% to 20%; the wearer and eligible Fire recipient each gain 5 elemental attribute.','힘 이전율이 10%에서 20%로 오르고 착용자와 해당 화속성 대상의 속성값이 5 증가한다.'],
+ gi10539:['力量移轉率不變；自身與符合條件的火屬性目標，屬性值加成提高至 10。','Transfer is unchanged; the wearer and eligible Fire recipient each gain 10 elemental attribute.','이전율은 같고 착용자와 해당 화속성 대상의 속성값 보너스가 10이 된다.'],
+ gi9033:['體力移轉率由 5% 提高至 15%；自身及符合條件的風屬性移轉目標，屬性值各加 5。','Vitality transfer rises from 5% to 15%; the wearer and eligible Wind recipient each gain 5 elemental attribute.','생명력 이전율이 5%에서 15%로 오르고 착용자와 해당 풍속성 대상의 속성값이 5 증가한다.'],
+ gi11137:['體力移轉率不變；自身與符合條件的風屬性目標，屬性值加成提高至 10。','Transfer is unchanged; the wearer and eligible Wind recipient each gain 10 elemental attribute.','이전율은 같고 착용자와 해당 풍속성 대상의 속성값 보너스가 10이 된다.'],
+ gi8675:['智力移轉率由 5% 提高至 15%；自身及符合條件的水屬性移轉目標，屬性值各加 5。','Intelligence transfer rises from 5% to 15%; the wearer and eligible Water recipient each gain 5 elemental attribute.','지력 이전율이 5%에서 15%로 오르고 착용자와 해당 수속성 대상의 속성값이 5 증가한다.'],
+ gi10540:['智力移轉率維持 15%；自身與符合條件的水屬性目標，屬性值加成提高至 10。','Intelligence transfer stays at 15%; the wearer and eligible Water recipient each gain 10 elemental attribute.','지력 이전율은 15%이며 착용자와 해당 수속성 대상의 속성값 보너스가 10이 된다.'],
+ gi8676:['敏捷移轉率由 10% 提高至 20%；自身及符合條件的雷屬性移轉目標，屬性值各加 5。','Agility transfer rises from 10% to 20%; the wearer and eligible Lightning recipient each gain 5 elemental attribute.','민첩 이전율이 10%에서 20%로 오르고 착용자와 해당 뇌속성 대상의 속성값이 5 증가한다.'],
+ gi11411:['敏捷移轉率不變；自身與符合條件的雷屬性目標，屬性值加成提高至 10。','Transfer is unchanged; the wearer and eligible Lightning recipient each gain 10 elemental attribute.','이전율은 같고 착용자와 해당 뇌속성 대상의 속성값 보너스가 10이 된다.'],
+ gi10538:['將不動明王戰前總屬性的 10%，加到出戰主角、四天王及傳說武將的主屬性。','Adds 10% of Acala’s total pre-battle stats to the primary stat of deployed protagonists, Heavenly Kings, and legendary officers.','부동명왕의 전투 전 총 스탯의 10%를 출전한 본캐·사천왕·전설장수의 주 스탯에 더한다.'],
+ gi12816:['主屬性移轉比例提高至 15%。自身屬性值加 5，受移轉單位不會因此增加屬性值。','Stat transfer rises to 15%. The wearer gains 5 elemental attribute; recipients do not.','스탯 이전율은 15%이며 착용자만 속성값이 5 증가한다.']
+};
+const KING_EQUIP_DELTA={
+ gi10658:['力量 +20%，穿戴時持續生效。','Strength +20% while equipped.','착용 중 힘 +20%.'],
+ gi10659:['生命力 +20%，移動速度 +70%。','Vitality +20% and Movement Speed +70%.','생명력 +20%, 이동속도 +70%.'],
+ gi10660:['智力 +20%。','Intelligence +20%.','지력 +20%.'],
+ gi10661:['敏捷 +20%。受到減益或群體控制時即時解除。','Agility +20%. Clears debuffs and crowd control when applied.','민첩 +20%. 약화나 군중 제어가 적용되면 즉시 해제한다.']
+};
+const KING_EQUIP_COMPARE={gi10658:[['施技後力量 +20%，維持 5 秒。','Strength +20% for 5s after casting.','시전 후 5초간 힘 +20%.']],gi10659:[['移動速度 +60%。','Movement Speed +60%.','이동속도 +60%.']],gi10661:[['敏捷 +15%。','Agility +15%.','민첩 +15%.']]};
+
+const MING_LINKED_MECHANICS={
+ gi9032:['化身的體力及指定技能傷害提高；化身施展憤怒時觸發冥界防護罩。','The avatar gains HP and skill damage. Casting Rage triggers the Underworld Shield.','화신의 체력과 지정 스킬 피해가 늘고, 분노 사용 시 명계의 보호막이 발동한다.'],
+ gi10539:['場上須有憤怒化身。天蓋令敵人 4 秒內只對化身普攻，冷卻 10 秒，同時為附近我軍加護罩；受護罩保護的火屬性傭兵提高技能傷害。','The Avatar of Rage must be present. Heavenly Order forces enemies to use only basic attacks against it for 4 seconds (10-second cooldown), shields nearby allies, and boosts fire mercenaries’ skill damage while shielded.','분노한 화신이 있어야 한다. 4초간 적이 화신에게 일반 공격만 하도록 하며 재사용은 10초다. 주변 아군에게 보호막을 부여하고 보호받는 화속성 용병의 스킬 피해가 오른다.'],
+ gi9033:['附加的裝備效果不直接攻擊，真正傷害由強化暴風公式計算。','The equipment modifier does not attack directly. The enhanced squall formula determines the damage.','장비 효과 자체는 직접 공격하지 않으며 강화 돌풍 공식으로 피해를 계산한다.'],
+ gi11137:['天海可獨立施放，額外多設一道冥界暴風。','Heavenly Sea can be cast separately to place an additional squall.','천해는 독립적으로 시전해 명계의 돌풍을 하나 더 설치한다.'],
+ gi8675:['施展庇護亦可立即觸發冥界的庇護，每場一次。','Casting the personal ward can also trigger Nether Protection immediately, once per battle.','가호를 사용하면 전투당 한 번 명계의 가호가 즉시 발동할 수 있다.'],
+ gi10540:['穿空跳到指定位置，造成範圍傷害及挑釁，凍結 9 級以下怪物 2 秒；冷卻 10 秒。強化護罩解除減益並給予 10 秒免疫。','Leaps to a selected spot, deals area damage, taunts, and freezes grade 9 or lower monsters for 2 seconds (10-second cooldown). The upgraded ward cleanses debuffs and grants 10 seconds of immunity.','지정 위치에 도약해 범위 피해와 도발을 주고 9등급 이하 몬스터를 2초간 얼린다(재사용 10초). 강화 보호막은 약화를 해제하고 10초간 면역을 준다.'],
+ gi8676:['施展雷鳴 5 次後觸發冥界的雷鳴。','Nether Thunder triggers after five Thunder casts.','우뢰 5회 사용 후 명계의 우뢰가 발동한다.'],
+ gi11411:['雷屬性傭兵對天束定身目標的技能傷害提高。冥界的雷鳴改為施展雷鳴 4 次觸發。','Lightning mercenaries deal more skill damage to targets bound by the strike. Nether Thunder now triggers after four Thunder casts.','뇌속성 용병은 속박 대상에게 스킬 피해가 증가한다. 명계의 우뢰는 우뢰 4회 사용 후 발동한다.'],
+ gi10538:['波動震改成波動震（強）。','Replaces Wave Formation with its enhanced form.','파동진이 강화 파동진으로 바뀐다.'],
+ gi12816:['波動震（強）改為破滅擊。','Replaces Enhanced Wave Formation with Annihilation Strike.','강화 파동진을 파멸격으로 바꾼다.']
+};
+
+function canonicalWeaponSkillNotes(id){
+ const texts=[];
+ for(const r of KING_LEGACY_DATA){const i=r[2]===id?0:r[3]===id?1:-1;if(i>=0)texts.push([r[4][i],'']);}
+ for(const r of KING_WEAPONS)if(r[5]===id){const url='https://gs.mangot5.com/game/gs/notice/detail?contentNo='+r[6];
+  if(id==='gshrecall_guardian_crossbow')texts.push([['守護者可攻擊地面及空中怪物，並有機率冰凍 9 級以下怪物。','The Guardian can hit ground and air enemies and may freeze monsters of grade 9 or lower.','수호자는 지상과 공중 몬스터를 공격하고 9등급 이하를 일정 확률로 빙결시킨다.'],url]);
+  texts.push([r[7][1],url]);}
+ for(const r of MING_LEGACY)for(let i=0;i<2;i++)if(get(r[1+i])?.wsk===id)texts.push([MING_LINKED_MECHANICS[r[1+i]],'https://gs.mangot5.com/game/gs/notice/detail?contentNo='+r[3+i]]);
+ for(const w of MW_WEAPON)if(get(w.base)?.wsk===id)texts.push([w.skill,MW_SOURCE[w.baseSource]||'']);
+ if(!texts.length)return '';
+ const sources=[...new Set(texts.map(v=>v[1]).filter(Boolean))];
+ return section(mwText('技能運作說明','How the skill works','스킬 작동 방식'),texts.map(([copy])=>'<p style="margin:0 0 7px;overflow-wrap:anywhere">'+esc(mwTri(copy))+'</p>').join('')+
+ (sources.length?'<p class="small muted" style="margin:0">'+sources.map(url=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(mwText('官方改版公告','Official patch notes','공식 패치 공지'))+'</a>').join(' · ')+'</p>':''),' data-weapon-skill-notes data-notr');
+}
+
 function isWeaponDetail(e,id){return e.cat==='武器'||e.eq?.g==='W'||MW_ITEM.has(id)||MING_LEGACY_ITEM.has(id)||!!kingItem(id,e)||!!oldKingItem(id,e);}
 function itemInfo(e,id,weapon=false){const L=(e.desc||'').split('\n');const txt=[],get_=[],kv=[];let kind='';
   L.forEach(l=>{if(!l.trim())return;if(/^取得：/.test(l)){get_.push(l.slice(3));return;}
@@ -1097,11 +1191,11 @@ function vDetail(id,t,e){
     const weapon=isWeaponDetail(e,id), oldWeapon=oldKingItem(id,e);
     const nativeKey=e.wsk||kingItem(id,e)?.[5]||(oldWeapon&&oldWeapon[0][2+oldWeapon[1]]);
     const effects=mwItemEffects(id)+oldMingEffects(id,e)+kingEffects(id,e)+oldKingEffects(id,e);
-    const formula=id==='gi9033'?daewhuiFormula('item-basic'):id==='gi11137'?daewhuiFormula('item-high'):nativeKey?nativeWeaponCard(nativeKey):'';
+    const formula=!weapon&&nativeKey?nativeWeaponCard(nativeKey):'';
     const price=shopItemPrice(id);
     if(weapon){
       const skill=itemSkillBlock(e,id,true);
-      b+=itemInfo(e,id,true)+section(`<span data-notr>${mwText('武器技能與效果','Weapon skill & effects','무기 스킬과 효과')}</span>`,skill,' data-weapon-skill')+effects+formula+price;
+      b+=itemInfo(e,id,true)+section(`<span data-notr>${mwText('武器技能與效果','Weapon skill & effects','무기 스킬과 효과')}</span>`,skill,' data-weapon-skill')+effects+price;
     }else b+=formula+price+itemInfo(e,id)+effects;
     b+=priceHist(id)+varHist(id);
     {if(!ENCHB){ENCHB={};for(const [k,x] of D.items)if(x.base&&x.affix){const g=x.sock?'s':'e';ENCHB[g+x.base]=ENCHB[g+x.base]||[];ENCHB[g+x.base].push(k);}}
@@ -1342,6 +1436,7 @@ function skillDetail(id,e){let b='';
   if(daewhui)b+=daewhuiFormula(daewhui);
   b+=asceticTotemLinks(id);
   if(native)b+=nativeWeaponCard(id,true);
+  b+=canonicalWeaponSkillNotes(id);
   const d=TXT(e.mdesc)||TXT(e.desc);
   if(e.alt)b+=`<p class="small muted" style="margin:0 0 8px"><span>遊戲技能表裡面叫</span>「<span>${esc(e.alt)}</span>」<span>，這裡用特性描述裡面的叫法。</span></p>`;
   if(e.unoff)b+=`<p class="note" style="margin:0 0 10px">怪物專用技能，遊戲內不顯示名稱；名稱由本站按遊戲內部代號整理，並非官方名稱。</p>`;
