@@ -564,7 +564,40 @@ function kingMercWeapons(id){
   return section(title,rows(r.slice(2,5).map((item,i)=>get(item)?row(item,chip(labels[i],'cond')):'').filter(Boolean)),' data-king-owner data-notr');
 }
 
-function itemInfo(e,id){const king=kingItem(id,e),wsk=e.wsk||king?.[5];const L=(e.desc||'').split('\n');const txt=[],get_=[],kv=[];let kind='';
+
+/* Basic and advanced weapon links verified against the extracted weapon and skill tables. */
+const KING_LEGACY_DATA=[
+ ['gi5755','gi5756','gshjiguk_firesword','gshjiguk_high_weapon',[
+   ['火劍：召喚火焰之劍協助攻擊及保護持國天王。','Fire Sword summons a blade that attacks enemies and protects the king.','화검을 소환해 적을 공격하고 지국천왕을 보호한다.'],
+   ['火龍：加強對炎龍殺陣命中目標的追擊。原檔記載力量提高 20%，持續 5 秒；並非常駐。','Flame Dragon follows up on targets hit by the main fire skill. The game files specify a 20% Strength buff for 5 seconds, not a permanent bonus.','화룡이 염룡살진에 맞은 적을 추가 공격한다. 원본 데이터의 힘 20% 증가 효과는 상시가 아닌 5초간 적용된다.']
+ ]],
+ ['gi5780','gi5781','gshkwangmok_weapon','gshkwangmok_high_weapon',[
+   ['旋風：提高移動速度；施展風龍扇時可提升體力。','Whirlwind increases movement speed. Casting the king’s wind skill can increase Vitality.','선풍으로 이동속도가 증가하며 풍룡섬을 사용하면 생명력이 증가한다.'],
+   ['疾風：原檔記載移動速度 +60%、體力 +20%。被風龍扇命中的敵人也會減速。','Storm Wind grants 60% more Movement Speed and 20% more Vitality per the game files. Enemies struck by the king’s wind skill are slowed.','질풍의 원본 데이터는 이동속도 +60%, 생명력 +20%다. 풍룡섬에 맞은 적도 느려진다.']
+ ]],
+ ['gi5782','gi5783','gshdamun_ice_guardian','gshdamun_ice_guardian',[
+   ['守護：召喚守護弓手協助攻擊，並分擔一半傷害。','Guardian summons an archer to attack and absorb half the damage.','수호궁수를 소환해 공격을 돕고 받는 피해의 절반을 대신 받게 한다.'],
+   ['同樣是守護。武器資料與普通琵琶指向同一技能，原檔未見高級版更換召喚物或另加冰龍。','Still uses Guardian. The weapon tables link to the same skill as the basic lute; they do not show a different summon or an added Glacial Dragon for this tier.','기본 천왕비와 같은 수신 스킬을 사용한다. 원본 무기 연결에서 별도 소환수 또는 빙룡 추가는 확인되지 않는다.']
+ ]],
+ ['gi5753','gi5754','gshnoeryong_weapon','gshjengjang_high_weapon',[
+   ['雷龍：施展雷龍擊時提高敏捷及迴避；觸發三倍打擊時可恢復部分法力。','Thunder Dragon increases Agility and evasion when casting Thunder Dragon Ascension. A triple-damage hit can restore some MP.','뇌룡격 사용 시 민첩성과 회피가 증가한다. 3배 타격이 발동하면 마법력을 일부 회복할 수 있다.'],
+   ['黃龍：原檔記載敏捷 +15%、對空傷害 +10%，施展雷龍擊時回復 75 點法力。','Gold Dragon grants 15% more Agility and 10% more damage to air targets, and restores 75 MP on Thunder Dragon Ascension, according to the game files.','원본 데이터 기준 황룡은 민첩성 +15%, 공중 피해 +10%이며 뇌룡격 사용 시 마법력을 75 회복한다.']
+ ]]
+];
+const KING_LEGACY=new Map(KING_LEGACY_DATA.flatMap(r=>[[r[0],[r,0]],[r[1],[r,1]]]));
+const oldKingItem=(id,e)=>KING_LEGACY.get(id)||KING_LEGACY.get(e?.base);
+function oldKingEffects(id,e){
+  const rec=oldKingItem(id,e);
+  if(!rec)return '';
+  const [r,tier]=rec,other=r[1-tier];
+  const heading=tier?mwText('高級武器效果','Advanced weapon effects','고급 무기 효과'):mwText('普通武器效果','Basic weapon effects','기본 무기 효과');
+  const scope=mwText('此處比較武器階段；開孔、詞綴及其他強化數值另看裝備能力。','This comparison is by weapon tier. Socket, affix and other enhancement stats are listed with the equipment stats.','무기 단계별 효과다. 소켓·접두사 및 그 밖의 강화 수치는 장비 능력에서 확인할 수 있다.');
+  const source=mwText('來源：原始武器表與技能檔；未能核實的觸發率或數值不作推算。','Source: original weapon and skill files. Unverified rates and values are not estimated.','출처: 원본 무기·스킬 데이터. 확인되지 않은 확률·수치는 추정하지 않았다.');
+  return section(heading,`<p style="overflow-wrap:anywhere;margin:0 0 8px">${esc(mwTri(r[4][tier]))}</p><p class="small muted" style="margin:0 0 8px">${esc(scope)} ${esc(source)}</p>
+    ${get(other)?`<p class="small" style="margin:0"><a href="#${esc(other)}">${esc(nm(get(other)))}</a></p>`:''}`,' data-king-legacy data-notr');
+}
+
+function itemInfo(e,id){const king=kingItem(id,e),legacy=oldKingItem(id,e),wsk=e.wsk||king?.[5]||(legacy&&legacy[0][2+legacy[1]]);const L=(e.desc||'').split('\n');const txt=[],get_=[],kv=[];let kind='';
   L.forEach(l=>{if(!l.trim())return;if(/^取得：/.test(l)){get_.push(l.slice(3));return;}
     if(l.includes('｜')&&/\d/.test(l)){const p=l.split('｜');if(!/\d/.test(p[0])){kind=p.shift();}p.forEach(x=>{const m=x.trim().match(/^(.*?)\s*(-?[\d.,]+)$/);if(m)kv.push([m[1],m[2]]);else if(x.trim())kv.push([x.trim(),'']);});return;}
     txt.push(l);});
@@ -932,7 +965,7 @@ function vDetail(id,t,e){
   if(t==='mercs'){const L=(SY().battle||{}).merc?.[id];if(L)b+=section(`傭兵試煉（${L.length} 關）`,mercStageHtml(id,L));const dp=(SY().disp||[]).filter(x=>x.need===id);if(dp.length)b+=section('解鎖的屬性陣法',`<div class="chips">${dp.map(x=>`<a class="chip hot" href="#form" data-tab="fmi" data-v="d${(SY().disp||[]).indexOf(x)}">${esc(x.n)}</a>`).join('')}</div>`);}
   if(t==='skills'){if(e.twin&&get(e.twin))b+=section('傭兵版本',rows([row(e.twin,'','怪物用的是同一招（或者強化版）')]));b+=skillDetail(id,e);}
   if(t==='items'){
-    b+=shopItemPrice(id)+itemInfo(e,id)+mwItemEffects(id)+kingEffects(id,e)+priceHist(id)+varHist(id);
+    b+=shopItemPrice(id)+itemInfo(e,id)+mwItemEffects(id)+kingEffects(id,e)+oldKingEffects(id,e)+priceHist(id)+varHist(id);
     {if(!ENCHB){ENCHB={};for(const [k,x] of D.items)if(x.base&&x.affix){const g=x.sock?'s':'e';ENCHB[g+x.base]=ENCHB[g+x.base]||[];ENCHB[g+x.base].push(k);}}
      const EL=(ENCHB['e'+id]||[]).slice().sort((a,b)=>(get(a).affix.g-get(b).affix.g)||String(get(a).affix.n).localeCompare(get(b).affix.n));
      const SL=(ENCHB['s'+id]||[]).slice().sort((a,b)=>(get(a).sock-get(b).sock)||String(nm(get(a))).localeCompare(nm(get(b))));
