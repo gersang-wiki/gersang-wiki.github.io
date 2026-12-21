@@ -761,8 +761,9 @@ const DAEWHUI_DAMAGE={
  daewhui_spear_squall:{zh:'強化暴風（普通明王戟）',en:'Enhanced Squall (Basic Spear)',ko:'강화 돌풍 (기본 명왕극)',coef:[10,28,15],air:82},
  gshdaewhui_high_spear:{zh:'天海追加暴風（高級明王戟）',en:'Additional Squall (Advanced Spear)',ko:'추가 돌풍 (고급 명왕극)',coef:[30,110,20]}
 };
-const DRAGON_WRATH_SECOND='dragon_wrath_second';
+const DRAGON_WRATH_SECOND='dragon_wrath_second', WIND_DRAGON_SECOND='wind_dragon_second';
 function damageSkill(id){
+ if(id===WIND_DRAGON_SECOND){const r=get('gs692');return r?{...r,zh:'召喚風龍（第二段）',en:'Summoning Wind Dragon (Second Stage)',ko:'풍룡소환 (2차)',f:'AttackPower * 30 + Vital * 30 + Intelligence * 35 + Level * 30'}:null;}
  if(id===DRAGON_WRATH_SECOND){const r=get('gs839');return r?{...r,zh:'龍之憤怒（第二個公式）',en:'Dragon Wrath (Second Formula)',ko:'용의 분노 (두 번째 공식)',f:'AttackPower * 32 + Dexterity * 35 + Level * 32'}:null;}
  const x=Object.hasOwn(DAEWHUI_DAMAGE,id)?DAEWHUI_DAMAGE[id]:null;
  if(!x)return get(id);
@@ -771,7 +772,7 @@ function damageSkill(id){
 }
 function damageSkillIds(id){
  const own=(get(id)?.sk||[]).filter(k=>get(k)?.f);
- return id==='guT88'?[...new Set([...own,...Object.keys(DAEWHUI_DAMAGE)])]:id==='guV15'&&own.includes('gs839')?[...own,DRAGON_WRATH_SECOND]:own;
+ return id==='guT88'?[...new Set([...own,...Object.keys(DAEWHUI_DAMAGE)])]:id==='guV15'&&own.includes('gs839')?[...own,DRAGON_WRATH_SECOND]:id==='guT117'&&own.includes('gs692')?[...own,WIND_DRAGON_SECOND]:own;
 }
 function daewhuiFormula(mode){
   const l=mwText;
@@ -1629,6 +1630,7 @@ function protOf(e){const fb=String(e&&e.fbody||'');if(!/siProtect\s*=\s*100\s*-\
 function protHtml(id,e){if(id==='gs491')return'';const P=protOf(e);if(!P)return'';const LV=[1,100,150,200,210,220,225,230,240,250,255,260];
   return section('盾牌減傷',`<p class="small muted" style="margin:0 0 6px">遊戲檔公式：受到傷害的（100 − 等級 × 0.385）% 會扣（251–260 級每級用另一個係數）。</p><div class="tw"><table class="dt"><tr><th class="r">等級</th><th class="r">受到傷害的百分比</th><th class="r">擋走</th></tr>${LV.map(L=>{const v=P(L);return`<tr><td class="r">${L}</td><td class="r">${fmt(Math.round(v*100)/100)}%</td><td class="r">${fmt(Math.round((100-v)*100)/100)}%</td></tr>`;}).join('')}</table></div>`);}
 const SKILL_PLAIN={
+ gs692:{"summary":["幻獸風龍召出風龍攻擊地面怪物。原檔為第一段及第二段傷害提供各自的公式，兩段都受施術者的攻擊力、體力、智力及等級影響。","The Wind Dragon fey summons a wind dragon to attack ground monsters. The client defines two damage stages, each scaling with attack power, Vitality, Intelligence and level.","환수 풍룡이 풍룡을 소환해 지상 몬스터를 공격한다. 클라이언트는 공격력·생명력·지력·레벨을 사용하는 1차와 2차 피해 공식을 각각 정의한다."],"rows":[[["時間設定","Timing configuration","시간 설정"],["原檔註解列第一、第二段的間隔為 0.1 秒，另有 0.2 秒的傷害間隔設定。未核實後者的作用段落或實際命中次數。","The client notes a 0.1-second gap between the first and second stages and a separate 0.2-second damage interval. The phase that uses the latter and the actual number of hits are unverified.","클라이언트 주석에 1차와 2차 사이 0.1초, 별도의 피해 간격 0.2초가 적혀 있다. 두 번째 값의 적용 구간과 실제 명중 횟수는 미확인이다."]],[["附帶效果待核實","Secondary effects unverified","추가 효과 미확인"],["原檔註解提及減速，但欄位與數值無法可靠對應，因此不列減速比例、確切範圍或持續時間。","The client comment mentions a slow, but the fields and values do not align clearly enough to publish a slow percentage, exact area or duration.","클라이언트 주석에 감속이 언급되지만 필드와 수치 대응이 불명확해 정확한 비율·범위·지속시간은 표기하지 않는다."]]],"note":["兩個計算入口各計其段的基礎傷害；不能把兩段相加當作所有情況的每次實際傷害。","Each calculator shows the base damage for its stage. Do not add them together as a guaranteed damage total.","계산기는 각 단계의 기본 피해를 따로 표시한다. 두 값을 합하여 항상 적용되는 피해로 보지 않는다."]},
  gshprophet_regeneration:{"summary":["神醫施放生命之光後，先為出戰我軍回復生命，再持續提供追加治療。回復公式使用施術者等級及智力。","Spiritcaller’s Light of Life heals deployed allies, then continues to provide additional healing. Its recovery formula uses caster level and Intelligence.","강신이 생명의 빛으로 전투에 참가한 아군의 체력을 회복시킨 뒤 추가 치유를 적용한다. 회복 공식에는 시전자의 레벨과 지력이 사용된다."],"rows":[[["追加治療","Additional healing","추가 치유"],["原檔設定在初次治療後等待 0.5 秒才進入追加治療；追加效果維持 10 秒，每 1 秒回復。","The client lists a 0.5-second delay after the initial heal before additional healing. The additional effect lasts 10 seconds with a 1-second healing interval.","클라이언트상 최초 치유 0.5초 뒤 추가 치유가 시작된다. 추가 효과는 10초 유지되며 치유 간격은 1초다."]],[["祝福與庇護","Blessing and Protection","축복과 가호"],["「祝福」增加回復量與持續時間；「庇護」讓已被治療的友軍回復法力，不包括施術者。","Blessing increases healing and duration. Protection restores MP to allies healed by Light of Life, excluding the caster.","축복은 회복량과 지속시간을 높인다. 가호는 생명의 빛으로 치유된 아군에게 마법력을 회복시키며 시전자는 제외한다."]]],"note":["原檔可核實基礎回復公式，未核實追加每跳是否使用相同數值。","The client provides a base healing formula; whether each additional tick uses the same value is unverified.","기본 회복 공식은 확인되나 추가 치유의 매회 회복량에 같은 공식이 적용되는지는 미확인이다."],"source":"https://www.gersang.co.kr/news/notice.gs?GSbid=1004&page=26"},
  gshprophet_shield:{"summary":["神醫以專用武器施放防護罩，先保護自己，由護盾吸收傷害。「擴散」特性讓護盾可以同時保護範圍內友軍。","With her class weapon, Spiritcaller creates a shield that absorbs damage for herself. The Diffusion trait extends the shield to nearby allies.","강신은 전용 무기 기술로 자신에게 피해를 흡수하는 보호막을 생성한다. 확산 특성을 통해 범위 안 아군에게도 보호막을 부여한다."],"rows":[[["意志與擴散","Willingness and Diffusion","의지와 확산"],["「意志」1 至 5 級增加護盾量 10% 至 50%；「擴散」1 至 5 級擴大護盾覆蓋 1 至 5 格。","Willingness ranks 1–5 increase shield HP by 10% to 50%. Diffusion ranks 1–5 extend coverage by 1 to 5 tiles.","의지 1~5레벨은 보호막 체력을 10~50% 늘린다. 확산 1~5레벨은 적용 범위를 1~5칸 넓힌다."]]],"note":["此為神醫專用防護罩，不是沙維特力的同名技能。","This is Spiritcaller’s class shield, not Savitri’s similarly named skill.","강신 전용 보호막으로 사비트리의 동명 기술과 다르다."],"source":"https://www.gersang.co.kr/news/notice.gs?GSbid=1004&page=26"},
  gshprophet_savior:{"summary":["神醫預先為友軍施加甦醒。友軍在效果期間因致命傷降至零生命或以下時，會觸發自動回血；並非用於復活早已倒下的角色。","Spiritcaller places Resuscitation on allies in advance. It triggers automatic healing if a protected ally would reach zero HP or lower while the effect is active; it is not cast on allies already down.","강신이 아군에게 미리 소생을 부여한다. 효과 중 치명상을 입어 체력이 0 이하가 되면 자동 회복하며, 이미 쓰러진 아군에게 쓰는 부활 기술은 아니다."],"rows":[[["觸發與時限","Trigger and time limit","발동 조건과 지속시간"],["基礎效果維持 20 秒，只有在效果仍然有效時受到致命傷才會觸發。","The base effect lasts 20 seconds. It triggers on lethal damage only while the effect remains active.","기본 효과는 20초 유지되며, 효과가 남아 있을 때 치명상을 받으면 발동한다."]]],"note":["公式為原檔所列的觸發回復基礎值；不將未確認的附加參數算入回復量。","The formula is the client’s base recovery value at activation. Unverified extra parameters are excluded.","공식은 클라이언트의 발동 시 기본 회복 수치다. 확인되지 않은 추가 값은 포함하지 않는다."]},
@@ -1912,6 +1914,7 @@ const WEAPON_NATIVE={
 
 /* Selected general skills with a verified native menu/order identity. */
 const GENERAL_NATIVE={
+ gs692:[[["First-stage damage","第一段傷害","1차 피해"],{"terms":[["ap",25],["vit",30],["int",32],["lv",30]]},{"mp":500,"range":20,"target":"ground"},null,"gs692"],[["Second-stage damage","第二段傷害","2차 피해"],{"terms":[["ap",30],["vit",30],["int",35],["lv",30]]},{},null,"wind_dragon_second"]],
  gshprophet_regeneration:[[null,null,{"mp":1000,"range":30,"area":25,"cooldown":1,"healf":["等級 × 10 ＋ 智力","Level × 10 + Intelligence","레벨 × 10 + 지력"]}]],
  gshprophet_shield:[[["Shield amount","基礎護盾量","기본 보호막 수치"],[0,"int",6,15],{"mp":1000,"duration":15,"cooldown":3}]],
  gshprophet_savior:[[null,null,{"mp":1500,"range":30,"duration":20,"cooldown":25,"healf":["等級 ＋ 智力 × 0.4","Level + Intelligence × 0.4","레벨 + 지력 × 0.4"]}]],
@@ -2014,8 +2017,8 @@ function nativeWeaponCard(key,skillPage=false){
  const calc=skillPage&&!data.some(r=>r[4])&&NATIVE_CALC.has(key)&&get(key)?.f?'<div class="bar"><a class="btn pri" href="#damage" data-dmgskill="'+esc(key)+'">'+esc(l('用此基礎公式計算傷害','Calculate using the base formula','기본 공식으로 피해 계산'))+'</a></div>':'';
  return section(title,body+calc+'<p class="small muted" style="margin:8px 0 0">'+esc(note)+'</p>',' data-native-weapon="'+esc(key)+'" data-notr');
 }
-const NATIVE_CALC=new Set(['gs666','gs839','gs378','gs491','gs184','gs249','gs353','gs519','gs404','gs454','gs394','gs494','gs526','gs850','gs41','gs34','gs42','gs45','gs72','gs173','gshjanggwalo_ring_of_fire','gshiron_marvelous_atk','gs70','gs55','gshhwaw_user','gshwindcutter_user','gshgalaxy','gshgalaxy_foursword','gs795','gshfrost_shock','gs348','gs139','gshgs_jiguk_weapon2','gshgs_gwangmok_weapon','gshgs_jungjang_weapon','gshdarkking_jump','gshgundari_bow','gshgundari_high_bow','gshgs_yacha_weapon','gs854']);
-const NATIVE_TARGET={gs666:0,gs491:2,gs353:1,gs454:0,gs394:2,gs494:2,gs526:0,gs850:2,gs41:0,gs34:0,gs42:0,gs45:0,gs72:0,gs173:0,gshjanggwalo_ring_of_fire:0,gshiron_marvelous_atk:2,gs70:0,gs55:0,gshhwaw_user:2,gshwindcutter_user:0,gshgalaxy:0,gshgalaxy_foursword:2,gshgundari_bow:2,gshgundari_high_bow:1,gshgs_jiguk_weapon2:2,gshgs_jungjang_weapon:2,gshgs_yacha_weapon:2};
+const NATIVE_CALC=new Set(['gs692','gs666','gs839','gs378','gs491','gs184','gs249','gs353','gs519','gs404','gs454','gs394','gs494','gs526','gs850','gs41','gs34','gs42','gs45','gs72','gs173','gshjanggwalo_ring_of_fire','gshiron_marvelous_atk','gs70','gs55','gshhwaw_user','gshwindcutter_user','gshgalaxy','gshgalaxy_foursword','gs795','gshfrost_shock','gs348','gs139','gshgs_jiguk_weapon2','gshgs_gwangmok_weapon','gshgs_jungjang_weapon','gshdarkking_jump','gshgundari_bow','gshgundari_high_bow','gshgs_yacha_weapon','gs854']);
+const NATIVE_TARGET={gs692:0,gs666:0,gs491:2,gs353:1,gs454:0,gs394:2,gs494:2,gs526:0,gs850:2,gs41:0,gs34:0,gs42:0,gs45:0,gs72:0,gs173:0,gshjanggwalo_ring_of_fire:0,gshiron_marvelous_atk:2,gs70:0,gs55:0,gshhwaw_user:2,gshwindcutter_user:0,gshgalaxy:0,gshgalaxy_foursword:2,gshgundari_bow:2,gshgundari_high_bow:1,gshgs_jiguk_weapon2:2,gshgs_jungjang_weapon:2,gshgs_yacha_weapon:2};
 
 const ASCETIC_TOTEM={master:'guB16',summon:'gshascetic_recall_totem',heal:'gshascetic_totem_heal'};
 function applyAsceticTotemLinks(skills){
@@ -2062,6 +2065,7 @@ function applyNativeWeaponRoles(skills){
   if(!NATIVE_CALC.has(key)){delete row.f;delete row.rate;}
   if(Object.hasOwn(NATIVE_TARGET,key))row.tg=NATIVE_TARGET[key];
   if(key.startsWith('gshprophet_'))row.ko={gshprophet_regeneration:'생명의 빛',gshprophet_shield:'보호막',gshprophet_savior:'소생'}[key]||row.ko;
+  if(key==='gs692')row.f='AttackPower * 25 + Vital * 30 + Intelligence * 32 + Level * 30';
   if(key==='gs666'){row.f='AttackPower * 23 + Strength * 25 + Vital * 25 + Level * 30';row.ko='상아 감옥';row.en='Ivory Prison';}
   if(['gs820','gs821','gs822'].includes(key))row.ko={gs820:'호령진언',gs821:'저혼주문',gs822:'주인의 영역(수)'}[key];
   if(key==='gs839'||key==='gs840')row.ko=key==='gs839'?'용의 분노':'주인의 영역(뇌)';
