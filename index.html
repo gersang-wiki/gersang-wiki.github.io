@@ -739,7 +739,8 @@ function oldMingEffects(id,e){
   const [r,tier]=rec,other=r[2-tier],next=MING_NEXT.get(r[2]);
   const title=tier?mwText('高級明王武器技能與效果','Advanced Ming Wang weapon skill & effects','고급 명왕 무기 스킬과 효과'):mwText('普通明王武器技能與效果','Basic Ming Wang weapon skill & effects','기본 명왕 무기 스킬과 효과');
   const source=mwText('台服官方公告','Official Taiwan patch notes','대만 서버 공식 패치 공지');
-  return section(title,`${legacySkillRow(e?.wsk)}<p style="overflow-wrap:anywhere;margin:0 0 8px">${esc(mwTri(MING_EQUIP_DELTA[id]))}</p>
+  const compared=weaponUpgradePairs(id,e).some(([a,b,k])=>k==='tier'&&MING_EQUIP_DELTA[a]&&MING_EQUIP_DELTA[b]);
+  return section(title,`${legacySkillRow(e?.wsk)}${compared?'':`<p style="overflow-wrap:anywhere;margin:0 0 8px">${esc(mwTri(MING_EQUIP_DELTA[id]))}</p>`}
     <p class="small" style="margin:0"><a href="https://gs.mangot5.com/game/gs/notice/detail?contentNo=${esc(r[3+tier])}" target="_blank" rel="noopener noreferrer">${esc(source)}</a>
     ${get(other)?` · <a href="#${esc(other)}">${esc(nm(get(other)))}</a>`:''}
     ${next&&get(next)?` · <a href="#${esc(next)}">${esc(nm(get(next)))}</a>`:''}</p>`, ' data-mw-legacy data-notr')+(id==='gi12816'?koreanFudoEffects():'');
@@ -819,6 +820,104 @@ function canonicalWeaponSkillNotes(id){
 }
 
 function isWeaponDetail(e,id){return e.cat==='武器'||e.eq?.g==='W'||MW_ITEM.has(id)||MING_LEGACY_ITEM.has(id)||!!kingItem(id,e)||!!oldKingItem(id,e);}
+
+const WEAPON_TIER_CHAINS=[...KING_WEAPONS.map(r=>r.slice(2,5)),...MING_LEGACY.map(r=>{
+ const a=MING_NEXT.get(r[2]),w=a&&MW_ITEM.get(a)?.[0];return [r[1],r[2],...(w?[w.base,w.trueId]:[])];
+})];
+const WEAPON_TIER_POS=new Map(WEAPON_TIER_CHAINS.flatMap(chain=>chain.map((id,i)=>[id,[chain,i]])));
+const ASCENDED_WEAPON_TRAIT={gi12565:['guV26','破壞','Destruction','파괴'],gi12566:['guV27','堅毅','Tenacity','끈기'],gi12567:['guV28','神秘','Mystery','신비'],gi12568:['guV29','神速','Swiftness','신속']};
+
+let WEAPON_REF_INDEX=null, WEAPON_REF_SOURCE=null;
+function weaponRefIndex(){
+ const source=[D.items,D.npcs,SY().ench];
+ if(WEAPON_REF_INDEX&&source.every((v,i)=>v===WEAPON_REF_SOURCE[i]))return WEAPON_REF_INDEX;
+ const incoming=new Map(),outgoing=new Map(),seen=new Set(),refine=new Map();
+ const add=(m,k,v)=>{if(!m.has(k))m.set(k,[]);m.get(k).push(v);};
+ const edge=(before,after,kind,options={})=>{
+  const a=get(before),b=get(after),key=[before,after,kind].join('|');
+  if(before===after||!a||!b||!isWeaponDetail(a,before)||!isWeaponDetail(b,after)||seen.has(key))return;
+  seen.add(key);const row=[before,after,kind,options];
+  add(incoming,after,row);add(outgoing,before,row);return row;
+ };
+ for(const [,npc] of D.npcs)for(const [before,after,chance] of npc.rf||[]){
+  if(edge(before,after,'refine',{chance}))add(refine,before,after);
+ }
+ const refined=(base,n)=>{
+  let c=base;
+  for(let i=1;i<=n;i++){
+   const next=refine.get(c)||[]; if(next.length!==1||!new RegExp('\\(\\+'+i+'\\)$').test(get(next[0])?.zh||''))return base;
+   c=next[0];
+  }
+  return c;
+ };
+ for(const [,npc] of D.npcs)for(const [root,needed,after,,chance] of npc.ev||[]){
+  const before=Number.isInteger(needed)&&needed>0&&needed<=10?refined(root,needed):root;
+  const row=edge(before,after,'evolve',{needed,chance,root});
+  if(row&&root!==before)add(outgoing,root,row);
+ }
+ for(const q of source[2]?.proc||[]){
+  if(q.n&&Number(q.pnorm)>0)edge(q.it,q.n,'process',{chance:q.pnorm});
+  if(q.hi&&Number(q.phigh)>0)edge(q.it,q.hi,'process',{chance:q.phigh});
+ }
+ WEAPON_REF_SOURCE=source;return WEAPON_REF_INDEX={incoming,outgoing};
+}
+function weaponUpgradePairs(id,e){
+ const all=[];
+ if(e.base&&e.base!==id){const b=get(e.base);if(b&&isWeaponDetail(b,e.base))all.push([e.base,id,'variant']);}
+ const tier=WEAPON_TIER_POS.get(id);
+ if(tier){
+  const [chain,i]=tier;
+  if(i>0&&get(chain[i-1]))all.push([chain[i-1],id,'tier']);
+  if(i<chain.length-1&&get(chain[i+1]))all.push([id,chain[i+1],'tier']);
+ }
+ const {incoming,outgoing}=weaponRefIndex();
+ for(const row of [...(incoming.get(id)||[]),...(outgoing.get(id)||[])])if(!all.some(x=>x[0]===row[0]&&x[1]===row[1]&&(x[2]===row[2]||x[2]==='tier')))all.push(row);
+ return all;
+}
+const WEAPON_STAT_COMPARE=[
+ ['atk',['攻擊力','Attack','공격력']],['lv',['需求等級','Required level','요구 레벨']],
+ ['s',['力量','Strength','힘']],['d',['敏捷','Agility','민첩']],['v',['體力','Vitality','생명력']],['i',['智力','Intelligence','지력']],
+ ['hp',['生命上限','Max HP','최대 체력']],['mp',['法力上限','Max MP','최대 마법력']],
+ ['ac',['防禦','Defense','방어력']],['pr',['打擊抵抗','Physical resistance','타격저항']],['mr',['法術抵抗','Magic resistance','마법저항']]
+];
+function weaponStatValue(eq,k){
+ if(k==='atk'){if(eq?.mn==null&&eq?.mx==null)return null;if(eq.mn===eq.mx)return fmt(eq.mn);return (eq.mn==null?'—':fmt(eq.mn))+'–'+(eq.mx==null?'—':fmt(eq.mx));}
+ return typeof eq?.[k]==='number'&&Number.isFinite(eq[k])?fmt(eq[k]):null;
+}
+function weaponStageCard(id,e){
+ const links=weaponUpgradePairs(id,e);
+ if(!links.length)return '';
+ const l=mwText,keys=WEAPON_STAT_COMPARE, current=l('目前頁面','Current page','현재 페이지');
+ const pairLink=(key,role)=>{
+  const x=get(key), sprite=icon(x,34), mark=key===id?'<span class="small muted"> '+esc(current)+'</span>':'';
+  return '<div><div class="small muted" style="margin-bottom:4px">'+esc(role)+'</div><a href="#'+esc(key)+'" style="display:flex;align-items:center;gap:6px;min-width:0">'+(sprite?'<span aria-hidden="true">'+sprite+'</span>':'')+'<span style="min-width:0;overflow-wrap:anywhere">'+esc(nm(x))+mark+'</span></a></div>';
+ };
+ const normalLabels=[l('強化前','Before','강화 전'),l('強化後','After','강화 후')];
+ const blocks=links.map(([from,to,kind,meta={}])=>{
+  const a=get(from),b=get(to);
+  const labels=kind==='variant'?[l('原件','Base item','원본 아이템'),l('變體','Variant','변형 아이템')]:normalLabels;
+  const method={variant:l('已知變體','Documented variant','확인된 변형'),tier:l('同系列階段','Weapon family tier','무기 계열 단계'),refine:l('NPC 強化','NPC reinforcement','NPC 강화'),evolve:l('裝備進化','Equipment evolution','장비 진화'),process:l('正宗冶煉的其中一個結果','One weapon-processing outcome','제련 결과 중 하나')}[kind];
+  const chance=Number(meta.chance)>0?l('此結果機率 '+meta.chance+'%','Outcome chance '+meta.chance+'%','해당 결과 확률 '+meta.chance+'%'):'';
+  const req=kind==='evolve'&&meta.needed>0&&meta.root===from?l('進化須先強化至 +'+meta.needed+'；此處以已知原件對照。','Evolution requires +'+meta.needed+'; shown against the documented base item.','진화에는 +'+meta.needed+' 강화가 필요하며 표는 확인된 원본과 비교한다.'):'';
+  const values=keys.map(([k,lab])=>[mwTri(lab),weaponStatValue(a.eq,k),weaponStatValue(b.eq,k)]).filter(([,x,y])=>x!==y);
+  const td=(v)=>'<td class="r">'+esc(v==null?'—':v)+'</td>';
+  const table=values.length?'<div class="tw"><table class="dt"><thead><tr><th scope="col">'+esc(l('能力','Stat','능력치'))+'</th><th scope="col" class="r">'+esc(labels[0])+'</th><th scope="col" class="r">'+esc(labels[1])+'</th></tr></thead><tbody>'+
+    values.map(([lab,x,y])=>'<tr><th scope="row" style="font-weight:500">'+esc(lab)+'</th>'+td(x)+td(y)+'</tr>').join('')+'</tbody></table></div>':'<p class="small muted" style="margin:6px 0">'+esc(l('未見基本裝備數值變動。','No change in listed base equipment stats.','표기된 기본 장비 능력치 변화 없음.'))+'</p>';
+  const oldBonus=MING_EQUIP_DELTA[from], newBonus=MING_EQUIP_DELTA[to];
+  const bonus=kind==='tier'&&oldBonus&&newBonus?'<div style="margin:8px 0 0">'+mwCompareCells(mwTri(oldBonus),mwTri(newBonus),'data-stage-bonus')+'</div>':'';
+  const change=ASCENDED_WEAPON_TRAIT[to],trait=change&&get(change[0])?.tr?.find(t=>t.n?.zh===change[1]);
+  const shown=trait&&trait.img&&b.wsk&&get(b.wsk)?
+   '<div data-stage-trait="'+esc(change[1])+'" style="display:flex;align-items:center;gap:8px;margin-top:9px"><span aria-hidden="true">'+icon(trait,34)+'</span><span><b>'+esc(l(change[1],change[2],change[3]))+'</b> · '+esc(l('覺醒角色對應的原有特性','Corresponding trait on the awakened character','각성 캐릭터의 대응 기존 특성'))+'</span></div>':'';
+  const scope=kind==='tier'&&a.eq?.only&&b.eq?.only&&a.eq.only!==b.eq.only?
+   '<p class="small muted" style="margin:6px 0 0">'+esc(l('兩階段的專用角色不同；此處比較武器本身，不代表同一角色可直接換裝。','These tiers have different wearers. This compares the weapons, not a direct swap for one character.','단계별 착용 캐릭터가 다르다. 무기 비교이며 같은 캐릭터가 바로 교체할 수 있다는 뜻이 아니다.'))+'</p>':'';
+  return '<div data-weapon-stage="'+esc(kind)+'" style="padding-top:8px;border-top:1px solid var(--line)"><p class="small muted" style="margin:0 0 6px">'+esc([method,chance].filter(Boolean).join(' · '))+'</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px">'+
+   pairLink(from,labels[0])+pairLink(to,labels[1])+'</div>'+table+bonus+shown+scope+(req?'<p class="small muted" style="margin:6px 0 0">'+esc(req)+'</p>':'')+'</div>';
+ });
+ const hasMissing=links.some(([a,b])=>keys.some(([k])=>{const x=weaponStatValue(get(a)?.eq,k),y=weaponStatValue(get(b)?.eq,k);return x!==y&&(x==null||y==null);}));
+ const note=hasMissing?'<p class="small muted" style="margin:8px 0 0">'+esc(l('「—」表示原表未列，不當作 0。','A dash means the data do not list the value; it does not mean zero.','대시는 원본에 값이 없음을 뜻하며 0이 아니다.'))+'</p>':'';
+ return section(l('武器強化對照','Weapon upgrade comparison','무기 강화 비교'),'<div style="display:grid;gap:14px">'+blocks.join('')+'</div>'+note,' data-weapon-upgrade data-notr');
+}
+
 function itemInfo(e,id,weapon=false){const L=(e.desc||'').split('\n');const txt=[],get_=[],kv=[];let kind='';
   L.forEach(l=>{if(!l.trim())return;if(/^取得：/.test(l)){get_.push(l.slice(3));return;}
     if(l.includes('｜')&&/\d/.test(l)){const p=l.split('｜');if(!/\d/.test(p[0])){kind=p.shift();}p.forEach(x=>{const m=x.trim().match(/^(.*?)\s*(-?[\d.,]+)$/);if(m)kv.push([m[1],m[2]]);else if(x.trim())kv.push([x.trim(),'']);});return;}
@@ -1195,7 +1294,7 @@ function vDetail(id,t,e){
     const price=shopItemPrice(id);
     if(weapon){
       const skill=itemSkillBlock(e,id,true);
-      b+=itemInfo(e,id,true)+section(`<span data-notr>${mwText('武器技能與效果','Weapon skill & effects','무기 스킬과 효과')}</span>`,skill,' data-weapon-skill')+effects+price;
+      b+=itemInfo(e,id,true)+section(`<span data-notr>${mwText('武器技能與效果','Weapon skill & effects','무기 스킬과 효과')}</span>`,skill,' data-weapon-skill')+effects+weaponStageCard(id,e)+price;
     }else b+=formula+price+itemInfo(e,id)+effects;
     b+=priceHist(id)+varHist(id);
     {if(!ENCHB){ENCHB={};for(const [k,x] of D.items)if(x.base&&x.affix){const g=x.sock?'s':'e';ENCHB[g+x.base]=ENCHB[g+x.base]||[];ENCHB[g+x.base].push(k);}}
