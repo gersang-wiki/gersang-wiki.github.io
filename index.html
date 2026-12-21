@@ -134,6 +134,15 @@ details.fx[open] summary{margin-bottom:10px}
 .skill-effects dt{font-size:.9rem;font-weight:700}
 .skill-effects dd{margin:0;line-height:1.55;overflow-wrap:anywhere}
 .skill-effect-sources{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0}
+.home-sale-pin{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;background:linear-gradient(110deg,#12342c,#225346);border:1px solid #927749;border-radius:12px;color:#fff7e4;padding:11px 14px;margin:0 0 15px;text-decoration:none}
+.home-sale-pin:hover,.home-sale-pin:focus-visible{border-color:#f4d496;color:#fff7e4;text-decoration:none}
+.home-sale-pin:focus-visible{outline:2px solid #f4d496;outline-offset:2px}
+.home-sale-copy{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.home-sale-copy strong{font-size:1.08rem;line-height:1.3}
+.home-sale-copy small{color:#e1eae2;line-height:1.4}
+.home-sale-open{color:#ffe0a2;font-weight:750;text-align:right;overflow-wrap:anywhere}
+.home-sale-icon{display:flex;align-items:center;justify-content:center}
+@media(max-width:480px){.home-sale-pin{grid-template-columns:auto minmax(0,1fr);gap:6px 9px;padding:10px 11px}.home-sale-open{grid-column:2;text-align:left;font-size:.83rem}}
 .xsale{--xsale-gold:#e4bd78;--xsale-green:#153a31;border-color:var(--line);padding:0;overflow:clip}
 .xsale-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:clamp(15px,3.2vw,30px);background:linear-gradient(115deg,#12342c,#225749);color:#fff7e4}
 .xsale-hero h2{margin:2px 0 6px;font-size:clamp(1.45rem,4.2vw,2.6rem);line-height:1.15;color:inherit}
@@ -1264,7 +1273,7 @@ function vHome(){
   const tools=[['bonus','紅利計算','按遊戲升級表計，選角色自動帶入'],['damage','傷害計算','用遊戲內技能公式計'],['mats','材料計算','一直拆到原材料，計算總數'],['exp','經驗計算','由現在等級計算到目標等級'],['nation','轉國計算','選傳說將帥，計算最少轉國次數']];
   const tl=a=>a.map(([k,l,d])=>`<a class="tile" href="#${k}">${tileIco(k)}<b>${l}</b><span>${d}</span></a>`).join('');
   const rec=RECENT.filter(id=>get(id)).slice(0,8),fav=FAV.filter(id=>get(id)).slice(0,8);
-  return`<div><h1>巨商資料，一站查齊</h1><p class="lead">所有資料直接由台港服和國際服遊戲檔讀出，中英韓對照，全部互相連結。</p></div>
+  return`${xmasHomePin()}<div><h1>巨商資料，一站查齊</h1><p class="lead">所有資料直接由台港服和國際服遊戲檔讀出，中英韓對照，全部互相連結。</p></div>
   ${statusBox()}
   <nav class="quick" aria-label="常用工具">${[['official-mall',ml('quick')],['mats','材料計算'],['nation','轉國計算'],['team','我的隊伍'],['damage','傷害計算'],['bonus','紅利計算'],['farm','練功地點'],['exp','經驗計算'],['gear','裝備搜尋'],['sets','套裝效果'],['craft','製作配方']].map(([k,l])=>`<a class="btn small" href="#${k}">${l}</a>`).join('')}</nav>
   ${fav.length?section('我的收藏',`<div class="pmats">${fav.map(id=>`<a class="pmat" href="#${esc(id)}">${icon(get(id),22)}<span>${esc(nm(get(id)))}</span></a>`).join('')}</div>`):''}
@@ -2349,7 +2358,7 @@ function shopItemPrice(id){
  (related.length?`<p class="small muted" data-notr>${ml('more')}: ${related.map(r=>`<a href="#${shopDetailId(r)}">${esc(shopLabel(r))}</a>`).join(lang==='zh'?'、':', ')}. ${ml('notprice')}</p>`:'')+
  `<p class="mallfoot muted" data-notr>${shopChecked()} · <a href="#official-mall">${ml('alloffers')}</a></p>`);
 }
-const shopRefreshView=()=>/^#(?:global-events|official-mall|mall-(?:catalog|event|outlet)-\d+|gi\d+)$/.test(location.hash);
+const shopRefreshView=()=>/^#(?:christmas-sale|global-events|official-mall|mall-(?:catalog|event|outlet)-\d+|gi\d+)$/.test(location.hash);
 function loadOfficialMall(){
  fetch('official-mall.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('not available');return r.json()}).then(d=>{
    if(d.source!==SHOP_SOURCE||d.currency!=='GP'||d.region!=='global'||!Array.isArray(d.rows)||!Number.isFinite(Date.parse(d.checked)))throw Error('invalid catalog');
@@ -3665,7 +3674,7 @@ function geLoad(){
     GE.snapshot=d;
   }).catch(()=>{GE.error=true;}).finally(()=>{
     GE.pending=null;
-    if(location.hash==='#global-events')schedule();
+    if(['','#home','#global-events','#christmas-sale'].includes(location.hash))schedule();
   });
 }
 function geRows(list,sectionKey){
@@ -3743,8 +3752,20 @@ function xmasQuote(o){
  const discount=reg===null?null:100*(reg-gp)/reg;
  return {key,gp,label:label?mwTri(label):xmasTitle(key),gifts,appearance,parts,known,all,ratio:all?known/gp:null,reg,discount};
 }
+function xmasNotice(snapshot){
+ return snapshot?.announcements?.find(r=>{const u=geUrl(r?.url);return u&&new URL(u).searchParams.get('GSuid')===String(XMAS_SALE_NOTICE);});
+}
+function xmasHomePin(now=Date.now()){
+ // Hide the homepage promotion after the last plausible local closing time.
+ if(now>=Date.parse('2026-12-30T19:00:00Z'))return '';
+ geLoad();
+ if(!xmasNotice(GE.snapshot))return '';
+ const l=mwText, sale=l('國際服聖誕特賣','Global Christmas Sale','글로벌 서버 크리스마스 할인');
+ const caption=l('12/22–12/30 · 原價、折扣與拍賣性價比','Dec 22–30 · Prices, discounts and auction value','12월 22~30일 · 가격, 할인율 및 경매 가치');
+ return '<a class="home-sale-pin" href="#christmas-sale" data-home-sale-pin data-notr><span class="home-sale-icon" aria-hidden="true">'+icon(get('gi4763'),34)+'</span><span class="home-sale-copy"><strong>'+esc(sale)+'</strong><small>'+esc(caption)+'</small></span><span class="home-sale-open">'+esc(l('查看特賣','View sale','할인 보기'))+' <span aria-hidden="true">→</span></span></a>';
+}
 function xmasSaleHtml(snapshot){
- const notice=snapshot?.announcements?.find(r=>{try{return new URL(r.url).searchParams.get('GSuid')===String(XMAS_SALE_NOTICE)}catch{return false}});
+ const notice=xmasNotice(snapshot);
  if(!notice)return '';
  const l=mwText, locale=lang==='en'?'en-CA':lang==='ko'?'ko-KR':'zh-Hant';
  const num=new Intl.NumberFormat(locale,{maximumFractionDigits:0}), pct=new Intl.NumberFormat(locale,{maximumFractionDigits:1});
@@ -3802,20 +3823,22 @@ function openXmasOffer(ev){
 }
 document.addEventListener('click',openXmasOffer);
 
-function vGlobalEvents(){
+function vGlobalEvents(saleFirst=false){
   geLoad();
   const s=GE.snapshot,updated=s&&typeof s.updatedAt==='string'&&/^\d{4}-\d{2}-\d{2}T\d\d:\d\d:\d\dZ$/.test(s.updatedAt)?s.updatedAt.replace('T',' ').slice(0,16):'';
-  return `${crumb([['活動','x-event'],[geT('title')]])}<header data-notr data-ge-title>
+  const promotion=s?xmasSaleHtml(s):'';
+  return `${saleFirst?promotion:''}${crumb([['活動','x-event'],[geT('title')]])}<header data-notr data-ge-title>
     <h1>${esc(geT('title'))}</h1><p class="lead">${esc(geT('desc'))}</p>
     <div class="bar" style="flex-wrap:wrap">${geLink(GE_ROOT,geT('home'),'btn small')} ${geLink(GE_ARCH,geT('sourceEvents'),'btn small')} ${geLink(GE_NOTICE,geT('sourceNotices'),'btn small')}</div>
   </header><p class="small muted" data-notr>${esc(geT('warning'))}</p>
-  ${s?xmasSaleHtml(s)+geRows(s.highlights,'highlight')+geRows(s.announcements,'notices')+geRows(s.archive,'archive'):
+  ${s?(saleFirst?'':promotion)+geRows(s.highlights,'highlight')+geRows(s.announcements,'notices')+geRows(s.archive,'archive'):
     `<div class="card" role="status" data-notr>${esc(geT(GE.error?'failed':'loading'))}
     ${GE.error?` <button type="button" class="btn" data-ge-retry>${esc(geT('retry'))}</button>`:''}</div>`}
   ${updated?`<p class="small muted" data-notr>${esc(geT('write'))}：${esc(updated)}</p>`:''}`;
 }
 
 function route0(h){
+  if(h==='christmas-sale')return['global-events',vGlobalEvents(true)];
   if(h==='global-events')return[h,vGlobalEvents()];
   if(h==='x-event'){const base=vMisc('event'), link=`<p data-notr><a class="btn" href="#global-events">${esc(geT('title'))}</a></p>`;const at=base.indexOf('</h1>');return[h,at<0?link+base:base.slice(0,at+5)+link+base.slice(at+5)];}
   if(h==='home')return['home',vHome()];
