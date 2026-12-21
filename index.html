@@ -733,6 +733,33 @@ function applyDaewhuiCorrection(skills){
   Object.assign(modifier,{zh:'明王戟・暴風強化',en:'Ming Wang Spear: Squall Enhancement',ko:'대위덕명왕극: 돌풍 강화'});
 }
 
+
+const LEGACY_MING_TRANSFER={
+ guT89:['破壞','Destruction','파괴',10,20,'力量','Strength','힘','火','Fire','화'],
+ guT88:['堅毅','Tenacity','끈기',5,15,'體力','Vitality','생명력','風','Wind','풍'],
+ guT87:['神秘','Mystery','신비',5,15,'智力','Intelligence','지력','水','Water','수'],
+ guT86:['神速','Swiftness','신속',10,20,'敏捷','Agility','민첩','雷','Lightning','뇌']
+};
+function legacyMingTransfer(r,tier){
+ const info=LEGACY_MING_TRANSFER[r[0]];if(!info)return '';
+ const [zh,en,ko,base,equipped,statZh,statEn,statKo,elZh,elEn,elKo]=info,l=mwText;
+ const tr=get(r[0])?.tr?.find(t=>t.n?.zh===zh);
+ const title=l(statZh+'基本移轉率','Base '+statEn+' transfer',statKo+' 기본 이전율');
+ const without=l('未裝備明王武器：'+base+'%','Without a Ming Wang weapon: '+base+'%','명왕 무기 미착용: '+base+'%');
+ const withIt=l('裝備此武器：'+equipped+'%','With this weapon: '+equipped+'%','해당 무기 착용: '+equipped+'%');
+ const amount=l(tier?'普通與高級武器的基本移轉率相同。':'這是武器提高的基本移轉率，不是特性升級。',tier?'The basic and advanced weapons have the same base transfer.':'The weapon increases base transfer; it does not raise trait rank.',tier?'기본 무기와 고급 무기의 기본 이전율은 같다.':'무기가 기본 이전율을 높이며 특성 레벨은 오르지 않는다.');
+ const ele=tier?10:5;
+ const bonus=l('自己獲得加成；接受移轉的隊友只有屬於'+elZh+'屬性才獲得同額加成。','The wearer gains the bonus. The transfer recipient gains the same bonus only if they are '+elEn+'-element.','착용자는 보너스를 얻는다. 이전 대상은 '+elKo+'속성일 때만 같은 보너스를 얻는다.');
+ const fromElement=tier?l('普通武器：各 +5','Basic weapon: +5 each','기본 무기: 각각 +5'):l('未裝備：不獲此武器加成','Unequipped: no bonus from this weapon','미착용: 이 무기의 보너스 없음');
+ const toElement=l('裝備此武器：各 +'+ele,'With this weapon: +'+ele+' each','해당 무기 착용: 각각 +'+ele);
+ return '<div data-legacy-ming-transfer="'+esc(zh)+'" style="margin:8px 0"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'+
+ (tr?.img?'<span aria-hidden="true">'+icon(tr,34)+'</span>':'')+'<b>'+esc(l(zh,en,ko))+' · '+esc(l('移轉能力強化','Transfer enhancement','이전 효과 강화'))+'</b></div>'+
+ '<p style="margin:4px 0"><b>'+esc(title)+'</b></p>'+
+ mwCompareCells(without,withIt,'data-trait-compare')+
+ '<p class="small muted" style="margin:6px 0 0">'+esc(amount)+'</p>'+
+ '<div data-legacy-ming-element style="margin:10px 0;padding-top:8px;border-top:1px solid var(--line)"><b>'+esc(l('額外'+elZh+'屬性值','Additional '+elEn+' elemental attribute','추가 '+elKo+'속성값'))+'</b><p class="small muted" style="margin:4px 0">'+esc(bonus)+'</p>'+mwCompareCells(fromElement,toElement,'data-element-compare')+'</div></div>';
+}
+
 function oldMingEffects(id,e){
   const rec=MING_LEGACY_ITEM.get(id);
   if(!rec)return '';
@@ -740,7 +767,8 @@ function oldMingEffects(id,e){
   const title=tier?mwText('高級明王武器技能與效果','Advanced Ming Wang weapon skill & effects','고급 명왕 무기 스킬과 효과'):mwText('普通明王武器技能與效果','Basic Ming Wang weapon skill & effects','기본 명왕 무기 스킬과 효과');
   const source=mwText('台服官方公告','Official Taiwan patch notes','대만 서버 공식 패치 공지');
   const compared=weaponUpgradePairs(id,e).some(([a,b,k])=>k==='tier'&&MING_EQUIP_DELTA[a]&&MING_EQUIP_DELTA[b]);
-  return section(title,`${legacySkillRow(e?.wsk)}${compared?'':`<p style="overflow-wrap:anywhere;margin:0 0 8px">${esc(mwTri(MING_EQUIP_DELTA[id]))}</p>`}
+  const transfer=legacyMingTransfer(r,tier);
+  return section(title,`${legacySkillRow(e?.wsk)}${transfer}${(transfer||compared)?'':`<p style="overflow-wrap:anywhere;margin:0 0 8px">${esc(mwTri(MING_EQUIP_DELTA[id]))}</p>`}
     <p class="small" style="margin:0"><a href="https://gs.mangot5.com/game/gs/notice/detail?contentNo=${esc(r[3+tier])}" target="_blank" rel="noopener noreferrer">${esc(source)}</a>
     ${get(other)?` · <a href="#${esc(other)}">${esc(nm(get(other)))}</a>`:''}
     ${next&&get(next)?` · <a href="#${esc(next)}">${esc(nm(get(next)))}</a>`:''}</p>`, ' data-mw-legacy data-notr')+(id==='gi12816'?koreanFudoEffects():'');
@@ -904,7 +932,8 @@ function weaponStageCard(id,e){
   const table=values.length?'<div class="tw"><table class="dt"><thead><tr><th scope="col">'+esc(l('能力','Stat','능력치'))+'</th><th scope="col" class="r">'+esc(labels[0])+'</th><th scope="col" class="r">'+esc(labels[1])+'</th></tr></thead><tbody>'+
     values.map(([lab,x,y])=>'<tr><th scope="row" style="font-weight:500">'+esc(lab)+'</th>'+td(x)+td(y)+'</tr>').join('')+'</tbody></table></div>':'<p class="small muted" style="margin:6px 0">'+esc(l('未見基本裝備數值變動。','No change in listed base equipment stats.','표기된 기본 장비 능력치 변화 없음.'))+'</p>';
   const oldBonus=MING_EQUIP_DELTA[from], newBonus=MING_EQUIP_DELTA[to];
-  const bonus=kind==='tier'&&oldBonus&&newBonus?'<div style="margin:8px 0 0">'+mwCompareCells(mwTri(oldBonus),mwTri(newBonus),'data-stage-bonus')+'</div>':'';
+  const ordinaryOwner=MING_LEGACY_ITEM.get(to)?.[0]?.[0];
+  const bonus=kind==='tier'&&oldBonus&&newBonus&&!LEGACY_MING_TRANSFER[ordinaryOwner]?'<div style="margin:8px 0 0">'+mwCompareCells(mwTri(oldBonus),mwTri(newBonus),'data-stage-bonus')+'</div>':'';
   const change=ASCENDED_WEAPON_TRAIT[to],trait=change&&get(change[0])?.tr?.find(t=>t.n?.zh===change[1]);
   const shown=trait&&trait.img&&b.wsk&&get(b.wsk)?
    '<div data-stage-trait="'+esc(change[1])+'" style="display:flex;align-items:center;gap:8px;margin-top:9px"><span aria-hidden="true">'+icon(trait,34)+'</span><span><b>'+esc(l(change[1],change[2],change[3]))+'</b> · '+esc(l('覺醒角色對應的原有特性','Corresponding trait on the awakened character','각성 캐릭터의 대응 기존 특성'))+'</span></div>':'';
@@ -1483,7 +1512,7 @@ function mercDetail(id,e){let b='';const s=e.st||{};
   if((e.tr||[]).length)b+=section('特性',`<div class="rows">${e.tr.map(t=>{const lines=(t.ex||[]).map((x,j)=>{const v=t.st[j]||t.st[0]||[];const r=v.length?(v[0]===v[v.length-1]?fmt(v[0]):fmt(v[0])+'～'+fmt(v[v.length-1])):'';return esc(TXT(x).replace(/%%/g,'%').replace(/%[gd]/,r).replace(/\\n|\n/g,'').trim());}).join('');
     const mx=Math.max(0,...t.st.map(v=>v.length));
     return`<div class="row" style="align-items:flex-start">${icon(t,34)}<span class="nm" style="flex:1">${esc(TXT(t.n))}<span class="sub">${lines}</span>${mx>1?`<details class="fx" style="margin-top:6px"><summary class="small">每點數值</summary><div class="tw"><table class="dt"><tr><th>點數</th>${Array.from({length:mx},(_,i)=>`<th class="r">${i+1}</th>`).join('')}</tr>${t.st.map((v,j)=>`<tr><td>${j+1}</td>${v.map(x=>`<td class="r">${fmt(x)}</td>`).join('')}</tr>`).join('')}</table></div></details>`:''}</span></div>`;}).join('')}</div><p class="small muted" style="margin:8px 0 0">特性要用特性點數升級，範圍是 1 點到滿點的效果。</p>`);
-  b+=asceticTotemLinks(id);
+  b+=asceticTotemLinks(id)+improvedTotemLinks(id);
   b+=mwMercWeapons(id)+oldMingMerc(id)+kingMercWeapons(id);
   const fr=(e.from||[]).filter(x=>get(x.id));
   if(fr.length)b+=section(e.legend?'傳說將帥材料':'由哪個轉過來',rows(fr.map(x=>row(x.id,(e.legend?(get(x.id).cat?chip(get(x.id).cat):''):chip(x.k,'cond'))+(x.lv?chip('Lv '+x.lv):''))))
@@ -1533,7 +1562,7 @@ function skillDetail(id,e){let b='';
   const daewhui=id==='gshdaewhui_spear'?'basic':id==='gshdaewhui_high_spear'?'high':id==='gs527'?'base':'';
   const native=WEAPON_NATIVE[id]||GENERAL_NATIVE[id];
   if(daewhui)b+=daewhuiFormula(daewhui);
-  b+=asceticTotemLinks(id);
+  b+=asceticTotemLinks(id)+improvedTotemLinks(id);
   if(native)b+=nativeWeaponCard(id,true);
   b+=canonicalWeaponSkillNotes(id);
   const d=TXT(e.mdesc)||TXT(e.desc);
@@ -1619,6 +1648,31 @@ const WEAPON_NATIVE={
 
 /* Selected general skills with a verified native menu/order identity. */
 const GENERAL_NATIVE={
+
+ gshdamage_up1:[[['Equipment damage bonus','武器傷害加成','무기 피해 보너스'],null,{},['裝備效果的傷害加成為 10%；這不是獨立攻擊。','The equipment effect adds 10% damage; it is not a separate attack.','장비 효과로 피해가 10% 증가하며 별도 공격은 아니다.']]],
+ gshdamage_up2:[[['Equipment damage bonus','武器傷害加成','무기 피해 보너스'],null,{},['裝備效果的傷害加成為 20%；這不是獨立攻擊。','The equipment effect adds 20% damage; it is not a separate attack.','장비 효과로 피해가 20% 증가하며 별도 공격은 아니다.']]],
+ gs41:[[['Player version','玩家版本','플레이어 버전'],[15,'int',0,10,'magic'],{mp:40,range:18,area:3,target:'ground'}]],
+ gs34:[[['Player version','玩家版本','플레이어 버전'],[10,'int',0,10,'magic'],{mp:100,area:8,target:'ground'},['在自身周圍施放。','Casts around the user.','시전자 주변에 사용한다.']]],
+ gs42:[[['Player version','玩家版本','플레이어 버전'],[7,'int',0,7,'magic'],{mp:100,range:14,area:1,target:'ground'}]],
+ gs45:[[['Player version','玩家版本','플레이어 버전'],[15,'int',0,15,'magic'],{mp:40,range:18,area:3,target:'ground'}]],
+ gs72:[[['Ice wall damage','冰牆傷害','얼음벽 피해'],[1,'int',0,0,'magic'],{mp:50,range:20,area:4,tick:1,target:'ground'},['冰牆會阻礙敵人前進。','The ice wall blocks enemy movement.','얼음벽이 적의 이동을 막는다.']]],
+ gs173:[[['Targeted leap','指定跳躍','대상 도약'],[15,'vit',15,20],{mp:250,range:20,area:3,target:'ground'},['命中可使敵人暈厥；未核實觸發機率及持續時間。','Hits may stun. The chance and duration are not verified.','명중 시 기절할 수 있다. 확률과 지속시간은 미확인이다.']]],
+ gs185:[[['Defensive buff','防護增益','방어 강화'],null,{mp:200,duration:15},['提高打擊抵抗、法術抵抗及智力；不將原檔回傳的攻擊力當成直接傷害。','Raises physical resistance, magic resistance and Intelligence. The raw attack-power return is not shown as direct damage.','타격저항, 마법저항 및 지력을 높인다. 원본의 공격력 반환값을 직접 피해로 표시하지 않는다.']]],
+ gshjanggwalo_shield_passive:[[['Shield amount','護盾量','보호막 수치'],[0,'int',2,5],{area:4,duration:20},['在戰鬥開始時自動為附近盟友附加護盾。','Automatically shields nearby allies at the start of combat.','전투 시작 시 주변 아군에게 자동으로 보호막을 부여한다.']]],
+ gshjanggwalo_ring_of_fire:[[['Flame Ring hit','火焰之環傷害','화염 고리 피해'],[23,'int',26,15],{mp:600,range:20,area:6,duration:2,tick:.5,target:'ground'}]],
+ gshim_pain_overcome:[[['HP restored','回復生命','체력 회복'],[0,'vit',.2,8],{effect:1.5}]],
+ gshim_essence_of_vitality:[[['MP restored per pulse','每次回復法力','회당 마법력 회복'],[0,'int',0,.2],{mp:500,area:5,delayStart:.3,duration:8,mpGap:1}]],
+ gshiron_marvelous_atk:[
+  [['First damage value','第一段傷害','첫 번째 피해'],[13,'vit',13,30],{mp:150,range:30,area:3,duration:1.5,target:'both'},['原檔列出 25% 昏厥機率；不把計數欄當成每跳間隔。','The data list a 25% stun chance. The counter field is not a verified tick interval.','원본에 기절 확률 25%가 기록돼 있다. 카운터 값은 타격 간격으로 단정하지 않는다.']],
+  [['Second damage value','第二段傷害','두 번째 피해'],[20,'vit',30,50]]],
+ gs70:[[['Player version','玩家版本','플레이어 버전'],[8,'int',0,8,'magic'],{mp:100,area:2,target:'ground'}]],
+ gs55:[[['Player version','玩家版本','플레이어 버전'],[8,'int',0,8],{mp:100,range:14,area:3,target:'ground'}]],
+ gshhwaw_user:[[['Ice-flower damage','冰花傷害','얼음꽃 피해'],[19,'dex',23,22],{mp:250,range:20,area:7,duration:1,tick:.8,target:'both'},['敵人移動速度降低 30%。','Reduces enemy movement speed by 30%.','적 이동속도를 30% 낮춘다.']]],
+ gshwindcutter_user:[[['Wind-blade damage','風刃傷害','바람 칼날 피해'],[14,'vit',19,20],{mp:300,range:20,area:6,duration:1.6,tick:.5,target:'ground'},['敵人移動速度降低 30%。','Reduces enemy movement speed by 30%.','적 이동속도를 30% 낮춘다.']]],
+ gshgalaxy:[[['Meteor damage','流星傷害','유성 피해'],{terms:[['ap',40],['str',20],['vit',35],['int',55],['lv',30]]},{mp:500,range:20,area:5,damageTime:2,target:'ground'},['原檔列出 15% 昏厥機率。','The data list a 15% chance to stun.','원본에 기절 확률 15%가 기록돼 있다.']]],
+ gshgalaxy_foursword:[[['Meteor damage','流星傷害','유성 피해'],{terms:[['ap',50],['str',45],['dex',65],['vit',40],['int',70],['lv',30]]},{mp:700,range:22,area:5,damageTime:2,tick:.666,target:'both'},['法術可命中地面及空中敵人；同屬性傭兵的屬性值加 20。','Hits ground and air enemies; allied mercenaries of the same element gain 20 elemental attribute.','지상 및 공중 적을 공격하며 동일 속성 아군 용병의 속성값이 20 오른다.']]],
+ gshascetic_debuff_totem_skill:[[['Automatic attack reduction','自動降低攻擊力','자동 공격력 감소'],null,{area:5},['由改良守護物自動降低附近敵方攻擊力，不是治療或直接傷害。','The Improved Guardian Totem automatically reduces nearby enemy attack power; it does not heal or deal direct damage.','개량 수호물이 주변 적 공격력을 자동으로 낮춘다. 치유나 직접 피해 효과가 아니다.']]],
+
  gs74:[[null,null,{mp:100,range:15,target:'ground'},['控制敵人，不直接造成傷害；原檔未能確認控制時間。','Controls an enemy without dealing direct damage. Control duration is not confirmed in the files.','적을 조종하며 직접 피해는 없다. 조종 지속시간은 원본에서 확인되지 않았다.']]],
  gs103:[[
   ['Native formula output','原始公式回傳值','원본 공식 반환값'],null,{range:14,area:2},['施法者目前法力大於 0 時，結果＝（目前法力 × 4 ＋ 智力）× 3；否則為 0。實際消耗法力按等級計算。','When the caster has current MP above 0, the formula returns (current MP × 4 + Intelligence) × 3; otherwise it returns 0. MP cost scales with level.','시전자의 현재 마법력이 0보다 크면 (현재 마법력 × 4 + 지력) × 3을 반환한다. 아니면 0이다. 소모 마법력은 레벨에 따라 달라진다.']]],
@@ -1636,7 +1690,7 @@ const GENERAL_NATIVE={
 
 const WFX_LABELS={
  ap:['攻擊力','Attack power','공격력'],str:['力量','Strength','힘'],dex:['敏捷','Agility','민첩'],vit:['體力','Vitality','생명력'],int:['智力','Intelligence','지력'],lv:['等級','Level','레벨'],
- mpf:['消耗法力','MP cost','마법력 소모'],healGap:['回血間隔','Healing interval','회복 간격'],damageTime:['傷害時間參數','Damage-time parameter','피해 시간 인수'],
+ delayStart:['開始延遲','Start delay','시작 지연'],mpGap:['回魔間隔','MP recovery interval','마법력 회복 간격'],mpf:['消耗法力','MP cost','마법력 소모'],healGap:['回血間隔','Healing interval','회복 간격'],damageTime:['傷害時間參數','Damage-time parameter','피해 시간 인수'],
  mp:['消耗法力','MP cost','마법력 소모'],range:['射程','Cast range','시전 거리'],area:['範圍','Area','범위'],duration:['技能持續時間','Skill duration','스킬 지속시간'],effect:['效果持續時間','Effect duration','효과 지속시간'],tick:['打擊間隔','Hit interval','타격 간격'],delay:['打擊延遲','Hit delay','타격 지연'],ticks:['打擊次數','Hits','타격 횟수'],cooldown:['冷卻時間','Cooldown','재사용 대기시간'],target:['命中對象','Targets','명중 대상'],
  both:['地面及空中','Ground and air','지상 및 공중'],air:['只限空中','Air only','공중만'],ground:['只限地面','Ground only','지상만']
 };
@@ -1651,7 +1705,7 @@ function nativeWeaponCard(key,skillPage=false){
   return extra==='magic'?'('+terms+') × '+l('法力充沛率','Magic application rate','마력충만율')+' ÷ 70':terms;
  };
  const body=data.map(([caption,coeff,props={},hint])=>{
-  const facts=Object.entries(props).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>[esc(word(k)),k==='target'?word(v):k==='mpf'?mwTri(v):['range','area'].includes(k)?tile(v):['duration','effect','tick','delay','cooldown','healGap','damageTime'].includes(k)?sec(v):v]);
+  const facts=Object.entries(props).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>[esc(word(k)),k==='target'?word(v):k==='mpf'?mwTri(v):['range','area'].includes(k)?tile(v):['duration','effect','tick','delay','cooldown','healGap','damageTime','delayStart','mpGap'].includes(k)?sec(v):v]);
   return '<div style="padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere">'+
    (caption?'<h3 class="flabel" style="margin:0 0 6px">'+esc(l(caption[1],caption[0],caption[2]))+'</h3>':'')+
    (coeff?'<p class="formula" style="margin:0 0 7px;white-space:normal;overflow-wrap:anywhere">'+esc(formula(coeff))+'</p>':'')+
@@ -1660,8 +1714,8 @@ function nativeWeaponCard(key,skillPage=false){
  const calc=skillPage&&NATIVE_CALC.has(key)&&get(key)?.f?'<div class="bar"><a class="btn pri" href="#damage" data-dmgskill="'+esc(key)+'">'+esc(l('用此基礎公式計算傷害','Calculate using the base formula','기본 공식으로 피해 계산'))+'</a></div>':'';
  return section(title,body+calc+'<p class="small muted" style="margin:8px 0 0">'+esc(note)+'</p>',' data-native-weapon="'+esc(key)+'" data-notr');
 }
-const NATIVE_CALC=new Set(['gs795','gshfrost_shock','gs348','gs139','gshgs_jiguk_weapon2','gshgs_gwangmok_weapon','gshgs_jungjang_weapon','gshdarkking_jump','gshgundari_bow','gshgundari_high_bow','gshgs_yacha_weapon','gs854']);
-const NATIVE_TARGET={gshgundari_bow:2,gshgundari_high_bow:1,gshgs_jiguk_weapon2:2,gshgs_jungjang_weapon:2,gshgs_yacha_weapon:2};
+const NATIVE_CALC=new Set(['gs41','gs34','gs42','gs45','gs72','gs173','gshjanggwalo_ring_of_fire','gshiron_marvelous_atk','gs70','gs55','gshhwaw_user','gshwindcutter_user','gshgalaxy','gshgalaxy_foursword','gs795','gshfrost_shock','gs348','gs139','gshgs_jiguk_weapon2','gshgs_gwangmok_weapon','gshgs_jungjang_weapon','gshdarkking_jump','gshgundari_bow','gshgundari_high_bow','gshgs_yacha_weapon','gs854']);
+const NATIVE_TARGET={gs41:0,gs34:0,gs42:0,gs45:0,gs72:0,gs173:0,gshjanggwalo_ring_of_fire:0,gshiron_marvelous_atk:2,gs70:0,gs55:0,gshhwaw_user:2,gshwindcutter_user:0,gshgalaxy:0,gshgalaxy_foursword:2,gshgundari_bow:2,gshgundari_high_bow:1,gshgs_jiguk_weapon2:2,gshgs_jungjang_weapon:2,gshgs_yacha_weapon:2};
 
 const ASCETIC_TOTEM={master:'guB16',summon:'gshascetic_recall_totem',heal:'gshascetic_totem_heal'};
 function applyAsceticTotemLinks(skills){
@@ -1685,6 +1739,21 @@ function asceticTotemLinks(id){
  rows([row(heal,'',native)]);
  const source=id===heal?'<p class="small muted" style="margin:8px 0 0"><a href="https://gs.mangot5.com/game/gs/notice/detail?contentNo=44111" target="_blank" rel="noopener noreferrer">'+esc(l('台服官方職業說明','Official Taiwan class notes','대만 서버 공식 직업 안내'))+'</a></p>':'';
  return section(title,body+source,' data-ascetic-totem-links data-notr');
+}
+
+const IMPROVED_TOTEM={owner:'guB16',summon:'gshascetic_recall_debuff_totem',effect:'gshascetic_debuff_totem_skill'};
+function applyImprovedTotem(skills){
+ const s=skills?.[IMPROVED_TOTEM.summon],e=skills?.[IMPROVED_TOTEM.effect];if(!s||!e)return;
+ if(Array.isArray(s.img))e.img=[...s.img];
+ e.en='Improved Guardian Totem Debuff';
+ e.mdesc={zh:'改良守護物自動降低附近敵方攻擊力。',en:'The Improved Guardian Totem automatically lowers nearby enemies’ attack power.',ko:'개량 수호물이 주변 적의 공격력을 자동으로 낮춘다.'};
+}
+function improvedTotemLinks(id){
+ const {owner,summon,effect}=IMPROVED_TOTEM;if(![owner,summon,effect].includes(id)||![owner,summon,effect].every(get))return '';
+ const l=mwText,title=l('改良守護物的技能','Improved Guardian Totem skill','개량 수호물 기술');
+ const subtitle=l('由改良守護物自動施放','Used automatically by the Improved Guardian Totem','개량 수호물이 자동 시전');
+ const html=id===effect?rows([row(owner,'',l('召喚者','Summoner','소환자')),row(summon,'',l('召喚技能','Summoning skill','소환 기술'))]):rows([row(effect,'',subtitle)]);
+ return section(title,html,' data-improved-totem-links data-notr');
 }
 
 function applyNativeWeaponRoles(skills){
@@ -3565,6 +3634,7 @@ async function loadBase(){try{const r=await fetch('data.json',{cache:'no-cache'}
     applyDaewhuiCorrection(j.skills);
     applyNativeWeaponRoles(j.skills);
     applyAsceticTotemLinks(j.skills);
+    applyImprovedTotem(j.skills);
     TK.forEach(k=>{const o=j[k]||{};for(const id in o){const e=o[id];if(!e.sv)e.sv=['tw','gl'];if(!e.src)e.src='t';}BASE[k]=o;rebuild(k);});
     baseSrc=j.src||{};ATL=j.atl||{};ALIAS=j.alias||{};SRC={...baseSrc,...dbSrc};X={lvm:Object.fromEntries((j.lv||[]).map(r=>[r[0],r])),qcat:j.qcat||{},fresh:j.fresh,lv:j.lv,pro:j.pro,const:j.const,constCreate:j.constCreate,constEx:j.constEx,grp:j.grp||{},sys:j.sys2||{}};buildAcc();_craft=null;baseOk=true;}
   catch(e){baseOk=false;}schedule();if(!draft)render();}
