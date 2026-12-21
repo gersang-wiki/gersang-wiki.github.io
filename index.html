@@ -424,7 +424,104 @@ const statDl=a=>{a=a.filter(x=>x[1]!=null&&x[1]!==''&&x[1]!==0);return a.length?
 function faceOf(e){const m=e&&String(e.desc||'').match(/可兌換\s*([\d.]+)\s*(億|萬)?兩/);return m?Math.round(+m[1]*(m[2]==='億'?1e8:m[2]==='萬'?1e4:1)):0;}
 // craft fee written in item text (NPC / village / 手續費); profession fees come from X.pro
 function craftFee(e){if(e&&e.cfee!=null)return N(e.cfee);const s=String(e&&e.note||'')+'\n'+String(e&&e.desc||''),U=m=>Math.round(+m[1].replace(/,/g,'')*(m[2]==='億'?1e8:m[2]==='萬'?1e4:1));let m=s.match(/(?<!學習|製造)費用\s*([\d,.]+)\s*(萬|億)?兩/)||s.match(/手續費\s*([\d,.]+)\s*(萬|億)?/)||s.match(/[、（(]\s*([\d,.]+)\s*(萬|億)?兩\s*[、，)）]/);return m?U(m):0;}
-function itemInfo(e){const L=(e.desc||'').split('\n');const txt=[],get_=[],kv=[];let kind='';
+/* Verified, per-item effects; wsk continues to identify the shared game-file skill. */
+const MW_SOURCE={
+  tw1:'https://gs.mangot5.com/game/gs/notice/detail?contentNo=66620',
+  tw2:'https://gs.mangot5.com/game/gs/notice/detail?contentNo=67992',
+  tw3:'https://gs.mangot5.com/game/gs/notice/detail?contentNo=70669',
+  kr:'https://pc.gersang.co.kr/news/update_normal.gs?GSbid=1004'
+};
+const MW_WEAPON=[
+  {base:'gi12565',trueId:'gi13269',owner:'guV26',baseSource:'tw1',trueSource:'tw3',
+   skill:[
+     '召喚時或火武神受擊時，有機率為我軍附加防護罩並淨化。效果持續 4 秒，套用後冷卻 5 秒；可與其他防護罩相加。',
+     'On summon or when the Fire Avatar is hit, there is a chance to shield and cleanse allies. The effect lasts 4 seconds with a 5-second cooldown, and the shield stacks with other shields.',
+     '소환 시 또는 화신이 피격될 때 일정 확률로 아군에게 보호막과 정화를 부여한다. 효과는 4초간 지속되며 재사용 대기시간은 5초다. 다른 보호막과 합산된다.'
+   ],powers:[
+     [['破壞','Destruction','파괴'],['額外將裝備者力量的 20% 加給指定目標；點選特性可指定。','Grants a chosen target an extra 20% of the wearer’s Strength. Select the trait to choose the target.','지정 대상에게 착용자 힘의 20%를 추가로 부여한다. 특성을 눌러 대상을 지정한다.']],
+     [['化身（百科特性：火神）','Incarnation','화신'],['炎狼命中時有機率使敵人昏厥。','Flame Wolf hits can stun.','염랑이 적중하면 일정 확률로 기절시킨다.']],
+     [['蠶食','Encroach','잠식'],['提高疊加上限，以及每次增加的層數。','Raises the stack cap and the number of stacks gained per application.','최대 중첩 수와 한 번에 쌓이는 중첩 수가 증가한다.']],
+     [['御靈','King’s Command','어령'],['可觸發連擊，並縮短技能冷卻。','Adds a chance to trigger a combo strike and shortens skill cooldowns.','연격 확률이 생기고 스킬 재사용 대기시간이 감소한다.']]
+   ]},
+  {base:'gi12566',trueId:'gi13270',owner:'guV27',baseSource:'tw1',trueSource:'tw3',
+   skill:[
+     '加快聚集並擴大聚集距離。刀刃引爆命中後，目標出血 5 秒；出血期間受到的治療量降低 30%。',
+     'Increases pull range and speed. Blade explosions cause 5 seconds of bleeding and reduce healing received by 30% while bleeding.',
+     '집결 범위와 끌어당기는 속도가 증가한다. 칼날 폭발에 맞으면 5초간 출혈에 걸리며 받는 회복량이 30% 감소한다.'
+   ],powers:[
+     [['堅毅','Tenacity','끈기'],['額外將裝備者體力的 20% 加給指定目標；點選特性可指定。','Grants a chosen target an extra 20% of the wearer’s Vitality. Select the trait to choose the target.','지정 대상에게 착용자 생명력의 20%를 추가로 부여한다. 특성을 눌러 대상을 지정한다.']],
+     [['暴風','Flurry Wind','돌풍'],['提高暴風特性帶來的額外傷害。','Increases the bonus damage from Flurry Wind.','돌풍 특성의 추가 피해량이 증가한다.']],
+     [['永續','Evermore','영속'],['旋風滅塵額外降低敵人的攻擊力。','Whirlwind additionally reduces enemy Attack Power.','흡풍멸진에 적 공격력 감소 효과가 추가된다.']],
+     [['忿天','Heaven Wrath','분천'],['進一步降低敵人的元素屬性值。','Further reduces the enemy’s elemental attribute.','적의 속성값 감소량이 증가한다.']]
+   ]},
+  {base:'gi12567',trueId:'gi13271',owner:'guV28',baseSource:'tw2',trueSource:'kr',
+   skill:[
+     '每 3 次普通攻擊自動發動殲滅，削去目標 15% 防護罩；對無防護罩的目標造成 2 倍傷害。裝備後亦每 3 秒按法力消耗量恢復法力。',
+     'Every third basic attack triggers Annihilation Rite. It removes 15% of the target’s shield and deals double damage to unshielded targets. The armor also restores MP every 3 seconds based on MP consumption.',
+     '일반 공격 3회마다 섬멸이 발동한다. 대상 보호막의 15%를 제거하고 보호막이 없는 대상에게 2배 피해를 준다. 장착하면 소모한 마법력에 따라 3초마다 마법력을 회복한다.'
+   ],powers:[
+     [['神秘','Mystery','신비'],['額外將裝備者智力的 20% 加給指定目標；點選特性可指定。','Grants a chosen target an extra 20% of the wearer’s Intelligence. Select the trait to choose the target.','지정 대상에게 착용자 지력의 20%를 추가로 부여한다. 특성을 눌러 대상을 지정한다.']],
+     [['庇護','Protection','가호'],['野性解放的攻擊力增幅提高，並移除該技能的副作用。','Increases Wild Release’s Attack Power bonus and removes its penalty.','야성해방의 공격력 증가량이 커지고 불이익이 사라진다.']],
+     [['影壁','Vajra Aegis','영벽'],['守護連結會多保護一名盟友，選擇首名目標以外生命百分比最低者；連結結束後回滿生命。','Guardian Link also protects the lowest-HP-percentage ally other than the first target. The link fully restores HP when it ends.','수호의 연결은 첫 대상 외 체력 비율이 가장 낮은 아군 한 명에게도 적용된다. 연결이 종료되면 체력을 모두 회복한다.']],
+     [['盛怒','Rage','격노'],['疊加次數翻倍，攻擊速度增幅提高。','Doubles the stack count and increases the Attack Speed bonus.','중첩 횟수가 두 배가 되고 공격 속도 증가량도 높아진다.']]
+   ]},
+  {base:'gi12568',trueId:'gi13272',owner:'guV29',baseSource:'tw2',trueSource:'kr',
+   skill:[
+     '累計 4 次觸發後，燃盡對範圍內目標造成傷害。目標在接下來 2 秒內受到裝備者或我軍的前 3 次傷害必定爆擊。',
+     'After four activations, Obliterate deals area damage. For 2 seconds, the first three hits the affected target takes from the wearer or allies are guaranteed critical hits.',
+     '4회 사용 후 전소가 범위 피해를 준다. 그 뒤 2초간 해당 대상이 착용자나 아군에게 받는 첫 세 번의 피해가 치명타로 적용된다.'
+   ],powers:[
+     [['神速','Swiftness','신속'],['額外將裝備者敏捷的 20% 加給指定目標；點選特性可指定。','Grants a chosen target an extra 20% of the wearer’s Agility. Select the trait to choose the target.','지정 대상에게 착용자 민첩성의 20%를 추가로 부여한다. 특성을 눌러 대상을 지정한다.']],
+     [['雷鳴','Thunderbolt','우뢰'],['對有防護罩的敵人造成更多傷害。','Deals more damage to shielded enemies.','보호막이 있는 적에게 주는 피해가 증가한다.']],
+     [['蜂擁','Surge','쇄도'],['提高蜂擁給予我軍的增傷幅度。','Increases the damage bonus Surge grants allies.','쇄도가 아군에게 부여하는 피해 증가량이 높아진다.']],
+     [['烙印','Mark','낙인'],['提高自身的爆擊機率。','Increases the wearer’s own critical-hit chance.','착용자 자신의 치명타 확률이 높아진다.']]
+   ]}
+];
+const MW_ITEM=new Map(MW_WEAPON.flatMap(w=>[[w.base,[w,false]],[w.trueId,[w,true]]]));
+const MW_OWNER=new Map(MW_WEAPON.map(w=>[w.owner,w]));
+const mwText=(zh,en,ko)=>lang==='en'?en:lang==='ko'?ko:zh;
+const mwTri=a=>mwText(...a);
+const mwRegion=s=>s==='kr'?mwText('韓服已確認','Verified on Korea','한국 서버 확인'):mwText('台服已確認','Verified on Taiwan','대만 서버 확인');
+function mwItemBadges(id,e){
+  const rec=MW_ITEM.get(id);
+  if(!rec||!rec[1])return svChips(e);
+  const source=rec[0].trueSource;
+  return `<span data-notr>${chip(mwRegion(source),'cond')}</span>`;
+}
+function mwSkillLabel(id){return MW_ITEM.has(id)?
+  `<span data-notr>${mwText('共用武器技能','Shared weapon skill','공통 무기 스킬')}</span>`:'武器技能（裝備了就可以用）';}
+function mwSkillDesc(id,w){
+  const rec=MW_ITEM.get(id);
+  if(rec)return `<p class="pre small" style="margin:6px 0 0" data-notr>${esc(mwTri(rec[0].skill))}</p>`;
+  const d=TXT(w.mdesc)||TXT(w.desc);
+  return d?`<p class="pre small" style="margin:6px 0 0">${esc(d)}</p>`:'';
+}
+function mwItemEffects(id){
+  const rec=MW_ITEM.get(id);
+  if(!rec)return '';
+  const [w,asc]=rec,source=asc?w.trueSource:w.baseSource,pct=asc?25:20,other=asc?w.base:w.trueId;
+  const labels=asc?mwText('真覺強化效果','True Awakening bonuses','진각 강화 효과'):mwText('覺醒裝備效果','Awakened weapon effects','각성 장비 효과');
+  const aura=mwText(`同屬性的所有盟友，屬性值增加量為裝備者自身屬性值的 ${pct}%。`,`All allies of the same element gain ${pct}% of the wearer’s own elemental attribute.`,`동일 속성 아군 모두에게 착용자 속성값의 ${pct}%를 추가한다.`);
+  const req=mwText('須裝備此真覺武器，並將要解鎖的固有特性升至 5 級。','Equip this True Awakened weapon and raise the individual innate trait to rank 5 to unlock its power.','해당 진각 무기를 착용하고 개별 고유 특성을 5레벨까지 올려야 권능이 열린다.');
+  const single=mwText('兩個指定目標型權能不能疊加於同一目標；若選中同一盟友，按傭兵欄順序判定。','The two targeted powers from this update do not stack on one ally. Roster order determines priority.','이 업데이트의 두 지정형 권능은 같은 대상에게 중첩되지 않는다. 대상이 같으면 용병창 순서대로 적용한다.');
+  const unknown=mwText('公告未列明的機率、數值和時間不作推算。','Chances, values and timings not given in the notes are not estimated.','공지에 없는 확률, 수치, 시간은 추정하지 않았다.');
+  const notTw=mwText('以下真覺數據來自韓服公告；台服開放狀態未確認。','These True Awakening effects come from Korea’s patch notes; Taiwan availability is unconfirmed.','아래 진각 효과는 한국 서버 공지 기준이며 대만 서버 적용 여부는 확인되지 않았다.');
+  const label=mwText('官方改版公告','Official patch notes','공식 패치 공지');
+  return section(labels,`<div data-notr style="overflow-wrap:anywhere">
+    <p style="margin:0 0 8px"><b>${esc(aura)}</b> ${asc?'(20% → 25%)':''}</p>
+    ${asc?`<p class="small muted" style="margin:0 0 6px">${esc(req)}</p><ul style="padding-inline-start:1.25rem;margin:0 0 8px">${w.powers.map(([name,body])=>`<li style="margin-bottom:5px"><b>${esc(mwTri(name))}</b> · ${esc(mwTri(body))}</li>`).join('')}</ul><p class="small muted" style="margin:0 0 8px">${esc(single)} ${esc(unknown)}</p>`:''}
+    ${source==='kr'?`<p class="small" style="margin:0 0 8px">${esc(notTw)}</p>`:''}
+    <p class="small" style="margin:0">${esc(mwRegion(source))} · <a href="${esc(MW_SOURCE[source])}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>
+    ${get(other)?` · <a href="#${esc(other)}">${esc(nm(get(other)))}</a>`:''}</p></div>`,` data-mw-effects="${esc(id)}" data-notr`);
+}
+function mwMercWeapons(id){
+  const w=MW_OWNER.get(id);
+  if(!w)return '';
+  const a=[w.base,w.trueId].filter(get).map((item,i)=>row(item,`<span data-notr>${chip(mwRegion(i?w.trueSource:w.baseSource),'cond')}</span>`));
+  return section(mwText('專屬武器強化','Signature weapon upgrades','전용 무기 강화'),rows(a),' data-mw-owner data-notr');
+}
+
+function itemInfo(e,id){const L=(e.desc||'').split('\n');const txt=[],get_=[],kv=[];let kind='';
   L.forEach(l=>{if(!l.trim())return;if(/^取得：/.test(l)){get_.push(l.slice(3));return;}
     if(l.includes('｜')&&/\d/.test(l)){const p=l.split('｜');if(!/\d/.test(p[0])){kind=p.shift();}p.forEach(x=>{const m=x.trim().match(/^(.*?)\s*(-?[\d.,]+)$/);if(m)kv.push([m[1],m[2]]);else if(x.trim())kv.push([x.trim(),'']);});return;}
     txt.push(l);});
@@ -440,7 +537,7 @@ function itemInfo(e){const L=(e.desc||'').split('\n');const txt=[],get_=[],kv=[]
     +(only?`<p class="small" style="margin:10px 0 0">專用：<a href="#gu${esc(q.only)}">${esc(nm(only))}</a></p>`:'')
     +(e.affix&&e.sock?`<p class="small" style="margin:10px 0 0">${e.sock===1?'<span>開孔版本，沒有額外能力；可以再入寶石。</span>':`寶石加成 <b>${esc(e.affix.n)}</b>：${e.affix.st.map(([k,v])=>esc(k)+' +'+v).join('、')}，已經計入上面能力。`}${N(e.rate)?` <span>成功率 ${N(e.rate)}%。</span>`:''}</p>`:'')
     +(e.affix&&!e.sock?`<p class="small" style="margin:10px 0 0">詞綴 <b>${affLink(e.affix.n)}</b>（${e.affix.g} 級）：${e.affix.st.map(([k,v])=>esc(k)+' +'+v).join('、')}，已經計入上面能力。${e.gsn?`磨練大成功會變成 ${affLink(e.gsn)}。`:''}<a href="#ench">咒術磨練（鬼道）›</a></p>`:'')
-    +(e.wsk&&get(e.wsk)?(()=>{const w=get(e.wsk);return`<div style="margin-top:12px"><div class="flabel">武器技能（裝備了就可以用）</div><div class="rows">${row(e.wsk,w.f?chip('可計傷害','hot'):'',[mpTxt(w),w.range?`射程 ${w.range} 格`:''].filter(Boolean).join('｜'))}</div>${TXT(w.mdesc)||TXT(w.desc)?`<p class="pre small" style="margin:6px 0 0">${esc(TXT(w.mdesc)||TXT(w.desc))}</p>`:''}${tfHtml(w)}</div>`;})():'')
+    +(e.wsk&&get(e.wsk)?(()=>{const w=get(e.wsk);return`<div style="margin-top:12px"><div class="flabel">${mwSkillLabel(id)}</div><div class="rows">${row(e.wsk,w.f?chip('可計傷害','hot'):'',[mpTxt(w),w.range?`射程 ${w.range} 格`:''].filter(Boolean).join('｜'))}</div>${mwSkillDesc(id,w)}${tfHtml(w)}</div>`;})():'')
     +(q.wt?`<p class="small" style="margin:10px 0 0">武器類型：${esc(q.wt)}（<span>只有用這類武器的傭兵才能裝備</span>）</p>`:'')
     +(get_.length?`<div style="margin-top:12px"><div class="flabel">取得方法</div>${get_.map(x=>`<p class="pre small" style="margin:0 0 4px">${esc(x)}</p>`).join('')}</div>`:'');
   return section('說明',body);}
@@ -758,7 +855,7 @@ function headHtml(id,t,e){
   const px=t==='monsters'||t==='mercs'?(e.face?96:120):t==='npcs'?80:t==='places'||t==='combos'?0:t==='skills'?48:60;
   return`${crumb([[TYPES[t].l,t],[nm(e)]])}<div><div class="bar between" style="align-items:flex-start"><div class="bar" style="flex-wrap:nowrap">${px?`<span class="${(t==='mercs'||t==='monsters')&&e.face?'facebig':''}">${(t==='mercs'||t==='monsters')&&!e.face&&(e.rot!=null||e.idl!=null)?rotImg(e,px):icon(e,px,t==='mercs'||t==='monsters'?'face':null)}</span>`:''}<div><h1>${esc(nm(e))}</h1>${alt(e)?`<div class="alt" data-notr>${esc(alt(e))}</div>`:''}</div></div>
     <div class="bar"><button type="button" class="btn" data-fav="${esc(id)}" aria-pressed="${isFav(id)}" aria-label="${isFav(id)?'取消收藏':'收藏'}">${isFav(id)?'★ 已收藏':'☆ 收藏'}</button><button type="button" class="btn" data-share="${esc(id)}" aria-label="分享">⤴ 分享</button><button type="button" class="btn" data-report="${esc(id)}">⚑ 報錯</button>${!TYPES[t].ro&&canWrite!==false&&db?`<a class="btn" href="#edit-${esc(id)}">編輯</a>`:''}</div></div>
-    <div class="chips">${chip(TYPES[t].l)}${elChip(e.el)}${chip(e.cat)}${chip(e.sub)}${chip(e.nat)}${chip(e.zone)}${chip(e.grade)}${svChips(e)}${e.code?chip('編號 '+e.code):''}</div></div>`;}
+    <div class="chips">${chip(TYPES[t].l)}${elChip(e.el)}${chip(e.cat)}${chip(e.sub)}${chip(e.nat)}${chip(e.zone)}${chip(e.grade)}${t==='items'?mwItemBadges(id,e):svChips(e)}${e.code?chip('編號 '+e.code):''}</div></div>`;}
 function vDetail(id,t,e){
   let b='';
   if(t==='monsters'){
@@ -792,7 +889,7 @@ function vDetail(id,t,e){
   if(t==='mercs'){const L=(SY().battle||{}).merc?.[id];if(L)b+=section(`傭兵試煉（${L.length} 關）`,mercStageHtml(id,L));const dp=(SY().disp||[]).filter(x=>x.need===id);if(dp.length)b+=section('解鎖的屬性陣法',`<div class="chips">${dp.map(x=>`<a class="chip hot" href="#form" data-tab="fmi" data-v="d${(SY().disp||[]).indexOf(x)}">${esc(x.n)}</a>`).join('')}</div>`);}
   if(t==='skills'){if(e.twin&&get(e.twin))b+=section('傭兵版本',rows([row(e.twin,'','怪物用的是同一招（或者強化版）')]));b+=skillDetail(id,e);}
   if(t==='items'){
-    b+=shopItemPrice(id)+itemInfo(e)+priceHist(id)+varHist(id);
+    b+=shopItemPrice(id)+itemInfo(e,id)+mwItemEffects(id)+priceHist(id)+varHist(id);
     {if(!ENCHB){ENCHB={};for(const [k,x] of D.items)if(x.base&&x.affix){const g=x.sock?'s':'e';ENCHB[g+x.base]=ENCHB[g+x.base]||[];ENCHB[g+x.base].push(k);}}
      const EL=(ENCHB['e'+id]||[]).slice().sort((a,b)=>(get(a).affix.g-get(b).affix.g)||String(get(a).affix.n).localeCompare(get(b).affix.n));
      const SL=(ENCHB['s'+id]||[]).slice().sort((a,b)=>(get(a).sock-get(b).sock)||String(nm(get(a))).localeCompare(nm(get(b))));
@@ -979,6 +1076,7 @@ function mercDetail(id,e){let b='';const s=e.st||{};
   if((e.tr||[]).length)b+=section('特性',`<div class="rows">${e.tr.map(t=>{const lines=(t.ex||[]).map((x,j)=>{const v=t.st[j]||t.st[0]||[];const r=v.length?(v[0]===v[v.length-1]?fmt(v[0]):fmt(v[0])+'～'+fmt(v[v.length-1])):'';return esc(TXT(x).replace(/%%/g,'%').replace(/%[gd]/,r).replace(/\\n|\n/g,'').trim());}).join('');
     const mx=Math.max(0,...t.st.map(v=>v.length));
     return`<div class="row" style="align-items:flex-start">${icon(t,34)}<span class="nm" style="flex:1">${esc(TXT(t.n))}<span class="sub">${lines}</span>${mx>1?`<details class="fx" style="margin-top:6px"><summary class="small">每點數值</summary><div class="tw"><table class="dt"><tr><th>點數</th>${Array.from({length:mx},(_,i)=>`<th class="r">${i+1}</th>`).join('')}</tr>${t.st.map((v,j)=>`<tr><td>${j+1}</td>${v.map(x=>`<td class="r">${fmt(x)}</td>`).join('')}</tr>`).join('')}</table></div></details>`:''}</span></div>`;}).join('')}</div><p class="small muted" style="margin:8px 0 0">特性要用特性點數升級，範圍是 1 點到滿點的效果。</p>`);
+  b+=mwMercWeapons(id);
   const fr=(e.from||[]).filter(x=>get(x.id));
   if(fr.length)b+=section(e.legend?'傳說將帥材料':'由哪個轉過來',rows(fr.map(x=>row(x.id,(e.legend?(get(x.id).cat?chip(get(x.id).cat):''):chip(x.k,'cond'))+(x.lv?chip('Lv '+x.lv):''))))
     +(fr.some(x=>x.items)?`<p class="small muted" style="margin:10px 0 4px">另外需要道具</p>`+rows(fr.flatMap(x=>(x.items||[]).map(it=>row(it[0],chip('×'+it[1],'cond'))))):''));
