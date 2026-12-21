@@ -608,11 +608,11 @@ function oldKingItem(id,e){
 function oldKingEffects(id,e){
   const rec=oldKingItem(id,e);
   if(!rec)return '';
-  const [r,tier]=rec,other=r[1-tier];
-  const heading=tier?mwText('高級武器效果','Advanced weapon effects','고급 무기 효과'):mwText('普通武器效果','Basic weapon effects','기본 무기 효과');
+  const [r,tier]=rec,other=r[1-tier],wsk=e?.wsk||r[2+tier];
+  const heading=tier?mwText('高級武器技能與效果','Advanced weapon skill & effects','고급 무기 스킬과 효과'):mwText('普通武器技能與效果','Basic weapon skill & effects','기본 무기 스킬과 효과');
   const scope=mwText('此處比較武器階段；開孔、詞綴及其他強化數值另看裝備能力。','This comparison is by weapon tier. Socket, affix and other enhancement stats are listed with the equipment stats.','무기 단계별 효과다. 소켓·접두사 및 그 밖의 강화 수치는 장비 능력에서 확인할 수 있다.');
   const source=mwText('來源：原始武器表與技能檔；未能核實的觸發率或數值不作推算。','Source: original weapon and skill files. Unverified rates and values are not estimated.','출처: 원본 무기·스킬 데이터. 확인되지 않은 확률·수치는 추정하지 않았다.');
-  return section(heading,`<p style="overflow-wrap:anywhere;margin:0 0 8px">${esc(mwTri(r[4][tier]))}</p><p class="small muted" style="margin:0 0 8px">${esc(scope)} ${esc(source)}</p>
+  return section(heading,`${legacySkillRow(wsk)}<p style="overflow-wrap:anywhere;margin:0 0 8px">${esc(mwTri(r[4][tier]))}</p><p class="small muted" style="margin:0 0 8px">${esc(scope)} ${esc(source)}</p>
     ${get(other)?`<p class="small" style="margin:0"><a href="#${esc(other)}">${esc(nm(get(other)))}</a></p>`:''}`,' data-king-legacy data-notr');
 }
 
@@ -658,13 +658,13 @@ function koreanFudoEffects(){
    <p class="small" style="margin:0"><a href="https://www.gersang.co.kr/news/notice.gs?GSbid=1001&amp;main=12418&amp;page=1" target="_blank" rel="noopener noreferrer">${esc(src)}</a></p>`,' data-mw-kr-fudo data-notr');
 }
 
-function oldMingEffects(id){
+function oldMingEffects(id,e){
   const rec=MING_LEGACY_ITEM.get(id);
   if(!rec)return '';
   const [r,tier]=rec,other=r[2-tier],next=MING_NEXT.get(r[2]);
-  const title=tier?mwText('高級明王武器效果','Advanced Ming Wang weapon effects','고급 명왕 무기 효과'):mwText('普通明王武器效果','Basic Ming Wang weapon effects','기본 명왕 무기 효과');
+  const title=tier?mwText('高級明王武器技能與效果','Advanced Ming Wang weapon skill & effects','고급 명왕 무기 스킬과 효과'):mwText('普通明王武器技能與效果','Basic Ming Wang weapon skill & effects','기본 명왕 무기 스킬과 효과');
   const source=mwText('台服官方公告','Official Taiwan patch notes','대만 서버 공식 패치 공지');
-  return section(title,`<p style="overflow-wrap:anywhere;margin:0 0 8px">${esc(mwTri(r[5][tier]))}</p>
+  return section(title,`${legacySkillRow(e?.wsk)}<p style="overflow-wrap:anywhere;margin:0 0 8px">${esc(mwTri(r[5][tier]))}</p>
     <p class="small" style="margin:0"><a href="https://gs.mangot5.com/game/gs/notice/detail?contentNo=${esc(r[3+tier])}" target="_blank" rel="noopener noreferrer">${esc(source)}</a>
     ${get(other)?` · <a href="#${esc(other)}">${esc(nm(get(other)))}</a>`:''}
     ${next&&get(next)?` · <a href="#${esc(next)}">${esc(nm(get(next)))}</a>`:''}</p>`, ' data-mw-legacy data-notr')+(id==='gi12816'?koreanFudoEffects():'');
@@ -680,7 +680,14 @@ function oldMingMerc(id){
   return section(title,rows(ids.map((k,i)=>get(k)?row(k,chip(labels[i],'cond')):'').filter(Boolean)),' data-mw-legacy-owner data-notr')+(id==='guT113'?koreanFudoEffects():'');
 }
 
-function itemInfo(e,id){const king=kingItem(id,e),legacy=oldKingItem(id,e),wsk=e.wsk||king?.[5]||(legacy&&legacy[0][2+legacy[1]]);const L=(e.desc||'').split('\n');const txt=[],get_=[],kv=[];let kind='';
+/* The curated effect already explains this skill; render one link and one description. */
+function legacySkillRow(wsk){
+  const w=wsk&&get(wsk);
+  if(!w)return '';
+  const summary=[mpTxt(w),w.range?mwText(`射程 ${w.range} 格`,`Range ${w.range}`,`사거리 ${w.range}`):''].filter(Boolean).join('｜');
+  return `<div class="rows" style="margin-bottom:8px" data-merged-weapon-skill>${row(wsk,'',summary)}</div>${tfHtml(w)}`;
+}
+function itemInfo(e,id){const king=kingItem(id,e),hasCuratedSkill=MING_LEGACY_ITEM.has(id)||oldKingItem(id,e),wsk=e.wsk||king?.[5];const L=(e.desc||'').split('\n');const txt=[],get_=[],kv=[];let kind='';
   L.forEach(l=>{if(!l.trim())return;if(/^取得：/.test(l)){get_.push(l.slice(3));return;}
     if(l.includes('｜')&&/\d/.test(l)){const p=l.split('｜');if(!/\d/.test(p[0])){kind=p.shift();}p.forEach(x=>{const m=x.trim().match(/^(.*?)\s*(-?[\d.,]+)$/);if(m)kv.push([m[1],m[2]]);else if(x.trim())kv.push([x.trim(),'']);});return;}
     txt.push(l);});
@@ -696,7 +703,7 @@ function itemInfo(e,id){const king=kingItem(id,e),legacy=oldKingItem(id,e),wsk=e
     +(only?`<p class="small" style="margin:10px 0 0">專用：<a href="#gu${esc(q.only)}">${esc(nm(only))}</a></p>`:'')
     +(e.affix&&e.sock?`<p class="small" style="margin:10px 0 0">${e.sock===1?'<span>開孔版本，沒有額外能力；可以再入寶石。</span>':`寶石加成 <b>${esc(e.affix.n)}</b>：${e.affix.st.map(([k,v])=>esc(k)+' +'+v).join('、')}，已經計入上面能力。`}${N(e.rate)?` <span>成功率 ${N(e.rate)}%。</span>`:''}</p>`:'')
     +(e.affix&&!e.sock?`<p class="small" style="margin:10px 0 0">詞綴 <b>${affLink(e.affix.n)}</b>（${e.affix.g} 級）：${e.affix.st.map(([k,v])=>esc(k)+' +'+v).join('、')}，已經計入上面能力。${e.gsn?`磨練大成功會變成 ${affLink(e.gsn)}。`:''}<a href="#ench">咒術磨練（鬼道）›</a></p>`:'')
-    +(wsk&&get(wsk)?(()=>{const w=get(wsk);return`<div style="margin-top:12px"><div class="flabel">${king?`<span data-notr>${mwText('武器技能（裝備觸發）','Weapon-triggered skill','무기 착용 시 발동')}</span>`:mwSkillLabel(id)}</div><div class="rows">${row(wsk,w.f?chip('可計傷害','hot'):'',[mpTxt(w),w.range?`射程 ${w.range} 格`:''].filter(Boolean).join('｜'))}</div>${mwSkillDesc(id,w)}${tfHtml(w)}</div>`;})():'')
+    +(!hasCuratedSkill&&wsk&&get(wsk)?(()=>{const w=get(wsk);return`<div style="margin-top:12px"><div class="flabel">${king?`<span data-notr>${mwText('武器技能（裝備觸發）','Weapon-triggered skill','무기 착용 시 발동')}</span>`:mwSkillLabel(id)}</div><div class="rows">${row(wsk,w.f?chip('可計傷害','hot'):'',[mpTxt(w),w.range?`射程 ${w.range} 格`:''].filter(Boolean).join('｜'))}</div>${mwSkillDesc(id,w)}${tfHtml(w)}</div>`;})():'')
     +(q.wt?`<p class="small" style="margin:10px 0 0">武器類型：${esc(q.wt)}（<span>只有用這類武器的傭兵才能裝備</span>）</p>`:'')
     +(get_.length?`<div style="margin-top:12px"><div class="flabel">取得方法</div>${get_.map(x=>`<p class="pre small" style="margin:0 0 4px">${esc(x)}</p>`).join('')}</div>`:'');
   return section('說明',body);}
@@ -1048,7 +1055,7 @@ function vDetail(id,t,e){
   if(t==='mercs'){const L=(SY().battle||{}).merc?.[id];if(L)b+=section(`傭兵試煉（${L.length} 關）`,mercStageHtml(id,L));const dp=(SY().disp||[]).filter(x=>x.need===id);if(dp.length)b+=section('解鎖的屬性陣法',`<div class="chips">${dp.map(x=>`<a class="chip hot" href="#form" data-tab="fmi" data-v="d${(SY().disp||[]).indexOf(x)}">${esc(x.n)}</a>`).join('')}</div>`);}
   if(t==='skills'){if(e.twin&&get(e.twin))b+=section('傭兵版本',rows([row(e.twin,'','怪物用的是同一招（或者強化版）')]));b+=skillDetail(id,e);}
   if(t==='items'){
-    b+=shopItemPrice(id)+itemInfo(e,id)+mwItemEffects(id)+oldMingEffects(id)+kingEffects(id,e)+oldKingEffects(id,e)+priceHist(id)+varHist(id);
+    b+=shopItemPrice(id)+itemInfo(e,id)+mwItemEffects(id)+oldMingEffects(id,e)+kingEffects(id,e)+oldKingEffects(id,e)+priceHist(id)+varHist(id);
     {if(!ENCHB){ENCHB={};for(const [k,x] of D.items)if(x.base&&x.affix){const g=x.sock?'s':'e';ENCHB[g+x.base]=ENCHB[g+x.base]||[];ENCHB[g+x.base].push(k);}}
      const EL=(ENCHB['e'+id]||[]).slice().sort((a,b)=>(get(a).affix.g-get(b).affix.g)||String(get(a).affix.n).localeCompare(get(b).affix.n));
      const SL=(ENCHB['s'+id]||[]).slice().sort((a,b)=>(get(a).sock-get(b).sock)||String(nm(get(a))).localeCompare(nm(get(b))));
