@@ -1676,6 +1676,10 @@ function protOf(e){const fb=String(e&&e.fbody||'');if(!/siProtect\s*=\s*100\s*-\
 function protHtml(id,e){if(id==='gs491')return'';const P=protOf(e);if(!P)return'';const LV=[1,100,150,200,210,220,225,230,240,250,255,260];
   return section('盾牌減傷',`<p class="small muted" style="margin:0 0 6px">遊戲檔公式：受到傷害的（100 − 等級 × 0.385）% 會扣（251–260 級每級用另一個係數）。</p><div class="tw"><table class="dt"><tr><th class="r">等級</th><th class="r">受到傷害的百分比</th><th class="r">擋走</th></tr>${LV.map(L=>{const v=P(L);return`<tr><td class="r">${L}</td><td class="r">${fmt(Math.round(v*100)/100)}%</td><td class="r">${fmt(Math.round((100-v)*100)/100)}%</td></tr>`;}).join('')}</table></div>`);}
 const SKILL_PLAIN={
+ gs80:{"summary":["向遠處指定區域發動毒攻。原檔未確認是否會在命中後持續中毒，或有額外減益。","Deals poison damage in a selected area at range. The original files do not confirm lingering poison or an additional debuff.","멀리 있는 지정 범위에 독 피해를 줍니다. 명중 뒤 중독이 지속되거나 추가 약화가 적용되는지는 확인되지 않았습니다."]},
+ gs81:{"summary":["在遠處指定位置引發爆炸，攻擊落點周圍的敵人。原檔列出 1 秒打擊間隔，未確認總打擊次數；以下為玩家版。","Detonates a selected point at range, striking enemies around the impact. The original files specify a 1-second damage interval, not a confirmed total hit count. These are player values.","멀리 있는 지점을 폭발시켜 주변 적을 공격합니다. 원본의 피해 간격은 1초이며 총 타격 횟수는 확인되지 않았습니다. 아래는 플레이어용 수치입니다."]},
+ gs83:{"summary":["火龍沿施放方向直線攻擊，不是以落點為中心的圓形攻擊。這是普通火龍車的招式，不套用改良火龍車或其他同名強化版的公式。","Sends a fire dragon along a straight line, rather than striking a circle around the destination. This is the standard Fire Dragon Wagon skill; improved and enhanced variants use separate formulas.","화룡이 시전 방향의 직선상에 있는 적을 공격합니다. 도착 지점을 중심으로 한 원형 공격이 아닙니다. 일반 화룡차의 기술이며 개량 및 강화 버전의 공식과는 다릅니다."]},
+ gs84:{"summary":["在遠處指定區域降下火雨。以下為可使用此招的玩家單位版本；原檔未確認實際傷害範圍、打擊間隔或對空能力，不套用野外怪物的數值。","Calls down a rain of fire on a selected area at range. These values apply to the player-unit version; the exact hit area, interval and ability to hit airborne enemies are unconfirmed. Field monsters are not covered.","멀리 있는 지정 범위에 불비를 내립니다. 아래는 플레이어 유닛 버전입니다. 정확한 타격 범위, 간격, 공중 적 명중 여부는 확인되지 않았으며 필드 몬스터에는 적용하지 않습니다."]},
  gs75:{"summary":["在遠處的小範圍施放石塊，造成傷害並限制敵人移動。原檔未列定身時間。","Casts stones at a small area from range, dealing damage and preventing enemies from moving. The original files do not specify the immobilization duration.","멀리 있는 좁은 범위에 돌을 날려 피해를 주고 적의 이동을 막습니다. 원본에는 이동 제한 시간이 명시되지 않았습니다."],"rows":[[["命中效果","On-hit effect","명중 효과"],["限制移動；持續時間及是否限制其他動作未確認。","Prevents movement; the duration and any other restrictions are unconfirmed.","이동을 막습니다. 지속 시간과 그 밖의 행동 제한은 확인되지 않았습니다."]]],"note":["原檔未確認定身時間。","The immobilization duration is unconfirmed.","이동 제한 시간은 확인되지 않았습니다."]},
  gs77:{"summary":["在遠處指定區域持續施放火焰。技能 1 級的傷害時段為 5 秒，打擊間隔為 0.3 秒；原檔未確認實際總命中次數。","Burns a distant area over time. At skill level 1 the damage window is 5 seconds and the hit interval is 0.3 seconds; the total hit count is unconfirmed.","멀리 있는 범위를 지속적으로 불태웁니다. 스킬 1레벨의 피해 시간은 5초, 타격 간격은 0.3초입니다. 총 타격 횟수는 확인되지 않았습니다."]},
  gs78:{"summary":["向遠處一片區域發動雷擊。傷害取決於攻擊力、力量及等級；原檔未確認具體命中範圍、打擊間隔或對空能力。","Strikes a distant area with lightning. Damage scales with attack power, Strength and level. The exact hit area, interval and ability to hit airborne enemies are unconfirmed.","멀리 있는 범위에 번개를 내립니다. 피해는 공격력, 힘, 레벨에 비례합니다. 정확한 타격 범위, 간격, 공중 적 명중 여부는 확인되지 않았습니다."]},
@@ -1990,6 +1994,10 @@ const WEAPON_NATIVE={
 
 /* Selected general skills with a verified native menu/order identity. */
 const GENERAL_NATIVE={
+ gs80:[[null,[30,"int",0,25,"magic"],{mp:200,range:13,area:5}]],
+ gs81:[[null,[50,"int",0,40,"magic"],{mp:200,range:15,area:5,tick:1}]],
+ gs83:[[null,[18,"int",0,18,"magic"],{mp:200,range:10}]],
+ gs84:[[null,[10,"int",0,6,"magic"],{mp:200,range:12}]],
  gs75:[[null,[15,"int",0,15,"magic"],{mp:60,range:14,area:2}]],
  gs77:[[null,[10,"int",0,5,"magic"],{mp:200,range:13,area:3,damageWindow:5,tick:0.3}]],
  gs78:[[null,[12,"str",10,10,"magic"],{mp:200,range:13}]],
@@ -2120,7 +2128,7 @@ function nativeWeaponCard(key,skillPage=false){
  const calc=skillPage&&!data.some(r=>r[4])&&NATIVE_CALC.has(key)&&get(key)?.f?'<div class="bar"><a class="btn pri" href="#damage" data-dmgskill="'+esc(key)+'">'+esc(l('用此基礎公式計算傷害','Calculate using the base formula','기본 공식으로 피해 계산'))+'</a></div>':'';
  return section(title,body+calc+'<p class="small muted" style="margin:8px 0 0">'+esc(note)+'</p>',' data-native-weapon="'+esc(key)+'" data-notr');
 }
-const NATIVE_CALC=new Set(['gs75','gs77','gs78','gs79','gs68','gs69','gs71','gs73','gs51','gs54','gs61','gs35','gs52','gs53','gshhwamusin_appearance','gshgs_hangsam_hwamusin_flame_wave','gshgodoffire_anger','gs691','gshdarkking_fire_tornado','gs692','gs666','gs839','gs378','gs491','gs184','gs249','gs353','gs519','gs404','gs454','gs394','gs494','gs526','gs850','gs41','gs34','gs42','gs45','gs72','gs173','gshjanggwalo_ring_of_fire','gshiron_marvelous_atk','gs70','gs55','gshhwaw_user','gshwindcutter_user','gshgalaxy','gshgalaxy_foursword','gs795','gshfrost_shock','gs348','gs139','gshgs_jiguk_weapon2','gshgs_gwangmok_weapon','gshgs_jungjang_weapon','gshdarkking_jump','gshgundari_bow','gshgundari_high_bow','gshgs_yacha_weapon','gs854']);
+const NATIVE_CALC=new Set(['gs80','gs81','gs83','gs84','gs75','gs77','gs78','gs79','gs68','gs69','gs71','gs73','gs51','gs54','gs61','gs35','gs52','gs53','gshhwamusin_appearance','gshgs_hangsam_hwamusin_flame_wave','gshgodoffire_anger','gs691','gshdarkking_fire_tornado','gs692','gs666','gs839','gs378','gs491','gs184','gs249','gs353','gs519','gs404','gs454','gs394','gs494','gs526','gs850','gs41','gs34','gs42','gs45','gs72','gs173','gshjanggwalo_ring_of_fire','gshiron_marvelous_atk','gs70','gs55','gshhwaw_user','gshwindcutter_user','gshgalaxy','gshgalaxy_foursword','gs795','gshfrost_shock','gs348','gs139','gshgs_jiguk_weapon2','gshgs_gwangmok_weapon','gshgs_jungjang_weapon','gshdarkking_jump','gshgundari_bow','gshgundari_high_bow','gshgs_yacha_weapon','gs854']);
 const NATIVE_TARGET={gs691:0,gs692:0,gs666:0,gs491:2,gs353:1,gs454:0,gs394:2,gs494:2,gs526:0,gs850:2,gs41:0,gs34:0,gs42:0,gs45:0,gs72:0,gs173:0,gshjanggwalo_ring_of_fire:0,gshiron_marvelous_atk:2,gs70:0,gs55:0,gshhwaw_user:2,gshwindcutter_user:0,gshgalaxy:0,gshgalaxy_foursword:2,gshgundari_bow:2,gshgundari_high_bow:1,gshgs_jiguk_weapon2:2,gshgs_jungjang_weapon:2,gshgs_yacha_weapon:2};
 
 const ASCETIC_TOTEM={master:'guB16',summon:'gshascetic_recall_totem',heal:'gshascetic_totem_heal'};
@@ -2168,6 +2176,10 @@ function applyNativeWeaponRoles(skills){
   if(!NATIVE_CALC.has(key)){delete row.f;delete row.rate;}
   if(Object.hasOwn(NATIVE_TARGET,key))row.tg=NATIVE_TARGET[key];
   if(key.startsWith('gshprophet_'))row.ko={gshprophet_regeneration:'생명의 빛',gshprophet_shield:'보호막',gshprophet_savior:'소생'}[key]||row.ko;
+  if(key==='gs80'){row.f='30 * AttackPower + 25 * Level';row.rate=1;}
+  if(key==='gs81'){row.f='50 * AttackPower + 40 * Level';row.rate=1;}
+  if(key==='gs83'){row.f='18 * AttackPower + 18 * Level';row.rate=1;}
+  if(key==='gs84'){row.f='10 * AttackPower + 6 * Level';row.rate=1;}
   if(key==='gs75'){row.f='15 * AttackPower + 15 * Level';row.rate=1;}
   if(key==='gs77'){row.f='10 * AttackPower + 5 * Level';row.rate=1;}
   if(key==='gs78'){row.f='12 * AttackPower + 10 * Strength + 10 * Level';row.rate=1;}
