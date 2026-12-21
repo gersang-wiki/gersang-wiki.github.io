@@ -733,6 +733,21 @@ function daewhuiControl(mode){
  '<p class="small skill-effect-sources">'+links.map(([url,label])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>').join('')+'</p>',' data-daewhui-control="'+esc(mode)+'" data-notr');
 }
 
+const DAEWHUI_DAMAGE={
+ gs527:{zh:'颶風（未裝備明王戟）',en:'Gust (without the spear)',ko:'돌풍 (명왕극 미착용)',coef:[10,22,15],air:72},
+ daewhui_spear_squall:{zh:'強化暴風（普通明王戟）',en:'Enhanced Squall (Basic Spear)',ko:'강화 돌풍 (기본 명왕극)',coef:[10,28,15],air:82},
+ gshdaewhui_high_spear:{zh:'天海追加暴風（高級明王戟）',en:'Additional Squall (Advanced Spear)',ko:'추가 돌풍 (고급 명왕극)',coef:[30,110,20]}
+};
+function damageSkill(id){
+ const x=Object.hasOwn(DAEWHUI_DAMAGE,id)?DAEWHUI_DAMAGE[id]:null;
+ if(!x)return get(id);
+ const [a,v,lv]=x.coef;
+ return {...x,users:['guT88'],f:'AttackPower * '+a+' + Vital * '+v+' + Level * '+lv};
+}
+function damageSkillIds(id){
+ const own=(get(id)?.sk||[]).filter(k=>get(k)?.f);
+ return id==='guT88'?[...new Set([...own,...Object.keys(DAEWHUI_DAMAGE)])]:own;
+}
 function daewhuiFormula(mode){
   const l=mwText;
   const high=mode==='high'||mode==='item-high',both=l('地面及空中','Ground and air','지상 및 공중');
@@ -744,9 +759,9 @@ function daewhuiFormula(mode){
     <p class="formula" style="margin:0 0 8px;white-space:normal;overflow-wrap:anywhere">${esc(formula(...coeff))}</p>
     <dl class="stats">${line(l('消耗法力','MP cost','마법력 소모'),mp)}${line(l('射程','Cast range','시전 거리'),tiles(20))}${line(l('命中對象','Targets','명중 대상'),both)}${line(l('持續時間','Duration','지속시간'),sec(time))}${air?line(l('空中傷害（相對地面）','Air damage (% of ground)','공중 피해 (지상 대비)'),air+'%'):''}${pull?line(l('拉怪範圍','Pull radius','끌어당기는 범위'),tiles(pull)):''}${extras.map(([k,v])=>line(k,v)).join('')}</dl>
     ${calc?`<div class="bar" style="margin-top:8px"><a class="btn pri" href="#damage" data-dmgskill="${calc}">${esc(l('用這個公式計算傷害','Calculate with this formula','이 공식으로 피해 계산'))}</a></div>`:''}</div>`;
-  const base=panel(l('未裝備明王戟｜颶風','Without the spear | Gust','명왕극 미착용 | 돌풍'),[10,22,15],300,7,72,3,[],mode==='base'?'gs527':'');
-  const equipped=panel(l('裝備普通明王戟｜強化暴風','With the Basic Ming Wang Spear | Enhanced squall','기본 대위덕명왕극 착용 | 강화 돌풍'),[10,28,15],300,4,82,4);
-  const extra=panel(l('高級明王戟｜天海追加暴風','Advanced Ming Wang Spear | Additional squall','고급 대위덕명왕극 | 추가 돌풍'),[30,110,20],500,4,0,0,[
+  const base=panel(l('未裝備明王戟｜颶風','Without the spear | Gust','명왕극 미착용 | 돌풍'),DAEWHUI_DAMAGE.gs527.coef,300,7,DAEWHUI_DAMAGE.gs527.air,3,[],'gs527');
+  const equipped=panel(l('裝備普通明王戟｜強化暴風','With the Basic Ming Wang Spear | Enhanced squall','기본 대위덕명왕극 착용 | 강화 돌풍'),DAEWHUI_DAMAGE.daewhui_spear_squall.coef,300,4,DAEWHUI_DAMAGE.daewhui_spear_squall.air,4,[],'daewhui_spear_squall');
+  const extra=panel(l('高級明王戟｜天海追加暴風','Advanced Ming Wang Spear | Additional squall','고급 대위덕명왕극 | 추가 돌풍'),DAEWHUI_DAMAGE.gshdaewhui_high_spear.coef,500,4,0,0,[
     [l('作用範圍','Effect radius','효과 범위'),tiles(5)],[l('傷害間隔','Damage interval','피해 간격'),sec(0.9)],
     [l('冷卻時間','Cooldown','재사용 대기시간'),sec(10)],[l('暴風結束後回復法力','MP restored after the squall','돌풍 종료 후 마법력 회복'),l('周圍 5 格內回復 100','100 within 5 tiles','주변 5칸 내 100 회복')]
   ],mode==='high'?'gshdaewhui_high_spear':'');
@@ -2721,8 +2736,8 @@ function dStats(){const d=C.d;const m=get(d.who);const st=(m&&m.st)||{};const lv
 function vDamage(){const d=C.d;d.eq=d.eq||{};d.tr=d.tr||{};d.tm=d.tm||[];d.tt=d.tt||{};d.wd=d.wd||[];d.ts=d.ts||{};d.tv=d.tv||{};d.tl=d.tl||{};
   const mon=get(d.mon),who=get(d.who);const R=dStats();
   const mercs=sorted('mercs').filter(([,m])=>(m.sk||[]).some(k=>get(k)&&get(k).f));
-  const sks=who?(who.sk||[]).filter(k=>get(k)&&get(k).f):[];if(who&&!sks.includes(d.sk))d.sk=sks[0]||'';
-  const S=d.sk&&get(d.sk);const code=codeOf(d.who);
+  const sks=who?damageSkillIds(d.who):[];if(who&&!sks.includes(d.sk))d.sk=sks[0]||'';
+  const S=d.sk&&damageSkill(d.sk);const code=codeOf(d.who);
   const rdw=sorted('items').filter(([,x])=>x.eq&&x.eq.rd);
   const sel=(k,l,opts)=>`<label class="f">${l}<select id="c-d-${k}" data-c="d.${k}">${opts.map(o=>`<option value="${esc(o[0])}" ${String(d[k]==null?'':d[k])===String(o[0])?'selected':''}>${esc(o[1])}</option>`).join('')}</select></label>`;
   const elo=[['','（跟資料）']].concat(ELS.map(e=>[e,e]));
@@ -2734,8 +2749,10 @@ function vDamage(){const d=C.d;d.eq=d.eq||{};d.tr=d.tr||{};d.tm=d.tm||[];d.tt=d.
  <section class="card" style="display:grid;gap:10px"><h2 style="margin:0">二、輸出兵和技能</h2>
   ${teamBar()}
   ${who?`<div class="row">${icon(who,44,'face')}<span class="nm">${esc(nm(who))}<span class="sub">${esc(who.cat||'')}${R.el?'｜'+R.el+'屬性':''}</span></span><button type="button" class="btn" data-dclr="who">換</button></div>`:pkUI('who','找傭兵（只列有傷害技能的）',mercs)}
-  ${who?(sks.length>1?`<label class="f">技能<select id="c-sk">${sks.map(k=>`<option value="${esc(k)}" ${d.sk===k?'selected':''}>${esc(nm(get(k)))}</option>`).join('')}</select></label>`:S?`<div class="small muted">技能：<b>${esc(nm(S))}</b></div>`:''):''}
+  ${who?(sks.length>1?`<label class="f">技能<select id="c-sk">${sks.map(k=>`<option value="${esc(k)}" ${d.sk===k?'selected':''}>${esc(nm(damageSkill(k)))}</option>`).join('')}</select></label>`:S?`<div class="small muted">技能：<b>${esc(nm(S))}</b></div>`:''):''}
   ${S?`<p class="formula" style="margin:0">${prettyF(S.f)}</p>${S.rate?'<p class="small muted" style="margin:0">× 魔法命中率 ÷ 70</p>':''}`:''}
+  ${d.sk==="daewhui_spear_squall"||d.sk==="gshdaewhui_high_spear"?`<p class="small muted" style="margin:0" data-notr>${esc(mwText("此選項只切換技能公式，不會自動更換裝備。","This option changes the skill formula only; it does not change your equipment.","이 옵션은 스킬 공식만 변경하며 장비는 자동으로 변경하지 않습니다."))}</p>`:''}
+  ${S?.air?`<label class="f" data-notr>${esc(mwText("目標位置","Target position","대상 위치"))}<select id="c-d-air"><option value="ground">${esc(mwText("地面（100%）","Ground (100%)","지상 (100%)"))}</option><option value="air" ${d.dwa==="air"?"selected":""}>${esc(mwText("空中（"+S.air+"%）","Air ("+S.air+"%)","공중 ("+S.air+"%)"))}</option></select></label>`:''}
   <div class="grid2">${sel('dt','傷害類型',[['m','法術（看法抗）'],['p','打擊（看打抗）']])}${S&&S.rate?ci('d','rate','魔法命中率','70'):''}${ci('d','hits','一招打多少 Hit','1')}${sel('hm','多 Hit 點計',[['each','公式是每 Hit 傷害'],['split','公式是總傷害，平分落每 Hit']])}</div></section>
  <section class="card" style="display:grid;gap:10px"><h2 style="margin:0">三、等級、紅利和裝備</h2>
   <div class="grid2">${ci('d','lv','等級','1','min="1" max="260"')}${ci('d','bon','紅利')}</div>
@@ -2761,7 +2778,7 @@ function vDamage(){const d=C.d;d.eq=d.eq||{};d.tr=d.tr||{};d.tm=d.tm||[];d.tt=d.
   <div class="grid2">${ci('d','atkp','攻擊力 ＋')}${ci('d','dmgp','傷害 ＋%')}${sel('mel','我方屬性',elo)}${ci('d','mav','屬性值 ＋（裝備以外）')}${ci('d','ext','追加傷害 %')}</div></section>
  <section class="card" aria-live="polite"><h2>結果</h2><div id="o-d" class="out"></div></section>
  <p class="small muted" style="margin:0">技能公式由遊戲檔讀出。攻擊力 ＝ 角色基本攻擊 ＋ 武器攻擊 ＋ 等級 × 0.6 ＋ 總力量 × 0.4 ＋ 裝備攻擊力（遊戲檔 Character List 寫明的公式）。抗性減傷 ＝ ×（215 − 有效抵抗 × 0.8）÷ 500，有效抵抗 0–260。扣抗武器公式（遊戲檔 SkillDamgeFormula）：黑蓮系列 ＝ 1 ＋ 等級 ÷ 4.1，其他 ＝ 1 ＋ 等級 ÷ 5。抗性 0 都只計 43% 傷害，是遊戲本身的設計。屬性：火剋風、風剋雷、雷剋水、水剋火；剋屬：屬性值 ≥ 對手就 ＋我方屬性值%，低過對手就 ＋我方 −（差距 ÷ 2）%；被剋：−對手屬性值%；互不剋或者無屬性：低過對手就 −差距 × 1.5%；土打其他屬性 ＋5%，其他屬性打土 −30%。</p>`;}
-function calcDamage(){const d=C.d;const o=$('#o-d');if(!o)return;const R=dStats();const S=d.sk&&get(d.sk);
+function calcDamage(){const d=C.d;const o=$('#o-d');if(!o)return;const R=dStats();const S=d.sk&&damageSkill(d.sk);
   const ds=$('#d-stat');if(ds)ds.innerHTML=`<table class="bd"><tr><td>力量／敏捷／體力／智力</td><td>${int(R.S.str)}／${int(R.S.dex)}／${int(R.S.vit)}／${int(R.S.int)}</td></tr><tr><td>攻擊力</td><td>${fmt(R.mn)}–${fmt(R.mx)}</td></tr>${R.E.ea?`<tr><td>屬性值</td><td>${R.E.ea} <span class="small muted">（兵本身 ${R.E.base||0}${R.E.ea-(R.E.base||0)-(R.E.sea||0)?` ＋ 裝備 ${R.E.ea-(R.E.base||0)-(R.E.sea||0)}`:''}${R.E.sea?` ＋ 套裝 ${R.E.sea}`:''}）</span></td></tr>`:''}${R.E.sets&&R.E.sets.length?`<tr><td>套裝效果</td><td>${esc(R.E.sets.join('、'))} <span class="small muted">（已計入總能力）</span></td></tr>`:''}</table>`;
   const lf=$('#d-left');if(lf)lf.textContent='剩 '+(R.pts-R.used);
   if(!S||!S.f){o.innerHTML=`<p class="small muted" style="margin:0">${d.who?'這隻兵沒有遊戲檔有公式的傷害技能，計不到。可以在「我的隊伍」選另一隻做輸出。':'選了輸出兵才可以計算。'}</p>`;saveC();return;}
@@ -2771,8 +2788,8 @@ function calcDamage(){const d=C.d;const o=$('#o-d');if(!o)return;const R=dStats(
   all0.filter(x=>x.L.fx.k==='xfer').forEach(({L,v})=>{const X=xferInfo(L.mid);if(!X)return;const ov=(d.txs||{})[L.mid];const src=ov!=null&&ov!==''?N(ov):memberStat(L.mid,X.st);const p=X.base+((d.txw||{})[L.mid]?X.wpn:0)+v;const add=src*p/100;R.S[X.st]+=add;if(X.st==='str'){R.mn+=add*0.4;R.mx+=add*0.4;}stpTxt.push(`${nm(get(L.mid))} 轉移${XSTN[X.st]} ${fmt(p)}% × ${int(src)} ＝ +${int(add)}`);});
   all0.filter(x=>x.L.fx.k==='stp').forEach(({L,v})=>{const k=L.fx.st;const p=L.fx.base+v;const before=R.S[k];R.S[k]=R.S[k]*(1+p/100);if(k==='str'){const ad=(R.S.str-before)*0.4;R.mn+=ad;R.mx+=ad;}stpTxt.push(`${L.name}：${({str:'力量',dex:'敏捷',int:'智力',vit:'體力'})[k]} +${fmt(p)}%`);});
   let xmul=1;const xnTxt=[];all0.filter(x=>x.L.fx.k==='xn').forEach(({L,v})=>{const pp=Math.min(100,v);xmul*=1+(L.fx.n-1)*pp/100;xnTxt.push(`${L.name}：${pp}% 機率 ${L.fx.n} 倍`);});
-  const fn=skillFn(S.f);const rt=S.rate?(N(d.rate)||70)/70:1;
-  const F=a=>fn?fn(a,R.lv,R.S.str,R.S.dex,R.S.vit,R.S.int)*rt:0;
+  const fn=skillFn(S.f);const rt=S.rate?(N(d.rate)||70)/70:1;const targetScale=S.air&&d.dwa==='air'?S.air/100:1;
+  const F=a=>fn?fn(a,R.lv,R.S.str,R.S.dex,R.S.vit,R.S.int)*rt*targetScale:0;
   const dt=d.dt||'m';const mon=get(d.mon);
   let res=d.res!==''&&d.res!=null?N(d.res):mon?N(dt==='p'?mon.pr:mon.mr):0;
   const pick=(store,mid)=>trLines(mid).filter(L=>store[L.key]>0&&!trOk(L)).map(L=>({L,v:N(L.v[Math.min(L.v.length,store[L.key])-1])}));
@@ -3566,7 +3583,7 @@ app.addEventListener('click',async e=>{const t=e.target;let b;
   if((b=t.closest('[data-bftoggle]'))){ui.bf=!ui.bf;render();return;}
   if((b=t.closest('[data-bopt]'))){runOpt(b.dataset.bopt);return;}
   if((b=t.closest('[data-bonusof]'))){C.b.who=b.dataset.bonusof;ui.btab=null;ui.bsyn=!!b.dataset.bsyn;saveC();return;}
-  if((b=t.closest('[data-dmgskill]'))){const sk=get(b.dataset.dmgskill);const u=(sk&&sk.users||[])[0];if(u&&get(u))setWho(u);C.d.sk=b.dataset.dmgskill;saveC();return;}
+  if((b=t.closest('[data-dmgskill]'))){const sk=damageSkill(b.dataset.dmgskill);const u=(sk&&sk.users||[])[0];if(u&&get(u)&&C.d.who!==u)setWho(u);C.d.sk=b.dataset.dmgskill;saveC();return;}
   if((b=t.closest('[data-dmgof]'))){setWho(b.dataset.dmgof);saveC();return;}
   if((b=t.closest('[data-tocalc]'))){if(get(b.dataset.tocalc)){C.d.mon=b.dataset.tocalc;C.d.eel='';C.d.eav='';C.d.res='';saveC();}location.hash='#damage';return;}
   if((b=t.closest('[data-farmexp]'))){const L=farmRows().find(r=>r.pid===b.dataset.farmexp);if(L){C.e.mons=L.L.map(([id])=>[id,1]);saveC();toast('已將怪物帶去經驗計算，隻數記得改');location.hash='#exp';}return;}
@@ -3650,6 +3667,7 @@ app.addEventListener('change',e=>{const t=e.target;if(t.matches&&t.matches('[dat
   if(t.dataset.estg){const k=t.dataset.estg,st=+t.value;C.e.on=C.e.on||{};C.e.val=C.e.val||{};C.e.on[k]=st>0;if(st>0)C.e.val[k]=EXST[k][st-1];calcExp();return;}
   if(t.dataset.emx){C.e.mons[+t.dataset.emx][2]=t.value;calcExp();return;}
   if(t.id==='ecombo'){if(t.value.startsWith('x:')){const p=EXPRE[+t.value.slice(2)];if(p){C.e.mons=p[1].map(m=>[m[3]||'',m[2],m[1],m[0]]);saveC();render();}return;}const c=get(t.value);if(c){C.e.mons=(c.mons||[]).map(m=>[m.i,N(m.q||1)]);saveC();render();}return;}
+  if(t.id==='c-d-air'){C.d.dwa=t.value==='air'?'air':'ground';calcDamage();return;}
   if(t.id==='c-sk'){C.d.sk=t.value;saveC();render();return;}
   if(t.dataset.dwd){C.d.wd[+t.dataset.dwd][0]=t.value;calcDamage();return;}
   if(t.dataset.c&&t.tagName==='SELECT'){const [g,k]=t.dataset.c.split('.');C[g][k]=t.value;if(g==='d'&&(k==='dt'||k==='mel')){saveC();render();return;}g==='d'?calcDamage():calcBonus();return;}});
