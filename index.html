@@ -521,7 +521,50 @@ function mwMercWeapons(id){
   return section(mwText('專屬武器強化','Signature weapon upgrades','전용 무기 강화'),rows(a),' data-mw-owner data-notr');
 }
 
-function itemInfo(e,id){const L=(e.desc||'').split('\n');const txt=[],get_=[],kv=[];let kind='';
+/* Four Heavenly Kings: patch-note effects are separate from the game-file skill link. */
+const KING_WEAPONS=[
+ ['guV06','guT49','gi5755','gi5756','gi10658','gshgs_jiguk_weapon2','58140',[
+   ['持續保留原有的 20% 力量增益，不再限於施技後 5 秒。','The existing 20% Strength buff remains active instead of expiring 5 seconds after casting.','시전 후 5초 동안 적용되던 힘 20% 증가 효과가 상시 적용된다.'],
+   ['觸發火龍及古代火龍；古代火龍命中降低目標 5% 法術抵抗，最多累積至 30%。','Triggers Flame Dragon and Ancient Flame Dragon. The ancient dragon lowers Magic Resistance by 5% per application, up to 30%.','화룡과 고대 화룡이 발동한다. 고대 화룡에 맞은 적의 마법저항이 5%씩 감소하며 최대 30%까지 중첩된다.']
+ ]],
+ ['guV07','guT52','gi5780','gi5781','gi10659','gshgs_gwangmok_weapon','58140',[
+   ['生命力增加 20%、移動速度增加 70%。受到風極盡滅傷害的敵人，移動速度降低 35%。','Grants 20% more Vitality and 70% more Movement Speed. Enemies hit by Exterminating Thrust move 35% slower.','생명력 20%, 이동속도 70%가 증가한다. 풍극진멸 피해를 받은 적의 이동속도가 35% 감소한다.'],
+   ['觸發風龍及古代風龍；古代風龍命中降低目標 2% 打擊抵抗，最多累積至 30%。','Triggers Wind Dragon and Ancient Wind Dragon. The ancient dragon lowers Physical Resistance by 2% per application, up to 30%.','풍룡과 고대 풍룡이 발동한다. 고대 풍룡에 맞은 적의 타격저항이 2%씩 감소하며 최대 30%까지 중첩된다.']
+ ]],
+ ['guV08','guT50','gi5782','gi5783','gi10660','gshrecall_guardian_crossbow','59174',[
+   ['智力增加 20%，並召喚守護者。守護者受多聞天王屬性影響，可攻擊地面及空中怪物，有機率冰凍 9 級以下怪物。','Grants 20% more Intelligence and summons a Guardian. It scales with the king’s stats, attacks ground and air enemies, and can freeze monsters of grade 9 or below.','지력 20%가 증가하고 수호자를 소환한다. 수호자는 다문천왕 능력치의 영향을 받아 지상·공중 몬스터를 공격하며 9등급 이하 몬스터를 일정 확률로 빙결시킨다.'],
+   ['古代冰龍是另一個追加效果；命中降低目標 3% 法術抵抗，最多累積至 30%。守護者的召喚公式並非冰龍傷害公式。','Ancient Glacial Dragon is a separate extra effect. Its hits lower Magic Resistance by 3% per application, up to 30%. The Guardian summon formula is not a dragon damage formula.','고대 빙룡은 별도 추가 효과다. 명중 시 적의 마법저항이 3%씩 감소하며 최대 30%까지 중첩된다. 수호자 소환식은 빙룡 피해 공식이 아니다.']
+ ]],
+ ['guV09','guT51','gi5753','gi5754','gi10661','gshgs_jungjang_weapon','59174',[
+   ['敏捷增加 20%；受減益或群體控制時即時解除，施技時恢復法力。','Grants 20% more Agility, immediately clears debuffs or crowd control when applied, and restores MP when casting.','민첩성이 20% 증가한다. 약화·군중 제어 효과가 적용되면 즉시 해제하고 스킬 사용 시 마법력을 회복한다.'],
+   ['追加古代雷龍；命中降低目標 3% 法術抵抗，最多累積至 30%。','Adds Ancient Thunder Dragon, whose hits lower Magic Resistance by 3% per application, up to 30%.','고대 뇌룡이 추가로 발동한다. 명중 시 적의 마법저항이 3%씩 감소하며 최대 30%까지 중첩된다.']
+ ]]
+];
+const KING_ITEM=new Map(KING_WEAPONS.map(r=>[r[4],r]));
+const KING_OWNER=new Map(KING_WEAPONS.flatMap(r=>[[r[0],r],[r[1],r]]));
+const kingItem=(id,e)=>KING_ITEM.get(id)||KING_ITEM.get(e?.base);
+function kingEffects(id,e){
+  const r=kingItem(id,e);
+  if(!r)return '';
+  const isVariant=id!==r[4], high=get(r[3]), base=get(r[4]);
+  const from=mwText('台服官方公告','Official Taiwan patch notes','대만 서버 공식 패치 공지');
+  const newer=mwText('對應覺醒原件','Base awakened weapon','기본 각성 무기');
+  const previous=mwText('前一階武器','Previous-tier weapon','이전 단계 무기');
+  const tier=mwText('覺醒裝備效果','Awakened weapon effects','각성 장비 효과');
+  return section(tier,`<ul style="overflow-wrap:anywhere;padding-inline-start:1.25rem;margin:0 0 8px">${r[7].map(v=>`<li style="margin-bottom:5px">${esc(mwTri(v))}</li>`).join('')}</ul>
+    <p class="small" style="margin:0"><a href="https://gs.mangot5.com/game/gs/notice/detail?contentNo=${esc(r[6])}" target="_blank" rel="noopener noreferrer">${esc(from)}</a>
+    ${isVariant&&base?` · ${esc(newer)}：<a href="#${esc(r[4])}">${esc(nm(base))}</a>`:''}
+    ${high?` · ${esc(previous)}：<a href="#${esc(r[3])}">${esc(nm(high))}</a>`:''}</p>`,' data-king-effects data-notr');
+}
+function kingMercWeapons(id){
+  const r=KING_OWNER.get(id);
+  if(!r)return '';
+  const title=mwText('專屬武器階段','Signature weapon tiers','전용 무기 단계');
+  const labels=[mwText('基礎','Base','기본'),mwText('高級','Advanced','고급'),mwText('覺醒','Awakened','각성')];
+  return section(title,rows(r.slice(2,5).map((item,i)=>get(item)?row(item,chip(labels[i],'cond')):'').filter(Boolean)),' data-king-owner data-notr');
+}
+
+function itemInfo(e,id){const king=kingItem(id,e),wsk=e.wsk||king?.[5];const L=(e.desc||'').split('\n');const txt=[],get_=[],kv=[];let kind='';
   L.forEach(l=>{if(!l.trim())return;if(/^取得：/.test(l)){get_.push(l.slice(3));return;}
     if(l.includes('｜')&&/\d/.test(l)){const p=l.split('｜');if(!/\d/.test(p[0])){kind=p.shift();}p.forEach(x=>{const m=x.trim().match(/^(.*?)\s*(-?[\d.,]+)$/);if(m)kv.push([m[1],m[2]]);else if(x.trim())kv.push([x.trim(),'']);});return;}
     txt.push(l);});
@@ -537,7 +580,7 @@ function itemInfo(e,id){const L=(e.desc||'').split('\n');const txt=[],get_=[],kv
     +(only?`<p class="small" style="margin:10px 0 0">專用：<a href="#gu${esc(q.only)}">${esc(nm(only))}</a></p>`:'')
     +(e.affix&&e.sock?`<p class="small" style="margin:10px 0 0">${e.sock===1?'<span>開孔版本，沒有額外能力；可以再入寶石。</span>':`寶石加成 <b>${esc(e.affix.n)}</b>：${e.affix.st.map(([k,v])=>esc(k)+' +'+v).join('、')}，已經計入上面能力。`}${N(e.rate)?` <span>成功率 ${N(e.rate)}%。</span>`:''}</p>`:'')
     +(e.affix&&!e.sock?`<p class="small" style="margin:10px 0 0">詞綴 <b>${affLink(e.affix.n)}</b>（${e.affix.g} 級）：${e.affix.st.map(([k,v])=>esc(k)+' +'+v).join('、')}，已經計入上面能力。${e.gsn?`磨練大成功會變成 ${affLink(e.gsn)}。`:''}<a href="#ench">咒術磨練（鬼道）›</a></p>`:'')
-    +(e.wsk&&get(e.wsk)?(()=>{const w=get(e.wsk);return`<div style="margin-top:12px"><div class="flabel">${mwSkillLabel(id)}</div><div class="rows">${row(e.wsk,w.f?chip('可計傷害','hot'):'',[mpTxt(w),w.range?`射程 ${w.range} 格`:''].filter(Boolean).join('｜'))}</div>${mwSkillDesc(id,w)}${tfHtml(w)}</div>`;})():'')
+    +(wsk&&get(wsk)?(()=>{const w=get(wsk);return`<div style="margin-top:12px"><div class="flabel">${king?`<span data-notr>${mwText('武器技能（裝備觸發）','Weapon-triggered skill','무기 착용 시 발동')}</span>`:mwSkillLabel(id)}</div><div class="rows">${row(wsk,w.f?chip('可計傷害','hot'):'',[mpTxt(w),w.range?`射程 ${w.range} 格`:''].filter(Boolean).join('｜'))}</div>${mwSkillDesc(id,w)}${tfHtml(w)}</div>`;})():'')
     +(q.wt?`<p class="small" style="margin:10px 0 0">武器類型：${esc(q.wt)}（<span>只有用這類武器的傭兵才能裝備</span>）</p>`:'')
     +(get_.length?`<div style="margin-top:12px"><div class="flabel">取得方法</div>${get_.map(x=>`<p class="pre small" style="margin:0 0 4px">${esc(x)}</p>`).join('')}</div>`:'');
   return section('說明',body);}
@@ -889,7 +932,7 @@ function vDetail(id,t,e){
   if(t==='mercs'){const L=(SY().battle||{}).merc?.[id];if(L)b+=section(`傭兵試煉（${L.length} 關）`,mercStageHtml(id,L));const dp=(SY().disp||[]).filter(x=>x.need===id);if(dp.length)b+=section('解鎖的屬性陣法',`<div class="chips">${dp.map(x=>`<a class="chip hot" href="#form" data-tab="fmi" data-v="d${(SY().disp||[]).indexOf(x)}">${esc(x.n)}</a>`).join('')}</div>`);}
   if(t==='skills'){if(e.twin&&get(e.twin))b+=section('傭兵版本',rows([row(e.twin,'','怪物用的是同一招（或者強化版）')]));b+=skillDetail(id,e);}
   if(t==='items'){
-    b+=shopItemPrice(id)+itemInfo(e,id)+mwItemEffects(id)+priceHist(id)+varHist(id);
+    b+=shopItemPrice(id)+itemInfo(e,id)+mwItemEffects(id)+kingEffects(id,e)+priceHist(id)+varHist(id);
     {if(!ENCHB){ENCHB={};for(const [k,x] of D.items)if(x.base&&x.affix){const g=x.sock?'s':'e';ENCHB[g+x.base]=ENCHB[g+x.base]||[];ENCHB[g+x.base].push(k);}}
      const EL=(ENCHB['e'+id]||[]).slice().sort((a,b)=>(get(a).affix.g-get(b).affix.g)||String(get(a).affix.n).localeCompare(get(b).affix.n));
      const SL=(ENCHB['s'+id]||[]).slice().sort((a,b)=>(get(a).sock-get(b).sock)||String(nm(get(a))).localeCompare(nm(get(b))));
@@ -1076,7 +1119,7 @@ function mercDetail(id,e){let b='';const s=e.st||{};
   if((e.tr||[]).length)b+=section('特性',`<div class="rows">${e.tr.map(t=>{const lines=(t.ex||[]).map((x,j)=>{const v=t.st[j]||t.st[0]||[];const r=v.length?(v[0]===v[v.length-1]?fmt(v[0]):fmt(v[0])+'～'+fmt(v[v.length-1])):'';return esc(TXT(x).replace(/%%/g,'%').replace(/%[gd]/,r).replace(/\\n|\n/g,'').trim());}).join('');
     const mx=Math.max(0,...t.st.map(v=>v.length));
     return`<div class="row" style="align-items:flex-start">${icon(t,34)}<span class="nm" style="flex:1">${esc(TXT(t.n))}<span class="sub">${lines}</span>${mx>1?`<details class="fx" style="margin-top:6px"><summary class="small">每點數值</summary><div class="tw"><table class="dt"><tr><th>點數</th>${Array.from({length:mx},(_,i)=>`<th class="r">${i+1}</th>`).join('')}</tr>${t.st.map((v,j)=>`<tr><td>${j+1}</td>${v.map(x=>`<td class="r">${fmt(x)}</td>`).join('')}</tr>`).join('')}</table></div></details>`:''}</span></div>`;}).join('')}</div><p class="small muted" style="margin:8px 0 0">特性要用特性點數升級，範圍是 1 點到滿點的效果。</p>`);
-  b+=mwMercWeapons(id);
+  b+=mwMercWeapons(id)+kingMercWeapons(id);
   const fr=(e.from||[]).filter(x=>get(x.id));
   if(fr.length)b+=section(e.legend?'傳說將帥材料':'由哪個轉過來',rows(fr.map(x=>row(x.id,(e.legend?(get(x.id).cat?chip(get(x.id).cat):''):chip(x.k,'cond'))+(x.lv?chip('Lv '+x.lv):''))))
     +(fr.some(x=>x.items)?`<p class="small muted" style="margin:10px 0 4px">另外需要道具</p>`+rows(fr.flatMap(x=>(x.items||[]).map(it=>row(it[0],chip('×'+it[1],'cond'))))):''));
@@ -2876,7 +2919,13 @@ app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='edform')s
 
 /* ---------- data ---------- */
 let TALK=null,_tl=null;function loadTalk(){if(_tl)return;_tl=fetch('talk.json').then(r=>r.json()).then(j=>{TALK=j;render();}).catch(()=>{TALK={};});}
-async function loadBase(){try{const r=await fetch('data.json',{cache:'no-cache'});if(!r.ok)throw 0;const j=await r.json();if(j.build&&j.build!==BUILD){let n='';try{n=sessionStorage.getItem('gs-rl')||'';}catch(_){}if(n!==j.build){try{sessionStorage.setItem('gs-rl',j.build);}catch(_){}const u=new URL(location.href);u.searchParams.set('b',j.build);location.replace(u.toString());return;}}TK.forEach(k=>{const o=j[k]||{};for(const id in o){const e=o[id];if(!e.sv)e.sv=['tw','gl'];if(!e.src)e.src='t';}BASE[k]=o;rebuild(k);});
+async function loadBase(){try{const r=await fetch('data.json',{cache:'no-cache'});if(!r.ok)throw 0;const j=await r.json();if(j.build&&j.build!==BUILD){let n='';try{n=sessionStorage.getItem('gs-rl')||'';}catch(_){}if(n!==j.build){try{sessionStorage.setItem('gs-rl',j.build);}catch(_){}const u=new URL(location.href);u.searchParams.set('b',j.build);location.replace(u.toString());return;}}const guard=j.skills?.gshrecall_guardian_crossbow;
+    if(guard)Object.assign(guard,{
+      aka:[...new Set([...(guard.aka||[]),guard.zh,guard.en].filter(Boolean))],
+      zh:'召喚守護者',en:'Summon Guardian',ko:'수호자 소환',
+      mdesc:{zh:'覺醒天王琵琶召喚守護者。古代冰龍是另一個追加效果。',en:'The Awakened Heavenly King’s Lute summons a Guardian. Ancient Glacial Dragon is a separate extra effect.',ko:'각성 천왕비는 수호자를 소환한다. 고대 빙룡은 별도 추가 효과다.'}
+    });
+    TK.forEach(k=>{const o=j[k]||{};for(const id in o){const e=o[id];if(!e.sv)e.sv=['tw','gl'];if(!e.src)e.src='t';}BASE[k]=o;rebuild(k);});
     baseSrc=j.src||{};ATL=j.atl||{};ALIAS=j.alias||{};SRC={...baseSrc,...dbSrc};X={lvm:Object.fromEntries((j.lv||[]).map(r=>[r[0],r])),qcat:j.qcat||{},fresh:j.fresh,lv:j.lv,pro:j.pro,const:j.const,constCreate:j.constCreate,constEx:j.constEx,grp:j.grp||{},sys:j.sys2||{}};buildAcc();_craft=null;baseOk=true;}
   catch(e){baseOk=false;}schedule();if(!draft)render();}
 /* GitHub Pages 版：沒有 Claude 數據庫時改用 Supabase（同一套 collection/doc API） */
