@@ -102,6 +102,9 @@ h2{font-size:1rem;margin:0 0 8px;color:var(--muted);font-weight:700;letter-spaci
 .ic{flex:none;display:inline-block;background-repeat:no-repeat}
 .row .sub{display:block;color:var(--muted);font-size:.82rem;font-weight:400}
 .row .side{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:45%}
+.searchtools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.searchtools:empty{display:none}
+@media (pointer:coarse){.searchkeys{display:none}}
 a.row:hover .nm,a.row:focus-visible .nm{color:var(--accent);text-decoration:underline}
 .chip{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .chip.el{font-weight:700;border-color:currentColor}
@@ -2817,8 +2820,48 @@ function route0(h){
     return['edit',draft?vEdit():`<h1>這筆資料不可以編輯</h1>${statusBox()}<p><a href="#home">返回首頁</a></p>`];}
   const f=find(h);if(f){visit(h);return[f[0],vDetail(h,f[0],f[1])];}
   return['',`${crumb([['找不到']])}<h1>找不到這筆資料</h1>${statusBox()}<p class="muted">可能已經刪除，或者資料還未載入完。</p><p><a href="#home">返回首頁</a></p>`];}
+/* The top search filters a catalogue on list pages and otherwise searches the whole site. */
+let searchRoute='';
+const searchLinks=h=>qv()&&(h==='home'||TYPES[h])?[...app.querySelectorAll('a.row[href^="#"]')]:[];
+const searchRows=h=>searchLinks(h).filter(a=>a.getClientRects().length);
+function searchGuide(h){
+  const q=$('#q'),local=!!TYPES[h];
+  const label=local?mwText('搜尋目前分類','Search this category','현재 분류 검색'):mwText('搜尋全站','Search the whole wiki','위키 전체 검색');
+  q.setAttribute('aria-label',label);
+  q.placeholder=local?label:mwText('搜尋怪物、傭兵、技能、道具、地點…','Search monsters, mercenaries, skills, items, places…','몬스터, 용병, 스킬, 아이템, 장소 검색…');
+  const hasHits=searchLinks(h).some(a=>a.getClientRects().length);
+  if(hasHits)q.setAttribute('aria-keyshortcuts','ArrowDown');else q.removeAttribute('aria-keyshortcuts');
+  if(!qv()||(!local&&!hasHits))return;
+  const heading=app.querySelector('h1'), anchor=heading?.closest('.bar.between')||heading;
+  const tip=mwText('↓ 跳到結果；↑ ↓ 瀏覽；Esc 回搜尋欄','↓ Go to results; ↑ ↓ browse; Esc return to search','↓ 결과로 이동 · ↑ ↓ 탐색 · Esc 검색창으로');
+  const all=mwText('改搜全站','Search the whole wiki instead','위키 전체에서 검색');
+  anchor?.insertAdjacentHTML('afterend',`<div class="searchtools" data-notr>
+    ${local?`<a href="#home" class="btn small" data-keepq="1">${esc(all)}</a>`:''}
+    ${hasHits?`<span class="small muted searchkeys">${esc(tip)}</span>`:''}</div>`);
+}
+function searchKeyboard(e){
+  if(e.defaultPrevented||e.isComposing||IME||e.keyCode===229||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  if(!['ArrowDown','ArrowUp','Escape'].includes(e.key))return;
+  const q=$('#q'), rows=searchRows(searchRoute), i=rows.indexOf(e.target);
+  if(!rows.length||q!==e.target&&i<0)return;
+  if(e.key==='Escape'){
+    if(i>=0){e.preventDefault();q.focus();}
+    return;
+  }
+  if(e.target===q&&e.key==='ArrowUp')return;
+  const next=i+(e.key==='ArrowDown'?1:-1);
+  e.preventDefault();
+  if(next<0){q.focus();return;}
+  if(next<rows.length)rows[next].focus();
+}
+
 function render(){ROUTE={};STATM=null;const h=location.hash.replace(/^#/,'')||'home';let cur,html;try{[cur,html]=route(h);}catch(e){console.error(e);cur='';html=`<h1>頁面出錯</h1><p>請截圖這段給開發者：</p><pre class="small" style="white-space:pre-wrap">${esc(String(e&&e.stack||e).slice(0,800))}</pre><p><a href="#home">返回首頁</a></p>`;}
+  const active=document.activeElement;
+  const ref=searchRoute===h&&active?.matches('a.row')&&app.contains(active)&&searchRows(h).includes(active)?active.getAttribute('href'):'';
   renderNav(cur);app.innerHTML=html;
+  searchRoute=h;
+  searchGuide(h);
+  if(ref){const match=searchRows(h).find(a=>a.getAttribute('href')===ref);(match||$('#q')).focus({preventScroll:true});}
   document.title=(NAVL[cur]&&cur!=='home'?NAVL[cur]+'｜':'')+'巨商百科';
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
   try{if(h==='bonus'){calcBonus();if(ui.bsyn){ui.bsyn=0;requestAnimationFrame(()=>{const x=document.getElementById('synbox');if(x)x.scrollIntoView({block:'start'});});}}}catch(e){console.error(e);toast('紅利計算出錯：'+(e&&e.message||e));}if(h==='damage')calcDamage();if(h==='exp')calcExp();setTimeout(()=>buildToc(h),60);
@@ -2833,6 +2876,7 @@ $('#menu').addEventListener('click',()=>setMenu(!$('#side').classList.contains('
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false);if(e.key==='/'&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();$('#q').focus();}});
 document.addEventListener('click',e=>{const s=$('#side');if(s.classList.contains('open')&&!s.contains(e.target)&&e.target.id!=='menu')setMenu(false);});
 const onQ=()=>{const h=location.hash.replace(/^#/,'')||'home';TK.forEach(t=>shown[t]=0);if(h==='home'||TYPES[h])render();else location.hash='#home';};
+document.addEventListener('keydown',searchKeyboard);
 $('#q').addEventListener('input',e=>{if(e.isComposing||IME)return;onQ();});
 $('#q').addEventListener('compositionstart',()=>{IME=true;});
 $('#q').addEventListener('compositionend',()=>{IME=false;onQ();});
@@ -2871,7 +2915,7 @@ function trEl(root){if(!root||!I18N)return;const zh=lang==='zh';
   for(const n of L){if(zh){if(n.__zh!=null&&n.nodeValue===n.__tr)n.nodeValue=n.__zh;continue;}
     const src=(n.__zh!=null&&n.nodeValue===n.__tr)?n.__zh:n.nodeValue;if(!CJKR.test(src))continue;const o=trText(src);if(o!==src){n.__zh=src;n.__tr=o;if(n.nodeValue!==o)n.nodeValue=o;}}
   const els=root.querySelectorAll?root.querySelectorAll('[placeholder],[title],[aria-label]'):[];
-  for(const el of [root,...els]){if(!el.getAttribute||el.id==='mall-query')continue;el.__zhA=el.__zhA||{};for(const a of TRA){const v=el.getAttribute(a);if(v==null)continue;
+  for(const el of [root,...els]){if(!el.getAttribute||el.id==='mall-query'||el.id==='q')continue;el.__zhA=el.__zhA||{};for(const a of TRA){const v=el.getAttribute(a);if(v==null)continue;
     if(zh){if(el.__zhA[a]&&v===el.__zhA[a].t)el.setAttribute(a,el.__zhA[a].z);continue;}
     const src=(el.__zhA[a]&&v===el.__zhA[a].t)?el.__zhA[a].z:v;if(!CJKR.test(src))continue;const o=trText(src);if(o!==src&&o!==v){el.__zhA[a]={z:src,t:o};el.setAttribute(a,o);}}}}
 let trBusy=false;
