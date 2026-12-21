@@ -1592,7 +1592,7 @@ function protHtml(id,e){const P=protOf(e);if(!P)return'';const LV=[1,100,150,200
 function skillDetail(id,e){let b='';
   const daewhui=id==='gshdaewhui_spear'?'basic':id==='gshdaewhui_high_spear'?'high':id==='gs527'?'base':'';
   const native=WEAPON_NATIVE[id]||GENERAL_NATIVE[id];
-  if(daewhui)b+=daewhuiControl(daewhui)+daewhuiFormula(daewhui);
+  if(daewhui)b+=daewhuiFormula(daewhui)+daewhuiControl(daewhui);
   b+=asceticTotemLinks(id)+improvedTotemLinks(id);
   if(native)b+=nativeWeaponCard(id,true);
   b+=canonicalWeaponSkillNotes(id);
