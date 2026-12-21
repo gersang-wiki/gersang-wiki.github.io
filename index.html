@@ -807,6 +807,9 @@ const DAEWHUI_DAMAGE={
 };
 const DRAGON_WRATH_SECOND='dragon_wrath_second', WIND_DRAGON_SECOND='wind_dragon_second', WATER_GOD_SECOND='water_god_second';
 function damageSkill(id){
+ if(id==='field_87'){const r=get('gs87');return r?{...r,zh:"毒霧（野外怪物）",en:"Poison Wave (Field Monster)",ko:"독무 (필드 몬스터)",f:'10 * AttackPower',rate:1}:null;}
+ if(id==='field_89'){const r=get('gs89');return r?{...r,zh:"霹雷（野外怪物）",en:"Explosion (Field Monster)",ko:"벽력 (필드 몬스터)",f:'20 * AttackPower',rate:1}:null;}
+ if(id==='field_90'){const r=get('gs90');return r?{...r,zh:"獅子吼（野外怪物）",en:"Sonic Boom (Field Monster)",ko:"사자후 (필드 몬스터)",f:'8 * AttackPower',rate:1}:null;}
  if(id==='volcano_projectile'){const r=get('gs79');return r?{...r,zh:'激怒煙砲（火山彈）',en:'Volcano (Projectile)',ko:'격노염폭 (화산탄)',f:'4 * AttackPower + 5 * Level',rate:1}:null;}
  if(id===WATER_GOD_SECOND){const r=get('gs691');return r?{...r,zh:'召喚水神（第二段）',en:'Summoning God of Water (Second Stage)',ko:'수신소환 (2차)',f:'AttackPower * 30 + Vital * 30 + Intelligence * 35 + Level * 30'}:null;}
  if(id===WIND_DRAGON_SECOND){const r=get('gs692');return r?{...r,zh:'召喚風龍（第二段）',en:'Summoning Wind Dragon (Second Stage)',ko:'풍룡소환 (2차)',f:'AttackPower * 30 + Vital * 30 + Intelligence * 35 + Level * 30'}:null;}
@@ -1676,6 +1679,9 @@ function protOf(e){const fb=String(e&&e.fbody||'');if(!/siProtect\s*=\s*100\s*-\
 function protHtml(id,e){if(id==='gs491')return'';const P=protOf(e);if(!P)return'';const LV=[1,100,150,200,210,220,225,230,240,250,255,260];
   return section('盾牌減傷',`<p class="small muted" style="margin:0 0 6px">遊戲檔公式：受到傷害的（100 − 等級 × 0.385）% 會扣（251–260 級每級用另一個係數）。</p><div class="tw"><table class="dt"><tr><th class="r">等級</th><th class="r">受到傷害的百分比</th><th class="r">擋走</th></tr>${LV.map(L=>{const v=P(L);return`<tr><td class="r">${L}</td><td class="r">${fmt(Math.round(v*100)/100)}%</td><td class="r">${fmt(Math.round((100-v)*100)/100)}%</td></tr>`;}).join('')}</table></div>`);}
 const SKILL_PLAIN={
+ gs87:{"summary":["可用版本在指定區域造成毒傷。原檔的玩家更新版與野外怪物版使用不同公式；兩級施放射程分別為 12、14 格。未確認持續中毒時間。","Deals poison damage in a selected area. The renewed player skill and field-monster skill use different formulas. Player casting ranges are 12 and 14 tiles by skill level. Lingering poison duration is unconfirmed.","지정한 범위에 독 피해를 줍니다. 개편된 플레이어 기술과 필드 몬스터 기술의 공식은 다릅니다. 플레이어용 사거리는 스킬 레벨에 따라 12칸과 14칸입니다. 지속 중독 시간은 확인되지 않았습니다."]},
+ gs89:{"summary":["雷擊指定區域。玩家更新版與野外怪物版的傷害公式不同；玩家兩級射程為 8、14 格。原檔的時間欄與註解不一致，不把它當作已確認的持續時間。","Strikes a selected area with lightning. The renewed player skill and field-monster skill use different formulas; player ranges are 8 and 14 tiles. The timing fields and comments disagree, so the duration is unconfirmed.","지정 범위에 번개를 내립니다. 개편된 플레이어 기술과 필드 몬스터 기술의 공식은 다르며 플레이어용 사거리는 8칸과 14칸입니다. 시간 값과 주석이 달라 지속 시간은 확인되지 않았습니다."]},
+ gs90:{"summary":["向前方直線發出音波。玩家更新版第 1 級發出 1 道、第 2 級發出 2 道；這是發射數，不等於同一敵人的命中次數。野外怪物使用不同公式。","Sends a sound wave in a straight line. The renewed player skill releases one projectile at level 1 and two at level 2; this is projectile count, not guaranteed hits on one enemy. Field monsters use a different formula.","전방 직선으로 음파를 보냅니다. 개편된 플레이어 기술은 1레벨에 1발, 2레벨에 2발을 발사합니다. 이는 발사 수이며 한 적의 명중 횟수는 아닙니다. 필드 몬스터는 다른 공식을 사용합니다."]},
  gs80:{"summary":["向遠處指定區域發動毒攻。原檔未確認是否會在命中後持續中毒，或有額外減益。","Deals poison damage in a selected area at range. The original files do not confirm lingering poison or an additional debuff.","멀리 있는 지정 범위에 독 피해를 줍니다. 명중 뒤 중독이 지속되거나 추가 약화가 적용되는지는 확인되지 않았습니다."]},
  gs81:{"summary":["在遠處指定位置引發爆炸，攻擊落點周圍的敵人。原檔列出 1 秒打擊間隔，未確認總打擊次數；以下為玩家版。","Detonates a selected point at range, striking enemies around the impact. The original files specify a 1-second damage interval, not a confirmed total hit count. These are player values.","멀리 있는 지점을 폭발시켜 주변 적을 공격합니다. 원본의 피해 간격은 1초이며 총 타격 횟수는 확인되지 않았습니다. 아래는 플레이어용 수치입니다."]},
  gs83:{"summary":["火龍沿施放方向直線攻擊，不是以落點為中心的圓形攻擊。這是普通火龍車的招式，不套用改良火龍車或其他同名強化版的公式。","Sends a fire dragon along a straight line, rather than striking a circle around the destination. This is the standard Fire Dragon Wagon skill; improved and enhanced variants use separate formulas.","화룡이 시전 방향의 직선상에 있는 적을 공격합니다. 도착 지점을 중심으로 한 원형 공격이 아닙니다. 일반 화룡차의 기술이며 개량 및 강화 버전의 공식과는 다릅니다."]},
@@ -1994,6 +2000,9 @@ const WEAPON_NATIVE={
 
 /* Selected general skills with a verified native menu/order identity. */
 const GENERAL_NATIVE={
+ gs87:[[["Renewed player skill Lv. 1","玩家更新版 1 級","개편 플레이어 기술 1레벨"],[30,"int",0,30,"magic"],{"mp":200,"range":12},null,"gs87"],[["Renewed player skill Lv. 2","玩家更新版 2 級","개편 플레이어 기술 2레벨"],[30,"int",0,30,"magic"],{"mp":200,"range":14},null,"gs87"],[["Field monster","野外怪物","필드 몬스터"],[10,"int",0,0,"magic"],{"mp":200},null,"field_87"]],
+ gs89:[[["Renewed player skill Lv. 1","玩家更新版 1 級","개편 플레이어 기술 1레벨"],[30,"int",0,30,"magic"],{"mp":200,"range":8},null,"gs89"],[["Renewed player skill Lv. 2","玩家更新版 2 級","개편 플레이어 기술 2레벨"],[30,"int",0,30,"magic"],{"mp":200,"range":14},null,"gs89"],[["Field monster","野外怪物","필드 몬스터"],[20,"int",0,0,"magic"],{"mp":200},null,"field_89"]],
+ gs90:[[["Renewed player skill Lv. 1","玩家更新版 1 級","개편 플레이어 기술 1레벨"],[15,"int",0,15,"magic"],{"mp":200,"range":10},null,"gs90"],[["Renewed player skill Lv. 2","玩家更新版 2 級","개편 플레이어 기술 2레벨"],[15,"int",0,15,"magic"],{"mp":200,"range":14},null,"gs90"],[["Field monster","野外怪物","필드 몬스터"],[8,"int",0,0,"magic"],{"mp":200},null,"field_90"]],
  gs80:[[null,[30,"int",0,25,"magic"],{mp:200,range:13,area:5}]],
  gs81:[[null,[50,"int",0,40,"magic"],{mp:200,range:15,area:5,tick:1}]],
  gs83:[[null,[18,"int",0,18,"magic"],{mp:200,range:10}]],
@@ -2128,7 +2137,7 @@ function nativeWeaponCard(key,skillPage=false){
  const calc=skillPage&&!data.some(r=>r[4])&&NATIVE_CALC.has(key)&&get(key)?.f?'<div class="bar"><a class="btn pri" href="#damage" data-dmgskill="'+esc(key)+'">'+esc(l('用此基礎公式計算傷害','Calculate using the base formula','기본 공식으로 피해 계산'))+'</a></div>':'';
  return section(title,body+calc+'<p class="small muted" style="margin:8px 0 0">'+esc(note)+'</p>',' data-native-weapon="'+esc(key)+'" data-notr');
 }
-const NATIVE_CALC=new Set(['gs80','gs81','gs83','gs84','gs75','gs77','gs78','gs79','gs68','gs69','gs71','gs73','gs51','gs54','gs61','gs35','gs52','gs53','gshhwamusin_appearance','gshgs_hangsam_hwamusin_flame_wave','gshgodoffire_anger','gs691','gshdarkking_fire_tornado','gs692','gs666','gs839','gs378','gs491','gs184','gs249','gs353','gs519','gs404','gs454','gs394','gs494','gs526','gs850','gs41','gs34','gs42','gs45','gs72','gs173','gshjanggwalo_ring_of_fire','gshiron_marvelous_atk','gs70','gs55','gshhwaw_user','gshwindcutter_user','gshgalaxy','gshgalaxy_foursword','gs795','gshfrost_shock','gs348','gs139','gshgs_jiguk_weapon2','gshgs_gwangmok_weapon','gshgs_jungjang_weapon','gshdarkking_jump','gshgundari_bow','gshgundari_high_bow','gshgs_yacha_weapon','gs854']);
+const NATIVE_CALC=new Set(['gs87','gs89','gs90','gs80','gs81','gs83','gs84','gs75','gs77','gs78','gs79','gs68','gs69','gs71','gs73','gs51','gs54','gs61','gs35','gs52','gs53','gshhwamusin_appearance','gshgs_hangsam_hwamusin_flame_wave','gshgodoffire_anger','gs691','gshdarkking_fire_tornado','gs692','gs666','gs839','gs378','gs491','gs184','gs249','gs353','gs519','gs404','gs454','gs394','gs494','gs526','gs850','gs41','gs34','gs42','gs45','gs72','gs173','gshjanggwalo_ring_of_fire','gshiron_marvelous_atk','gs70','gs55','gshhwaw_user','gshwindcutter_user','gshgalaxy','gshgalaxy_foursword','gs795','gshfrost_shock','gs348','gs139','gshgs_jiguk_weapon2','gshgs_gwangmok_weapon','gshgs_jungjang_weapon','gshdarkking_jump','gshgundari_bow','gshgundari_high_bow','gshgs_yacha_weapon','gs854']);
 const NATIVE_TARGET={gs691:0,gs692:0,gs666:0,gs491:2,gs353:1,gs454:0,gs394:2,gs494:2,gs526:0,gs850:2,gs41:0,gs34:0,gs42:0,gs45:0,gs72:0,gs173:0,gshjanggwalo_ring_of_fire:0,gshiron_marvelous_atk:2,gs70:0,gs55:0,gshhwaw_user:2,gshwindcutter_user:0,gshgalaxy:0,gshgalaxy_foursword:2,gshgundari_bow:2,gshgundari_high_bow:1,gshgs_jiguk_weapon2:2,gshgs_jungjang_weapon:2,gshgs_yacha_weapon:2};
 
 const ASCETIC_TOTEM={master:'guB16',summon:'gshascetic_recall_totem',heal:'gshascetic_totem_heal'};
@@ -2176,6 +2185,9 @@ function applyNativeWeaponRoles(skills){
   if(!NATIVE_CALC.has(key)){delete row.f;delete row.rate;}
   if(Object.hasOwn(NATIVE_TARGET,key))row.tg=NATIVE_TARGET[key];
   if(key.startsWith('gshprophet_'))row.ko={gshprophet_regeneration:'생명의 빛',gshprophet_shield:'보호막',gshprophet_savior:'소생'}[key]||row.ko;
+  if(key==='gs87'){row.f='30 * AttackPower + 30 * Level';row.rate=1;}
+  if(key==='gs89'){row.f='30 * AttackPower + 30 * Level';row.rate=1;}
+  if(key==='gs90'){row.f='15 * AttackPower + 15 * Level';row.rate=1;}
   if(key==='gs80'){row.f='30 * AttackPower + 25 * Level';row.rate=1;}
   if(key==='gs81'){row.f='50 * AttackPower + 40 * Level';row.rate=1;}
   if(key==='gs83'){row.f='18 * AttackPower + 18 * Level';row.rate=1;}
