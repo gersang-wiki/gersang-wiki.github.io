@@ -702,6 +702,26 @@ function koreanFudoEffects(){
 }
 
 /* Daewhui: equipment modifier, cast formula, and advanced extra cast are distinct records. */
+
+function daewhuiControl(mode){
+ if(!['basic','base','high'].includes(mode))return '';
+ const l=mwText,high=mode==='high';
+ const title=l('命中減益與吸怪','On-hit debuffs and pull','명중 약화와 끌어당기기');
+ const resist=l('打擊抵抗','Physical resistance','타격저항');
+ const rad=l('命中後降低 10 點；韓服推出公告記載持續 15 秒。','Hits lower it by 10 points. The Korean launch notes list a 15-second duration.','명중 시 10 감소. 한국 출시 공지 기준 15초간 지속된다.');
+ const applied=l('後續台服更新確認，高級明王戟追加的暴風也套用大威德明王的打擊抵抗降低效果。','A later Taiwan patch confirms the additional Advanced Spear squall also applies Yamantaka’s physical-resistance reduction.','이후 대만 패치에서 고급 명왕극의 추가 돌풍에도 대위덕명왕의 타격저항 감소가 적용됨을 확인했다.');
+ const slow=l('移動速度','Movement speed','이동속도');
+ const slowInfo=l('命中會降低移動速度；官方未列減速幅度或獨立持續時間。','Hits slow movement. Official notes do not specify the amount or a separate duration.','명중 시 이동속도가 감소한다. 공식 공지에 감소량 또는 별도의 지속시간은 기재되지 않았다.');
+ const pull=l('吸怪旋風','Pulling tornado','끌어당기는 회오리');
+ const pullInfo=l('普通大威德明王每名角色同時最多有 1 個吸怪旋風。再次施放不代表會產生第二個；生成與吸引的機率均不作推算。','Normal Yamantaka can have at most one pulling tornado active at a time. Recasting does not imply a second tornado. Spawn and pull chances are not estimated.','일반 대위덕명왕은 캐릭터당 끌어당기는 회오리를 동시에 최대 1개 유지할 수 있다. 재시전해도 두 번째 회오리가 생기는 것은 아니다. 생성·끌어오기 확률은 추정하지 않았다.');
+ const compare=l('拉怪範圍：原版 3 格，裝普通明王戟 4 格。牽引參數並非減速百分比。','Pull radius: 3 tiles normally or 4 with the Basic Spear. Drag strength is not the movement-slow percentage.','끌어당기는 범위는 기본 3칸, 기본 명왕극 착용 시 4칸이다. 끌어당기는 힘은 이동속도 감소율이 아니다.');
+ const cell=(k,v)=>'<div><dt>'+esc(k)+'</dt><dd style="white-space:normal;overflow-wrap:anywhere">'+esc(v)+'</dd></div>';
+ const links=[['https://www.gersang.co.kr/news/notice.gs?GSbid=1004&page=28',l('韓服技能推出公告','Official Korean launch notes','한국 출시 공지')],high?['https://gs.mangot5.com/game/gs/notice/detail?contentNo=60435',l('台服追加暴風扣抗更新','Taiwan update for the additional squall','대만 추가 돌풍 적용 공지')]:['https://gs.mangot5.com/game/gs/notice/detail?contentNo=53856',l('台服明王戟公告','Taiwan Basic Spear patch notes','대만 명왕극 공지')]];
+ return section(title,'<dl class="stats" style="margin:0">'+cell(resist,high?applied:rad)+(high?'':cell(slow,slowInfo)+cell(pull,pullInfo))+'</dl>'+
+ (high?'':'<p class="small muted" style="margin:8px 0 0">'+esc(compare)+'</p>')+
+ '<p class="small" style="margin:8px 0 0">'+links.map(([url,label])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>').join(' · ')+'</p>',' data-daewhui-control="'+esc(mode)+'" data-notr');
+}
+
 function daewhuiFormula(mode){
   const l=mwText;
   const high=mode==='high'||mode==='item-high',both=l('地面及空中','Ground and air','지상 및 공중');
@@ -1561,7 +1581,7 @@ function protHtml(id,e){const P=protOf(e);if(!P)return'';const LV=[1,100,150,200
 function skillDetail(id,e){let b='';
   const daewhui=id==='gshdaewhui_spear'?'basic':id==='gshdaewhui_high_spear'?'high':id==='gs527'?'base':'';
   const native=WEAPON_NATIVE[id]||GENERAL_NATIVE[id];
-  if(daewhui)b+=daewhuiFormula(daewhui);
+  if(daewhui)b+=daewhuiControl(daewhui)+daewhuiFormula(daewhui);
   b+=asceticTotemLinks(id)+improvedTotemLinks(id);
   if(native)b+=nativeWeaponCard(id,true);
   b+=canonicalWeaponSkillNotes(id);
@@ -1638,7 +1658,7 @@ const WEAPON_NATIVE={
   ['Shield amount','天結護盾量','천결 보호막 수치'],null,{effect:4},['護盾量＝max（5,000，2 ×（力量 − 3,000）＋ 力量）；不是傷害。','Shield = max(5,000, 2 × (Strength − 3,000) + Strength); this is not damage.','보호막 = max(5,000, 2 × (힘 − 3,000) + 힘). 피해 수치가 아니다.']]],
  gs851:[
   [['Initial slash','先斬傷害','선참 피해'],[15,'vit',55,20],{ticks:1}],
-  [['Bleeding damage','出血傷害','출혈 피해'],[10,'vit',20,10],{tick:1},['每施放指定技能 4 次觸發先斬；初斬時間參數 0.5 秒。','Triggers after four uses of the relevant skill; initial slash timing parameter: 0.5s.','지정 스킬 4회 사용 시 발동. 선참 타격 시간 인수는 0.5초.']]],
+  [['Bleeding damage','出血傷害','출혈 피해'],[10,'vit',20,10],{tick:1,ticks:5,duration:5},['原檔記載施放指定技能 4 次後觸發先斬。出血期間受治療量降低 30%；初斬時間參數為 0.5 秒，另列牽引射程增加 2 格。','The native data list four relevant skill casts to trigger Absolution and 30% less healing during bleeding. The initial slash timing parameter is 0.5s; pull range also increases by 2 tiles.','원본에 지정 스킬 4회 사용 시 선참 발동으로 기록된다. 출혈 중 받는 회복량 30% 감소, 선참 시간 인수 0.5초, 끌어오기 사거리 +2칸도 기록된다.']]],
  gshgs_yacha_weapon:[[
   ['Annihilation damage','殲滅傷害','섬멸 피해'],[50,'int',40,20],{target:'both',area:5},['命中 3 次觸發；對無護盾目標傷害 ×2。原檔另列 15% 護盾傷害、每 4 秒回復 10% 法力。','Triggers on three hits; damage ×2 against unshielded targets. Separate data specify 15% shield damage and 10% MP recovered every 4s.','3회 명중 시 발동. 보호막 없는 대상에게 피해 ×2. 별도 데이터의 보호막 피해 15%, 마법력 회복 4초마다 10%.']]],
  gs854:[[
@@ -1648,6 +1668,7 @@ const WEAPON_NATIVE={
 
 /* Selected general skills with a verified native menu/order identity. */
 const GENERAL_NATIVE={
+ gs850:[[['Base-mode hit','基本型態傷害','기본 모드 피해'],[20,'vit',25,20],{mp:300,range:20,area:6,tick:.75,target:'both'},['命中降低打擊抵抗 10 點。基本型態可同時放置最多 2 個旋風，定期聚集範圍內目標；選用忿天轉為連射後不再聚集。永續額外降低攻擊速度、移動速度及打擊抵抗，按特性等級計算。','Hits lower physical resistance by 10 points. Default mode can maintain up to 2 storms that periodically pull targets; Heaven Wrath switches to rapid-fire mode and removes the pull. Evermore separately reduces attack speed, movement speed and physical resistance based on trait rank.','적중 시 타격저항이 10 감소한다. 기본 모드는 회오리를 최대 2개 설치해 주기적으로 모으고, 분천의 연사 모드에서는 모으지 않는다. 영속은 특성 레벨에 따라 공격속도·이동속도·타격저항을 추가로 낮춘다.']]],
 
  gshdamage_up1:[[['Equipment damage bonus','武器傷害加成','무기 피해 보너스'],null,{},['裝備效果的傷害加成為 10%；這不是獨立攻擊。','The equipment effect adds 10% damage; it is not a separate attack.','장비 효과로 피해가 10% 증가하며 별도 공격은 아니다.']]],
  gshdamage_up2:[[['Equipment damage bonus','武器傷害加成','무기 피해 보너스'],null,{},['裝備效果的傷害加成為 20%；這不是獨立攻擊。','The equipment effect adds 20% damage; it is not a separate attack.','장비 효과로 피해가 20% 증가하며 별도 공격은 아니다.']]],
@@ -1714,8 +1735,8 @@ function nativeWeaponCard(key,skillPage=false){
  const calc=skillPage&&NATIVE_CALC.has(key)&&get(key)?.f?'<div class="bar"><a class="btn pri" href="#damage" data-dmgskill="'+esc(key)+'">'+esc(l('用此基礎公式計算傷害','Calculate using the base formula','기본 공식으로 피해 계산'))+'</a></div>':'';
  return section(title,body+calc+'<p class="small muted" style="margin:8px 0 0">'+esc(note)+'</p>',' data-native-weapon="'+esc(key)+'" data-notr');
 }
-const NATIVE_CALC=new Set(['gs41','gs34','gs42','gs45','gs72','gs173','gshjanggwalo_ring_of_fire','gshiron_marvelous_atk','gs70','gs55','gshhwaw_user','gshwindcutter_user','gshgalaxy','gshgalaxy_foursword','gs795','gshfrost_shock','gs348','gs139','gshgs_jiguk_weapon2','gshgs_gwangmok_weapon','gshgs_jungjang_weapon','gshdarkking_jump','gshgundari_bow','gshgundari_high_bow','gshgs_yacha_weapon','gs854']);
-const NATIVE_TARGET={gs41:0,gs34:0,gs42:0,gs45:0,gs72:0,gs173:0,gshjanggwalo_ring_of_fire:0,gshiron_marvelous_atk:2,gs70:0,gs55:0,gshhwaw_user:2,gshwindcutter_user:0,gshgalaxy:0,gshgalaxy_foursword:2,gshgundari_bow:2,gshgundari_high_bow:1,gshgs_jiguk_weapon2:2,gshgs_jungjang_weapon:2,gshgs_yacha_weapon:2};
+const NATIVE_CALC=new Set(['gs850','gs41','gs34','gs42','gs45','gs72','gs173','gshjanggwalo_ring_of_fire','gshiron_marvelous_atk','gs70','gs55','gshhwaw_user','gshwindcutter_user','gshgalaxy','gshgalaxy_foursword','gs795','gshfrost_shock','gs348','gs139','gshgs_jiguk_weapon2','gshgs_gwangmok_weapon','gshgs_jungjang_weapon','gshdarkking_jump','gshgundari_bow','gshgundari_high_bow','gshgs_yacha_weapon','gs854']);
+const NATIVE_TARGET={gs850:2,gs41:0,gs34:0,gs42:0,gs45:0,gs72:0,gs173:0,gshjanggwalo_ring_of_fire:0,gshiron_marvelous_atk:2,gs70:0,gs55:0,gshhwaw_user:2,gshwindcutter_user:0,gshgalaxy:0,gshgalaxy_foursword:2,gshgundari_bow:2,gshgundari_high_bow:1,gshgs_jiguk_weapon2:2,gshgs_jungjang_weapon:2,gshgs_yacha_weapon:2};
 
 const ASCETIC_TOTEM={master:'guB16',summon:'gshascetic_recall_totem',heal:'gshascetic_totem_heal'};
 function applyAsceticTotemLinks(skills){
