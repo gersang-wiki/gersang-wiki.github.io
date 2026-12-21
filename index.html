@@ -1627,6 +1627,7 @@ function protOf(e){const fb=String(e&&e.fbody||'');if(!/siProtect\s*=\s*100\s*-\
 function protHtml(id,e){if(id==='gs491')return'';const P=protOf(e);if(!P)return'';const LV=[1,100,150,200,210,220,225,230,240,250,255,260];
   return section('盾牌減傷',`<p class="small muted" style="margin:0 0 6px">遊戲檔公式：受到傷害的（100 − 等級 × 0.385）% 會扣（251–260 級每級用另一個係數）。</p><div class="tw"><table class="dt"><tr><th class="r">等級</th><th class="r">受到傷害的百分比</th><th class="r">擋走</th></tr>${LV.map(L=>{const v=P(L);return`<tr><td class="r">${L}</td><td class="r">${fmt(Math.round(v*100)/100)}%</td><td class="r">${fmt(Math.round((100-v)*100)/100)}%</td></tr>`;}).join('')}</table></div>`);}
 const SKILL_PLAIN={
+ gs405:{"summary":["覺醒雷公召出雷電珠，按怪物的生命上限造成傷害。韓服推出公告指出，9 級或以下的怪物還會短暫暈眩。","Awakened Raigong summons lightning orbs that deal damage based on monsters’ maximum HP. The Korean launch notes also specify a brief stun on grade 9 or lower monsters.","각성 뇌공이 뇌전주를 소환해 몬스터의 최대 체력에 비례한 피해를 준다. 한국 출시 공지에 따르면 9등급 이하 몬스터는 잠시 기절한다."],"rows":[[["暈眩","Stun","기절"],["9 級或以下短暫暈眩。確切暈眩時間未核實，不以原檔的 5 秒效果參數代替。","Grade 9 or lower monsters are briefly stunned. The exact stun duration is unverified; the 5-second client effect parameter is not used as a stun timer.","9등급 이하 몬스터는 잠시 기절한다. 정확한 기절 시간은 미확인으로, 클라이언트의 5초 효과 값을 기절 시간으로 보지 않는다."]],[["重複施放限制","Recast restriction","재시전 제한"],["韓服推出公告指出，怪物頭上仍有雷電珠時，不能再次對其施加此效果；組隊時亦適用。","The Korean launch notes say the effect cannot be reapplied while the orb remains above the monster, including in party play.","한국 출시 공지에 따르면 몬스터 머리 위의 구슬이 사라질 때까지 효과를 다시 적용할 수 없으며, 파티에서도 동일하다."]]],"note":["基礎傷害按韓服推出公告計算；10 級規則不是從原檔的 5% 公式推算。未核實其他等級及目前國際服是否完全相同。","The baseline uses the Korean launch notes; the grade-10 rule is not inferred from the client’s 5% formula. Other grades and parity with the current international server are unverified.","기본 피해는 한국 출시 공지 기준이다. 10등급 규칙은 클라이언트의 5% 공식에서 추정하지 않았다. 그 외 등급과 현재 국제 서버 적용 여부는 미확인이다."],"source":"https://www.gersang.co.kr/news/notice.gs?GSbid=1004&page=36"},
  gs251:{"summary":["沙維特力為自己套上護盾，最多維持 15 秒。護盾量取決於施術者的等級及智力，不是回復生命。","Savitri shields herself for up to 15 seconds. The shield scales with caster level and Intelligence; it does not restore HP.","사비트리가 자신에게 최대 15초간 유지되는 보호막을 건다. 보호막 수치는 시전자 레벨과 지력에 비례하며 체력을 회복하지 않는다."]},
  gs252:{"summary":["拉絲雅為範圍內的我軍施加護盾，最多維持 15 秒。護盾量取決於施術者的等級及智力，而非受保護者的數值。","Lasiya shields allied units in the area for up to 15 seconds. The amount uses the caster’s level and Intelligence, not the recipient’s.","라시야가 범위 내 아군에게 최대 15초간 보호막을 부여한다. 보호막 수치는 대상이 아닌 시전자의 레벨과 지력에 따라 결정된다."]},
  gs432:{"summary":["愛羅婆多裝備專用象牙後，可施放波動，降低範圍內怪物的打擊抵抗和法術抵抗，不直接造成傷害。","With its signature ivory weapon equipped, Airavata can cast Circular Wave to reduce monsters’ physical and magic resistance in the area without dealing direct damage.","아이라바타가 전용 상아를 장착하면 파동을 사용할 수 있다. 범위 내 몬스터의 타격·마법 저항을 낮추며 직접 피해는 없다."],"rows":[[["雙抗降低","Physical and magic resistance reduction","타격·마법 저항 감소"],["打擊抵抗和法術抵抗各降低 15 點；遊戲資料所列的基礎持續時間為 10 秒。","Reduces physical and magic resistance by 15 points each. The client lists a base duration of 10 seconds.","타격저항과 마법저항을 각각 15 낮춘다. 클라이언트에 기재된 기본 지속시간은 10초다."]],[["不疊加","Does not stack","중복 적용 불가"],["不與鳳鳴或不動明王的波動震疊加。","Does not stack with Phoenix Cry or Acala’s Wave Formation.","봉명음 및 부동명왕의 파동진과 중복 적용되지 않는다."]]],"source":"https://www.gersang.co.kr/news/notice.gs?GSbid=1004&page=32","sourceLabel":["韓服：愛羅婆多與波動","Korean notes: Airavata and Circular Wave","한국 공지: 아이라바타와 파동"],"note":["台港服公告亦確認波動震不與波動疊加。各武器或特性的額外變化不計入此處的基礎值。","The Taiwan/Hong Kong notes also confirm that Wave Formation does not stack with Circular Wave. This baseline excludes any extra changes from equipment upgrades or traits.","대만·홍콩 공지도 파동진과 파동의 중복 적용 불가를 확인한다. 장비 강화나 특성에 따른 추가 변경은 이 기본 수치에 포함하지 않는다."]},
@@ -1771,6 +1772,24 @@ function skillPlainEffects(id,c){
  const link=c.source?'<p class="small skill-effect-sources"><a href="'+esc(c.source)+'" target="_blank" rel="noopener noreferrer">'+esc(c.sourceLabel?mwTri(c.sourceLabel):mwText('韓服官方推出公告','Official Korean launch notes','한국 공식 출시 공지'))+'</a></p>':'';
  return section(esc(mwText('附帶效果','Additional effects','추가 효과')),'<dl class="skill-effects">'+lines+'</dl><p class="small muted" style="margin:8px 0 0">'+esc(mwTri(c.note))+'</p>'+link,' data-skill-effects="'+esc(id)+'" data-notr');
 }
+function thunderBallDamage(maxHP,grade){
+ const hp=Number(maxHP), pct=grade==='le9'?0.05:grade==='10'?0.025:null;
+ return pct!==null&&Number.isSafeInteger(hp)&&hp>0?hp*pct:null;
+}
+function thunderBallCalc(){
+ const l=mwText, hp=l('怪物生命上限','Monster maximum HP','몬스터 최대 체력'), grade=l('怪物級別','Monster grade','몬스터 등급');
+ const control='<div data-thunder-ball><div class="bar" style="display:flex;flex-wrap:wrap;gap:12px;align-items:end"><label>'+esc(hp)+'<br><input data-thunder-hp type="number" inputmode="numeric" min="1" max="9007199254740991" step="1" style="width:100%;max-width:13em"></label><label>'+esc(grade)+'<br><select data-thunder-grade><option value="le9">'+esc(l('9 級或以下','Grade 9 or lower','9등급 이하'))+'</option><option value="10">'+esc(l('10 級','Grade 10','10등급'))+'</option></select></label></div><p><strong>'+esc(l('基礎傷害：','Base damage: ','기본 피해: '))+'</strong><output data-thunder-out aria-live="polite">—</output></p></div>';
+ const formula='<p>'+esc(l('9 級或以下：生命上限 × 5%；10 級：生命上限 × 2.5%。','Grade 9 or lower: maximum HP × 5%; grade 10: maximum HP × 2.5%.','9등급 이하: 최대 체력 × 5%, 10등급: 최대 체력 × 2.5%.'))+'</p>';
+ return section(esc(l('雷電珠傷害計算','Thunder Ball damage calculator','뇌전주 피해 계산기')),formula+control,' data-notr');
+}
+function updateThunderBallDamage(e){
+ if(!e.target.matches?.('[data-thunder-hp],[data-thunder-grade]'))return;
+ const box=e.target.closest('[data-thunder-ball]');if(!box)return;
+ const d=thunderBallDamage(box.querySelector('[data-thunder-hp]').value,box.querySelector('[data-thunder-grade]').value);
+ box.querySelector('[data-thunder-out]').textContent=d===null?'—':new Intl.NumberFormat(undefined,{maximumFractionDigits:3}).format(d);
+}
+document.addEventListener('input',updateThunderBallDamage);
+document.addEventListener('change',updateThunderBallDamage);
 function skillDetail(id,e){let b='';
   const daewhui=id==='gshdaewhui_spear'?'basic':id==='gshdaewhui_high_spear'?'high':id==='gs527'?'base':'';
   const native=WEAPON_NATIVE[id]||GENERAL_NATIVE[id];
@@ -1779,6 +1798,7 @@ function skillDetail(id,e){let b='';
   if(daewhui)b+=daewhuiFormula(daewhui)+daewhuiControl(daewhui);
   b+=asceticTotemLinks(id)+improvedTotemLinks(id);
   if(native)b+=nativeWeaponCard(id,true);
+  if(id==='gs405')b+=thunderBallCalc();
   if(plain?.rows?.length)b+=skillPlainEffects(id,plain);
   b+=canonicalWeaponSkillNotes(id);
   const d=TXT(e.mdesc)||TXT(e.desc);
@@ -1864,6 +1884,7 @@ const WEAPON_NATIVE={
 
 /* Selected general skills with a verified native menu/order identity. */
 const GENERAL_NATIVE={
+ gs405:[[null,null,{mp:1500}]],
  gs432:[[null,null,{mp:200,range:25,area:12}]],
  gs839:[[["First damage formula","第一個傷害公式","첫 번째 피해 공식"],[16,"dex",42,16],{"mp":500,"ongoingMP":100,"range":20,"area":5,"tick":0.6,"cooldown":2},null,"gs839"],[["Second damage formula","第二個傷害公式","두 번째 피해 공식"],[32,"dex",35,32],{},null,"dragon_wrath_second"]],
  gs840:[[null,null,{"area":7}]],
@@ -1937,8 +1958,8 @@ const WFX_LABELS={
 function nativeWeaponCard(key,skillPage=false){
  const data=WEAPON_NATIVE[key]||GENERAL_NATIVE[key];if(!data)return '';
  const l=mwText, word=k=>mwTri(WFX_LABELS[k]),sec=n=>l(n+' 秒',n+'s',n+'초'),tile=n=>l(n+' 格',n+' tiles',n+'칸');
- const title=key==='gs432'?l('施放數值','Cast values','시전 수치'):key==='gs840'?l('被動範圍','Passive radius','패시브 범위'):['gs121','gs152','gs264','gs505'].includes(key)?l('施放數值與時間','Cast values and timing','시전 수치와 시간'):l('技能公式與時間','Skill formulas and timing','스킬 공식과 시간');
- const note=['gs251','gs252','gs432'].includes(key)?l('來源：遊戲技能設定、說明及公式。','Sources: client skill setup, descriptions and formulas.','출처: 클라이언트 스킬 설정·설명·공식.'):key==='gs840'?l('來源：遊戲技能與特性設定、台港服改版公告。','Sources: client skill and trait settings, and Taiwan/Hong Kong patch notes.','출처: 클라이언트 스킬·특성 설정 및 대만·홍콩 패치 공지.'):key==='gs505'?l('來源：遊戲技能設定。此處的時間為 1 級基準。','Source: client skill setup. The time shown is the level-1 baseline.','출처: 클라이언트 스킬 설정. 표시된 시간은 1레벨 기준이다.'):['gs121','gs152','gs264'].includes(key)?l('來源：遊戲技能設定與回復相關公式。','Source: client skill setup and healing-related formulas.','출처: 클라이언트 스킬 설정과 회복 관련 공식.'):l('來源：遊戲技能設定與公式。傷害為基礎值，未計抗性、屬性與其他加成。未列出的數值未確認或不適用。','Source: game skill setup and formulas. Damage is shown before resistance, element and other modifiers. Unlisted values are unverified or do not apply.','출처: 게임 스킬 설정 및 공식. 피해는 저항과 속성 등 보정 전 값이다. 표기하지 않은 값은 미확인 또는 해당 없음.');
+ const title=['gs432','gs405'].includes(key)?l('施放數值','Cast values','시전 수치'):key==='gs840'?l('被動範圍','Passive radius','패시브 범위'):['gs121','gs152','gs264','gs505'].includes(key)?l('施放數值與時間','Cast values and timing','시전 수치와 시간'):l('技能公式與時間','Skill formulas and timing','스킬 공식과 시간');
+ const note=['gs251','gs252','gs432','gs405'].includes(key)?l('來源：遊戲技能設定、說明及公式。','Sources: client skill setup, descriptions and formulas.','출처: 클라이언트 스킬 설정·설명·공식.'):key==='gs840'?l('來源：遊戲技能與特性設定、台港服改版公告。','Sources: client skill and trait settings, and Taiwan/Hong Kong patch notes.','출처: 클라이언트 스킬·특성 설정 및 대만·홍콩 패치 공지.'):key==='gs505'?l('來源：遊戲技能設定。此處的時間為 1 級基準。','Source: client skill setup. The time shown is the level-1 baseline.','출처: 클라이언트 스킬 설정. 표시된 시간은 1레벨 기준이다.'):['gs121','gs152','gs264'].includes(key)?l('來源：遊戲技能設定與回復相關公式。','Source: client skill setup and healing-related formulas.','출처: 클라이언트 스킬 설정과 회복 관련 공식.'):l('來源：遊戲技能設定與公式。傷害為基礎值，未計抗性、屬性與其他加成。未列出的數值未確認或不適用。','Source: game skill setup and formulas. Damage is shown before resistance, element and other modifiers. Unlisted values are unverified or do not apply.','출처: 게임 스킬 설정 및 공식. 피해는 저항과 속성 등 보정 전 값이다. 표기하지 않은 값은 미확인 또는 해당 없음.');
  const formula=coeff=>{
   const [ap,s,n,lv,extra]=Array.isArray(coeff)?coeff:[];
   const terms=(coeff.terms||[['ap',ap],[s,n],['lv',lv]]).filter(([,v])=>v).map(([k,v])=>word(k)+' × '+v).join(' + ');
