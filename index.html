@@ -488,7 +488,7 @@ function mwItemBadges(id,e){
   const source=rec[0].trueSource;
   return `<span data-notr>${chip(mwRegion(source),'cond')}</span>`;
 }
-function mwSkillLabel(id){return MW_ITEM.has(id)?
+function mwSkillLabel(id){if(MING_LEGACY_ITEM.has(id))return `<span data-notr>${mwText('武器技能（裝備觸發）','Weapon-triggered skill','무기 착용 시 발동')}</span>`;return MW_ITEM.has(id)?
   `<span data-notr>${mwText('共用武器技能','Shared weapon skill','공통 무기 스킬')}</span>`:'武器技能（裝備了就可以用）';}
 function mwSkillDesc(id,w){
   const rec=MW_ITEM.get(id);
@@ -512,7 +512,8 @@ function mwItemEffects(id){
     ${asc?`<p class="small muted" style="margin:0 0 6px">${esc(req)}</p><ul style="padding-inline-start:1.25rem;margin:0 0 8px">${w.powers.map(([name,body])=>`<li style="margin-bottom:5px"><b>${esc(mwTri(name))}</b> · ${esc(mwTri(body))}</li>`).join('')}</ul><p class="small muted" style="margin:0 0 8px">${esc(single)} ${esc(unknown)}</p>`:''}
     ${source==='kr'?`<p class="small" style="margin:0 0 8px">${esc(notTw)}</p>`:''}
     <p class="small" style="margin:0">${esc(mwRegion(source))} · <a href="${esc(MW_SOURCE[source])}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>
-    ${get(other)?` · <a href="#${esc(other)}">${esc(nm(get(other)))}</a>`:''}</p></div>`,` data-mw-effects="${esc(id)}" data-notr`);
+    ${get(other)?` · <a href="#${esc(other)}">${esc(nm(get(other)))}</a>`:''}
+    ${get(MING_PREV.get(w.base))?` · <a href="#${esc(MING_PREV.get(w.base))}">${esc(nm(get(MING_PREV.get(w.base))))}</a>`:''}</p></div>`,` data-mw-effects="${esc(id)}" data-notr`);
 }
 function mwMercWeapons(id){
   const w=MW_OWNER.get(id);
@@ -607,6 +608,70 @@ function oldKingEffects(id,e){
   const source=mwText('來源：原始武器表與技能檔；未能核實的觸發率或數值不作推算。','Source: original weapon and skill files. Unverified rates and values are not estimated.','출처: 원본 무기·스킬 데이터. 확인되지 않은 확률·수치는 추정하지 않았다.');
   return section(heading,`<p style="overflow-wrap:anywhere;margin:0 0 8px">${esc(mwTri(r[4][tier]))}</p><p class="small muted" style="margin:0 0 8px">${esc(scope)} ${esc(source)}</p>
     ${get(other)?`<p class="small" style="margin:0"><a href="#${esc(other)}">${esc(nm(get(other)))}</a></p>`:''}`,' data-king-legacy data-notr');
+}
+
+
+/* TW release effects for the original five Ming Wang weapon families. */
+const MING_LEGACY=[
+ ['guT89','gi9032','gi10539','53856','60435',[
+  ['力量基本移轉率由 10% 升至 20%；自身及符合條件的火屬性移轉目標，屬性值各加 5。化身的體力及指定技能傷害小幅提高；化身施展憤怒時觸發 2 秒冥界防護罩。','Base Strength transfer rises from 10% to 20%. The wearer and an eligible Fire recipient each gain 5 elemental attribute. The avatar gains some HP and skill damage; when it uses Rage, it triggers a 2-second Underworld Shield.','힘 기본 이전율이 10%에서 20%로 오른다. 착용자와 이전받는 화속성 대상은 속성값 +5를 얻는다. 화신의 체력과 지정 스킬 피해가 늘며, 화신이 분노를 사용하면 2초간 명계의 보호막이 발동한다.'],
+  ['天蓋須場上有憤怒化身，令敵人 4 秒內只對其普攻，冷卻 10 秒；同時為附近我軍加冥界防護罩。護罩由 2 秒延長至 4 秒，受其保護的火屬性傭兵提高技能傷害。力量移轉率不變；自身與符合條件的火屬性目標，屬性值加成提高至 10。','With the Avatar of Rage present, the taunt forces enemies to use only basic attacks against it for 4 seconds (10-second cooldown), and shields nearby allies. Shield duration rises from 2 to 4 seconds and shielded Fire mercenaries deal more skill damage. Transfer is unchanged; the elemental bonus rises to 10 for the wearer and the eligible Fire recipient.','분노한 화신이 있을 때 강화 도발을 써서 적이 4초간 화신에게 일반 공격만 하게 한다(재사용 10초). 주변 아군에게 주는 명계의 보호막이 2초에서 4초로 늘고, 보호받는 화속성 용병의 스킬 피해가 증가한다. 이전율은 같으며 착용자와 해당 화속성 대상의 속성값 보너스는 10이 된다.']
+ ]],
+ ['guT88','gi9033','gi11137','53856','59174',[
+  ['體力基本移轉率由 5% 升至 15%；自身及符合條件的風屬性移轉目標，屬性值各加 5。對空打擊傷害提高 10%。冥界暴風拉怪範圍加 1，持續時間由 7 秒改為 4 秒。','Base Vitality transfer rises from 5% to 15%. The wearer and eligible Wind recipient each gain 5 elemental attribute, and physical damage to air units increases by 10%. The pull radius grows by 1 and duration changes from 7 to 4 seconds.','생명력 기본 이전율이 5%에서 15%로 오른다. 착용자와 해당 풍속성 대상은 속성값 +5를 얻고 공중 타격 피해가 10% 증가한다. 명계의 돌풍의 끌어당기는 범위가 1 늘고 지속시간은 7초에서 4초가 된다.'],
+  ['新增被動「天海」：可獨立多放一道冥界暴風（持續 4 秒、冷卻 10 秒），提高其傷害；暴風結束時為大威德明王周圍單位回復法力。體力移轉率不變；自身與符合條件的風屬性目標，屬性值加成提高至 10。','Adds a passive that grants a second, independent squall (4 seconds, 10-second cooldown) and raises squall damage. The squall restores MP to units near the wearer when it ends. Transfer is unchanged; the elemental bonus rises to 10 for the wearer and eligible Wind recipient.','패시브가 독립적으로 놓을 수 있는 명계의 돌풍을 하나 추가하고 피해를 높인다(지속 4초, 재사용 10초). 돌풍이 끝나면 대위덕명왕 주변의 마법력을 회복한다. 이전율은 같으며 착용자와 해당 풍속성 대상의 속성값 보너스는 10이 된다.']
+ ]],
+ ['guT87','gi8675','gi10540','50720','58140',[
+  ['智力基本移轉率由 5% 升至 15%；自身及符合條件的水屬性移轉目標，屬性值各加 5。法力跌至 20% 以下時，冥界的庇護傷害地面敵人並回復 50% 法力。施展庇護亦可立即觸發，每場一次。','Base Intelligence transfer rises from 5% to 15%. The wearer and eligible Water recipient each gain 5 elemental attribute. Below 20% MP, the weapon ward damages ground enemies and restores 50% MP. Casting the personal ward can also trigger it immediately, once per battle.','지력 기본 이전율이 5%에서 15%로 오른다. 착용자와 해당 수속성 대상은 속성값 +5를 얻는다. 마법력이 20% 미만이면 지상 적에게 피해를 주고 마법력을 50% 회복한다. 가호 사용 시 전투당 한 번 즉시 발동할 수도 있다.'],
+  ['穿空跳到指定位置，造成範圍傷害及挑釁，凍結 9 級以下怪物 2 秒；冷卻 10 秒。冥界防護罩可回滿自身法力、解除減益並給予 10 秒免疫。智力移轉率仍是 15%；自身與符合條件的水屬性目標，屬性值加成提高至 10。','Leaps to a selected location, deals area damage, taunts and freezes monsters of grade 9 or lower for 2 seconds (10-second cooldown). The upgraded ward can refill the wearer’s MP, cleanse debuffs, and grant 10 seconds of immunity. Transfer stays at 15%; the elemental bonus rises to 10 for the wearer and eligible Water recipient.','지정 위치에 도약해 범위 피해와 도발을 주고 9등급 이하 몬스터를 2초간 얼린다(재사용 10초). 강화 보호막은 마법력을 모두 회복하고 약화를 해제하며 10초간 면역을 준다. 이전율은 15%이며 착용자와 해당 수속성 대상의 속성값 보너스는 10이 된다.']
+ ]],
+ ['guT86','gi8676','gi11411','50720','60435',[
+  ['敏捷基本移轉率由 10% 升至 20%；自身及符合條件的雷屬性移轉目標，屬性值各加 5。施展雷鳴 5 次後發動冥界的雷鳴：9 級以下怪物昏厥 1 秒；對空中目標只造成 50% 傷害。','Base Agility transfer rises from 10% to 20%. The wearer and eligible Lightning recipient each gain 5 elemental attribute. Every five casts of Thunder triggers Nether Thunder: monsters of grade 9 or lower are stunned for 1 second, and airborne targets take half damage.','민첩성 기본 이전율이 10%에서 20%로 오른다. 착용자와 해당 뇌속성 대상은 속성값 +5를 얻는다. 우뢰 5회마다 명계의 우뢰가 발동하며, 9등급 이하를 1초간 기절시킨다. 공중 대상은 피해의 절반만 받는다.'],
+  ['天束對空中敵人造成傷害、定身 5 秒（不封普攻或技能），冷卻 10 秒；雷屬性傭兵打該目標時技能傷害提高。冥界的雷鳴改為施展雷鳴 4 次觸發。敏捷移轉率不變；自身與符合條件的雷屬性目標，屬性值加成提高至 10。','The active skill damages and roots airborne enemies for 5 seconds without blocking their attacks or spells (10-second cooldown). Lightning mercenaries deal more skill damage to rooted targets. Nether Thunder triggers every four casts. Transfer is unchanged; the elemental bonus rises to 10 for the wearer and eligible Lightning recipient.','전용기는 공중 적에게 피해와 5초 이동 불가를 주지만 공격과 스킬을 막지 않는다(재사용 10초). 뇌속성 용병의 스킬 피해가 증가한다. 명계의 우뢰는 우뢰 4회마다 발동한다. 이전율은 같으며 착용자와 해당 뇌속성 대상의 속성값 보너스는 10이 된다.']
+ ]],
+ ['guT113','gi10538','gi12816','58140','67992',[
+  ['波動震改成波動震(強)。雷罰把不動明王戰前總屬性的 10%，加到出戰主角、四天王及傳說武將的主屬性。','Wave Formation becomes its enhanced version. The passive grants deployed protagonists, Heavenly Kings and legendary heroes 10% of Acala’s total pre-battle stats in their primary stat.','파동진이 파동진(강)으로 바뀐다. 번뇌는 부동명왕의 전투 전 총 스탯의 10%를 전투에 나선 본캐·사천왕·전설장수의 주 스탯에 더한다.'],
+  ['波動震(強)改成破滅擊，使命中怪物抵抗降低 25、屬性值降低 10。雷罰(強)將轉移比例提高至 15%。自身屬性值加 5，受轉移單位不會因此增加屬性值。','Enhanced Wave Formation is replaced by Annihilation Strike, lowering affected monsters’ resistance by 25 and elemental attribute by 10. The enhanced passive raises stat transfer to 15%. The wearer gains 5 elemental attribute; the recipients do not.','파동진(강)이 파멸격으로 바뀌어 대상 저항을 25, 속성값을 10 낮춘다. 번뇌(강)의 스탯 이전 비율은 15%로 오른다. 착용자의 속성값만 5 오른다.']
+ ]]
+];
+const MING_LEGACY_ITEM=new Map(MING_LEGACY.flatMap(r=>[[r[1],[r,0]],[r[2],[r,1]]]));
+const MING_LEGACY_OWNER=new Map(MING_LEGACY.map(r=>[r[0],r]));
+
+const MING_PREV=new Map([['gi12565','gi10539'],['gi12566','gi11137'],['gi12567','gi10540'],['gi12568','gi11411']]);
+const MING_NEXT=new Map([...MING_PREV].map(([a,b])=>[b,a]));
+function koreanFudoEffects(){
+  const title=mwText('韓服覺醒明王寶劍（暫譯）','Awakened Ming Wang Sword (Korea)','각성 명왕보검 (한국 서버)');
+  const copy=mwText(
+    '韓服公告確認由高級明王刀升級。出戰的地屬性傭兵受到的傷害減少 20%；自身隊伍的我軍獲得相當於覺醒不動明王面板屬性值 20% 的加成。業火命中累至 5 層後可施展「흡정」，傷害所有怪物，並使其屬性值減少 20，持續 3 秒。',
+    'The Korea patch upgrades the Advanced Ming Wang Blade. Deployed Earth mercenaries take 20% less damage and allies on the wearer’s team gain 20% of Awakened Acala’s displayed elemental attribute. At five stacks from Karma Fire hits, use Essence Absorption to damage all monsters and reduce their elemental attribute by 20 for 3 seconds.',
+    '고급 명왕월에서 제작한다. 전투에 진입한 땅속성 용병이 받는 피해가 20% 줄고, 자신의 용병창 아군 전체는 각성 부동명왕의 상태창 속성값의 20%를 얻는다. 업화 5중첩으로 흡정을 사용하면 모든 몬스터에게 피해를 주고 3초간 속성값을 20 낮춘다.'
+  );
+  const note=mwText('台港服、國際服與正式道具編號尚未確認；本欄為韓服資料，不是高級明王刀本身的效果。','Taiwan/Hong Kong and Global availability, and the original item ID, are unverified. These effects are not part of the Advanced Ming Wang Blade.','대만·홍콩 및 글로벌 적용과 원본 아이템 번호는 미확인이다. 위 효과는 고급 명왕월 자체 효과가 아니다.');
+  const src=mwText('韓服 2026-12-16 官方公告','Official Korea patch, 2026-12-16','한국 서버 2026-12-16 공식 공지');
+  return section(title,`<p style="overflow-wrap:anywhere;margin:0 0 8px">${esc(copy)}</p><p class="small muted" style="margin:0 0 8px">${esc(note)}</p>
+   <p class="small" style="margin:0"><a href="https://www.gersang.co.kr/news/notice.gs?GSbid=1001&amp;main=12418&amp;page=1" target="_blank" rel="noopener noreferrer">${esc(src)}</a></p>`,' data-mw-kr-fudo data-notr');
+}
+
+function oldMingEffects(id){
+  const rec=MING_LEGACY_ITEM.get(id);
+  if(!rec)return '';
+  const [r,tier]=rec,other=r[2-tier],next=MING_NEXT.get(r[2]);
+  const title=tier?mwText('高級明王武器效果','Advanced Ming Wang weapon effects','고급 명왕 무기 효과'):mwText('普通明王武器效果','Basic Ming Wang weapon effects','기본 명왕 무기 효과');
+  const source=mwText('台服官方公告','Official Taiwan patch notes','대만 서버 공식 패치 공지');
+  return section(title,`<p style="overflow-wrap:anywhere;margin:0 0 8px">${esc(mwTri(r[5][tier]))}</p>
+    <p class="small" style="margin:0"><a href="https://gs.mangot5.com/game/gs/notice/detail?contentNo=${esc(r[3+tier])}" target="_blank" rel="noopener noreferrer">${esc(source)}</a>
+    ${get(other)?` · <a href="#${esc(other)}">${esc(nm(get(other)))}</a>`:''}
+    ${next&&get(next)?` · <a href="#${esc(next)}">${esc(nm(get(next)))}</a>`:''}</p>`, ' data-mw-legacy data-notr')+(id==='gi12816'?koreanFudoEffects():'');
+}
+function oldMingMerc(id){
+  const r=MING_LEGACY_OWNER.get(id);
+  if(!r)return '';
+  const title=mwText('專屬武器階段','Signature weapon tiers','전용 무기 단계');
+  const labels=[mwText('普通','Basic','기본'),mwText('高級','Advanced','고급')];
+  const awakened=MING_NEXT.get(r[2]), pair=MW_ITEM.get(awakened)?.[0];
+  const ids=pair?[r[1],r[2],pair.base,pair.trueId]:[r[1],r[2]];
+  if(pair)labels.push(mwText('覺醒','Awakened','각성'),mwText('真覺','True Awakened','진각'));
+  return section(title,rows(ids.map((k,i)=>get(k)?row(k,chip(labels[i],'cond')):'').filter(Boolean)),' data-mw-legacy-owner data-notr')+(id==='guT113'?koreanFudoEffects():'');
 }
 
 function itemInfo(e,id){const king=kingItem(id,e),legacy=oldKingItem(id,e),wsk=e.wsk||king?.[5]||(legacy&&legacy[0][2+legacy[1]]);const L=(e.desc||'').split('\n');const txt=[],get_=[],kv=[];let kind='';
@@ -977,7 +1042,7 @@ function vDetail(id,t,e){
   if(t==='mercs'){const L=(SY().battle||{}).merc?.[id];if(L)b+=section(`傭兵試煉（${L.length} 關）`,mercStageHtml(id,L));const dp=(SY().disp||[]).filter(x=>x.need===id);if(dp.length)b+=section('解鎖的屬性陣法',`<div class="chips">${dp.map(x=>`<a class="chip hot" href="#form" data-tab="fmi" data-v="d${(SY().disp||[]).indexOf(x)}">${esc(x.n)}</a>`).join('')}</div>`);}
   if(t==='skills'){if(e.twin&&get(e.twin))b+=section('傭兵版本',rows([row(e.twin,'','怪物用的是同一招（或者強化版）')]));b+=skillDetail(id,e);}
   if(t==='items'){
-    b+=shopItemPrice(id)+itemInfo(e,id)+mwItemEffects(id)+kingEffects(id,e)+oldKingEffects(id,e)+priceHist(id)+varHist(id);
+    b+=shopItemPrice(id)+itemInfo(e,id)+mwItemEffects(id)+oldMingEffects(id)+kingEffects(id,e)+oldKingEffects(id,e)+priceHist(id)+varHist(id);
     {if(!ENCHB){ENCHB={};for(const [k,x] of D.items)if(x.base&&x.affix){const g=x.sock?'s':'e';ENCHB[g+x.base]=ENCHB[g+x.base]||[];ENCHB[g+x.base].push(k);}}
      const EL=(ENCHB['e'+id]||[]).slice().sort((a,b)=>(get(a).affix.g-get(b).affix.g)||String(get(a).affix.n).localeCompare(get(b).affix.n));
      const SL=(ENCHB['s'+id]||[]).slice().sort((a,b)=>(get(a).sock-get(b).sock)||String(nm(get(a))).localeCompare(nm(get(b))));
@@ -1164,7 +1229,7 @@ function mercDetail(id,e){let b='';const s=e.st||{};
   if((e.tr||[]).length)b+=section('特性',`<div class="rows">${e.tr.map(t=>{const lines=(t.ex||[]).map((x,j)=>{const v=t.st[j]||t.st[0]||[];const r=v.length?(v[0]===v[v.length-1]?fmt(v[0]):fmt(v[0])+'～'+fmt(v[v.length-1])):'';return esc(TXT(x).replace(/%%/g,'%').replace(/%[gd]/,r).replace(/\\n|\n/g,'').trim());}).join('');
     const mx=Math.max(0,...t.st.map(v=>v.length));
     return`<div class="row" style="align-items:flex-start">${icon(t,34)}<span class="nm" style="flex:1">${esc(TXT(t.n))}<span class="sub">${lines}</span>${mx>1?`<details class="fx" style="margin-top:6px"><summary class="small">每點數值</summary><div class="tw"><table class="dt"><tr><th>點數</th>${Array.from({length:mx},(_,i)=>`<th class="r">${i+1}</th>`).join('')}</tr>${t.st.map((v,j)=>`<tr><td>${j+1}</td>${v.map(x=>`<td class="r">${fmt(x)}</td>`).join('')}</tr>`).join('')}</table></div></details>`:''}</span></div>`;}).join('')}</div><p class="small muted" style="margin:8px 0 0">特性要用特性點數升級，範圍是 1 點到滿點的效果。</p>`);
-  b+=mwMercWeapons(id)+kingMercWeapons(id);
+  b+=mwMercWeapons(id)+oldMingMerc(id)+kingMercWeapons(id);
   const fr=(e.from||[]).filter(x=>get(x.id));
   if(fr.length)b+=section(e.legend?'傳說將帥材料':'由哪個轉過來',rows(fr.map(x=>row(x.id,(e.legend?(get(x.id).cat?chip(get(x.id).cat):''):chip(x.k,'cond'))+(x.lv?chip('Lv '+x.lv):''))))
     +(fr.some(x=>x.items)?`<p class="small muted" style="margin:10px 0 4px">另外需要道具</p>`+rows(fr.flatMap(x=>(x.items||[]).map(it=>row(it[0],chip('×'+it[1],'cond'))))):''));
