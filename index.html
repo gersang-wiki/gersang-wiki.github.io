@@ -1675,6 +1675,7 @@ function protOf(e){const fb=String(e&&e.fbody||'');if(!/siProtect\s*=\s*100\s*-\
 function protHtml(id,e){if(id==='gs491')return'';const P=protOf(e);if(!P)return'';const LV=[1,100,150,200,210,220,225,230,240,250,255,260];
   return section('盾牌減傷',`<p class="small muted" style="margin:0 0 6px">遊戲檔公式：受到傷害的（100 − 等級 × 0.385）% 會扣（251–260 級每級用另一個係數）。</p><div class="tw"><table class="dt"><tr><th class="r">等級</th><th class="r">受到傷害的百分比</th><th class="r">擋走</th></tr>${LV.map(L=>{const v=P(L);return`<tr><td class="r">${L}</td><td class="r">${fmt(Math.round(v*100)/100)}%</td><td class="r">${fmt(Math.round((100-v)*100)/100)}%</td></tr>`;}).join('')}</table></div>`);}
 const SKILL_PLAIN={
+ gs53:{"summary":["向指定區域施放捕縛術，對範圍內的敵人造成傷害。","Casts Paralysis at the selected area, dealing damage to enemies in it.","지정 구역에 포박술을 걸어 범위 안의 적에게 피해를 줍니다."],"rows":[[["命中效果","On hit","적중 효과"],["暫時阻止敵人移動和攻擊。","Temporarily prevents enemies from moving or attacking.","적의 이동과 공격을 잠시 막습니다."]]],"note":["原檔說明未列明控制時間、免疫條件或對空適用性。","The native description does not specify duration, immunity rules or whether it affects airborne enemies.","원본 설명에는 지속 시간, 면역 조건, 공중 적 적용 여부가 명시되어 있지 않습니다."]},
  gs47:{"summary":["施放後召喚一名與施術者能力值相同的分身。這是召喚技能；分身後續的攻擊不等於施放時的直接傷害。原始資料未列明分身存續時間。","Summons a clone with the caster’s stats. Its subsequent attacks are separate from the cast itself. The native entry does not specify how long the clone lasts.","시전자와 능력치가 같은 분신을 소환합니다. 분신의 후속 공격은 시전 자체의 직접 피해와 다릅니다. 원본에는 분신의 지속 시간이 명시되어 있지 않습니다."]},
  gs60:{"summary":["施放後，使用者的力量和敏捷增至兩倍。這是自身的能力增益，不會直接造成傷害；原始資料未列明效果持續時間。","Doubles the user’s Strength and Dexterity. This self-buff deals no direct damage; the native entry does not specify its duration.","시전자 자신의 힘과 민첩이 두 배가 됩니다. 직접 피해를 주지 않는 강화 효과이며, 원본에는 지속 시간이 명시되어 있지 않습니다."]},
  gs6:{"summary":["熄滅指定地區的火焰。原始資料沒有附列傷害公式，也未說明能否解除角色身上的燃燒效果。","Extinguishes flames in the selected area. The native entry supplies no damage formula and does not say that it removes burn effects from units.","지정한 지역의 불을 끕니다. 원본 항목에는 피해 공식이 없으며, 유닛의 화상 효과까지 제거하는지는 명시되지 않았습니다."]},
@@ -1975,6 +1976,7 @@ const WEAPON_NATIVE={
 
 /* Selected general skills with a verified native menu/order identity. */
 const GENERAL_NATIVE={
+ gs53:[[["Player version","玩家版本","플레이어 버전"],null,{"mp":100,"range":14,"area":8},["傷害＝（150 ＋ 取攻擊力與 150 的較小值）× 法力充沛率 ÷ 70。法力充沛率為 70 時，基礎傷害上限為 300。","Damage = (150 + min(Attack Power, 150)) × magic application rate ÷ 70. At a rate of 70, base damage is capped at 300.","피해 = (150 + min(공격력, 150)) × 마력충만율 ÷ 70. 마력충만율 70일 때 기본 피해 상한은 300입니다."],"gs53"]],
  gs47:[[null,null,{"mp":80},["召喚；不列直接傷害。","Summon; no direct damage formula.","소환: 직접 피해 공식 없음."]]],
  gs60:[[null,null,{"mp":80},["自身力量與敏捷 ×2。","Self: Strength and Dexterity ×2.","자신의 힘과 민첩 ×2."]]],
  gs6:[[null,null,{"mp":10},["原檔的範圍欄為 5，這不是施法距離。","The native area field is 5; this is not the casting distance.","원본의 범위 값은 5이며, 시전 거리를 뜻하지 않습니다."]]],
@@ -2088,7 +2090,7 @@ function nativeWeaponCard(key,skillPage=false){
  const calc=skillPage&&!data.some(r=>r[4])&&NATIVE_CALC.has(key)&&get(key)?.f?'<div class="bar"><a class="btn pri" href="#damage" data-dmgskill="'+esc(key)+'">'+esc(l('用此基礎公式計算傷害','Calculate using the base formula','기본 공식으로 피해 계산'))+'</a></div>':'';
  return section(title,body+calc+'<p class="small muted" style="margin:8px 0 0">'+esc(note)+'</p>',' data-native-weapon="'+esc(key)+'" data-notr');
 }
-const NATIVE_CALC=new Set(['gshhwamusin_appearance','gshgs_hangsam_hwamusin_flame_wave','gshgodoffire_anger','gs691','gshdarkking_fire_tornado','gs692','gs666','gs839','gs378','gs491','gs184','gs249','gs353','gs519','gs404','gs454','gs394','gs494','gs526','gs850','gs41','gs34','gs42','gs45','gs72','gs173','gshjanggwalo_ring_of_fire','gshiron_marvelous_atk','gs70','gs55','gshhwaw_user','gshwindcutter_user','gshgalaxy','gshgalaxy_foursword','gs795','gshfrost_shock','gs348','gs139','gshgs_jiguk_weapon2','gshgs_gwangmok_weapon','gshgs_jungjang_weapon','gshdarkking_jump','gshgundari_bow','gshgundari_high_bow','gshgs_yacha_weapon','gs854']);
+const NATIVE_CALC=new Set(['gs53','gshhwamusin_appearance','gshgs_hangsam_hwamusin_flame_wave','gshgodoffire_anger','gs691','gshdarkking_fire_tornado','gs692','gs666','gs839','gs378','gs491','gs184','gs249','gs353','gs519','gs404','gs454','gs394','gs494','gs526','gs850','gs41','gs34','gs42','gs45','gs72','gs173','gshjanggwalo_ring_of_fire','gshiron_marvelous_atk','gs70','gs55','gshhwaw_user','gshwindcutter_user','gshgalaxy','gshgalaxy_foursword','gs795','gshfrost_shock','gs348','gs139','gshgs_jiguk_weapon2','gshgs_gwangmok_weapon','gshgs_jungjang_weapon','gshdarkking_jump','gshgundari_bow','gshgundari_high_bow','gshgs_yacha_weapon','gs854']);
 const NATIVE_TARGET={gs691:0,gs692:0,gs666:0,gs491:2,gs353:1,gs454:0,gs394:2,gs494:2,gs526:0,gs850:2,gs41:0,gs34:0,gs42:0,gs45:0,gs72:0,gs173:0,gshjanggwalo_ring_of_fire:0,gshiron_marvelous_atk:2,gs70:0,gs55:0,gshhwaw_user:2,gshwindcutter_user:0,gshgalaxy:0,gshgalaxy_foursword:2,gshgundari_bow:2,gshgundari_high_bow:1,gshgs_jiguk_weapon2:2,gshgs_jungjang_weapon:2,gshgs_yacha_weapon:2};
 
 const ASCETIC_TOTEM={master:'guB16',summon:'gshascetic_recall_totem',heal:'gshascetic_totem_heal'};
@@ -2136,6 +2138,7 @@ function applyNativeWeaponRoles(skills){
   if(!NATIVE_CALC.has(key)){delete row.f;delete row.rate;}
   if(Object.hasOwn(NATIVE_TARGET,key))row.tg=NATIVE_TARGET[key];
   if(key.startsWith('gshprophet_'))row.ko={gshprophet_regeneration:'생명의 빛',gshprophet_shield:'보호막',gshprophet_savior:'소생'}[key]||row.ko;
+  if(key==='gs53'){row.f='150 + Math.min(150, AttackPower)';row.rate=1;}
   if(key==='gs691')row.f='AttackPower * 25 + Vital * 25 + Intelligence * 30 + Level * 30';
   if(key==='gs692')row.f='AttackPower * 25 + Vital * 30 + Intelligence * 32 + Level * 30';
   if(key==='gs666'){row.f='AttackPower * 23 + Strength * 25 + Vital * 25 + Level * 30';row.ko='상아 감옥';row.en='Ivory Prison';}
