@@ -839,10 +839,13 @@ function daewhuiControl(mode){
  const pull=l('吸怪旋風','Pulling tornado','끌어당기는 회오리');
  const pullInfo=l('普通大威德明王每名角色同時最多有 1 個吸怪旋風。再次施放不代表會產生第二個；生成與吸引的機率均不作推算。','Normal Yamantaka can have at most one pulling tornado active at a time. Recasting does not imply a second tornado. Spawn and pull chances are not estimated.','일반 대위덕명왕은 캐릭터당 끌어당기는 회오리를 동시에 최대 1개 유지할 수 있다. 재시전해도 두 번째 회오리가 생기는 것은 아니다. 생성·끌어오기 확률은 추정하지 않았다.');
  const compare=l('拉怪範圍：原版 3 格，裝普通明王戟 4 格。牽引參數並非減速百分比。','Pull radius: 3 tiles normally or 4 with the Basic Spear. Drag strength is not the movement-slow percentage.','끌어당기는 범위는 기본 3칸, 기본 명왕극 착용 시 4칸이다. 끌어당기는 힘은 이동속도 감소율이 아니다.');
+ const pullDebuff=l('1 秒（原檔牽引減益參數）','1 s (native pull-debuff setting)','1초 (원본 끌어오기 디버프 값)');
+ const rawArea=l('5（地面施放指令的作用範圍值）','5 (native ground-cast area value)','5 (지면 시전 명령의 범위 값)');
+ const sourceCaveat=l('原檔：角色實際連至地面施放指令；牽引減益 1 秒不等於扣抗 15 秒，亦不代表減速持續時間。範圍值與拉怪半徑分開；判定形狀及實際觸發機率未核實。','Native character data links to the ground-cast order; the 1 s pull debuff is distinct from the 15 s resistance debuff and does not establish slow duration. Area value and pull radius are separate; shape and proc chance are unconfirmed.','원본 캐릭터는 지면 시전 명령에 연결된다. 끌어오기 디버프 1초는 저항 감소 15초와 다르며 감속 시간도 아니다. 범위 값과 끌어오기 반경은 별개이고 판정 형태 및 발동 확률은 미확인이다.');
  const cell=(k,v)=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>';
  const links=[['https://www.gersang.co.kr/news/notice.gs?GSbid=1004&page=28',l('韓服技能推出公告','Official Korean launch notes','한국 출시 공지')],high?['https://gs.mangot5.com/game/gs/notice/detail?contentNo=60435',l('台服追加暴風扣抗更新','Taiwan update for the additional squall','대만 추가 돌풍 적용 공지')]:['https://gs.mangot5.com/game/gs/notice/detail?contentNo=53856',l('台服明王戟公告','Taiwan Basic Spear patch notes','대만 명왕극 공지')]];
- return section(title,'<dl class="skill-effects">'+cell(resist,high?applied:rad)+(high?'':cell(slow,slowInfo)+cell(pull,pullInfo))+'</dl>'+
- (high?'':'<p class="small muted" style="margin:8px 0 0">'+esc(compare)+'</p>')+
+ return section(title,'<dl class="skill-effects">'+cell(resist,high?applied:rad)+(high?'':cell(slow,slowInfo)+cell(pull,pullInfo)+(mode==='base'?cell(l('牽引減益時間','Pull-debuff duration','끌어오기 디버프 시간'),pullDebuff)+cell(l('原檔範圍值','Native area value','원본 범위 값'),rawArea):''))+'</dl>'+
+ (high?'':'<p class="small muted" style="margin:8px 0 0">'+esc(compare)+'</p>'+(mode==='base'?'<p class="small muted" style="margin:8px 0 0" data-daewhui-native-pull>'+esc(sourceCaveat)+'</p>':''))+
  '<p class="small skill-effect-sources">'+links.map(([url,label])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>').join('')+'</p>',' data-daewhui-control="'+esc(mode)+'" data-notr');
 }
 
@@ -896,7 +899,7 @@ function daewhuiFormula(mode){
   const equipped=panel(l('裝備普通明王戟｜強化暴風','With the Basic Ming Wang Spear | Enhanced squall','기본 대위덕명왕극 착용 | 강화 돌풍'),DAEWHUI_DAMAGE.daewhui_spear_squall.coef,300,4,DAEWHUI_DAMAGE.daewhui_spear_squall.air,4,[],'daewhui_spear_squall');
   const extra=panel(l('高級明王戟｜天海追加暴風','Advanced Ming Wang Spear | Additional squall','고급 대위덕명왕극 | 추가 돌풍'),DAEWHUI_DAMAGE.gshdaewhui_high_spear.coef,500,4,0,0,[
     [l('傷害屬性（原檔）','Damage attribute (native)','피해 속성 (원본)'),l('打擊','Physical','물리')],[l('作用範圍','Effect radius','효과 범위'),tiles(5)],[l('傷害間隔','Damage interval','피해 간격'),sec(0.9)],
-    [l('冷卻時間','Cooldown','재사용 대기시간'),sec(10)],[l('暴風結束後回復法力','MP restored after the squall','돌풍 종료 후 마법력 회복'),l('周圍 5 格內回復 100','100 within 5 tiles','주변 5칸 내 100 회복')]
+    [l('冷卻時間','Cooldown','재사용 대기시간'),sec(10)],[l('追加回復法力','Additional MP recovery','추가 마법력 회복'),l('周圍 5 格內回復 100','100 within 5 tiles','주변 5칸 내 100 회복')], [l('回魔發動時間參數','MP recovery trigger parameter','마법력 회복 발동 시간 값'),l('0.7 秒；不代表每 0.7 秒回魔','0.7 s; not a recurring 0.7 s heal','0.7초; 0.7초마다 회복한다는 뜻은 아님')]
   ],mode==='high'?'gshdaewhui_high_spear':'');
   const intro=mode==='basic'?l('明王戟的裝備效果不直接造成傷害；下方比較實際施放的暴風。','The spear modifier deals no direct damage. Below are the formulas for the actual squall.','장비 효과 자체는 직접 피해를 주지 않는다. 아래는 실제 돌풍의 공식이다.'):mode==='high'?l('天海是獨立施放的追加暴風，並非普通暴風的傷害倍率。','The advanced skill casts a separate squall, not a damage multiplier on the ordinary one.','추가 돌풍은 별도로 시전되며 기존 돌풍의 피해 배율이 아니다.'):'';
   const raw=l('公式為遊戲資料中的基礎傷害，未計目標抗性、屬性或其他加成。','These are base damage formulas from the game data, before target resistance, elemental effects, or other modifiers.','게임 데이터의 기본 피해 공식이며 대상 저항, 속성 및 기타 보정은 제외한다.');
