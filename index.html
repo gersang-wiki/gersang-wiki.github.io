@@ -1679,6 +1679,9 @@ function protOf(e){const fb=String(e&&e.fbody||'');if(!/siProtect\s*=\s*100\s*-\
 function protHtml(id,e){if(id==='gs491')return'';const P=protOf(e);if(!P)return'';const LV=[1,100,150,200,210,220,225,230,240,250,255,260];
   return section('盾牌減傷',`<p class="small muted" style="margin:0 0 6px">遊戲檔公式：受到傷害的（100 − 等級 × 0.385）% 會扣（251–260 級每級用另一個係數）。</p><div class="tw"><table class="dt"><tr><th class="r">等級</th><th class="r">受到傷害的百分比</th><th class="r">擋走</th></tr>${LV.map(L=>{const v=P(L);return`<tr><td class="r">${L}</td><td class="r">${fmt(Math.round(v*100)/100)}%</td><td class="r">${fmt(Math.round((100-v)*100)/100)}%</td></tr>`;}).join('')}</table></div>`);}
 const SKILL_PLAIN={
+ gs112:{"summary":["在敵人身上附加效果。若目標在效果期間死亡，便在其周圍引發爆炸。","Marks an enemy. If it dies while marked, it triggers an explosion around itself.","적에게 표식을 남깁니다. 표식이 유지되는 동안 대상이 사망하면 주변에 폭발이 일어납니다."],"rows":[[["持續傷害與引爆條件","Periodic damage and explosion trigger","지속 피해 및 폭발 조건"],["原檔另列每次持續傷害等於攻擊力，處理間隔 1 秒；回傳持續時間 6 秒，但註解寫 3 秒，實戰持續時間及總次數未確認。20 秒是技能狀態的設定，不等於持續傷害時間。","The client separately lists attack power as periodic damage, at a 1-second interval. The returned duration is 6 seconds, but a comment says 3; real duration and hit count are unconfirmed. The 20-second mark is not the periodic damage duration.","원본은 지속 피해량을 공격력, 처리 간격을 1초로 기록합니다. 반환값은 6초이나 주석은 3초이므로 실제 지속시간과 횟수는 미확인입니다. 표식의 20초는 지속 피해 시간이 아닙니다."]]],"note":["爆炸公式中的目標生命取值未標明是當前值或上限；計算器只接受已知的公式輸入，不假定取值方式。","The explosion formula does not identify the target HP input as current or maximum HP. The calculator uses the supplied input without assuming either.","폭발 공식은 대상 체력 입력이 현재 체력인지 최대 체력인지 명시하지 않습니다. 계산기는 입력값을 그대로 사용합니다."]},
+ gs115:{"summary":["吸取友軍法力，對指定區域造成傷害。公式使用實際吸取的總法力，不是施術者的耗魔或友軍法力上限。","Draws MP from allies and damages the selected area. The formula uses the total MP actually drawn, not cast cost or allied maximum MP.","아군의 마법력을 흡수해 지정 지역에 피해를 줍니다. 공식은 시전 비용이나 아군 최대 마법력이 아닌 실제 흡수한 총량을 사용합니다."],"rows":[[["友軍法力與傷害延遲","Ally MP and damage delay","아군 마법력과 피해 지연"],["原檔標示保留友軍法力的參數為 50%，未確認百分比的計算基準。傷害延遲欄為 9 秒、旁註寫 13 秒，實戰值尚未核實。","The client labels 50% as an ally MP retention setting, but the percentage basis is unverified. The damage-delay field says 9 seconds; its comment says 13. In-game delay is unconfirmed.","원본에 아군 마법력 50% 보존 설정이 있으나 비율의 기준은 미확인입니다. 피해 지연 값은 9초, 주석은 13초로 실제 지연은 확인되지 않았습니다."]]],"note":["基礎傷害未計抗性及其他加成；射程與 9 × 9 傷害區域分開。","Base damage excludes resistance and other modifiers; casting range and the 9 × 9 damage area are separate.","기본 피해는 저항과 기타 보정 전이며, 시전 거리와 9 × 9 피해 범위는 별개입니다."]},
+ gs116:{"summary":["與指定友軍建立生命連結，共享體力。施放不是傷害技能。","Links the caster and the selected ally to share HP. Casting is not a damage skill.","시전자와 지정 아군을 연결하여 체력을 공유합니다. 시전 자체는 피해 스킬이 아닙니다."],"rows":[[["生命共享","Life sharing","체력 공유"],["原檔另有「體力 ÷ 50」回傳值，但沒有交代其單位或用途。暫不把它當作傷害、共享比例、回復量或持續時間。","The client also returns Vitality ÷ 50, but does not identify the unit or purpose. It is not shown as damage, a sharing percentage, healing or duration.","원본은 생명력 ÷ 50도 반환하지만 단위와 용도를 명시하지 않습니다. 피해, 공유 비율, 회복량 또는 지속시간으로 표기하지 않습니다."]]],"note":["生命共享的實際分攤方式、持續時間與解除條件尚未核實。","Exact HP-sharing behavior, duration and release conditions are unconfirmed.","실제 체력 분담 방식, 지속시간 및 해제 조건은 미확인입니다."]},
  gs107:{"summary":["召喚忠臣之魂協助作戰。施放本身不是直接攻擊。","Summons a loyal spirit to help in battle. Casting it does not deal direct damage.","충신의 혼을 소환해 전투를 돕게 합니다. 소환 자체는 직접 피해를 주지 않습니다."],"rows":[[["召喚物法力參數","Summon MP parameter","소환물 마법력 인수"],["原檔將角色等級與一項吸取法力的輸入用於召喚物法力公式；法力來源、是否等於召喚時的實際法力，以及存在時間未確認。","The client uses character level and a siphoned-MP input in the summon MP formula. The MP source, whether the result is the summon’s actual starting MP, and summon lifetime are unconfirmed.","원본은 캐릭터 레벨과 흡수 마법력 입력값을 소환물 마법력 공식에 사용합니다. 마법력의 출처, 실제 시작 마법력과의 일치 여부 및 소환 지속시간은 미확인입니다."]]],"note":["角色說明確認是召喚；公式單位不是傷害。","The character description confirms a summon; the formula does not represent damage.","캐릭터 설명은 소환을 명시하며 공식 값은 피해가 아닙니다."]},
  gs110:{"summary":["沿直線向前方敵人突進並攻擊。等級同時影響傷害與法力消耗；技能表的固定消耗欄並非實際消耗。","Charges an enemy straight ahead and strikes. Damage and MP cost both scale with level; the static cost field is not the actual cost.","전방 직선상의 적에게 돌격해 공격합니다. 피해와 마법력 소모량은 모두 레벨에 따라 달라지며 고정 소모 값은 실제 소모량이 아닙니다."]},
  gs111:{"summary":["將友方單位移到施術者的位置，不是召喚新單位，也不造成傷害。","Moves allied units to the caster’s position. It neither summons new units nor deals damage.","아군을 시전자 위치로 이동시킵니다. 새 유닛을 소환하거나 피해를 주지 않습니다."],"rows":[[["移動範圍","Movement limits","이동 범위"],["原檔射程為 21 格，並非已核實的友軍搜尋半徑。可移動人數及例外未確認。","The client lists a 21-tile cast range, not a verified ally-search radius. Unit limits and exceptions are unconfirmed.","원본 시전 거리는 21칸이며 검증된 아군 탐색 반경은 아닙니다. 이동 인원 제한 및 예외는 미확인입니다."]]],"note":["原檔沒有綁定直接傷害公式。","The native order has no direct damage formula.","원본 명령에는 직접 피해 공식이 없습니다."]},
@@ -1915,6 +1918,31 @@ function guardianshipNativeShield(e){
  const note=l('此值是公式的第二個回傳值，不是護盾量。公式未分列打擊、法術的最終扣血或扣魔比例，不能直接把這個值當成其中任何一種實戰比例。','This is the formula’s second return value, not shield HP. The formula does not specify final HP or MP loss separately for physical and magic damage, so this is not an in-game percentage for either type.','공식의 두 번째 반환값이며 보호막 체력 수치가 아니다. 타격·마법 피해별 최종 체력 및 마법력 소모 비율은 명시되지 않아 이 값을 실전 비율로 사용하지 않는다.');
  return section(esc(l('護盾等級公式（遊戲原檔）','Shield formula by level (game client)','레벨별 보호막 공식 (클라이언트)')),'<p>'+esc(raw)+'</p>'+table+'<p class="small muted" style="margin-top:8px">'+esc(note)+'</p>',' data-guardianship-native data-notr');
 }
+
+const NATIVE_MULTI_INPUT={
+ gs112:{fields:[['目標生命（公式輸入）','Target HP (formula input)','대상 체력 (공식 입력)'],['施術者等級','Caster level','시전자 레벨']],min:[1,1],title:['死亡引爆傷害計算','Death-triggered explosion calculator','사망 발동 폭발 피해 계산']},
+ gs115:{fields:[['攻擊力','Attack power','공격력'],['力量','Strength','힘'],['吸取法力總量','Total MP drawn','총 흡수 마법력']],min:[0,0,0],title:['地天雷傷害計算','Nova damage calculator','지천뢰 피해 계산']}
+};
+function nativeMultiDamage(id,values){
+ if(!Object.hasOwn(NATIVE_MULTI_INPUT,id))return null;
+ const c=NATIVE_MULTI_INPUT[id]; if(values.length!==c.min.length)return null;
+ const x=values.map(v=>typeof v==='number'||typeof v==='string'&&v.trim()?Number(v):NaN);
+ if(x.some((v,i)=>!Number.isSafeInteger(v)||v<c.min[i]))return null;
+ const d=id==='gs112'?x[0]*x[1]/1500:x[0]*40+x[1]*40+x[2]*4;
+ return Number.isFinite(d)&&d<=Number.MAX_SAFE_INTEGER?d:null;
+}
+function nativeMultiCard(id){
+ const c=NATIVE_MULTI_INPUT[id];
+ const inputs=c.fields.map((l,i)=>'<label style="min-width:0">'+esc(mwTri(l))+'<br><input data-native-multi-input type="number" inputmode="numeric" min="'+c.min[i]+'" step="1" style="width:100%;max-width:12em"></label>').join('');
+ return section(esc(mwTri(c.title)),'<div data-native-multi="'+id+'"><div class="bar" style="display:flex;gap:12px;flex-wrap:wrap">'+inputs+'</div><p><strong>'+esc(mwText('基礎傷害：','Base damage: ','기본 피해: '))+'</strong><output data-native-multi-out aria-live="polite">—</output></p></div>',' data-notr');
+}
+document.addEventListener('input',e=>{
+ if(!e.target.matches?.('[data-native-multi-input]'))return;
+ const card=e.target.closest('[data-native-multi]');if(!card)return;
+ const d=nativeMultiDamage(card.dataset.nativeMulti,[...card.querySelectorAll('[data-native-multi-input]')].map(i=>i.value));
+ card.querySelector('[data-native-multi-out]').textContent=d===null?'—':new Intl.NumberFormat(undefined,{maximumFractionDigits:3}).format(d);
+});
+
 function skillDetail(id,e){let b='';
   const daewhui=id==='gshdaewhui_spear'?'basic':id==='gshdaewhui_high_spear'?'high':id==='gs527'?'base':'';
   const native=WEAPON_NATIVE[id]||GENERAL_NATIVE[id];
@@ -1923,6 +1951,7 @@ function skillDetail(id,e){let b='';
   if(daewhui)b+=daewhuiFormula(daewhui)+daewhuiControl(daewhui);
   b+=asceticTotemLinks(id)+improvedTotemLinks(id);
   if(native)b+=nativeWeaponCard(id,true);
+  if(Object.hasOwn(NATIVE_MULTI_INPUT,id))b+=nativeMultiCard(id);
   if(id==='gs405')b+=thunderBallCalc();
   if(id==='gs491')b+=guardianshipNativeShield(e);
   if(plain?.rows?.length)b+=skillPlainEffects(id,plain);
@@ -2008,6 +2037,9 @@ const WEAPON_NATIVE={
 
 /* Selected general skills with a verified native menu/order identity. */
 const GENERAL_NATIVE={
+ gs112:[[null,null,{"mpf":["（等級 ÷ 40 ＋ 1）× 50","(Level ÷ 40 + 1) × 50","(레벨 ÷ 40 + 1) × 50"],"range":14,"effect":20,"areaF":["以引爆目標為中心，11 × 11 格","11 × 11 tiles centred on the marked enemy","표식 대상을 중심으로 11 × 11칸"],"damageF":["目標生命輸入值 × 施術者等級 ÷ 1,500","Target HP input × caster level ÷ 1,500","대상 체력 입력 × 시전자 레벨 ÷ 1,500"]}]],
+ gs115:[[null,null,{"mpf":["（等級 ÷ 40 ＋ 1）× 40 ＋ 100","(Level ÷ 40 + 1) × 40 + 100","(레벨 ÷ 40 + 1) × 40 + 100"],"range":16,"areaF":["9 × 9 格","9 × 9 tiles","9 × 9칸"],"damageF":["攻擊力 × 40 ＋ 力量 × 40 ＋ 吸取法力總量 × 4","Attack power × 40 + Strength × 40 + total MP drawn × 4","공격력 × 40 + 힘 × 40 + 총 흡수 마법력 × 4"]}]],
+ gs116:[[null,null,{"mpf":["240 ÷（等級 ÷ 40 ＋ 1）＋ 66","240 ÷ (Level ÷ 40 + 1) + 66","240 ÷ (레벨 ÷ 40 + 1) + 66"],"range":16,"scope":"oneAlly"}]],
  gs107:[[null,null,{"mp":300,"range":14,"summonMPF":["（等級 ÷ 20 ＋ 1）× 吸取法力輸入值 ÷ 10","(Level ÷ 20 + 1) × siphoned MP input ÷ 10","(레벨 ÷ 20 + 1) × 흡수 마법력 입력값 ÷ 10"]}]],
  gs110:[[null,null,{"mpf":["（等級 ÷ 20 ＋ 1）× 10 ＋ 100","(Level ÷ 20 + 1) × 10 + 100","(레벨 ÷ 20 + 1) × 10 + 100"],"range":14,"damageF":["攻擊力 ×（等級 ÷ 20 ＋ 1）× 25","Attack power × (Level ÷ 20 + 1) × 25","공격력 × (레벨 ÷ 20 + 1) × 25"]},null,"gs110"]],
  gs111:[[null,null,{"mpf":["150 ÷（等級 ÷ 20 ＋ 1）＋ 8","150 ÷ (Level ÷ 20 + 1) + 8","150 ÷ (레벨 ÷ 20 + 1) + 8"],"range":21}]],
@@ -2122,6 +2154,7 @@ const GENERAL_NATIVE={
 };
 
 const WFX_LABELS={
+ oneAlly:["指定一名友軍","One selected ally","지정 아군 한 명"],
  summonMPF:["召喚物法力公式參數","Summon MP formula parameter","소환물 마법력 공식 인수"],
  hpf:["啟動消耗生命","Initial HP cost","최초 체력 소모"],damageF:["基礎傷害公式","Base damage formula","기본 피해 공식"],
  damageWindow:['傷害時段','Damage window','피해 시간'],
@@ -2138,8 +2171,8 @@ const WFX_LABELS={
 function nativeWeaponCard(key,skillPage=false){
  const data=WEAPON_NATIVE[key]||GENERAL_NATIVE[key];if(!data)return '';
  const l=mwText, word=k=>mwTri(WFX_LABELS[k]),sec=n=>l(n+' 秒',n+'s',n+'초'),tile=n=>l(n+' 格',n+' tiles',n+'칸');
- const title=['gs109','gs820','gshprophet_regeneration','gshprophet_savior'].includes(key)?l('回復公式與時間','Healing formula and timing','회복 공식과 시간'):['gs107','gs111','gs113','gs432','gs405','gs650','gs651','gs667','gs821'].includes(key)?l('施放數值','Cast values','시전 수치'):['gs822','gs840'].includes(key)?l('被動範圍','Passive radius','패시브 범위'):['gs121','gs152','gs264','gs505'].includes(key)?l('施放數值與時間','Cast values and timing','시전 수치와 시간'):l('技能公式與時間','Skill formulas and timing','스킬 공식과 시간');
- const note=['gs820','gs821','gs822'].includes(key)?l('來源：遊戲技能及特性設定、台港服改版公告。','Sources: client skill and trait settings, and Taiwan/Hong Kong patch notes.','출처: 클라이언트 스킬·특성 설정 및 대만·홍콩 패치 공지.'):['gs251','gs252','gs432','gs405','gs650','gs651','gs667'].includes(key)?l('來源：遊戲技能設定、說明及公式。','Sources: client skill setup, descriptions and formulas.','출처: 클라이언트 스킬 설정·설명·공식.'):key==='gs840'?l('來源：遊戲技能與特性設定、台港服改版公告。','Sources: client skill and trait settings, and Taiwan/Hong Kong patch notes.','출처: 클라이언트 스킬·특성 설정 및 대만·홍콩 패치 공지.'):key==='gs505'?l('來源：遊戲技能設定。此處的時間為 1 級基準。','Source: client skill setup. The time shown is the level-1 baseline.','출처: 클라이언트 스킬 설정. 표시된 시간은 1레벨 기준이다.'):['gs121','gs152','gs264'].includes(key)?l('來源：遊戲技能設定與回復相關公式。','Source: client skill setup and healing-related formulas.','출처: 클라이언트 스킬 설정과 회복 관련 공식.'):['gs105','gs107','gs109','gs111','gs113'].includes(key)?l('來源：遊戲角色說明、技能設定及公式。','Sources: character descriptions, skill setup and formulas.','출처: 캐릭터 설명, 스킬 설정 및 공식.'):l('來源：遊戲技能設定與公式。傷害為基礎值，未計抗性、屬性與其他加成。未列出的數值未確認或不適用。','Source: game skill setup and formulas. Damage is shown before resistance, element and other modifiers. Unlisted values are unverified or do not apply.','출처: 게임 스킬 설정 및 공식. 피해는 저항과 속성 등 보정 전 값이다. 표기하지 않은 값은 미확인 또는 해당 없음.');
+ const title=['gs109','gs820','gshprophet_regeneration','gshprophet_savior'].includes(key)?l('回復公式與時間','Healing formula and timing','회복 공식과 시간'):['gs107','gs111','gs113','gs116','gs432','gs405','gs650','gs651','gs667','gs821'].includes(key)?l('施放數值','Cast values','시전 수치'):['gs822','gs840'].includes(key)?l('被動範圍','Passive radius','패시브 범위'):['gs121','gs152','gs264','gs505'].includes(key)?l('施放數值與時間','Cast values and timing','시전 수치와 시간'):l('技能公式與時間','Skill formulas and timing','스킬 공식과 시간');
+ const note=['gs820','gs821','gs822'].includes(key)?l('來源：遊戲技能及特性設定、台港服改版公告。','Sources: client skill and trait settings, and Taiwan/Hong Kong patch notes.','출처: 클라이언트 스킬·특성 설정 및 대만·홍콩 패치 공지.'):['gs251','gs252','gs432','gs405','gs650','gs651','gs667'].includes(key)?l('來源：遊戲技能設定、說明及公式。','Sources: client skill setup, descriptions and formulas.','출처: 클라이언트 스킬 설정·설명·공식.'):key==='gs840'?l('來源：遊戲技能與特性設定、台港服改版公告。','Sources: client skill and trait settings, and Taiwan/Hong Kong patch notes.','출처: 클라이언트 스킬·특성 설정 및 대만·홍콩 패치 공지.'):key==='gs505'?l('來源：遊戲技能設定。此處的時間為 1 級基準。','Source: client skill setup. The time shown is the level-1 baseline.','출처: 클라이언트 스킬 설정. 표시된 시간은 1레벨 기준이다.'):['gs121','gs152','gs264'].includes(key)?l('來源：遊戲技能設定與回復相關公式。','Source: client skill setup and healing-related formulas.','출처: 클라이언트 스킬 설정과 회복 관련 공식.'):['gs105','gs107','gs109','gs111','gs113','gs116'].includes(key)?l('來源：遊戲角色說明、技能設定及公式。','Sources: character descriptions, skill setup and formulas.','출처: 캐릭터 설명, 스킬 설정 및 공식.'):l('來源：遊戲技能設定與公式。傷害為基礎值，未計抗性、屬性與其他加成。未列出的數值未確認或不適用。','Source: game skill setup and formulas. Damage is shown before resistance, element and other modifiers. Unlisted values are unverified or do not apply.','출처: 게임 스킬 설정 및 공식. 피해는 저항과 속성 등 보정 전 값이다. 표기하지 않은 값은 미확인 또는 해당 없음.');
  const formula=coeff=>{
   const [ap,s,n,lv,extra]=Array.isArray(coeff)?coeff:[];
   const terms=(coeff.terms||[['ap',ap],[s,n],['lv',lv]]).filter(([,v])=>v).map(([k,v])=>word(k)+' × '+v).join(' + ');
