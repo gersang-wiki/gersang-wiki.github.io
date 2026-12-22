@@ -1982,6 +1982,21 @@ function nativeMultiDamage(id,values){
  const d=id==='gs852'?(x[0]*7+x[1]*18+x[2]*10)*(100+[0,50,70,100,150,200][x[3]])/100:id==='gs112'?x[0]*x[1]/1500:x[0]*40+x[1]*40+x[2]*4;
  return Number.isFinite(d)&&d<=Number.MAX_SAFE_INTEGER?d:null;
 }
+function specialDamageAvailable(id){return id==='gs405'||Object.hasOwn(NATIVE_MULTI_INPUT,id);}
+function specialDamageHref(id){return '#damage-special-'+id;}
+function specialDamageLink(id){
+ return '<div class="bar"><a class="btn pri" href="'+esc(specialDamageHref(id))+'" data-special-damage-link="'+esc(id)+'">'+esc(mwText('前往傷害計算工具','Open damage calculator','피해 계산 도구 열기'))+'</a></div>';
+}
+function specialDamageMenu(){
+ const ids=[...Object.keys(NATIVE_MULTI_INPUT),'gs405'].filter(get);
+ return section(esc(mwText('特殊公式與特性計算','Special formulas and talents','특수 공식 및 특성 계산')),
+   '<div class="grid2">'+ids.map(id=>'<a class="btn" href="'+esc(specialDamageHref(id))+'">'+icon(get(id),20)+' '+esc(nm(get(id)))+'</a>').join('')+'</div>',' data-notr');
+}
+function specialDamageTool(id){
+ const skill=get(id),l=mwText;if(!skill||!specialDamageAvailable(id))return vDamage();
+ const who=skill.users?.[0], full=skill.f?'<a class="btn" href="#damage" data-dmgskill="'+esc(id)+'">'+esc(l('完整隊伍、裝備及扣抗計算','Full team, equipment and resistance calculator','전체 파티·장비·저항 계산'))+'</a>':'';
+ return '<div data-special-damage-tool="'+esc(id)+'" data-notr><div class="bar"><a href="#damage">'+esc(l('傷害計算工具','Damage calculator','피해 계산 도구'))+'</a><span>›</span><a href="#'+esc(id)+'">'+esc(nm(skill))+'</a></div><h1>'+icon(skill,32)+' '+esc(nm(skill))+'</h1>'+(id==='gs405'?thunderBallCalc():nativeMultiCard(id))+'<div class="bar"><a class="btn" href="#'+esc(id)+'">'+esc(l('查看技能公式與效果','View skill formulas and effects','스킬 공식 및 효과 보기'))+'</a>'+full+'</div></div>'+specialDamageMenu();
+}
 function nativeInlineTalent(id){return id==='gs852'||Boolean(NATIVE_MULTI_INPUT[id]?.coeff);}
 function nativeMultiCard(id){
  const c=NATIVE_MULTI_INPUT[id],talent=nativeInlineTalent(id),l=mwText;
@@ -2011,8 +2026,6 @@ function skillDetail(id,e){let b='';
   if(daewhui)b+=daewhuiFormula(daewhui)+daewhuiControl(daewhui);
   b+=asceticTotemLinks(id)+improvedTotemLinks(id);
   if(native)b+=nativeWeaponCard(id,true);
-  if(Object.hasOwn(NATIVE_MULTI_INPUT,id))b+=nativeMultiCard(id);
-  if(id==='gs405')b+=thunderBallCalc();
   if(id==='gs491')b+=guardianshipNativeShield(e);
   if(plain?.rows?.length)b+=skillPlainEffects(id,plain);
   b+=canonicalWeaponSkillNotes(id);
@@ -2175,7 +2188,7 @@ const GENERAL_NATIVE={
  gs650:[[null,null,{"mpf":["200 ＋ 等級 × 0.2","200 + Level × 0.2","200 + 레벨 × 0.2"],"durationF":["10 ＋ 等級 × 0.15","10 + Level × 0.15","10 + 레벨 × 0.15"]}]],
  gs651:[[null,null,{"mpf":["200 ＋ 等級 × 0.2","200 + Level × 0.2","200 + 레벨 × 0.2"],"durationF":["10 ＋ 等級 × 0.15","10 + Level × 0.15","10 + 레벨 × 0.15"]}]],
  gs667:[[null,null,{mp:500,target:'both',scope:'allMap'}]],
- gs405:[[null,null,{mp:1500}]],
+ gs405:[[null,null,{mp:1500,damageF:["9 階或以下：目標生命上限 × 5%；10 階：× 2.5%（韓服公告）","Grade 9 or below: max HP × 5%; grade 10: × 2.5% (Korean launch notes)","9등급 이하: 최대 체력 × 5%; 10등급: × 2.5% (한국 출시 공지)"]}]],
  gs432:[[null,null,{mp:200,range:25,area:12}]],
  gs839:[[["First damage formula","第一個傷害公式","첫 번째 피해 공식"],[16,"dex",42,16],{"mp":500,"ongoingMP":100,"range":20,"area":5,"tick":0.6,"cooldown":2},null,"gs839"],[["Second damage formula","第二個傷害公式","두 번째 피해 공식"],[32,"dex",35,32],{},null,"dragon_wrath_second"]],
  gs840:[[null,null,{"area":7}]],
@@ -2270,7 +2283,7 @@ function nativeWeaponCard(key,skillPage=false){
    (coeff?'<p class="formula" style="margin:0 0 7px;white-space:normal;overflow-wrap:anywhere">'+esc(formula(coeff))+'</p>':'')+
    statDl(facts)+(calcKey&&skillPage&&!nativeInlineTalent(key)?'<div class="bar"><a class="btn pri" href="#damage" data-dmgskill="'+esc(calcKey)+'">'+esc(l('用這個公式計算傷害','Calculate with this formula','이 공식으로 피해 계산'))+'</a></div>':'')+(hint?'<p class="small" style="margin:5px 0 0">'+esc(mwTri(hint))+'</p>':'')+'</div>';
  }).join('');
- const calc=skillPage&&!nativeInlineTalent(key)&&!data.some(r=>r[4])&&NATIVE_CALC.has(key)&&get(key)?.f?'<div class="bar"><a class="btn pri" href="#damage" data-dmgskill="'+esc(key)+'">'+esc(l('用此基礎公式計算傷害','Calculate using the base formula','기본 공식으로 피해 계산'))+'</a></div>':'';
+ const calc=skillPage&&specialDamageAvailable(key)?specialDamageLink(key):skillPage&&!nativeInlineTalent(key)&&!data.some(r=>r[4])&&NATIVE_CALC.has(key)&&get(key)?.f?'<div class="bar"><a class="btn pri" href="#damage" data-dmgskill="'+esc(key)+'">'+esc(l('用此基礎公式計算傷害','Calculate using the base formula','기본 공식으로 피해 계산'))+'</a></div>':'';
  return section(title,body+calc+'<p class="small muted" style="margin:8px 0 0">'+esc(note)+'</p>',' data-native-weapon="'+esc(key)+'" data-notr');
 }
 const NATIVE_CALC=new Set(['gs786','gs797','gs801','gs852','gs130','gs132','gs133','gs134','gs128','gs119','gs110','gs104','gs106','gs87','gs89','gs90','gs80','gs81','gs83','gs84','gs75','gs77','gs78','gs79','gs68','gs69','gs71','gs73','gs51','gs54','gs61','gs35','gs52','gs53','gshhwamusin_appearance','gshgs_hangsam_hwamusin_flame_wave','gshgodoffire_anger','gs691','gshdarkking_fire_tornado','gs692','gs666','gs839','gs378','gs491','gs184','gs249','gs353','gs519','gs404','gs454','gs394','gs494','gs526','gs850','gs41','gs34','gs42','gs45','gs72','gs173','gshjanggwalo_ring_of_fire','gshiron_marvelous_atk','gs70','gs55','gshhwaw_user','gshwindcutter_user','gshgalaxy','gshgalaxy_foursword','gs795','gshfrost_shock','gs348','gs139','gshgs_jiguk_weapon2','gshgs_gwangmok_weapon','gshgs_jungjang_weapon','gshdarkking_jump','gshgundari_bow','gshgundari_high_bow','gshgs_yacha_weapon','gs854']);
@@ -3285,6 +3298,7 @@ function vDamage(){const d=C.d;d.eq=d.eq||{};d.tr=d.tr||{};d.tm=d.tm||[];d.tt=d.
   const elo=[['','（跟資料）']].concat(ELS.map(e=>[e,e]));
   const own=d.who?trLines(d.who):[];
   return`${crumb([['傷害計算']])}<h1>傷害計算</h1><p class="lead">選目標怪物和輸出兵，配好等級、紅利和裝備，再勾選扣抗和增益，就會計算一招打多少傷害。</p>
+ ${specialDamageMenu()}
  <section class="card" style="display:grid;gap:10px"><h2 style="margin:0">一、目標怪物</h2>
   ${mon?`<div class="row">${icon(mon,40)}<span class="nm">${esc(nm(mon))}<span class="sub">${[mon.el?mon.el+'屬性'+(mon.av?' '+mon.av:''):'無屬性',`打抗 ${N(mon.pr)}`,`法抗 ${N(mon.mr)}`,mon.move].filter(Boolean).join('｜')}</span></span><button type="button" class="btn" data-dclr="mon">換</button></div>`:pkUI('mon','找怪物',sorted('monsters'))}
   <details class="fx"><summary>自己改對手數值</summary><div class="grid2">${sel('eel','對手屬性',elo)}${ci('d','eav','對手屬性值',mon?String(N(mon.av)):'0')}${ci('d','res','對手抵抗（留空跟資料）',mon?String(N(d.dt==='p'?mon.pr:mon.mr)):'0')}</div></details></section>
@@ -4092,6 +4106,7 @@ function route0(h){
   if(/^mall-(?:catalog|event|outlet)-\d+$/.test(h))return['trade',vMallOffer(h)];
   if(TYPES[h])return[h,vList(h)];
   const V={bond:vBond,battle:vBattle,relic:vRelic,gskill:vGskill,ench:()=>vEnch()+miscSection('enb'),pro:vPro,fresh:vFresh,stats:vStats,report:vReport,reports:vReports,jobs:vJobs,craft:vCraft,mats:vMats,stars:vStars,upg:vUpg,statue:vStatue,cinta:vCinta,rand:vRand,trade:vTrade,black:vBlack,titles:vTitles,tmap:vTmap,attend:vAttend,spirits:vSpirits,mounts:vMounts,soul:vSoul,ach:vAch,towns:vTowns,bonus:vBonus,nation:vNation,damage:vDamage,exp:vExp,farm:vFarm,gear:vGear,sets:vSets,abyss:vAbyss,cskill:vCskill,team:vTeam,form:vForm,fav:vFav,edit:vAdmin};
+  if(h.startsWith('damage-special-')&&specialDamageAvailable(h.slice(15)))return['damage',specialDamageTool(h.slice(15))];
   if(V[h])return[h,V[h]()];
   if(h.startsWith('town-'))return['towns',vTown(h.slice(5))];
   if(h.startsWith('x-'))return[h,vMisc(h.slice(2))];
@@ -4148,7 +4163,7 @@ function render(){ROUTE={};STATM=null;const h=location.hash.replace(/^#/,'')||'h
   try{if(h==='bonus'){calcBonus();if(ui.bsyn){ui.bsyn=0;requestAnimationFrame(()=>{const x=document.getElementById('synbox');if(x)x.scrollIntoView({block:'start'});});}}}catch(e){console.error(e);toast('紅利計算出錯：'+(e&&e.message||e));}if(h==='damage')calcDamage();if(h==='exp')calcExp();setTimeout(()=>buildToc(h),60);
   if(ui.enchgo&&h==='ench'){const n=ui.enchgo;ui.enchgo='';const el=[...document.querySelectorAll('[data-affix]')].find(x=>x.dataset.affix===n);if(el){el.classList.add('flash');setTimeout(()=>el.scrollIntoView({block:'center'}),60);}}}
 const editing=()=>/^(new-|edit-|import)/.test(location.hash.replace(/^#/,''));
-const calcing=()=>/^(bonus|damage|exp|mats|craft)$/.test(location.hash.replace(/^#/,''));
+const calcing=()=>/^(bonus|damage(?:-special-[a-zA-Z0-9_]+)?|exp|mats|craft)$/.test(location.hash.replace(/^#/,''));
 let raf=0;function schedule(){if((editing()&&draft)||(location.hash==='#import'&&$('#imp-text'))||(calcing()&&app.contains(document.activeElement)&&document.activeElement.matches('input,select')))return;cancelAnimationFrame(raf);raf=requestAnimationFrame(render);}
 window.addEventListener('hashchange',()=>{if(!editing())draft=null;setMenu(false);render();window.scrollTo(0,0);anlHit();});
 
