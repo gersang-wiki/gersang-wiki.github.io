@@ -3912,7 +3912,7 @@ function xmasTitle(id){
  const langName=get(id);return langName?nm(langName):id;
 }
 function xmasPartPrice(id){
- if(id==='gi5131'||id==='gi13155')return null;
+ if(id==='gi13155')return null;
  const a=shopAuction({item:id,gp:1});
  return a&&!a.stale?a:null;
 }
@@ -3920,7 +3920,9 @@ function xmasQuote(o){
  const [key,gp,label,ids,gifts,appearance=false]=o;
  const parts=ids.map(([k,qty])=>{
   const id='gi'+k,price=appearance?null:xmasPartPrice(id);
-  return {id,qty,price};
+  // The current international auction feed records one shared series for the two same-name versions.
+  // Show it as a reference, not as an exact match for the sale SKU.
+  return {id,qty,price:id==='gi5131'?null:price,reference:id==='gi5131'?price:null};
  });
  const known=parts.reduce((a,p)=>a+(p.price?p.qty*p.price.price:0),0);
  const all=!appearance&&parts.every(p=>p.price);
@@ -3958,8 +3960,12 @@ function xmasSaleHtml(snapshot){
   const discount=r.discount===null?l('原價未核實','Regular price unverified','정가 미확인'):r.discount<0?l('高於原價 ','Above regular price by ','정가보다 높음 ')+pct.format(-r.discount)+'%':l('折扣 ','Discount ','할인 ')+pct.format(r.discount)+'%';
   const badge='<span class="xsale-discount'+(r.discount>0?' xsale-discount-positive':'')+'" data-xsale-discount="'+(r.discount===null?'':r.discount)+'">'+esc(discount)+'</span>';
   const detailLink=(id,label,qty)=>'<a class="xsale-part-link" href="#'+esc(id)+'">'+icon(get(id),22)+'<span>'+esc(label)+' × '+qty+'</span></a>';
+  const reference=r.parts.length===1?r.parts[0].reference:null;
+  const refLabel=l('同名拍賣參考價','Same-name auction reference','동명 아이템 경매 참고가');
+  const refNote=l('拍賣資料未區分同名版本；此價不計入排行','Auction data do not identify the exact version; excluded from rankings','경매 데이터에서 동명 버전을 구분할 수 없어 순위에서 제외');
   const parts=r.parts.map(p=>{
-   const value=p.price?won(p.price.price)+' · '+p.price.date+' · '+l(p.price.basis.startsWith('7')?'7 日':'30 日',p.price.basis.startsWith('7')?'7 days':'30 days',p.price.basis.startsWith('7')?'7일':'30일'):p.id==='gi5131'?l('同名版本無法區分','Auction variants not distinguished','동명 버전 구분 불가'):noPrice;
+   const a=p.price||p.reference;
+   const value=a?won(a.price)+' · '+a.date+' · '+l(a.basis.startsWith('7')?'7 日':'30 日',a.basis.startsWith('7')?'7 days':'30 days',a.basis.startsWith('7')?'7일':'30일')+(p.reference?' · '+refNote:''):noPrice;
    return '<li>'+detailLink(p.id,xmasTitle(p.id),p.qty)+'<span>'+esc(value)+'</span></li>';
   }).join('');
   const gift=r.gifts?'<li>'+detailLink('gi4763',giftAlt,r.gifts)+'<span>'+esc(l('贈品，不計入估值','Bonus, excluded from estimates','증정품, 추정가 제외'))+'</span></li>':'';
@@ -3967,7 +3973,7 @@ function xmasSaleHtml(snapshot){
   const compact=!r.key.startsWith('gi')&&r.parts.length>1?'<span class="xsale-pack">'+esc(r.parts.map(p=>xmasTitle(p.id)+' ×'+p.qty).join(' · '))+'</span>':'';
   const regularLabel=r.key.startsWith('gi')?l('活動前原價','Pre-sale price','행사 전 정가'):l('活動前逐件購買','Pre-sale price when bought separately','행사 전 개별 구매가');
   const regular=r.reg!==null?'<del aria-label="'+esc(regularLabel+' '+gp(r.reg))+'" title="'+esc(regularLabel)+'">'+gp(r.reg)+'</del>':'';
-  const value=r.all?'<b>'+esc(n(r.ratio)+' '+per)+'</b> · '+esc(won(r.known)):r.appearance?esc(l('不作轉售排行','Not ranked for resale','재판매 순위 제외')):r.known?esc(l('已知拍賣小計','Known auction subtotal','확인된 경매 소계')+' '+won(r.known)):esc(noPrice);
+  const value=r.all?'<b>'+esc(n(r.ratio)+' '+per)+'</b> · '+esc(won(r.known)):r.appearance?esc(l('不作轉售排行','Not ranked for resale','재판매 순위 제외')):r.known?esc(l('已知拍賣小計','Known auction subtotal','확인된 경매 소계')+' '+won(r.known)):reference?'<span data-xsale-reference>'+esc(refLabel+' '+won(reference.price)+' · '+n(reference.price*r.parts[0].qty/r.gp)+' '+per)+'</span>':esc(noPrice);
   const rank=rankMap.get(r.key);
   return '<details class="xsale-row'+(rank===1?' xsale-best':'')+'" data-xsale="'+esc(r.key)+'" data-xsale-gp="'+r.gp+'" data-xsale-value="'+(r.all?r.known:'')+'"><summary>'+
    '<span class="xsale-line"><span class="xsale-art" aria-hidden="true">'+assets+'</span><b class="xsale-label">'+esc(r.label)+'</b>'+
