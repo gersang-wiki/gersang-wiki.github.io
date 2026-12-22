@@ -2863,11 +2863,21 @@ function loadLst(){if(LSTP)return LSTP;LSTP=fetch('listings.json?v='+Date.now().
 function loadMkt(){fetch('prices.json?v='+Date.now().toString(36).slice(0,-4)).then(r=>r.ok?r.json():null).then(x=>{if(!x||!x.m)return;MKTA=x.a||{};const S=()=>'拍賣所';
   const T=d=>d>1e11?d:new Date(Math.floor(d/1e4),Math.floor(d/100)%100-1,d%100,12).getTime();const M={};MKT_WIN=x.win||30;
   for(const [k,v] of Object.entries(x.m)){if(v[1]==='N')continue;const H=((x.h||{})[k]||[]).map(a=>[T(a[0]),a[1],a[2]?S(a[2]):'拍賣所']);M[k]={p:v[0],src:S(v[1]),sv:'gl',ts:v[2]?T(v[2]):x.t,h:H.length?H:(v[1]==='N'?[]:[[v[2]?T(v[2]):x.t,v[0],S(v[1])]])};}
-  for(const m of Object.values(M)){const cut=(x.t||Date.now())-MKT_WIN*864e5-864e5;const W=m.h.filter(h=>h[0]>=cut&&N(h[1])>0).sort((a,b)=>a[0]-b[0]);if(W.length<3)continue;const ys=W.map(h=>N(h[1])).sort((a,b)=>a-b),med=ys[ys.length>>1];const bad=new Set(W.filter((h,i)=>N(h[1])<med*0.25&&[i-1,i+1].filter(j=>j>=0&&j<W.length).every(j=>N(W[j][1])>=med*0.5)));if(!bad.size)continue;const ok=W.filter(h=>!bad.has(h));m.out=[...bad];const best=ok.reduce((a,h)=>N(h[1])<N(a[1])?h:a);m.p=N(best[1]);m.ts=best[0];}
-  {const now=x.t||Date.now(),d0=new Date(now);d0.setHours(0,0,0,0);const day0=d0.getTime(),cutN=n=>day0-(n-1)*864e5;for(const m of Object.values(M)){const out=new Set(m.out||[]);const H=m.h.filter(h=>N(h[1])>0&&!out.has(h));if(!H.length)continue;
-    const lo=H.reduce((a,h)=>N(h[1])<N(a[1])?h:a);m.lo=N(lo[1]);m.lots=lo[0];
-    const W30=H.filter(h=>h[0]>=cutN(MKT_WIN));m.a30=W30.length?Math.round(W30.reduce((t,h)=>t+N(h[1]),0)/W30.length):0;m.n30=W30.length;
-    const W7=H.filter(h=>h[0]>=cutN(7));m.p30=m.p;m.ts30=m.ts;if(W7.length){const b=W7.reduce((a,h)=>N(h[1])<N(a[1])?h:a);m.p=N(b[1]);m.ts=b[0];m.pk=7;}else m.pk=MKT_WIN;m.p7=m.p;m.ts7=m.ts;}}
+  // Low observations may be genuine bargains. Mark suspicious values for review,
+  // but do not silently remove recorded positive prices from any advertised statistic.
+  {const now=x.t||Date.now(),d0=new Date(now);d0.setHours(0,0,0,0);const day0=d0.getTime(),cutN=n=>day0-(n-1)*864e5;
+    const smallest=H=>H.reduce((a,h)=>N(h[1])<N(a[1])?h:a);
+    for(const m of Object.values(M)){
+      const H=m.h.filter(h=>Number.isFinite(Number(h[0]))&&Number.isFinite(Number(h[1]))&&N(h[1])>0).sort((a,b)=>a[0]-b[0]);
+      if(!H.length)continue;
+      const W30=H.filter(h=>h[0]>=cutN(MKT_WIN)),W7=H.filter(h=>h[0]>=cutN(7));
+      if(W30.length>=3){const ys=W30.map(h=>N(h[1])).sort((a,b)=>a-b),med=ys[ys.length>>1];const low=W30.filter((h,i)=>N(h[1])<med*0.25&&[i-1,i+1].filter(j=>j>=0&&j<W30.length).every(j=>N(W30[j][1])>=med*0.5));if(low.length)m.out=low;}
+      const lo=smallest(H);m.lo=N(lo[1]);m.lots=lo[0];
+      m.a30=W30.length?Math.round(W30.reduce((t,h)=>t+N(h[1]),0)/W30.length):0;m.n30=W30.length;
+      if(W30.length){const b=smallest(W30);m.p30=N(b[1]);m.ts30=b[0];}else{m.p30=m.p;m.ts30=m.ts;}
+      if(W7.length){const b=smallest(W7);m.p=N(b[1]);m.ts=b[0];m.pk=7;}else{m.p=m.p30;m.ts=m.ts30;m.pk=MKT_WIN;}
+      m.p7=m.p;m.ts7=m.ts;
+    }}
   MKV=Object.entries(x.v||{}).filter(([k,v])=>v&&Array.isArray(v.p)&&N(v.p[0])>0).map(([k,v])=>({k,ids:v.ids||[],zh:v.zh||'',p:N(v.p[0]),ts:v.p[2]?T(v.p[2]):x.t,h:(v.h||[]).map(a=>[T(a[0]),N(a[1])])}));
   VARMAP=0;
   MKT=M;MKT_T=x.t;pApply();/* 要在 MKT=M 之後：之前在舊 MKT 上套用，重新載入後歷史最低／30 日平均無效 */if(ui.mid||shopRefreshView())schedule();}).catch(()=>{});}
@@ -2946,7 +2956,7 @@ function priceHist(id){const m=MKT[id];if(!m||!N(m.p))return'';
     svg=`<svg viewBox="0 0 ${W} ${Hh}" style="display:block;width:100%;height:auto;max-height:200px;color:var(--accent)" role="img" aria-label="價格走勢"><polyline fill="none" stroke="currentColor" stroke-width="2.5" points="${H.map(x=>X(x[0])+','+Y(N(x[1]))).join(' ')}"/>${H.map(x=>`<circle cx="${X(x[0])}" cy="${Y(N(x[1]))}" r="3.5" fill="currentColor"><title>${dt(x[0])}：${int(N(x[1]))} 兩</title></circle>`).join('')}</svg>
     <div class="bar between small muted"><span>${dt(x0)}</span><span>最低 ${int(y0)}・最高 ${int(y1)} 兩</span><span>${dt(x1)}</span></div>`;}
   const st=(l,v,sub,hot)=>`<div style="flex:1;min-width:140px;max-width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:10px${hot?';background:var(--accent-soft)':''}"><div class="small muted">${l}</div><div style="overflow-wrap:anywhere"><b${hot?' style="font-size:1.4em;color:var(--accent)"':''}>${v?int(v)+' 兩':'–'}</b></div>${sub?`<div class="small muted">${sub}</div>`:''}</div>`;
-  return section('國際服拍賣所歷史價格（Auction）',`<div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px">${st(m.pk===7?'7 日最低':`7 日內沒有紀錄，用 ${MKT_WIN} 日最低`,N(m.p7||m.p),dt(m.ts7||m.ts),PMODE==='7')}${st(`${MKT_WIN} 日平均`,m.a30,m.n30?`${m.n30} 日紀錄`:'',PMODE==='avg')}${st('歷史最低',m.lo,m.lots?dt(m.lots):'',PMODE==='lo')}</div>${pModeHtml()}${svg}${m.out?`<p class="small muted" style="margin:4px 0">已略過 ${m.out.length} 日異常低價（只有那一天特別便宜，低過平時四分一，很可能是讀錯數字或者有人放錯價）：${m.out.map(h=>dt(h[0])+' '+int(N(h[1]))+' 兩').join('、')}</p>`:''}${ambNote(id)}
+  return section('國際服拍賣所歷史價格（Auction）',`<div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px">${st(m.pk===7?'7 日最低':`7 日內沒有紀錄，用 ${MKT_WIN} 日最低`,N(m.p7||m.p),dt(m.ts7||m.ts),PMODE==='7')}${st(`${MKT_WIN} 日平均`,m.a30,m.n30?`${m.n30} 日紀錄`:'',PMODE==='avg')}${st('歷史最低',m.lo,m.lots?dt(m.lots):'',PMODE==='lo')}</div>${pModeHtml()}${svg}${m.out?`<p class="small muted" style="margin:4px 0">${mwTri(['已標記','Flagged','검토 표시'])} ${m.out.length} ${mwTri(['日明顯偏低的價格（仍納入最低價及平均價；請核對遊戲內掛單）','unusually low daily prices (included in lowest and average prices; verify in-game listings)','일의 낮은 가격 (최저가 및 평균에 포함; 게임 내 매물을 확인하세요)'])}: ${m.out.map(h=>dt(h[0])+' '+int(N(h[1]))+' 兩').join('、')}</p>`:''}${ambNote(id)}
    ${H.length?`<details class="fx" style="margin-top:8px"><summary>每日最低價紀錄（${H.length}）</summary><div class="tw"><table class="dt"><tr><th>日期</th><th class="r">單價（兩）</th><th>來源</th></tr>${H.slice().reverse().map(x=>`<tr><td>${dt(x[0])}</td><td class="r">${int(N(x[1]))}</td><td>${src(x[2])}</td></tr>`).join('')}</table></div></details>`:''}
    ${mktSupply(id)}
    <p class="small muted" style="margin:6px 0 0">價錢來自站長在國際服拍賣所（Auction）截圖，再用程式讀取：不是每日都有更新，截圖時沒有掛賣的道具就沒有價錢，亦可能有漏讀或者讀錯，只供參考，請以遊戲內為準。同一日只記最低單價；計成本預設用過去 7 日最低價（7 日內沒有記錄就用 30 日最低），可以在上面改用 30 日平均或歷史最低；30 日內沒有記錄的材料，用賣 NPC 價（基本價格 ÷ 3）。</p>`);}
