@@ -1680,11 +1680,27 @@ function treeHtml(id,me,seen){seen=seen||new Set();if(seen.has(id))return'';seen
   return`<li><a class="node${id===me?' me':''}" href="#${esc(id)}">${icon(e,36,'face')}<span>${esc(nm(e))}</span></a>${kids.length?`<ul>${kids.map(k=>{const oth=k.k==='傳說'?((get(k.id).from||[]).filter(x=>x.k==='傳說'&&x.id!==id&&get(x.id)).map(x=>x.id)):[];return`<li style="list-style:none"><span class="how">${esc(k.k)}${k.lv?` Lv ${k.lv}`:''}</span>${treeHtml(k.id,me,seen).replace(/^<li>|<\/li>$/g,'')}${oth.length?`<div class="small muted" style="margin:-4px 0 6px 46px"><span>還要連同：</span>${oth.map(o=>`<a href="#${esc(o)}">${esc(nm(get(o)))}</a>`).join('、')}</div>`:''}</li>`;}).join('')}</ul>`:''}</li>`;}
 const TXT=x=>x?(x[lang==='en'?'en':'zh']||x.zh||x.en||''):'';
 
+// Source: awakened Vajra Yacha AbilityStat and ChineseT OnlineText 42655–42668.
+// Native values are retained; labels and units are explicit instead of inferred from placeholders.
+const YACHA_TRAIT_SOURCE=[
+ {name:['神秘','Mystery','신비'],summary:['優先為四天王及智力最高的合資格我軍轉移自身智力，包含基礎10%。','Transfers the caster’s Intelligence to the eligible ally with highest Intelligence, prioritizing the Four Devas; includes the 10% base.','사천왕을 우선으로 지력이 가장 높은 대상 아군에게 자신의 지력을 이전합니다. 기본 10%를 포함합니다.'],cols:[['總智力轉移','Total INT transfer','총 지력 이전']],series:[0],base:10,unit:['%']},
+ {name:['影壁','Vajra Aegis','영벽'],summary:['降低全體我軍受到的傷害，同時提高自身魔力上限。','Reduces damage taken by all allies and increases the caster’s MP.','전투 중 아군 전체의 피해를 감소시키고 자신의 마법력을 증가시킵니다.'],cols:[['全隊減傷增幅','Party damage reduction','아군 피해 감소'],['自身魔力','Own MP','자신 마법력']],series:[0,1],unit:['%','%'],note:['5級解鎖守護連結：原檔時間參數5秒，冷卻120秒；時間參數的實戰判定未核實。','Rank 5 unlocks Guardian Connection: native time parameter 5s, cooldown 120s. The in-combat meaning of the time parameter is unconfirmed.','5레벨 수호의 연결 해금: 원본 시간 값 5초, 재사용 대기시간 120초. 시간 값의 실제 판정은 미확인입니다.']},
+ {name:['庇護','Protection','가호'],summary:['提高自身普通攻擊傷害及傷害減少。此為覺醒特性，並非普通明王的寒氣護盾。','Increases own normal-attack damage and damage reduction. This awakened talent is distinct from the unawakened cold shield.','자신의 일반 공격 피해와 피해 감소를 증가시킵니다. 각성 특성이며 각성 전 냉기 보호막과 다릅니다.'],cols:[['普通攻擊增傷','Normal attack DMG','일반 공격 피해'],['自身減傷增幅','Own damage reduction','자신 피해 감소']],series:[0,1],unit:['%','%'],note:['原檔被動指令另有基本減傷參數97，但不據此斷定最終減傷率。','The native passive order separately specifies base reduction parameter 97; this does not establish the final mitigation rate.','원본 패시브 명령에 기본 피해감소 값 97이 있으나 최종 피해 감소율로 단정하지 않습니다.']},
+ {name:['盛怒','Rage','격노'],summary:['提高射程；每累積指定受擊次數提高傷害，直至疊加上限。','Extends range; damage rises after each specified number of hits taken, up to the stack cap.','사거리가 증가하고 지정 피격 횟수마다 피해가 증가하며 최대 중첩 제한이 있습니다.'],cols:[['射程增幅','Range bonus','사거리 증가'],['每層需受擊','Hits per stack','중첩당 피격 횟수'],['每層增傷','DMG per stack','중첩당 피해'],['疊加上限','Maximum stacks','최대 중첩']],series:[0,1,2,3],unit:['','','%',''],note:['5級另提高攻擊速度20%。射程的距離單位與疊層消失條件未核實。','Rank 5 additionally increases attack speed by 20%. Range units and stack expiration are unconfirmed.','5레벨에서 공격속도 20% 추가 증가. 사거리 단위와 중첩 해제 조건은 미확인입니다.']}
+];
+function yachaTraitCard(id,t,ti){
+ const c=YACHA_TRAIT_SOURCE[ti]; if(!c)return null;
+ const groups=[]; for(let i=0;i<c.series.length;i+=2)groups.push(c.series.slice(i,i+2));
+ const ranks=c.base!=null?[0,1,2,3,4,5]:[1,2,3,4,5];
+ const tables=groups.map(group=>'<table class="skill-tier-table merc-trait-table" data-merc-trait-table="'+esc(id+'-'+ti)+'"><thead><tr><th scope="col">'+esc(mwText('等級','Rank','레벨'))+'</th>'+group.map(j=>'<th scope="col">'+esc(mwTri(c.cols[j]))+'</th>').join('')+'</tr></thead><tbody>'+ranks.map(i=>'<tr><th scope="row">'+i+'</th>'+group.map(j=>{const n=i===0?c.base:t.st[j][i-1]+(c.base||0);return '<td data-merc-trait-value="'+j+'-'+(i-1)+'">'+esc(fmt(n)+c.unit[j])+'</td>'}).join('')+'</tr>').join('')+'</tbody></table>').join('');
+ return '<div class="merc-trait" data-merc-trait="'+esc(id+'-'+ti)+'" data-notr><div class="merc-trait-head">'+icon(t,34)+'<div class="merc-trait-copy"><b>'+esc(mwTri(c.name))+'</b><div class="sub">'+esc(mwTri(c.summary))+'</div></div></div><div class="merc-trait-tables">'+tables+'</div>'+(c.note?'<p class="small muted" style="margin:8px 0 0">'+esc(mwTri(c.note))+'</p>':'')+'</div>';
+}
 function mercTraits(id, traits){
  const l=mwText, rank=l('點數','Rank','특성 레벨'), val=l('數值','Value','수치');
  const effect=i=>l('效果 '+(i+1),'Effect '+(i+1),'효과 '+(i+1));
  const raw=i=>l('原檔參數 '+(i+1),'Native parameter '+(i+1),'원본 값 '+(i+1));
  return section(l('特性','Talents','특성'),'<div class="rows" data-merc-traits="'+esc(id)+'">'+traits.map((t,ti)=>{
+  if(id==='guV28'&&ti<4)return yachaTraitCard(id,t,ti);
   const series=(t.st||[]), desc=t.ex||[], valid=series.map((v,j)=>({v,j})).filter(x=>Array.isArray(x.v)&&x.v.length);
   const mx=Math.max(0,...valid.map(x=>x.v.length)), multi=valid.length>1;
   const source=(j)=>TXT(desc[j]||{}), known=j=>/%[gd]/.test(source(j));
