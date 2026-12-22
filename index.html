@@ -440,6 +440,21 @@ img.rot{display:block;margin:auto;image-rendering:auto}
 .native-calc-results output{font-weight:700;font-variant-numeric:tabular-nums}
 .native-calc-hint{margin:.65rem 0 0}
 @media(min-width:760px){.native-calc-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Character talent tables share the skill-page vertical rank layout. */
+.merc-trait{display:block;min-width:0;max-width:100%;padding:10px 0;border-top:1px solid var(--line);box-sizing:border-box}
+.merc-trait:first-child{border-top:0}
+.merc-trait-head{display:flex;align-items:flex-start;gap:10px;min-width:0;max-width:100%}
+.merc-trait-copy{flex:1;min-width:0;overflow-wrap:anywhere}
+.merc-trait-description+.merc-trait-description{margin-top:4px}
+.merc-trait-key{font-weight:600;color:var(--accent)}
+.merc-trait-detail{margin:8px 0 0;max-width:100%;min-width:0;box-sizing:border-box}
+.merc-trait-tables{display:grid;gap:10px;min-width:0;max-width:100%}
+.merc-trait-table{width:100%;max-width:100%;table-layout:fixed}
+.merc-trait-table td{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.merc-trait-table thead th{white-space:normal;overflow-wrap:anywhere}
+.merc-trait-table tbody th{font-weight:500}
+
 </style>
 </head>
 <body>
@@ -1664,6 +1679,30 @@ function treeHtml(id,me,seen){seen=seen||new Set();if(seen.has(id))return'';seen
   const kids=(e.to||[]).filter(x=>get(x.id)&&!seen.has(x.id));
   return`<li><a class="node${id===me?' me':''}" href="#${esc(id)}">${icon(e,36,'face')}<span>${esc(nm(e))}</span></a>${kids.length?`<ul>${kids.map(k=>{const oth=k.k==='傳說'?((get(k.id).from||[]).filter(x=>x.k==='傳說'&&x.id!==id&&get(x.id)).map(x=>x.id)):[];return`<li style="list-style:none"><span class="how">${esc(k.k)}${k.lv?` Lv ${k.lv}`:''}</span>${treeHtml(k.id,me,seen).replace(/^<li>|<\/li>$/g,'')}${oth.length?`<div class="small muted" style="margin:-4px 0 6px 46px"><span>還要連同：</span>${oth.map(o=>`<a href="#${esc(o)}">${esc(nm(get(o)))}</a>`).join('、')}</div>`:''}</li>`;}).join('')}</ul>`:''}</li>`;}
 const TXT=x=>x?(x[lang==='en'?'en':'zh']||x.zh||x.en||''):'';
+
+function mercTraits(id, traits){
+ const l=mwText, rank=l('點數','Rank','특성 레벨'), val=l('數值','Value','수치');
+ const effect=i=>l('效果 '+(i+1),'Effect '+(i+1),'효과 '+(i+1));
+ const raw=i=>l('原檔參數 '+(i+1),'Native parameter '+(i+1),'원본 값 '+(i+1));
+ return section(l('特性','Talents','특성'),'<div class="rows" data-merc-traits="'+esc(id)+'">'+traits.map((t,ti)=>{
+  const series=(t.st||[]), desc=t.ex||[], valid=series.map((v,j)=>({v,j})).filter(x=>Array.isArray(x.v)&&x.v.length);
+  const mx=Math.max(0,...valid.map(x=>x.v.length)), multi=valid.length>1;
+  const source=(j)=>TXT(desc[j]||{}), known=j=>/%[gd]/.test(source(j));
+  const label=j=>known(j)?effect(j):raw(j);
+  const unit=j=>/%[gd]%%/.test(source(j))?'%':/%[gd]\s*%?\s*秒|%[gd]\s*sec/i.test(source(j))?l(' 秒',' s','초'):'';
+  const lines=desc.map((x,j)=>{const v=series[j]||[],r=v.length?(v[0]===v[v.length-1]?fmt(v[0]):fmt(v[0])+'～'+fmt(v[v.length-1])):'';
+   const q=TXT(x).replace(/%%/g,'%').replace(/%[gd]/,r).replace(/\\n|\n/g,' ').trim();
+   return '<div class="merc-trait-description">'+(multi&&known(j)?'<span class="merc-trait-key">'+esc(effect(j))+'</span> ':'')+esc(q)+'</div>';
+  }).join('');
+  const groups=[];for(let i=0;i<valid.length;i+=2)groups.push(valid.slice(i,i+2));
+  const tables=groups.map(group=>'<table class="skill-tier-table merc-trait-table" data-merc-trait-table="'+esc(id+'-'+ti)+'"><thead><tr><th scope="col">'+esc(rank)+'</th>'+group.map(({j})=>'<th scope="col">'+esc(multi?label(j):known(j)?val:raw(j))+'</th>').join('')+'</tr></thead><tbody>'+
+   Array.from({length:Math.max(...group.map(x=>x.v.length))},(_,i)=>'<tr><th scope="row">'+(i+1)+'</th>'+group.map(({v,j})=>'<td data-merc-trait-value="'+j+'-'+i+'">'+(v[i]==null?'—':esc(fmt(v[i])+unit(j)))+'</td>').join('')+'</tr>').join('')+'</tbody></table>').join('');
+  const unknown=valid.some(({j})=>!known(j)), note=unknown?'<p class="small muted" style="margin:8px 0 0">'+esc(l('未對應至文字佔位符的數值保留為原檔參數，不推定效果。','Values without a matching description placeholder are shown as native parameters; their effects are not inferred.','설명 변수에 대응하지 않는 값은 원본 값으로 표시하며 효과를 추정하지 않습니다.'))+'</p>':'';
+  return '<div class="merc-trait" data-merc-trait="'+esc(id+'-'+ti)+'"><div class="merc-trait-head">'+icon(t,34)+'<div class="merc-trait-copy"><b>'+esc(TXT(t.n))+'</b><div class="sub">'+lines+'</div></div></div>'+
+   (mx>1?'<details class="fx merc-trait-detail"><summary class="small" data-notr>'+esc(l('逐級數值','Values by rank','레벨별 수치'))+'</summary><div class="merc-trait-tables">'+tables+'</div>'+note+'</details>':'')+'</div>';
+ }).join('')+'</div><p class="small muted" style="margin:8px 0 0" data-notr>'+esc(l('特性以點數升級；表格列出每級原檔數值。','Talents upgrade with points; tables show native values by rank.','특성 포인트로 강화하며 표는 레벨별 원본 값을 표시합니다.'))+'</p>');
+}
+
 function mercDetail(id,e){let b='';const s=e.st||{};
   if(e.cat==='主角')b+=section('主角資料',statDl([['國家',e.nat],['性別',e.sex],['轉職',e.job],['職業',TXT(e.jobn)],['需要等級',s.lv||'']]));
   if((e.statue||[]).length){const S=e.statue.filter(([,it])=>get(it)).map(([lv,it])=>({lv:+lv,it,u:/不可交易/.test(nm(get(it)))})).sort((a,b)=>a.u-b.u||a.lv-b.lv);b+=section('幻獸石像',S.length?`<div class="small muted stl">${icon(get(S[0].it),22)}石像（${S.filter(x=>!x.u).length} 個等級）</div><div class="lvcs">${S.map(x=>`<a class="lvc${x.u?' ut':''}" href="#${esc(x.it)}">Lv${x.lv}${x.u?' <small>不可交易</small>':''}</a>`).join('')}</div>`:'');}
@@ -1673,9 +1712,7 @@ function mercDetail(id,e){let b='';const s=e.st||{};
     +(s.fr>1||s.ir>1||s.tr>1||s.wr>1?`<p class="small muted" style="margin:8px 0 0">屬性抵抗：火 ${s.fr}　冰 ${s.ir}　雷 ${s.tr}　風 ${s.wr}</p>`:'')
     +(s.cost?`<p class="small muted" style="margin:8px 0 0">${(e.from||[]).length?'轉職費用':'僱用費用'} ${int(s.cost)} 兩${e.cat==='怪物'&&!(e.from||[]).length&&N(e.seal)>0?`（另外要封印珠 ${e.seal} 個）`:''}${s.credit?`，信用等級 ${s.credit}`:''}</p>`:''));
   b+=section('技能',rows((e.sk||[]).map(k=>{const x=get(k);return row(k,((e.wsk||[]).includes(k)?chip('專用武器技能'):'')+(x&&x.f?chip('可計傷害','hot'):''),[mpTxt(x),TXT(x&&(x.mdesc||x.desc))].filter(Boolean).join('｜'));})));
-  if((e.tr||[]).length)b+=section('特性',`<div class="rows">${e.tr.map(t=>{const lines=(t.ex||[]).map((x,j)=>{const v=t.st[j]||t.st[0]||[];const r=v.length?(v[0]===v[v.length-1]?fmt(v[0]):fmt(v[0])+'～'+fmt(v[v.length-1])):'';return esc(TXT(x).replace(/%%/g,'%').replace(/%[gd]/,r).replace(/\\n|\n/g,'').trim());}).join('');
-    const mx=Math.max(0,...t.st.map(v=>v.length));
-    return`<div class="row" style="align-items:flex-start">${icon(t,34)}<span class="nm" style="flex:1">${esc(TXT(t.n))}<span class="sub">${lines}</span>${mx>1?`<details class="fx" style="margin-top:6px"><summary class="small">每點數值</summary><div class="tw"><table class="dt"><tr><th>點數</th>${Array.from({length:mx},(_,i)=>`<th class="r">${i+1}</th>`).join('')}</tr>${t.st.map((v,j)=>`<tr><td>${j+1}</td>${v.map(x=>`<td class="r">${fmt(x)}</td>`).join('')}</tr>`).join('')}</table></div></details>`:''}</span></div>`;}).join('')}</div><p class="small muted" style="margin:8px 0 0">特性要用特性點數升級，範圍是 1 點到滿點的效果。</p>`);
+  if((e.tr||[]).length)b+=mercTraits(id,e.tr);
   b+=asceticTotemLinks(id)+improvedTotemLinks(id);
   b+=mwMercWeapons(id)+oldMingMerc(id)+kingMercWeapons(id);
   const fr=(e.from||[]).filter(x=>get(x.id));
