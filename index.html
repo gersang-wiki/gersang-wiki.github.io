@@ -1703,9 +1703,9 @@ function mercTraits(id, traits){
  }).join('')+'</div><p class="small muted" style="margin:8px 0 0" data-notr>'+esc(l('特性以點數升級；表格列出每級原檔數值。','Talents upgrade with points; tables show native values by rank.','특성 포인트로 강화하며 표는 레벨별 원본 값을 표시합니다.'))+'</p>');
 }
 
+const statueUntradeable=e=>!!e&&/不可交易/.test(e.zh||'');
 function mercDetail(id,e){let b='';const s=e.st||{};
   if(e.cat==='主角')b+=section('主角資料',statDl([['國家',e.nat],['性別',e.sex],['轉職',e.job],['職業',TXT(e.jobn)],['需要等級',s.lv||'']]));
-  if((e.statue||[]).length){const S=e.statue.filter(([,it])=>get(it)).map(([lv,it])=>({lv:+lv,it,u:/不可交易/.test(nm(get(it)))})).sort((a,b)=>a.u-b.u||a.lv-b.lv);b+=section('幻獸石像',S.length?`<div class="small muted stl">${icon(get(S[0].it),22)}石像（${S.filter(x=>!x.u).length} 個等級）</div><div class="lvcs">${S.map(x=>`<a class="lvc${x.u?' ut':''}" href="#${esc(x.it)}">Lv${x.lv}${x.u?' <small>不可交易</small>':''}</a>`).join('')}</div>`:'');}
   if(e.face&&e.img)b+=`<section class="card bodycard"><div class="bodyimg">${rotImg(e,120)}</div><div class="bodystat">${e.desc?`<p class="pre" style="margin:0">${esc(TXT(e.desc))}</p>`:''}${e.hire?`<p class="small muted" style="margin:8px 0 0">${esc(TXT(e.hire))}</p>`:''}${certLinks(id)}</div></section>`;
   else   b+=section(e.desc||e.hire?'介紹':'',(e.desc?`<p class="pre" style="margin:0">${esc(e.desc[lang==='en'?'en':'zh']||e.desc.zh||e.desc.en||'')}</p>`:'')+(e.hire?`<p class="small muted" style="margin:8px 0 0">${esc(TXT(e.hire))}</p>`:'')+certLinks(id));
   b+=section('基本能力',statDl([['力量',s.str],['敏捷',s.dex],['體力',s.vit],['智力',s.int],['合計',e.base],['生命',s.hp],['魔力',s.mp],['防禦',s.ac],['打擊抵抗',s.pr?s.pr+'%':''],['法術抵抗',s.mr?s.mr+'%':''],['攻擊力',s.atk&&s.atk[1]?s.atk.join('–'):''],['移動速度',s.spd],['負重',s.lift]])
@@ -1721,6 +1721,13 @@ function mercDetail(id,e){let b='';const s=e.st||{};
   if(e.summon&&get(e.summon))b+=section('召喚道具',rows([row(e.summon,chip('×1','cond'))]));
   const r=rootOf(id);
   if(get(r)&&(get(r).to||[]).length)b+=section('完整轉職路線',`<div class="tree"><ul>${treeHtml(r,id)}</ul></div>`);
+  if((e.statue||[]).length){
+    const S=e.statue.filter(([,it])=>get(it)).map(([lv,it])=>({lv:+lv,it,u:statueUntradeable(get(it))})).sort((a,b)=>a.u-b.u||a.lv-b.lv);
+    const statues=S.filter(x=>x.lv>0), roots=S.filter(x=>x.lv===0);
+    const label=e.cat==='神獸'?mwText('神獸石像','Divine beast statues','신수 석상'):mwText('幻獸石像','Mythical beast statues','환수 석상');
+    if(statues.length)b+=section('<span data-notr>'+label+'</span>',`<div data-character-statues="${esc(id)}"><div class="small muted stl" data-notr>${icon(get(statues[0].it),22)}${mwText('石像','Statues','석상')}（${new Set(statues.map(x=>x.lv)).size} ${mwText('個等級','levels','개 레벨')}）</div><div class="lvcs">${statues.map(x=>`<a class="lvc${x.u?' ut':''}" href="#${esc(x.it)}" data-notr data-statue-level="${x.lv}">Lv${x.lv}${x.u?' <small>'+mwText('不可交易','Untradeable','거래불가')+'</small>':''}</a>`).join('')}</div></div>`);
+    if(roots.length)b+=section('<span data-notr>'+mwText('神獸之根源','Divine beast roots','신수의 근원')+'</span>',`<div data-character-roots="${esc(id)}">${rows(roots.map(x=>row(x.it,x.u?'<span data-notr>'+chip(mwText('不可交易','Untradeable','거래불가'))+'</span>':'')))}</div>`);
+  }
   b+=`<div class="bar"><a class="btn" href="#bonus" data-bonusof="${esc(id)}">計這個角色的紅利</a>${fr.length||e.summon||ruleOf(id).t==='statue'?`<a class="btn" href="#bonus" data-bonusof="${esc(id)}" data-bsyn="1">計合成成本</a>`:''}${(e.sk||[]).some(k=>get(k)&&get(k).f)?`<a class="btn" href="#damage" data-dmgof="${esc(id)}">用它的技能計傷害</a>`:''}</div>`;
   return b;}
 function vJobs(){const roots=sorted('mercs').filter(([id,e])=>!(e.from||[]).some(x=>JOBK.includes(x.k)&&get(x.id))&&(e.to||[]).some(x=>JOBK.includes(x.k)));
@@ -3163,7 +3170,7 @@ function itemSrcHtml(id){if(!D.npcs.size)return'';const {S,U}=itemSources();cons
   return b;}
 
 function vStatue(){const L=SY().statue||[];
-  const card=x=>{const m=x.mon&&get(x.mon);const it=x.l.map(([lv,id])=>({lv,id,e:get(id)})).filter(o=>o.e);const ut=o=>/不可交易/.test(nm(o.e));
+  const card=x=>{const m=x.mon&&get(x.mon);const it=x.l.map(([lv,id])=>({lv,id,e:get(id)})).filter(o=>o.e);const ut=o=>statueUntradeable(o.e);
     const chips=(a,u)=>a.sort((p,q)=>p.lv-q.lv).map(o=>`<a class="lvc${u?' ut':''}" href="#${esc(o.id)}">${o.lv?'Lv'+o.lv:esc(nm(o.e))}${u?' <small>不可交易</small>':''}</a>`).join('');
     const st=it.filter(o=>o.lv&&!ut(o)),stU=it.filter(o=>o.lv&&ut(o)),root=it.filter(o=>!o.lv);
     return`<div class="prow">${m?`<a class="pico stico" href="#${esc(x.mon)}">${icon(m,48,'face')||icon(m,48)}</a>`:''}<div class="pbody"><div class="phead">${m?`<a class="pname" href="#${esc(x.mon)}">${esc(nm(m))}</a>`:`<span class="pname">${esc(x.ko)}</span>`}</div>
@@ -3429,7 +3436,7 @@ let CERTM=null;function certOf(mid){if(!CERTM){CERTM={};const mz={};[...D.mercs.
   const L=CERTM[mid]||[];let best=null;for(const k of L){const p=realPrice(k);if(p>0&&(!best||p<best.p))best={id:k,p};}return best||(L.length?{id:L[0],p:0}:null);}
 function synEnts(n){const r=n.r;if(r.t==='base'&&n.e&&n.e.summon&&get(n.e.summon))return[{items:[[n.e.summon,1]]}];if(r.t==='base'){const h=hireItems(n.id);if(h.length)return[{items:h}];}if(r.t==='job')return[r.alts[n.ai]];if(r.t==='statue')return[{items:statueItems(n.id,Array.from({length:r.n||3},(_,j)=>((stOf(n.p).s||[])[j])||100))}];return r.kids||[];}
 let STATM=null;function statIdx(){if(STATM)return STATM;STATM={it:{},root:{},types:{幻獸:[],神獸:[]}};
-  (SY().statue||[]).forEach(x=>{const m=x.mon&&get(x.mon);if(!m)return;const L={};(x.l||[]).forEach(([lv,id])=>{const e=get(id);if(!e||/不可交易/.test(e.zh||''))return;if(!lv){STATM.root[x.mon]=STATM.root[x.mon]||id;return;}L[lv]=id;STATM.it[id]={mon:x.mon,lv};});
+  (SY().statue||[]).forEach(x=>{const m=x.mon&&get(x.mon);if(!m)return;const L={};(x.l||[]).forEach(([lv,id])=>{const e=get(id);if(!e||statueUntradeable(e))return;if(!lv){STATM.root[x.mon]=STATM.root[x.mon]||id;return;}L[lv]=id;STATM.it[id]={mon:x.mon,lv};});
     if(Object.keys(L).length&&STATM.types[m.cat])STATM.types[m.cat].push({mon:x.mon,L});});return STATM;}
 const statOf=id=>statIdx().it[id]||null;
 let ROUTE={};const SEAL='gi3506';
