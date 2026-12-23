@@ -302,7 +302,7 @@ details.qline summary{color:var(--ink)}
 .facebig .ic{border-radius:14px;box-shadow:0 0 0 1px var(--line)}
 .bodycard{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.bodycard>div:last-child{flex:1 1 260px}
 .bodystat{flex:1 1 300px;min-width:0}
-@media (max-width:600px){.bodycard{flex-direction:column;align-items:stretch}.bodycard>div:last-child,.bodycard .bodystat{flex:0 0 auto}.bodyimg{align-self:center}.bodystat .stats{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:600px){.bodycard{flex-direction:column;align-items:stretch}.bodycard>div:last-child,.bodycard .bodystat{flex:0 0 auto;min-width:0;max-width:100%}.bodyimg{align-self:center}.bodystat .stats{grid-template-columns:repeat(3,minmax(0,1fr))}.bodystat .stats>div{min-width:0;overflow-wrap:anywhere}}@media (max-width:360px){.bodystat .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .setrow{position:relative}.setrow>.scmpb{position:absolute;top:10px;right:10px;margin:0;z-index:1}.setrow>:first-child{padding-right:96px}
 .scmpb{min-height:36px;padding:6px 10px;margin-top:8px;white-space:nowrap}
 .scmpb[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
@@ -1494,8 +1494,8 @@ function headHtml(id,t,e){
 function vDetail(id,t,e){
   let b='';
   if(t==='monsters'){
-    if(e.face&&e.img)b+=`<section class="card bodycard"><div class="bodyimg">${rotImg(e,140)}</div><div class="bodystat">${statDl([['經驗值',e.exp==null?'':String(e.exp)],['生命',e.hp],['魔力',e.mp==null?'':String(e.mp)],['攻擊力',e.atk],['打擊抵抗',e.pr!=null&&e.pr!==''?e.pr+'%':''],['法術抵抗',e.mr!=null&&e.mr!==''?e.mr+'%':''],['屬性值',e.av],['移動',e.move]])}</div></section>`;
-    else b+=section('能力',statDl([['經驗值',e.exp==null?'':String(e.exp)],['生命',e.hp],['魔力',e.mp==null?'':String(e.mp)],['攻擊力',e.atk],['打擊抵抗',e.pr!=null&&e.pr!==''?e.pr+'%':''],['法術抵抗',e.mr!=null&&e.mr!==''?e.mr+'%':''],['屬性值',e.av],['移動',e.move]]));
+    if(e.face&&e.img)b+=`<section class="card bodycard"><div class="bodyimg">${rotImg(e,140)}</div><div class="bodystat">${statDl([['經驗值',e.exp==null?'':String(e.exp)],['生命',e.hp],['魔力',e.mp==null?'':String(e.mp)],['攻擊力',e.atk],['打擊抵抗',e.pr!=null&&e.pr!==''?e.pr+'%':''],['法術抵抗',e.mr!=null&&e.mr!==''?e.mr+'%':''],['屬性值',e.av==null?'':String(e.av)],['移動',e.move]])}</div></section>`;
+    else b+=section('能力',statDl([['經驗值',e.exp==null?'':String(e.exp)],['生命',e.hp],['魔力',e.mp==null?'':String(e.mp)],['攻擊力',e.atk],['打擊抵抗',e.pr!=null&&e.pr!==''?e.pr+'%':''],['法術抵抗',e.mr!=null&&e.mr!==''?e.mr+'%':''],['屬性值',e.av==null?'':String(e.av)],['移動',e.move]]));
     {const v=mLv(e);if(v){const ok=MSK.filter(x=>x[0]>=v[0]).flatMap(x=>x[1]),no=MSK.filter(x=>x[0]<v[0]).flatMap(x=>x[1]);
       b+=section('定類魔法等級',`<p style="margin:0 0 6px"><b>${v[0]} 級</b>${v[1]?'・'+v[1]:''}${v[2]?'<span class="small muted">（遊戲資料沒有寫，按生命估計）</span>':''}</p>`+
         `<p class="small" style="margin:0 0 4px">有效：${ok.length?ok.map(x=>chip(x,'hot')).join(''):'<span class="muted">沒有，全部控制技能都無效</span>'}</p>`+(no.length?`<p class="small" style="margin:0 0 4px">無效（免疫）：${no.map(x=>chip(x)).join('')}</p>`:'')+
