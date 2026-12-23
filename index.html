@@ -104,6 +104,9 @@ h2{font-size:1rem;margin:0 0 8px;color:var(--muted);font-weight:700;letter-spaci
 .ic{flex:none;display:inline-block;background-repeat:no-repeat}
 .row .sub{display:block;color:var(--muted);font-size:.82rem;font-weight:400}
 .row .side{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:45%}
+.combo-list-value{display:inline-flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;min-width:0;max-width:100%}
+.row:has([data-combo-list-value]) .side .chip{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+@media(max-width:680px){.row:has([data-combo-list-value]){display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-items:start}.row:has([data-combo-list-value]) .side,.combo-list-value{max-width:100%;justify-content:flex-start}.row:has([data-combo-list-value]) .side{width:100%}}
 .geentry{display:flex;flex-direction:column;gap:5px;padding:9px 0;border-bottom:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
 .geentry:last-child{border-bottom:0}
 .ge-accordion{min-width:0;width:100%;overflow-wrap:anywhere}
@@ -1250,6 +1253,10 @@ function comboConfidenceFilter(all,f){const l=mwText,items=all.filter(([,c])=>!f
  return '<section class="card" data-notr data-combo-confidence-filter style="padding:10px;margin:8px 0"><div class="small" style="font-weight:600;margin-bottom:6px">'+esc(label)+'</div><div class="filters" role="group" aria-label="'+esc(label)+'">'+btn('',items.length,l('全部','All','전체'))+COMBO_CONFIDENCE_ORDER.map(k=>btn(k,cnt.get(k),comboConfidenceName(k,true))).join('')+'</div><p class="small muted" style="margin:6px 0 0">'+esc(l('同一組合可有多個來源標籤；韓服參考不可視為國際服實測。','One group may have multiple evidence labels; Korean references are not Global-server observations.','한 조합에 여러 출처 태그가 있을 수 있으며 한국 참고 자료는 글로벌 서버 실측이 아닙니다.'))+'</p></section>';
 }
 
+function comboListValue(c,so){const custom=so==='evn',ev=comboEV(c,custom?1:0);
+ const prefix=custom?mwText('自選收益','Custom value','사용자 판매가'):mwText('每場價值','Value / battle','전투당 가치');
+ const unit=mwText('兩','nyang','냥');
+ return '<span class="combo-list-value" data-notr data-combo-list-value="'+(custom?'custom':'default')+'"'+(ev.priced?' data-value="'+Math.round(ev.v)+'"':'')+'>'+ (ev.priced?chip(prefix+' '+int(Math.round(ev.v))+' '+unit,'hot'): '')+comboValueNote(ev)+'</span>';}
 function comboValueChips(c,so,compact=false){const ev=comboEV(c),n=comboEV(c,1);
  const prefix=ev.phase?mwText('已知編隊 ','Known formation ','확인 편성 '):mwText('每場 ','Per battle ','전투당 ');
  return (ev.priced?chip(prefix+int(Math.round(ev.v))+' 兩',so==='ev'?'hot':''):'')+(!compact&&n.priced?chip(mwText('自選賣法 ','Custom sale ','사용자 판매 ')+prefix+int(Math.round(n.v))+' 兩',so==='evn'?'hot':''):'')+comboValueNote(ev);}
@@ -1470,7 +1477,7 @@ function sideFor(t,e){
   if(t==='mercs')return chip(e.cat)+chip(e.job)+chip(e.nat);
   if(t==='skills')return e.f?chip('有公式','hot'):'';
   if(t==='items'){const id=idOf(e),so=sortBy.items,di=id&&dropInfo(id),m=id&&mkt(id),nv=id&&(varGroups().base.get(id)||[]).length;return chip(e.sub||e.cat)+(nv?chip(nv+' 個版本','cond'):'')+(iLv(e)?chip('Lv '+iLv(e),'hot'):'')+(so==='atk'&&e.eq&&e.eq.mx?chip('攻擊 '+(e.eq.mn||0)+'–'+e.eq.mx):'')+((so==='drop'||filt.items&&filt.items.how==='怪物掉落')&&di?'<span data-notr>'+chip(di.known?mwText(di.n+' 隻怪掉・已知最高 '+di.p+'%',di.n+' monsters · known max '+di.p+'%',di.n+'종 · 확인된 최고 '+di.p+'%'):mwText(di.n+' 隻怪掉・機率未知',di.n+' monsters · rate unknown',di.n+'종 · 확률 미확인'),'cond')+'</span>':'')+((so==='pra'||so==='prd')&&m&&m.src!=='NPC'?chip(int(m.p)+' 兩'):'');}
-  if(t==='combos')return comboConfidenceHtml(e)+chip(int(comboExp(e))+(' '+comboExpLabel(e)),comboIsPlaceholder(e)||comboIncomplete(e)?'cond':'hot')+((sortBy.combos==='ev'||sortBy.combos==='evn')?comboValueChips(e,sortBy.combos):'');
+  if(t==='combos')return comboConfidenceHtml(e)+chip(int(comboExp(e))+(' '+comboExpLabel(e)),comboIsPlaceholder(e)||comboIncomplete(e)?'cond':'hot')+comboListValue(e,sortBy.combos);
   if(t==='quests')return (e.lv?chip('Lv '+e.lv,'hot'):'')+(e.pre&&D.quests.has(e.pre)?chip('有前置','cond'):'');
   return'';}
 function subFor(t,e){
@@ -1691,7 +1698,7 @@ function vDetail(id,t,e){
      const pm=new Map();sorted('combos').forEach(([,c])=>{if(!(c.lead&&msS.has(c.lead))&&!comboPlaces(c).includes(id))return;(c.mons||[]).forEach(m=>{if(!msS.has(m.i)&&get(m.i)&&!km.some(x=>x[0]===m.i))pm.set(m.i,c.lead);});});
      if(pm.size)b+=section(`戰鬥時一起出現（${pm.size}）`,rows([...pm].map(([x,l])=>row(x,elChip(get(x).el),get(l)?'和 '+nm(get(l))+' 一隊':''))));}
     b+=section('這裡的 NPC',rows(sorted('npcs').filter(([,n])=>n.at===id).map(([x,n])=>row(x,'',n.role||''))));
-    b+=section('怪物組合',rows(sorted('combos').filter(([,c])=>comboPlaces(c).includes(id)).map(([x,c])=>row(x,comboConfidenceHtml(c)+chip(int(comboExp(c))+(' '+comboExpLabel(c)),comboIsPlaceholder(c)||comboIncomplete(c)?'cond':'hot'),subFor('combos',c)))))+(db&&canWrite!==false?`<div class="bar"><a class="btn" href="#new-combos" data-comboat="${esc(id)}">＋ 新增這裡的怪物組合</a></div>`:'');
+    b+=section('怪物組合',rows(sorted('combos').filter(([,c])=>comboPlaces(c).includes(id)).map(([x,c])=>row(x,comboConfidenceHtml(c)+chip(int(comboExp(c))+(' '+comboExpLabel(c)),comboIsPlaceholder(c)||comboIncomplete(c)?'cond':'hot')+comboListValue(c,''),subFor('combos',c)))))+(db&&canWrite!==false?`<div class="bar"><a class="btn" href="#new-combos" data-comboat="${esc(id)}">＋ 新增這裡的怪物組合</a></div>`:'');
     b+=section('這裡的任務',rows(sorted('quests').filter(([,n])=>n.at===id).map(([x])=>row(x))));}
   if(t==='quests')b+=questDetail(id,e);
   if(t==='combos'){b+=section(mwText('資料可信度','Formation evidence','편성 출처'),comboConfidenceHtml(e)+comboSourceHtml(e)+(comboIsPlaceholder(e)?'<p class="small muted" data-notr>'+esc(mwText('尚無實際隊員及隻數資料。以下按主怪物 12 隻模擬，經驗和收益不是實測值。','Actual composition and quantities are unknown. EXP and value below model twelve copies of the lead monster, not an observed battle.','실제 편성 및 수량은 미확인입니다. 아래 경험치와 기대값은 대표 몬스터 12마리 가정이며 실측값이 아닙니다.'))+'</p>':''));if(e.lead)b+=section('主怪物',rows([row(e.lead)]));b+=section('地點',rows(comboPlaces(e).map(i=>row(i))));
