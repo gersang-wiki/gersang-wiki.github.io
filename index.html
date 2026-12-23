@@ -1183,7 +1183,11 @@ function dropVal(id){if(MPR[id]!==''&&MPR[id]!=null)return{u:N(MPR[id]),k:'own'}
 let SELLN=LS.get('gs-selln',{}),SELLM=LS.get('gs-sellm','mat'),SELLB=N(LS.get('gs-sellb',0));const sellNpc=id=>{const v=SELLN[id];if(v!=null)return !!v;if(SELLM==='all')return true;if(SELLM==='none')return false;const it=get(id);return !(it&&it.eq);};
 const sellModeUI=()=>`<div class="bar" style="align-items:center;gap:8px;margin:6px 0"><label class="small">自選賣法預設 <select data-sellm><option value="mat" ${SELLM==='mat'?'selected':''}>材料賣 NPC、裝備拍賣</option><option value="all" ${SELLM==='all'?'selected':''}>全部賣 NPC</option><option value="none" ${SELLM==='none'?'selected':''}>全部拍賣</option></select></label><label class="small">商才特性（朝鮮女主角 1 轉）：賣 NPC 多賺 ＋<input type="number" min="0" max="500" data-sellb value="${SELLB||''}" placeholder="0" style="width:70px">%</label><span class="small muted">10 級 ＝ 30%；只計商店沒有賣的道具</span>${Object.keys(SELLN).length?`<button type="button" class="btn" data-sellreset>清除逐樣設定（${Object.keys(SELLN).length}）</button>`:''}</div>`;
 function npcVal(id){if(!sellNpc(id))return dropVal(id);const m=1+SELLB/100;const t=townBuy(id);const b=sellPrice(id),o=b>0?Math.floor(b*m):0;if(t>0&&Math.floor(t*0.94)>=o)return{u:Math.floor(t*0.94),k:'T'};return{u:o,k:'N'};}
-function comboEV(c,n){let v=0;const L=[];for(const m of c.mons||[]){const x=get(m.i);if(!x)continue;const q=N(m.q||1),ev=monEV(x,n).v*q;v+=ev;L.push({i:m.i,q,ev});}return{v,L};}
+function comboEV(c,n){let v=0,known=0,unknown=0,missing=0;const L=[];for(const m of c.mons||[]){const x=get(m.i);if(!x){missing++;continue;}const q=N(m.q||1),s=monEV(x,n),ev=s.v*q;known+=s.L.length;unknown+=(x.drops||[]).filter(d=>!d.p).length;if(!(x.drops||[]).length)missing++;v+=ev;L.push({i:m.i,q,ev});}return{v,L,known,unknown,missing};}
+function comboValueStatus(EV){return EV.known?(EV.unknown||EV.missing?mwText('僅已知掉落','Known drops only','확인된 드랍만'):''):mwText('收益未能估算','Value unavailable','기대값 미확인');}
+function comboValueNote(EV){const s=comboValueStatus(EV);if(!s)return'';return '<span data-notr data-combo-value-status>'+chip(s,'cond')+'</span>';}
+function comboValueChips(c,so,compact=false){const ev=comboEV(c);return (ev.known?chip('每場 '+int(Math.round(ev.v))+' 兩',so==='ev'?'hot':'')+(compact?'':chip('自選賣法 每場 '+int(Math.round(comboEV(c,1).v))+' 兩',so==='evn'?'hot':'')):'')+comboValueNote(ev);}
+function comboValueExplain(EV){return '<p class="small muted" data-notr data-combo-value-explain>'+esc(mwText('遊戲資料中沒有完整掉落機率或隊員掉落資料，收益只計入已確認機率的道具；不可把缺少的資料當作零收益。','Some drop probabilities or member drop data are unavailable. Only drops with known probabilities are included; missing data is not zero value.','드랍 확률 또는 일부 몬스터의 드랍 정보가 부족합니다. 확인된 확률만 기대값에 포함하며 정보 부족은 수익 0을 의미하지 않습니다.'))+'</p>';}
 function monEV(e,n){let v=0;const L=[];for(const d of e.drops||[]){const p=parseFloat(d.p)/100;if(!(p>0))continue;const x=n?npcVal(d.i):dropVal(d.i),ev=p*x.u;v+=ev;L.push({i:d.i,p,u:x.u,k:x.k,ev});}return{v,L};}
 function dropRateChip(d){return d.p?chip(d.p,'hot'):'<span data-notr data-drop-rate-unknown>'+chip(mwText('機率未知','Rate unknown','확률 미확인'),'cond')+'</span>';}
 function monValueChips(e,so){const ev=monEV(e),unknown=(e.drops||[]).filter(d=>!d.p).length;
@@ -1395,7 +1399,7 @@ function sideFor(t,e){
   if(t==='mercs')return chip(e.cat)+chip(e.job)+chip(e.nat);
   if(t==='skills')return e.f?chip('有公式','hot'):'';
   if(t==='items'){const id=idOf(e),so=sortBy.items,di=id&&dropInfo(id),m=id&&mkt(id),nv=id&&(varGroups().base.get(id)||[]).length;return chip(e.sub||e.cat)+(nv?chip(nv+' 個版本','cond'):'')+(iLv(e)?chip('Lv '+iLv(e),'hot'):'')+(so==='atk'&&e.eq&&e.eq.mx?chip('攻擊 '+(e.eq.mn||0)+'–'+e.eq.mx):'')+((so==='drop'||filt.items&&filt.items.how==='怪物掉落')&&di?'<span data-notr>'+chip(di.known?mwText(di.n+' 隻怪掉・已知最高 '+di.p+'%',di.n+' monsters · known max '+di.p+'%',di.n+'종 · 확인된 최고 '+di.p+'%'):mwText(di.n+' 隻怪掉・機率未知',di.n+' monsters · rate unknown',di.n+'종 · 확률 미확인'),'cond')+'</span>':'')+((so==='pra'||so==='prd')&&m&&m.src!=='NPC'?chip(int(m.p)+' 兩'):'');}
-  if(t==='combos')return chip(int(comboExp(e))+' 經驗','hot')+((sortBy.combos==='ev'||sortBy.combos==='evn')?chip('每場 '+int(Math.round(comboEV(e).v))+' 兩',sortBy.combos==='ev'?'hot':'')+chip('自選賣法 每場 '+int(Math.round(comboEV(e,1).v))+' 兩',sortBy.combos==='evn'?'hot':''):'');
+  if(t==='combos')return chip(int(comboExp(e))+' 經驗','hot')+((sortBy.combos==='ev'||sortBy.combos==='evn')?comboValueChips(e,sortBy.combos):'');
   if(t==='quests')return (e.lv?chip('Lv '+e.lv,'hot'):'')+(e.pre&&D.quests.has(e.pre)?chip('有前置','cond'):'');
   return'';}
 function subFor(t,e){
@@ -1461,7 +1465,7 @@ function vList(t){
   if(t==='items'&&so.startsWith('g_')){const k=so.slice(2);const V=new Map(all.map(([id,e])=>[id,e.eq?gval(e.eq,k):-1]));all=[...all].sort((a,b)=>V.get(b[0])-V.get(a[0])||N((b[1].eq||{}).lv)-N((a[1].eq||{}).lv));}
   else if(t==='items'&&so!=='nm'){const big=1e18;const val=([k,e])=>so==='ilvd'||so==='ilva'?(iLv(e)||(so==='ilva'?big:-1)):so==='atk'?(N((e.eq||{}).mx)||-1):so==='drop'?((dropInfo(k)||{}).p||-1):(()=>{const m=mkt(k);const v=m&&m.src!=='NPC'?N(m.p):0;return v>0?v:(so==='pra'?big:-1);})();
     const up=so==='ilva'||so==='pra';const V=new Map(all.map(x=>[x[0],val(x)]));all=[...all].sort((a,b)=>up?V.get(a[0])-V.get(b[0]):V.get(b[0])-V.get(a[0]));}
-  else if(so==='ev'||so==='evn'||so==='cexp'){const nn=so==='evn'?1:0;const V=new Map(all.map(([k,e])=>[k,so==='cexp'?comboExp(e):t==='combos'?comboEV(e,nn).v:monEV(e,nn).v]));all=[...all].sort((a,b)=>V.get(b[0])-V.get(a[0]));}
+  else if(so==='ev'||so==='evn'||so==='cexp'){const nn=so==='evn'?1:0;const C=t==='combos'&&so!=='cexp'?new Map(all.map(([k,e])=>[k,comboEV(e,nn)])):null;const V=new Map(all.map(([k,e])=>[k,so==='cexp'?comboExp(e):C?C.get(k).v:monEV(e,nn).v]));all=[...all].sort((a,b)=>(C?Number(!C.get(a[0]).known)-Number(!C.get(b[0]).known):0)||V.get(b[0])-V.get(a[0]));}
   else if(so!=='nm')all=[...all].sort((a,b)=>asc?N(a[1][so]||9999)-N(b[1][so]||9999):N(b[1][so])-N(a[1][so]));
   const lim=shown[t]||100;
   const SOL=t==='items'&&EQM?SORTS.items.concat(GSO.filter(([k])=>k!=='lv'&&k!=='atk').map(([k,l])=>['g_'+k,l+'（高至低）'])):SORTS[t];
@@ -1620,11 +1624,11 @@ function vDetail(id,t,e){
   if(t==='combos'){if(e.lead)b+=section('主怪物',rows([row(e.lead)]));b+=section('地點',e.at?rows([row(e.at)]):'');
     b+=section(`怪物隊員（共 ${(e.mons||[]).reduce((a,m)=>a+N(m.q||1),0)} 隻）`,comboCard(id,e,null,true));
     b+=section('經驗',`<p class="big" style="margin:0">${int(comboExp(e))}</p><p class="small muted" style="margin:4px 0 0">每場怪物經驗合計（未計加成）</p><div class="bar" style="margin-top:10px"><a class="btn pri" href="#exp" data-expcombo="${esc(id)}">用這個組合計升級</a></div>`);
-    {const EV=comboEV(e),ex=comboExp(e);if(EV.v>0){const top=[...EV.L].sort((a,b)=>b.ev-a.ev).filter(x=>x.ev/EV.v>=0.01);
-      b+=section('掉落期望價值',`<div class="big">${int(Math.round(EV.v))} 兩</div><div class="small muted">平均每打一場</div>
+    {const EV=comboEV(e),ex=comboExp(e);if(EV.known){const top=[...EV.L].sort((a,b)=>b.ev-a.ev).filter(x=>x.ev/EV.v>=0.01);
+      b+=section('掉落期望價值',`<div class="big">${int(Math.round(EV.v))} 兩</div><div class="small muted">平均每打一場</div>${comboValueNote(EV)}${comboValueStatus(EV)?comboValueExplain(EV):''}
       <table class="bd" style="margin-top:8px"><tr><td>每 1,000 場</td><td>${int(Math.round(EV.v*1000))} 兩</td></tr><tr><td>自選賣法（在怪物頁勾選「賣 NPC」選）</td><td>${int(Math.round(comboEV(e,1).v))} 兩／場</td></tr>${ex?`<tr><td>每 1 點經驗</td><td>${(Math.round(EV.v/ex*100)/100).toLocaleString('en-US')} 兩</td></tr>`:''}</table>
       ${rows(top.map(x=>row(x.i,chip('×'+x.q,'cond')+chip(int(Math.round(x.ev))+' 兩'),Math.round(x.ev/EV.v*100)+'%')))}
-      <p class="small muted" style="margin:6px 0 0">每隻怪物的掉落期望價值 × 隻數，再相加。單價用國際服拍賣所 7 日最低價；城鎮／NPC 有賣的道具沒有人會在拍賣買，所以用賣回給有賣那間 NPC 的價（約城鎮賣價 94%；城鎮價會浮動，這裡用原價估算，想更準確可以在材料計算自己填價）；拍賣所沒有價的用賣 NPC 價。</p>`);}}}
+      <p class="small muted" style="margin:6px 0 0">每隻怪物的掉落期望價值 × 隻數，再相加。單價用國際服拍賣所 7 日最低價；城鎮／NPC 有賣的道具沒有人會在拍賣買，所以用賣回給有賣那間 NPC 的價（約城鎮賣價 94%；城鎮價會浮動，這裡用原價估算，想更準確可以在材料計算自己填價）；拍賣所沒有價的用賣 NPC 價。</p>`);}else{b+=section('掉落期望價值',comboValueNote(EV)+comboValueExplain(EV));}}}
   if(t==='npcs'){
     b+=section('所在地點',e.at?rows([row(e.at)]):'');
     b+=npcShopHtml(id);
@@ -3343,7 +3347,7 @@ function comboCard(cid,c,cur,bare){const ed=canEditCombo();const L=c.mons||[];
     <span class="small muted cbe">${x&&x.exp?int(N(x.exp)*N(m.q||1)):''}</span>
     ${ed?`<input type="number" min="1" max="99" value="${esc(m.q||1)}" data-cbq="${esc(cid)}" data-i="${i}" aria-label="隻數"><button type="button" class="cbx" data-cbrm="${esc(cid)}" data-i="${i}" aria-label="移除">✕</button>`:`<b>×${m.q||1}</b>`}</div>`;};
   const q=(ui.cbadd||{})[cid]||'';const hits=q?sorted('monsters').filter(([,m])=>hay(m).includes(q.toLowerCase())).slice(0,6):[];
-  return`<div class="cbc">${bare?'':`<div class="cbh"><a class="pname" href="#${esc(cid)}">${esc(nm(c))}</a>${c.at&&get(c.at)?`<span class="small muted">${esc(nm(get(c.at)))}</span>`:''}<span class="chip hot">${int(comboExp(c))} 經驗</span>${comboEV(c).v>0?`<span class="chip">每場 ${int(Math.round(comboEV(c).v))} 兩</span>`:''}</div>`}
+  return`<div class="cbc">${bare?'':`<div class="cbh"><a class="pname" href="#${esc(cid)}">${esc(nm(c))}</a>${c.at&&get(c.at)?`<span class="small muted">${esc(nm(get(c.at)))}</span>`:''}<span class="chip hot">${int(comboExp(c))} 經驗</span>${comboValueChips(c,'',true)}</div>`}
    <div class="cbl">${L.map(mrow).join('')||'<span class="small muted">未有隊員</span>'}</div>
    ${ed?`<div class="cbadd"><input type="search" placeholder="＋ 加怪物（輸入名稱）" value="${esc(q)}" data-cbadd="${esc(cid)}">${hits.length?`<div class="sug">${hits.map(([mid,m])=>`<button type="button" data-cbpick="${esc(cid)}" data-m="${esc(mid)}">${esc(nm(m))} <span class="muted small">經驗 ${N(m.exp)}</span></button>`).join('')}</div>`:''}</div>`:''}
    <div class="small muted" style="margin-top:4px">共 ${L.reduce((a,m)=>a+N(m.q||1),0)} 隻${ed?'｜修改數量會立即儲存，所有人都看到':''}</div></div>`;}
