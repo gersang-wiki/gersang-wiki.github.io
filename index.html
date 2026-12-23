@@ -1197,17 +1197,31 @@ function dropVal(id){if(MPR[id]!==''&&MPR[id]!=null)return{u:N(MPR[id]),k:'own'}
 let SELLN=LS.get('gs-selln',{}),SELLM=LS.get('gs-sellm','mat'),SELLB=N(LS.get('gs-sellb',0));const sellNpc=id=>{const v=SELLN[id];if(v!=null)return !!v;if(SELLM==='all')return true;if(SELLM==='none')return false;const it=get(id);return !(it&&it.eq);};
 const sellModeUI=()=>`<div class="bar" style="align-items:center;gap:8px;margin:6px 0"><label class="small">自選賣法預設 <select data-sellm><option value="mat" ${SELLM==='mat'?'selected':''}>材料賣 NPC、裝備拍賣</option><option value="all" ${SELLM==='all'?'selected':''}>全部賣 NPC</option><option value="none" ${SELLM==='none'?'selected':''}>全部拍賣</option></select></label><label class="small">商才特性（朝鮮女主角 1 轉）：賣 NPC 多賺 ＋<input type="number" min="0" max="500" data-sellb value="${SELLB||''}" placeholder="0" style="width:70px">%</label><span class="small muted">10 級 ＝ 30%；只計商店沒有賣的道具</span>${Object.keys(SELLN).length?`<button type="button" class="btn" data-sellreset>清除逐樣設定（${Object.keys(SELLN).length}）</button>`:''}</div>`;
 function npcVal(id){if(!sellNpc(id))return dropVal(id);const m=1+SELLB/100;const t=townBuy(id);const b=sellPrice(id),o=b>0?Math.floor(b*m):0;if(t>0&&Math.floor(t*0.94)>=o)return{u:Math.floor(t*0.94),k:'T'};return{u:o,k:'N'};}
-function comboEV(c,n){if(c.openingOnly)return {v:0,L:[],known:0,unknown:0,missing:1};let v=0,known=0,unknown=0,missing=0;const L=[];for(const m of c.mons||[]){const x=get(m.i);if(!x){missing++;continue;}const q=N(m.q||1),s=monEV(x,n),ev=s.v*q;known+=s.L.length;unknown+=(x.drops||[]).filter(d=>!d.p).length;if(!(x.drops||[]).length)missing++;v+=ev;L.push({i:m.i,q,ev});}return{v,L,known,unknown,missing};}
-function comboValueStatus(EV){return EV.known?(EV.unknown||EV.missing?mwText('僅已知掉落','Known drops only','확인된 드랍만'):''):mwText('收益未能估算','Value unavailable','기대값 미확인');}
+// Native Character table: the twelve paired boss records carry drops before transformation and EXP afterwards.
+const COMBO_PHASE_AFTER=Object.freeze({gmJ30:'J34',gmJ31:'J35',gmJ32:'J36',gmJ33:'J37',gmJ108:'J112',gmJ109:'J113',gmJ110:'J114',gmJ111:'J115',gmJ116:'J120',gmJ117:'J121',gmJ118:'J122',gmJ119:'J123'});
+function comboPhaseSplit(c){const peers=/^gmJ3[0-3]$/.test(c.lead)?['gmJ38','gmJ39']:['gmJ124','gmJ125'];return !!(c.openingOnly&&COMBO_PHASE_AFTER[c.lead]&&c.sourceKind==='guide'&&c.mons?.length===3&&c.mons.some(m=>m.i===c.lead&&Number(m.q)===1)&&peers.every(i=>c.mons.some(m=>m.i===i&&Number(m.q)===4)));}
+function comboIncomplete(c){return !!c.openingOnly&&!comboPhaseSplit(c);}
+function comboExpLabel(c){return comboIncomplete(c)?mwText('開場經驗','Opening EXP','초기 경험치'):mwText('經驗','EXP','경험치');}
+const COMBO_SPLIT_NATIVE_PAIRS=Object.freeze({gmE63:'gmE62',gmG202:'gmG203'});
+function comboKnownLaterPhase(c,m){const before=COMBO_SPLIT_NATIVE_PAIRS[m.i];return !!before&&(c.mons||[]).some(x=>x.i===before&&Number(x.q)===Number(m.q));}
+function comboEV(c,n){const phase=comboPhaseSplit(c);if(c.openingOnly&&!phase)return {v:0,L:[],known:0,priced:0,unknown:0,priceMissing:0,missing:1,opening:true,phase:false};
+ let v=0,known=0,priced=0,unknown=0,missing=0,priceMissing=0;const L=[];for(const m of c.mons||[]){const x=get(m.i);if(!x){missing++;continue;}const q=N(m.q||1),s=monEV(x,n),usable=s.L.filter(d=>d.u>0||d.k==='own'),ev=usable.reduce((a,d)=>a+d.ev,0)*q;known+=s.L.length;priced+=usable.length;priceMissing+=s.L.length-usable.length;unknown+=(x.drops||[]).filter(d=>!d.p).length;if(!(x.drops||[]).length&&!comboKnownLaterPhase(c,m))missing++;v+=ev;L.push({i:m.i,q,ev});}return{v,L,known,priced,unknown,missing,priceMissing,opening:comboIncomplete(c),phase};}
+function comboValueStatus(EV){
+ if(EV.phase)return EV.priced?mwText('已知編隊收益估算','Known formation value estimate','확인 편성 기대값 추정'):mwText('掉落已知・缺少價格','Drops known · prices missing','드랍 확인 · 가격 없음');
+ if(EV.opening)return mwText('僅開場編隊・全場收益未確認','Opening only · full value unconfirmed','초기 편성만 · 전체 기대값 미확인');
+ if(!EV.known)return EV.missing?mwText('缺少掉落資料','Missing drop data','드랍 정보 없음'):mwText('掉落機率未確認','Drop rates unconfirmed','드랍 확률 미확인');
+ if(!EV.priced)return mwText('掉落已知・缺少價格','Drops known · prices missing','드랍 확인 · 가격 없음');
+ return EV.priceMissing?mwText('僅已知價格與掉落','Known prices and drops only','확인 가격 및 드랍만'):EV.unknown||EV.missing?mwText('僅已知掉落','Known drops only','확인된 드랍만'):'';
+}
 function comboValueNote(EV){const s=comboValueStatus(EV);if(!s)return'';return '<span data-notr data-combo-value-status>'+chip(s,'cond')+'</span>';}
 function comboIsPlaceholder(c){return !!c&&!COMMUNITY_COMBOS.has(c)&&String(c.note||'').includes('預設：主怪物自己 12 隻')&&(c.mons||[]).length===1&&c.mons[0].i===c.lead&&N(c.mons[0].q)===12;}
-function comboHasFormationEvidence(c,community=false){return !!c?.lead&&!c.openingOnly&&!comboIsPlaceholder(c)&&Array.isArray(c.mons)&&c.mons.length>0&&c.mons.every(m=>m.i&&Number.isInteger(Number(m.q))&&Number(m.q)>0)&&(community||c.sourceKind==='guide'&&/^https:\/\//.test(c.sourceUrl||'')||['official','player'].includes(c.sourceKind)||/玩家整理|玩家實測|韓服資料/.test(c.note||''));}
+function comboHasFormationEvidence(c,community=false){return !!c?.lead&&!comboIncomplete(c)&&!comboIsPlaceholder(c)&&Array.isArray(c.mons)&&c.mons.length>0&&c.mons.every(m=>m.i&&Number.isInteger(Number(m.q))&&Number(m.q)>0)&&(community||c.sourceKind==='guide'&&/^https:\/\//.test(c.sourceUrl||'')||['official','player'].includes(c.sourceKind)||/玩家整理|玩家實測|韓服資料/.test(c.note||''));}
 function reconcileComboDefaults(m,cloudIds=new Set()){
  const evidence=new Map(),replaced=new Map();COMMUNITY_COMBOS=new WeakSet();COMBO_KR_MATCHES=new WeakMap();
  for(const [id,c] of m)if(cloudIds.has(id)&&c&&typeof c==='object')COMMUNITY_COMBOS.add(c);
  const players=new Map();
- for(const [id,c] of m){if(comboConfidenceKey(c)!=='player'||c.openingOnly)continue;const sig=comboFormationSignature(c);if(!sig)continue;if(!players.has(sig))players.set(sig,[]);players.get(sig).push([id,c]);}
- for(const [id,c] of [...m]){if(cloudIds.has(id)||comboConfidenceKey(c)!=='korean'||!c.sourceUrl||c.openingOnly)continue;
+ for(const [id,c] of m){if(comboConfidenceKey(c)!=='player'||comboIncomplete(c))continue;const sig=comboFormationSignature(c);if(!sig)continue;if(!players.has(sig))players.set(sig,[]);players.get(sig).push([id,c]);}
+ for(const [id,c] of [...m]){if(cloudIds.has(id)||comboConfidenceKey(c)!=='korean'||!c.sourceUrl||comboIncomplete(c))continue;
   const matches=(players.get(comboFormationSignature(c))||[]).filter(([,p])=>!p.at||!c.at||p.at===c.at);
   if(!matches.length)continue;matches.sort((a,b)=>Number(!!b[1].at&&b[1].at===c.at)-Number(!!a[1].at&&a[1].at===c.at)||Number(cloudIds.has(b[0]))-Number(cloudIds.has(a[0])));
   const [pid,p]=matches[0],refs=COMBO_KR_MATCHES.get(p)||[];refs.push(c);COMBO_KR_MATCHES.set(p,refs);m.delete(id);replaced.set(id,{lead:p.lead,ids:[pid]});
@@ -1224,7 +1238,7 @@ function comboSources(c){return [...(COMMUNITY_COMBOS.has(c)?[]:[c]),...(COMBO_K
 function comboServers(c){return [...new Set([...(c.sv||[]),...(COMBO_KR_MATCHES.get(c)||[]).flatMap(x=>x.sv||[])])];}
 function comboPlaces(c){return [...new Set([c.at,...(COMBO_KR_MATCHES.get(c)||[]).map(x=>x.at)].filter(Boolean))];}
 function comboSourceHtml(c){return comboSources(c).map(comboSingleSourceHtml).join('');}
-function comboSingleSourceHtml(c){if(!c.sourceUrl||!/^https:\/\/(?:gflix\.kr\/|www\.gersangjjang\.com\/monster\/)/.test(c.sourceUrl))return '';return '<p class="small muted" data-notr data-combo-source>'+esc(c.sourceDateKind==='accessed'?mwText('韓服攻略（查閱 '+c.sourceDate+'）；未確認國際服隊形。','Korean-server guide (accessed '+c.sourceDate+'); Global composition unverified.','한국 서버 공략 (확인 '+c.sourceDate+'); 글로벌 편성 미확인.'):mwText('韓服攻略記錄 '+c.sourceDate+'；未確認國際服隊形。','Korean-server guide '+c.sourceDate+'; Global composition unverified.','한국 서버 공략 '+c.sourceDate+'; 글로벌 편성 미확인.'))+(c.at&&get(c.at)?' '+esc(mwText('參考地點：','Reference location: ','참고 위치: '))+esc(nm(get(c.at)))+'。':'')+' <a href="'+esc(c.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(mwText('查閱來源','Source','출처'))+'</a></p>'+(c.openingOnly?'<p class="small muted" data-notr data-opening-only>'+esc(mwText('只列開場編隊，首領變身後的經驗與掉落不計入。','Opening formation only; transformed boss EXP and drops are not included.','초기 편성만 표시하며 변신 이후 경험치와 드랍은 포함하지 않습니다.'))+'</p>':'');}
+function comboSingleSourceHtml(c){if(!c.sourceUrl||!/^https:\/\/(?:gflix\.kr\/|www\.gersangjjang\.com\/monster\/)/.test(c.sourceUrl))return '';return '<p class="small muted" data-notr data-combo-source>'+esc(c.sourceDateKind==='accessed'?mwText('韓服攻略（查閱 '+c.sourceDate+'）；未確認國際服隊形。','Korean-server guide (accessed '+c.sourceDate+'); Global composition unverified.','한국 서버 공략 (확인 '+c.sourceDate+'); 글로벌 편성 미확인.'):mwText('韓服攻略記錄 '+c.sourceDate+'；未確認國際服隊形。','Korean-server guide '+c.sourceDate+'; Global composition unverified.','한국 서버 공략 '+c.sourceDate+'; 글로벌 편성 미확인.'))+(c.at&&get(c.at)?' '+esc(mwText('參考地點：','Reference location: ','참고 위치: '))+esc(nm(get(c.at)))+'。':'')+' <a href="'+esc(c.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(mwText('查閱來源','Source','출처'))+'</a></p>'+(c.openingOnly?'<p class="small muted" data-notr data-opening-only>'+esc((comboPhaseSplit(c)?mwText('開場隊形為韓服參考；原檔已確認首領變身前掉落、變身後經驗各計一次；額外階段未知。','Korean opening formation; native data confirms one pre-transformation loot table and one post-transformation EXP award. Extra stages remain unknown.','한국 초기 편성 참고: 원본 데이터에 따라 변신 전 드랍과 변신 후 경험치를 각각 한 번 계산합니다. 추가 단계는 미확인입니다.'):mwText('只列開場編隊，首領變身後資料尚未確認。','Opening formation only; later phases are unconfirmed.','초기 편성만 확인되며 이후 단계는 미확인입니다.')))+'</p>':'');}
 function comboConfidenceKey(c){const community=COMMUNITY_COMBOS.has(c);return community?'player':comboIsPlaceholder(c)?'simulation':c.src==='w'?'korean':/玩家/.test(c.note||'')?'player':'unverified';}
 const COMBO_CONFIDENCE_ORDER=['player','korean','simulation','unverified'];
 function comboConfidenceName(k,compact=false){return k==='simulation'?(compact?mwText('預設模擬','Simulation','기본 시뮬레이션'):mwText('模擬：假設12隻','Simulation: assumed 12','시뮬레이션: 12마리 가정')):k==='korean'?mwText('韓服參考','Korean server reference','한국 서버 참고'):k==='player'?mwText('玩家資料','Player-reported','이용자 제보'):mwText('待核實','Unverified','미확인');}
@@ -1236,8 +1250,15 @@ function comboConfidenceFilter(all,f){const l=mwText,items=all.filter(([,c])=>!f
  return '<section class="card" data-notr data-combo-confidence-filter style="padding:10px;margin:8px 0"><div class="small" style="font-weight:600;margin-bottom:6px">'+esc(label)+'</div><div class="filters" role="group" aria-label="'+esc(label)+'">'+btn('',items.length,l('全部','All','전체'))+COMBO_CONFIDENCE_ORDER.map(k=>btn(k,cnt.get(k),comboConfidenceName(k,true))).join('')+'</div><p class="small muted" style="margin:6px 0 0">'+esc(l('同一組合可有多個來源標籤；韓服參考不可視為國際服實測。','One group may have multiple evidence labels; Korean references are not Global-server observations.','한 조합에 여러 출처 태그가 있을 수 있으며 한국 참고 자료는 글로벌 서버 실측이 아닙니다.'))+'</p></section>';
 }
 
-function comboValueChips(c,so,compact=false){const ev=comboEV(c);return (ev.known?chip('每場 '+int(Math.round(ev.v))+' 兩',so==='ev'?'hot':'')+(compact?'':chip('自選賣法 每場 '+int(Math.round(comboEV(c,1).v))+' 兩',so==='evn'?'hot':'')):'')+comboValueNote(ev);}
-function comboValueExplain(EV){return '<p class="small muted" data-notr data-combo-value-explain>'+esc(mwText('遊戲資料中沒有完整掉落機率或隊員掉落資料，收益只計入已確認機率的道具；不可把缺少的資料當作零收益。','Some drop probabilities or member drop data are unavailable. Only drops with known probabilities are included; missing data is not zero value.','드랍 확률 또는 일부 몬스터의 드랍 정보가 부족합니다. 확인된 확률만 기대값에 포함하며 정보 부족은 수익 0을 의미하지 않습니다.'))+'</p>';}
+function comboValueChips(c,so,compact=false){const ev=comboEV(c),n=comboEV(c,1);
+ const prefix=ev.phase?mwText('已知編隊 ','Known formation ','확인 편성 '):mwText('每場 ','Per battle ','전투당 ');
+ return (ev.priced?chip(prefix+int(Math.round(ev.v))+' 兩',so==='ev'?'hot':''):'')+(!compact&&n.priced?chip(mwText('自選賣法 ','Custom sale ','사용자 판매 ')+prefix+int(Math.round(n.v))+' 兩',so==='evn'?'hot':''):'')+comboValueNote(ev);}
+function comboValueExplain(EV){const a=[];
+ if(EV.phase)a.push(mwText('原檔：首領變身前有掉落表、經驗為 0；變身後無額外掉落表、經驗 1,500,000。已知首領掉落與經驗各計一次，另計已知隊員；未確認額外階段或召喚收益。','Native data: the pre-transformation boss has drops and 0 EXP; the transformed boss has no additional drop table and 1,500,000 EXP. Count the boss loot and EXP once each, plus known members. Extra phases or summons remain unconfirmed.','원본 데이터: 변신 전 보스는 드랍과 경험치 0, 변신 후는 추가 드랍표 없이 경험치 1,500,000. 보스 드랍과 경험치를 각각 한 번, 확인된 동료를 별도로 계산합니다. 추가 단계와 소환은 미확인입니다.'));
+ else if(EV.opening)a.push(mwText('目前只有開場編隊，未確認全場掉落及後續階段，不列全場收益。','Only the opening formation is known; full-battle drops and later stages are unconfirmed.','초기 편성만 알려져 있으며 전체 드랍과 이후 단계는 미확인입니다.'));
+ if(EV.missing&&!EV.opening||EV.unknown)a.push(mwText('遊戲資料中沒有完整掉落機率或隊員掉落資料；不可把缺少的資料當作零收益。','Some drop rates or member drop data are unavailable; missing data is not zero value.','드랍 확률 또는 일부 몬스터의 드랍 정보가 부족하며 정보 부족은 수익 0을 의미하지 않습니다.'));
+ if(EV.priceMissing)a.push(mwText('有 '+EV.priceMissing+' 項掉落已有機率但沒有可核實的價格，未計入估算。','Price unavailable for '+EV.priceMissing+' drop entries with known rates; excluded from the estimate.','확률이 알려진 드랍 '+EV.priceMissing+'개는 가격이 미확인되어 추정에서 제외됩니다.'));
+ return '<p class="small muted" data-notr data-combo-value-explain>'+esc(a.join(' '))+'</p>';}
 function monEV(e,n){let v=0;const L=[];for(const d of e.drops||[]){const p=parseFloat(d.p)/100;if(!(p>0))continue;const x=n?npcVal(d.i):dropVal(d.i),ev=p*x.u;v+=ev;L.push({i:d.i,p,u:x.u,k:x.k,ev});}return{v,L};}
 function dropRateChip(d){return d.p?chip(d.p,'hot'):'<span data-notr data-drop-rate-unknown>'+chip(mwText('機率未知','Rate unknown','확률 미확인'),'cond')+'</span>';}
 function monValueChips(e,so){const ev=monEV(e),unknown=(e.drops||[]).filter(d=>!d.p).length;
@@ -1449,7 +1470,7 @@ function sideFor(t,e){
   if(t==='mercs')return chip(e.cat)+chip(e.job)+chip(e.nat);
   if(t==='skills')return e.f?chip('有公式','hot'):'';
   if(t==='items'){const id=idOf(e),so=sortBy.items,di=id&&dropInfo(id),m=id&&mkt(id),nv=id&&(varGroups().base.get(id)||[]).length;return chip(e.sub||e.cat)+(nv?chip(nv+' 個版本','cond'):'')+(iLv(e)?chip('Lv '+iLv(e),'hot'):'')+(so==='atk'&&e.eq&&e.eq.mx?chip('攻擊 '+(e.eq.mn||0)+'–'+e.eq.mx):'')+((so==='drop'||filt.items&&filt.items.how==='怪物掉落')&&di?'<span data-notr>'+chip(di.known?mwText(di.n+' 隻怪掉・已知最高 '+di.p+'%',di.n+' monsters · known max '+di.p+'%',di.n+'종 · 확인된 최고 '+di.p+'%'):mwText(di.n+' 隻怪掉・機率未知',di.n+' monsters · rate unknown',di.n+'종 · 확률 미확인'),'cond')+'</span>':'')+((so==='pra'||so==='prd')&&m&&m.src!=='NPC'?chip(int(m.p)+' 兩'):'');}
-  if(t==='combos')return comboConfidenceHtml(e)+chip(int(comboExp(e))+(e.openingOnly?' 開場經驗':' 經驗'),comboIsPlaceholder(e)||e.openingOnly?'cond':'hot')+((sortBy.combos==='ev'||sortBy.combos==='evn')?comboValueChips(e,sortBy.combos):'');
+  if(t==='combos')return comboConfidenceHtml(e)+chip(int(comboExp(e))+(' '+comboExpLabel(e)),comboIsPlaceholder(e)||comboIncomplete(e)?'cond':'hot')+((sortBy.combos==='ev'||sortBy.combos==='evn')?comboValueChips(e,sortBy.combos):'');
   if(t==='quests')return (e.lv?chip('Lv '+e.lv,'hot'):'')+(e.pre&&D.quests.has(e.pre)?chip('有前置','cond'):'');
   return'';}
 function subFor(t,e){
@@ -1517,7 +1538,7 @@ function vList(t){
   if(t==='items'&&so.startsWith('g_')){const k=so.slice(2);const V=new Map(all.map(([id,e])=>[id,e.eq?gval(e.eq,k):-1]));all=[...all].sort((a,b)=>V.get(b[0])-V.get(a[0])||N((b[1].eq||{}).lv)-N((a[1].eq||{}).lv));}
   else if(t==='items'&&so!=='nm'){const big=1e18;const val=([k,e])=>so==='ilvd'||so==='ilva'?(iLv(e)||(so==='ilva'?big:-1)):so==='atk'?(N((e.eq||{}).mx)||-1):so==='drop'?((dropInfo(k)||{}).p||-1):(()=>{const m=mkt(k);const v=m&&m.src!=='NPC'?N(m.p):0;return v>0?v:(so==='pra'?big:-1);})();
     const up=so==='ilva'||so==='pra';const V=new Map(all.map(x=>[x[0],val(x)]));all=[...all].sort((a,b)=>up?V.get(a[0])-V.get(b[0]):V.get(b[0])-V.get(a[0]));}
-  else if(so==='ev'||so==='evn'||so==='cexp'){const nn=so==='evn'?1:0;const C=t==='combos'&&so!=='cexp'?new Map(all.map(([k,e])=>[k,comboEV(e,nn)])):null;const V=new Map(all.map(([k,e])=>[k,so==='cexp'?comboExp(e):C?C.get(k).v:monEV(e,nn).v]));all=[...all].sort((a,b)=>(t==='combos'?Number(comboIsPlaceholder(a[1]))-Number(comboIsPlaceholder(b[1])):0)||(C?Number(!C.get(a[0]).known)-Number(!C.get(b[0]).known):0)||V.get(b[0])-V.get(a[0]));}
+  else if(so==='ev'||so==='evn'||so==='cexp'){const nn=so==='evn'?1:0;const C=t==='combos'&&so!=='cexp'?new Map(all.map(([k,e])=>[k,comboEV(e,nn)])):null;const V=new Map(all.map(([k,e])=>[k,so==='cexp'?comboExp(e):C?C.get(k).v:monEV(e,nn).v]));all=[...all].sort((a,b)=>(t==='combos'?Number(comboIsPlaceholder(a[1]))-Number(comboIsPlaceholder(b[1])):0)||(t==='combos'?Number(comboIncomplete(a[1]))-Number(comboIncomplete(b[1])):0)||(C?Number(!C.get(a[0]).priced)-Number(!C.get(b[0]).priced):0)||V.get(b[0])-V.get(a[0]));}
   else if(so!=='nm')all=[...all].sort((a,b)=>asc?N(a[1][so]||9999)-N(b[1][so]||9999):N(b[1][so])-N(a[1][so]));
   const lim=shown[t]||100;
   const SOL=t==='items'&&EQM?SORTS.items.concat(GSO.filter(([k])=>k!=='lv'&&k!=='atk').map(([k,l])=>['g_'+k,l+'（高至低）'])):SORTS[t];
@@ -1670,15 +1691,15 @@ function vDetail(id,t,e){
      const pm=new Map();sorted('combos').forEach(([,c])=>{if(!(c.lead&&msS.has(c.lead))&&!comboPlaces(c).includes(id))return;(c.mons||[]).forEach(m=>{if(!msS.has(m.i)&&get(m.i)&&!km.some(x=>x[0]===m.i))pm.set(m.i,c.lead);});});
      if(pm.size)b+=section(`戰鬥時一起出現（${pm.size}）`,rows([...pm].map(([x,l])=>row(x,elChip(get(x).el),get(l)?'和 '+nm(get(l))+' 一隊':''))));}
     b+=section('這裡的 NPC',rows(sorted('npcs').filter(([,n])=>n.at===id).map(([x,n])=>row(x,'',n.role||''))));
-    b+=section('怪物組合',rows(sorted('combos').filter(([,c])=>comboPlaces(c).includes(id)).map(([x,c])=>row(x,comboConfidenceHtml(c)+chip(int(comboExp(c))+(c.openingOnly?' 開場經驗':' 經驗'),comboIsPlaceholder(c)||c.openingOnly?'cond':'hot'),subFor('combos',c)))))+(db&&canWrite!==false?`<div class="bar"><a class="btn" href="#new-combos" data-comboat="${esc(id)}">＋ 新增這裡的怪物組合</a></div>`:'');
+    b+=section('怪物組合',rows(sorted('combos').filter(([,c])=>comboPlaces(c).includes(id)).map(([x,c])=>row(x,comboConfidenceHtml(c)+chip(int(comboExp(c))+(' '+comboExpLabel(c)),comboIsPlaceholder(c)||comboIncomplete(c)?'cond':'hot'),subFor('combos',c)))))+(db&&canWrite!==false?`<div class="bar"><a class="btn" href="#new-combos" data-comboat="${esc(id)}">＋ 新增這裡的怪物組合</a></div>`:'');
     b+=section('這裡的任務',rows(sorted('quests').filter(([,n])=>n.at===id).map(([x])=>row(x))));}
   if(t==='quests')b+=questDetail(id,e);
   if(t==='combos'){b+=section(mwText('資料可信度','Formation evidence','편성 출처'),comboConfidenceHtml(e)+comboSourceHtml(e)+(comboIsPlaceholder(e)?'<p class="small muted" data-notr>'+esc(mwText('尚無實際隊員及隻數資料。以下按主怪物 12 隻模擬，經驗和收益不是實測值。','Actual composition and quantities are unknown. EXP and value below model twelve copies of the lead monster, not an observed battle.','실제 편성 및 수량은 미확인입니다. 아래 경험치와 기대값은 대표 몬스터 12마리 가정이며 실측값이 아닙니다.'))+'</p>':''));if(e.lead)b+=section('主怪物',rows([row(e.lead)]));b+=section('地點',rows(comboPlaces(e).map(i=>row(i))));
     b+=section(`怪物隊員（共 ${(e.mons||[]).reduce((a,m)=>a+N(m.q||1),0)} 隻）`,comboCard(id,e,null,true));
-    b+=section('經驗',`<p class="big" style="margin:0">${int(comboExp(e))}</p><p class="small muted" style="margin:4px 0 0">${e.openingOnly?esc(mwText('開場怪物經驗合計（未計變身及加成）','Opening monster EXP sum (excludes transformation and bonuses)','초기 몬스터 경험치 합계 (변신 및 보너스 제외)')):'每場怪物經驗合計（未計加成）'}</p>${e.openingOnly?'':`<div class="bar" style="margin-top:10px"><a class="btn pri" href="#exp" data-expcombo="${esc(id)}">用這個組合計升級</a></div>`}`);
-    {const EV=comboEV(e),ex=comboExp(e);if(EV.known){const top=[...EV.L].sort((a,b)=>b.ev-a.ev).filter(x=>x.ev/EV.v>=0.01);
-      b+=section('掉落期望價值',`<div class="big">${int(Math.round(EV.v))} 兩</div><div class="small muted">平均每打一場</div>${comboValueNote(EV)}${comboValueStatus(EV)?comboValueExplain(EV):''}
-      <table class="bd" style="margin-top:8px"><tr><td>每 1,000 場</td><td>${int(Math.round(EV.v*1000))} 兩</td></tr><tr><td>自選賣法（在怪物頁勾選「賣 NPC」選）</td><td>${int(Math.round(comboEV(e,1).v))} 兩／場</td></tr>${ex?`<tr><td>每 1 點經驗</td><td>${(Math.round(EV.v/ex*100)/100).toLocaleString('en-US')} 兩</td></tr>`:''}</table>
+    b+=section('經驗',`<p class="big" style="margin:0">${int(comboExp(e))}</p><p class="small muted" style="margin:4px 0 0">${comboPhaseSplit(e)?esc(mwText('已知編隊經驗（首領變身後經驗只計一次；未計額外隊員及加成）','Known formation EXP (boss transformed EXP counted once; extra members and bonuses excluded)','확인 편성 경험치 (변신 보스 경험치 한 번, 추가 몬스터와 보너스 제외)')):e.openingOnly?esc(mwText('開場怪物經驗合計（未計變身及加成）','Opening monster EXP sum (excludes transformation and bonuses)','초기 몬스터 경험치 합계 (변신 및 보너스 제외)')):'每場怪物經驗合計（未計加成）'}</p>${comboIncomplete(e)?'':`<div class="bar" style="margin-top:10px"><a class="btn pri" href="#exp" data-expcombo="${esc(id)}">用這個組合計升級</a></div>`}`);
+    {const EV=comboEV(e),ex=comboExp(e);if(EV.priced){const top=[...EV.L].sort((a,b)=>b.ev-a.ev).filter(x=>x.ev/EV.v>=0.01);
+      b+=section('掉落期望價值',`<div class="big">${int(Math.round(EV.v))} 兩</div><div class="small muted">${EV.phase?esc(mwText("已知編隊估算，非完整實測","Known formation estimate, not a full observation","확인 편성 추정, 전체 실측 아님")):"平均每打一場"}</div>${comboValueNote(EV)}${comboValueStatus(EV)?comboValueExplain(EV):''}
+      <table class="bd" style="margin-top:8px"><tr><td>每 1,000 場</td><td>${int(Math.round(EV.v*1000))} 兩</td></tr><tr><td>自選賣法（在怪物頁勾選「賣 NPC」選）</td><td>${comboEV(e,1).priced?int(Math.round(comboEV(e,1).v))+" 兩／場":esc(mwText("缺少價格","Price unavailable","가격 미확인"))}</td></tr>${ex?`<tr><td>每 1 點經驗</td><td>${(Math.round(EV.v/ex*100)/100).toLocaleString('en-US')} 兩</td></tr>`:''}</table>
       ${rows(top.map(x=>row(x.i,chip('×'+x.q,'cond')+chip(int(Math.round(x.ev))+' 兩'),Math.round(x.ev/EV.v*100)+'%')))}
       <p class="small muted" style="margin:6px 0 0">每隻怪物的掉落期望價值 × 隻數，再相加。單價用國際服拍賣所 7 日最低價；城鎮／NPC 有賣的道具沒有人會在拍賣買，所以用賣回給有賣那間 NPC 的價（約城鎮賣價 94%；城鎮價會浮動，這裡用原價估算，想更準確可以在材料計算自己填價）；拍賣所沒有價的用賣 NPC 價。</p>`);}else{b+=section('掉落期望價值',comboValueNote(EV)+comboValueExplain(EV));}}}
   if(t==='npcs'){
@@ -3473,7 +3494,7 @@ function comboCard(cid,c,cur,bare){const ed=canEditCombo();const L=c.mons||[];
     <span class="small muted cbe">${x&&x.exp?int(N(x.exp)*N(m.q||1)):''}</span>
     ${ed?`<input type="number" min="1" max="99" value="${esc(m.q||1)}" data-cbq="${esc(cid)}" data-i="${i}" aria-label="隻數"><button type="button" class="cbx" data-cbrm="${esc(cid)}" data-i="${i}" aria-label="移除">✕</button>`:`<b>×${m.q||1}</b>`}</div>`;};
   const q=(ui.cbadd||{})[cid]||'';const hits=q?sorted('monsters').filter(([,m])=>hay(m).includes(q.toLowerCase())).slice(0,6):[];
-  return`<div class="cbc">${bare?'':`<div class="cbh"><a class="pname" href="#${esc(cid)}">${esc(nm(c))}</a>${c.at&&get(c.at)?`<span class="small muted">${esc(nm(get(c.at)))}</span>`:''}${comboConfidenceHtml(c)}<span class="chip ${comboIsPlaceholder(c)||c.openingOnly?'cond':'hot'}">${int(comboExp(c))} ${c.openingOnly?'開場經驗':'經驗'}</span>${comboValueChips(c,'',true)}</div>`}
+  return`<div class="cbc">${bare?'':`<div class="cbh"><a class="pname" href="#${esc(cid)}">${esc(nm(c))}</a>${c.at&&get(c.at)?`<span class="small muted">${esc(nm(get(c.at)))}</span>`:''}${comboConfidenceHtml(c)}<span class="chip ${comboIsPlaceholder(c)||comboIncomplete(c)?'cond':'hot'}">${int(comboExp(c))} ${comboExpLabel(c)}</span>${comboValueChips(c,'',true)}</div>`}
    <div class="cbl">${L.map(mrow).join('')||'<span class="small muted">未有隊員</span>'}</div>
    ${ed?`<div class="cbadd"><input type="search" placeholder="＋ 加怪物（輸入名稱）" value="${esc(q)}" data-cbadd="${esc(cid)}">${hits.length?`<div class="sug">${hits.map(([mid,m])=>`<button type="button" data-cbpick="${esc(cid)}" data-m="${esc(mid)}">${esc(nm(m))} <span class="muted small">經驗 ${N(m.exp)}</span></button>`).join('')}</div>`:''}</div>`:''}
    <div class="small muted" style="margin-top:4px">共 ${L.reduce((a,m)=>a+N(m.q||1),0)} 隻${ed?'｜修改數量會立即儲存，所有人都看到':''}</div></div>`;}
@@ -4134,7 +4155,7 @@ let EXNM=null;function exN(z){if(lang==='zh')return z;if(!EXNM){EXNM=new Map();f
   const base=String(z).replace(/\(\s*\d+\s*級\s*\)/,'').trim();const id=EXNM.get(base.replace(/[\s()（）]/g,''));if(id)return nm(get(id));
   const m=base.match(/^(.*?)\s*\(([^)]+)\)\s*$/);if(m){const id2=EXNM.get(m[1].replace(/[\s()（）]/g,''));if(id2)return nm(get(id2))+'('+m[2]+')';}return z;}
 function vExp(){const e=C.e;exMig(e);e.mons=e.mons||[];e.on=e.on||{};e.val=e.val||{};
-  const cl=sorted('combos').filter(([,c])=>!c.openingOnly);const q=(ui.eq||'').trim().toLowerCase();
+  const cl=sorted('combos').filter(([,c])=>!comboIncomplete(c));const q=(ui.eq||'').trim().toLowerCase();
   const hits=q?sorted('monsters').filter(([,m])=>hay(m).includes(q)).slice(0,8):[];
   const NZ=x=>String(x||'').toLowerCase().replace(/[\s()（）]/g,''),cq=NZ(ui.ecq);
   const chits=cq?[...cl.filter(([,c])=>NZ([nm(c),c.lead&&get(c.lead)?hay(get(c.lead)):'',...(c.mons||[]).map(m=>get(m.i)?hay(get(m.i)):'')].join(' ')).includes(cq)).map(([id,c])=>({v:id,l:nm(c)+(c.at&&get(c.at)?'（'+nm(get(c.at))+'）':''),s:(c.mons||[]).map(m=>(get(m.i)?nm(get(m.i)):m.i)+'×'+(m.q||1)).join('、')})),
@@ -5397,14 +5418,14 @@ app.addEventListener('click',async e=>{const t=e.target;let b;
   if((b=t.closest('[data-mclear]'))){ui.mid='';render();setTimeout(()=>{const m=$('#mq');if(m)m.focus();});return;}
   if((b=t.closest('[data-matsof]'))){ui.mid=b.dataset.matsof;ui.mn=1;return;}
   if((b=t.closest('[data-scmp]'))){const v=b.dataset.scmp;if(v==='*')SCMP=[];else SCMP=SCMP.includes(v)?SCMP.filter(x=>x!==v):[...SCMP,v];LS.set('gs-scmp',SCMP);render();return;}
-  if((b=t.closest('[data-ecpick]'))){const v=b.dataset.ecpick;if(v.startsWith('x:')){const p=EXPRE[+v.slice(2)];if(p)C.e.mons=p[1].map(m=>[m[3]||'',m[2],m[1],m[0]]);}else{const c=get(v);if(c&&!c.openingOnly)C.e.mons=(c.mons||[]).map(m=>[m.i,N(m.q||1)]);}ui.ecq='';saveC();render();return;}
+  if((b=t.closest('[data-ecpick]'))){const v=b.dataset.ecpick;if(v.startsWith('x:')){const p=EXPRE[+v.slice(2)];if(p)C.e.mons=p[1].map(m=>[m[3]||'',m[2],m[1],m[0]]);}else{const c=get(v);if(c&&!comboIncomplete(c))C.e.mons=(c.mons||[]).map(m=>[m.i,N(m.q||1)]);}ui.ecq='';saveC();render();return;}
   if((b=t.closest('[data-emadd]'))){C.e.mons=C.e.mons||[];const ex=C.e.mons.find(m=>m[0]===b.dataset.emadd);if(ex)ex[1]=N(ex[1])+1;else C.e.mons.push([b.dataset.emadd,1]);ui.eq='';saveC();render();return;}
   if((b=t.closest('[data-cbrm]'))){const cid=b.dataset.cbrm,i=+b.dataset.i;comboWrite(cid,d=>{d.mons.splice(i,1);});return;}
   if((b=t.closest('[data-cbpick]'))){const cid=b.dataset.cbpick,m=b.dataset.m;ui.cbadd=ui.cbadd||{};ui.cbadd[cid]='';comboWrite(cid,d=>{const ex=d.mons.find(x=>x.i===m);if(ex)ex.q=N(ex.q)+1;else d.mons.push({i:m,q:1});});render();return;}
   if((b=t.closest('[data-combolead]'))){const id=b.dataset.combolead;ui.comboFromExp={mons:[{i:id,q:1}],lead:id};return;}
   if((b=t.closest('[data-ecsave]'))){const L=(C.e.mons||[]).filter(m=>m[0]&&get(m[0]));if(!L.length)return;ui.comboFromExp={mons:L.map(m=>({i:m[0],q:N(m[1])||1})),lead:L[0][0]};location.hash='#new-combos';return;}
   if((b=t.closest('[data-emrm]'))){C.e.mons.splice(+b.dataset.emrm,1);saveC();render();return;}
-  if((b=t.closest('[data-expcombo]'))){const c=get(b.dataset.expcombo);if(c&&!c.openingOnly){C.e.mons=(c.mons||[]).map(m=>[m.i,N(m.q||1)]);saveC();}return;}
+  if((b=t.closest('[data-expcombo]'))){const c=get(b.dataset.expcombo);if(c&&!comboIncomplete(c)){C.e.mons=(c.mons||[]).map(m=>[m.i,N(m.q||1)]);saveC();}return;}
   if((b=t.closest('[data-comboat]'))){ui.comboAt=b.dataset.comboat;return;}
   if((b=t.closest('[data-enchgo]'))){ui.ench='pre';ui.eg=0;ui.enchgo=b.dataset.enchgo;if(location.hash==='#ench'){e.preventDefault();render();}return;}
   if((b=t.closest('[data-btab]'))){bTab(b,e);return;}
@@ -5505,7 +5526,7 @@ app.addEventListener('change',e=>{const t=e.target;if(t.dataset.questSummaryScop
   if(t.dataset.eval){C.e.val=C.e.val||{};C.e.val[t.dataset.eval]=t.value;calcExp();return;}
   if(t.dataset.estg){const k=t.dataset.estg,st=+t.value;C.e.on=C.e.on||{};C.e.val=C.e.val||{};C.e.on[k]=st>0;if(st>0)C.e.val[k]=EXST[k][st-1];calcExp();return;}
   if(t.dataset.emx){C.e.mons[+t.dataset.emx][2]=t.value;calcExp();return;}
-  if(t.id==='ecombo'){if(t.value.startsWith('x:')){const p=EXPRE[+t.value.slice(2)];if(p){C.e.mons=p[1].map(m=>[m[3]||'',m[2],m[1],m[0]]);saveC();render();}return;}const c=get(t.value);if(c&&!c.openingOnly){C.e.mons=(c.mons||[]).map(m=>[m.i,N(m.q||1)]);saveC();render();}return;}
+  if(t.id==='ecombo'){if(t.value.startsWith('x:')){const p=EXPRE[+t.value.slice(2)];if(p){C.e.mons=p[1].map(m=>[m[3]||'',m[2],m[1],m[0]]);saveC();render();}return;}const c=get(t.value);if(c&&!comboIncomplete(c)){C.e.mons=(c.mons||[]).map(m=>[m.i,N(m.q||1)]);saveC();render();}return;}
   if(t.id==='c-d-air'){C.d.dwa=t.value==='air'?'air':'ground';saveC();render();return;}
   if(t.matches('[data-native-trap]')){C.d.ntrap=t.checked;saveC();calcDamage();return;}
   if(t.id==='c-sk'){selectDamageSkill(t.value,C.d.who);render();return;}
