@@ -856,6 +856,7 @@ const DAEWHUI_DAMAGE={
 };
 const DRAGON_WRATH_SECOND='dragon_wrath_second', WIND_DRAGON_SECOND='wind_dragon_second', WATER_GOD_SECOND='water_god_second';
 function damageSkill(id){
+ if(id==='gshgs_yacha_weapon'||id==='yacha_annihilation_unshielded'){const r=get('gshgs_yacha_weapon'),unshielded=id==='yacha_annihilation_unshielded';return r?{...r,users:['guV28'],zh:unshielded?'殲滅（目標無護盾）':'殲滅（基礎）',en:unshielded?'Annihilation (Unshielded target)':'Annihilation (Base)',ko:unshielded?'섬멸 (보호막 없는 대상)':'섬멸 (기본)',f:unshielded?'100 * AttackPower + 80 * Intelligence + 40 * Level':'50 * AttackPower + 40 * Intelligence + 20 * Level',rate:false}:null;}
  if(id==='daewhui_awaken_slash'||id==='daewhui_awaken_bleed'){const s=get('gs851'),slash=id==='daewhui_awaken_slash';return s?{...s,zh:slash?'先斬（初斬）':'先斬（出血）',en:slash?'Absolution (Initial slash)':'Absolution (Bleed)',ko:slash?'선참 (초격)':'선참 (출혈)',f:slash?'15 * AttackPower + 55 * Vital + 20 * Level':'10 * AttackPower + 20 * Vital + 10 * Level',rate:false}:null;}
  if(id==='jiguk_awaken_burn'){const r=get('gs786');return r?{...r,zh:'焰火無極陣（灼傷）',en:'Infernal Mandara (Burn)',ko:'염화무극진 (화상)',f:'10 * AttackPower + 9 * Strength + 10 * Level',rate:false}:null;}
  if(id==='firewall_second'){const r=get('gs130');return r?{...r,zh:"火牆（技能 2 級）",en:"Firewall (Skill Level 2)",ko:"불벽 (스킬 2레벨)",f:"8 * AttackPower + 8 * Level",rate:false}:null;}
@@ -877,6 +878,7 @@ function damageSkill(id){
 }
 function damageSkillIds(id){
  const own=(get(id)?.sk||[]).filter(k=>get(k)?.f);
+ if(id==='guV28'&&get('gshgs_yacha_weapon'))return [...new Set([...own,'gshgs_yacha_weapon','yacha_annihilation_unshielded'])];
  if(id==='guV27')return [...new Set([...own,'daewhui_awaken_slash','daewhui_awaken_bleed'])];
  if(id==='guV06'&&own.includes('gs786'))return [...own,'jiguk_awaken_burn'];
  if(id==='guM125'&&own.includes('gs130'))return [...own,'firewall_second'];
@@ -2295,7 +2297,8 @@ const WEAPON_NATIVE={
   [['Initial slash','先斬傷害','선참 피해'],[15,'vit',55,20],{ticks:1,damageTime:.5},null,'daewhui_awaken_slash'],
   [['Bleeding damage','出血傷害','출혈 피해'],[10,'vit',20,10],{tick:1,ticks:5,duration:5},null,'daewhui_awaken_bleed']],
  gshgs_yacha_weapon:[[
-  ['Annihilation damage','殲滅傷害','섬멸 피해'],[50,'int',40,20],{mp:0,target:'both',area:5}]],
+  ['Annihilation base damage','殲滅基礎傷害','섬멸 기본 피해'],[50,'int',40,20],{mp:0,target:'both',areaF:['原檔範圍值 5；形狀未核實','Native area value 5; shape unconfirmed','원본 범위 값 5; 형태 미확인']},null,'gshgs_yacha_weapon'],
+  [['Unshielded target (×2)','目標無護盾（×2）','보호막 없는 대상 (×2)'],[100,'int',80,40],{},['僅當目標無護盾時適用；護盾傷害15%另計，並非此傷害的額外15%。','Only when the target has no shield; the separate 15% shield damage is not another 15% damage bonus.','대상에게 보호막이 없을 때만 적용된다. 별도 보호막 피해 15%는 추가 피해 15%가 아니다.'],'yacha_annihilation_unshielded']],
  gs854:[[null,[20,'dex',166,20],{areaF:['原檔範圍值 6；形狀未確認','Native area value 6; shape unconfirmed','원본 범위 값 6, 형태 미확인'],tick:.8,duration:2.5,ticks:2,target:'both'}]]
 };
 
@@ -3617,6 +3620,7 @@ function vDamage(){const d=C.d;d.eq=d.eq||{};d.tr=d.tr||{};d.tm=d.tm||[];d.tt=d.
   ${who?(sks.length>1?`<label class="f">技能<select id="c-sk">${sks.map(k=>`<option value="${esc(k)}" ${d.sk===k?'selected':''}>${esc(nm(damageSkill(k)))}</option>`).join('')}</select></label>`:S?`<div class="small muted">技能：<b>${esc(nm(S))}</b></div>`:''):''}
   ${S?`<p class="formula" style="margin:0">${prettyF(S.f)}</p>${S.rate?'<p class="small muted" style="margin:0">× 魔法命中率 ÷ 70</p>':''}`:''}
   ${d.sk==="daewhui_spear_squall"||d.sk==="gshdaewhui_high_spear"?`<p class="small muted" style="margin:0" data-notr>${esc(mwText("此選項只切換技能公式，不會自動更換裝備。","This option changes the skill formula only; it does not change your equipment.","이 옵션은 스킬 공식만 변경하며 장비는 자동으로 변경하지 않습니다."))}</p>`:''}
+  ${['gshgs_yacha_weapon','yacha_annihilation_unshielded'].includes(d.sk)?`<p class="small muted" style="margin:0" data-notr>${esc(mwText("須裝備專用武器；請按目標有無護盾選擇公式。此選項不會自動更換裝備，也不計護盾移除或回魔量。","Requires the signature weapon; choose the formula according to whether the target has a shield. This does not equip the weapon or calculate shield removal or MP recovery.","전용 무기가 필요하며 대상 보호막 유무에 따라 공식을 선택하세요. 무기 자동 장착, 보호막 제거 및 마법력 회복량은 계산하지 않습니다."))}</p>`:''}
   ${S?.air?`<label class="f" data-notr>${esc(mwText("目標位置","Target position","대상 위치"))}<select id="c-d-air"><option value="ground">${esc(mwText("地面（100%）","Ground (100%)","지상 (100%)"))}</option><option value="air" ${d.dwa==="air"?"selected":""}>${esc(mwText("空中（"+S.air+"%）","Air ("+S.air+"%)","공중 ("+S.air+"%)"))}</option></select></label>`:''}
   <div class="grid2">${sel('dt','傷害類型',[['m','法術（看法抗）'],['p','打擊（看打抗）']])}${S&&S.rate?ci('d','rate','魔法命中率','70'):''}${ci('d','hits','一招打多少 Hit','1')}${sel('hm','多 Hit 點計',[['each','公式是每 Hit 傷害'],['split','公式是總傷害，平分落每 Hit']])}</div></section>
  <section class="card" style="display:grid;gap:10px"><h2 style="margin:0">三、等級、紅利和裝備</h2>
