@@ -1678,24 +1678,68 @@ function qTree(id,me,n,seen,pn){seen=seen||new Set();if(seen.has(id))return'';se
   else if(ks.length>1)h+=`<div class="qbranch small muted">完成後可以選 ${ks.length} 條路：</div><ul class="qflow sub">${ks.map(k=>qTree(k,me,n+1,seen,qq.npc)).join('')}</ul></li>`;
   else h+='</li>';return h;}
 function qAll(root){const out=[];const walk=(x,s)=>{if(s.has(x))return;s.add(x);out.push(x);(qKids()[x]||[]).forEach(k=>walk(k,s));};walk(root,new Set());return out;}
-function qSum(ids){const R={kill:{},need:{},reward:{},misc:{}};ids.forEach(qid=>{const q=get(qid);if(!q)return;['kill','need','reward'].forEach(f=>(q[f]||[]).forEach(x=>{if(!get(x.i))return;const r=R[f][x.i]=R[f][x.i]||{n:0,c:0};r.n+=N(x.q)||1;r.c++;}));
+function qSum(ids){const R={kill:{},need:{},reward:{},misc:{}};[...new Set(ids)].forEach(qid=>{const q=get(qid);if(!q)return;['kill','need','reward'].forEach(f=>(q[f]||[]).forEach(x=>{if(!get(x.i))return;const r=R[f][x.i]=R[f][x.i]||{n:0,c:0};r.n+=N(x.q)||1;r.c++;}));
     (q.desc||'').split('\n').forEach(l=>{if(!l.startsWith('獎勵：'))return;l.slice(3).split('、').forEach(x=>{const m=x.match(/^(\S+)\s+([\d.]+)/);if(m)R.misc[m[1]]=(R.misc[m[1]]||0)+N(m[2]);});});});return R;}
 function questRewardQuote(R){
- let direct=0,reference=0,unknown=0,cash=N(R.misc?.['金錢']);const items=Object.entries(R.reward||{}).map(([id,r])=>{const a=rewardValue(id),n=r.n;const total=a?a.price*n:null;if(!a)unknown++;else if(a.face)cash+=total;else if(a.reference)reference+=total;else direct+=total;return{id,n,a,total};});
+ let direct=0,reference=0,unknown=0,cash=N(R.misc?.['金錢']);const items=Object.entries(R.reward||{}).map(([id,r])=>{const a=rewardValue(id),n=r.n;const total=a?a.price*n:null;if(!a)unknown++;else if(a.face)cash+=total;else if(a.reference)reference+=total;else direct+=total;return{id,n,a,total,c:r.c||1};});
  return {items,direct,reference,cash,unknown,known:cash+direct+reference};
 }
-function questRewardValueHtml(R){
- const V=questRewardQuote(R),l=mwText;if(!V.items.length&&!V.cash)return '';
- const money=n=>fmt(n)+' '+l('兩','taels','냥'),title=V.unknown?l('已知獎勵價值小計','Known reward subtotal','확인된 보상 가치 소계'):l('獎勵總參考價值','Total estimated reward value','총 보상 추정 가치');
- const lines=V.items.sort((a,b)=>(b.total??-1)-(a.total??-1)).map(x=>'<li style="display:grid;gap:3px"><a href="#'+esc(x.id)+'">'+icon(get(x.id),24)+' '+esc(nm(get(x.id)))+' × '+fmt(x.n)+'</a><span class="small">'+(x.a?esc(money(x.total))+' · '+esc(rewardValueText(x.a))+(x.a.reference?' · '+esc(l('參考價','Reference','참고가'))+(x.a.via!==x.id?' <a href="#'+esc(x.a.via)+'">'+esc(nm(get(x.a.via)))+'</a>':''):''):esc(l('未核實價格，不計入小計','Unpriced; excluded from subtotal','시세 미확인; 소계 제외')))+'</span></li>').join('');
- return '<div data-notr data-quest-reward-value style="display:grid;gap:6px;padding:10px;background:var(--sunk);border-radius:8px;overflow-wrap:anywhere"><b>'+esc(title)+'： <span data-reward-total>'+esc(V.known?money(V.known):l('尚無可靠估值','No verified value yet','확인된 가치 없음'))+'</span></b><span class="small muted">'+esc(l('現金獎勵','Cash rewards','직접 상금'))+' '+money(V.cash)+' · '+esc(l('可交易道具','Tradeable items','거래 가능품'))+' '+money(V.direct)+' · '+esc(l('不可交易／同名參考','Bound / same-name reference','거래불가 / 동명 참고'))+' '+money(V.reference)+'</span>'+(V.unknown?'<span class="small" data-reward-unpriced="'+V.unknown+'">'+esc(l('另有 '+V.unknown+' 種未核實價格','Another '+V.unknown+' unpriced item types',V.unknown+'종 시세 미확인'))+'</span>':'')+'<details><summary>'+esc(l('逐件估值（數量 × 單價）','Item values (quantity × unit price)','품목별 가치 (수량 × 단가)'))+'</summary><ul style="display:grid;gap:8px;padding-left:0;list-style:none">'+lines+'</ul><p class="small muted">'+esc(l('以近7日或30日拍賣最低價估算；未計手續費，無法交易的物品只代表使用價值，不是可套現收入。經驗與信用不折算金錢。','Recent 7- or 30-day auction lows. Excludes fees; bound items are replacement value, not resale income. EXP and credit are not monetized.','최근 7일 또는 30일 경매 최저가 기준. 수수료 제외. 거래불가품은 사용 가치이며 현금화 수익이 아닙니다. 경험치와 신용도는 환산하지 않습니다.'))+'</p></details></div>';
+function questValueItemList(V){
+ const l=mwText,money=n=>fmt(n)+' '+l('兩','taels','냥');
+ const lines=[...V.items].sort((a,b)=>(b.total??-1)-(a.total??-1)).map(x=>{
+  const price=x.a?esc(l('小計','Subtotal','소계')+' '+money(x.total))+' · '+esc(l('單價','Unit','단가')+' '+rewardValueText(x.a))+(x.a.reference?' · '+esc(l('參考價','Reference','참고가'))+(x.a.via!==x.id?' <a href="#'+esc(x.a.via)+'">'+esc(nm(get(x.a.via)))+'</a>':''):''):esc(l('未核實價格，不計入小計','Unpriced; excluded from subtotal','시세 미확인; 소계 제외'));
+  return '<li data-quest-value-item="'+esc(x.id)+'" data-quest-value-qty="'+x.n+'" style="display:grid;grid-template-columns:28px minmax(0,1fr);gap:3px 7px;align-items:start;border-bottom:1px solid var(--line);padding:5px 0"><span style="grid-row:span 2">'+icon(get(x.id),24)+'</span><a href="#'+esc(x.id)+'" style="min-width:0;overflow-wrap:anywhere">'+esc(nm(get(x.id)))+' × '+fmt(x.n)+(x.c>1?' <span class="small muted">'+esc(l('（'+x.c+' 個任務）',' ('+x.c+' quests)',' ('+x.c+'개 임무)'))+'</span>':'')+'</a><span class="small" style="min-width:0;overflow-wrap:anywhere">'+price+'</span></li>';
+ }).join('');
+ return '<ul data-quest-value-items style="display:grid;gap:4px;padding:0;margin:8px 0;list-style:none">'+lines+'</ul>';
 }
-function qSumHtml(ids){const R=qSum(ids);const blk=(f,l)=>{const a=Object.entries(R[f]).sort((x,y)=>y[1].n-x[1].n);return a.length?`<div><div class="flabel">${l}（${a.length} 種）</div>${rows(a.map(([i,r])=>row(i,chip('×'+r.n.toLocaleString('en-US'),f==='reward'?'hot':'cond')+(r.c>1?chip(r.c+' 個任務'):''))))}</div>`:'';};
-  const ms=Object.entries(R.misc);const mh=ms.length?`<div><div class="flabel">獎勵合計</div><dl class="stats">${ms.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${int(v)}</dd></div>`).join('')}</dl></div>`:'';
-  const h=questRewardValueHtml(R)+blk('kill','要擊殺')+blk('need','要交道具')+mh+blk('reward','獎勵道具');return h?`<div style="display:grid;gap:12px">${h}</div>`:'<p class="small muted" style="margin:0">沒有需要擊殺、交道具或者獎勵。</p>';}
-function questSum(id){const path=qPath(id),all=qAll(path[0]);if(all.length<2)return'';
-  const br=(qKids()[path[0]]||[]).length>1||all.some(x=>(qKids()[x]||[]).length>1);
-  return`<details class="card qsum"><summary><h2 style="display:inline;margin:0">成條任務線總需求和獎勵（${all.length} 個任務）</h2></summary><div style="margin-top:12px">${qSumHtml(all)}${path.length>1&&path.length<all.length?`<details class="fx" style="margin-top:12px"><summary>只計由第一步做到這一步（${path.length} 個任務）</summary>${qSumHtml(path)}</details>`:''}${br?'<p class="small muted" style="margin:8px 0 0">任務線有分支，總數全部計入所有分支。</p>':''}</div></details>`;}
+function questValueHtml(R,kind='reward',inline=false){
+ const required=kind==='need',V=questRewardQuote(required?{reward:R.need||{},misc:{}}:R),l=mwText;if(!V.items.length&&!V.cash)return '';
+ const money=n=>fmt(n)+' '+l('兩','taels','냥');
+ const title=required?(V.unknown?l('已知交付道具成本小計','Known required-item cost subtotal','확인된 제출품 비용 소계'):l('交付道具總估計成本','Total estimated required-item cost','제출품 총 추정 비용')):(V.unknown?l('已知獎勵價值小計','Known reward subtotal','확인된 보상 가치 소계'):l('獎勵總參考價值','Total estimated reward value','총 보상 추정 가치'));
+ const label=required?l('交付道具及估值','Required items and estimated costs','제출품 및 추정 비용'):l('獎勵道具及估值','Reward items and estimated values','보상 품목 및 추정 가치');
+ const amountLabel=required?l('貨幣／面額','Currency / face value','화폐 / 액면가'):l('現金獎勵','Cash rewards','직접 상금');
+ const note=required?l('估值按近7日或30日拍賣最低價；不可交易品只作替代價值參考，不表示可直接購買。缺價未計入小計。','Based on recent 7- or 30-day auction lows. Bound items have reference replacement value, not necessarily a purchasable price. Unpriced items are excluded.','최근 7일 또는 30일 경매 최저가 기준. 거래불가품은 대체 가치 참고이며 직접 구매가 아닙니다. 시세 미확인 품목은 제외합니다.'):l('以近7日或30日拍賣最低價估算；未計手續費，無法交易的物品只代表使用價值，不是可套現收入。經驗與信用不折算金錢。','Recent 7- or 30-day auction lows. Excludes fees; bound items are replacement value, not resale income. EXP and credit are not monetized.','최근 7일 또는 30일 경매 최저가 기준. 수수료 제외. 거래불가품은 사용 가치이며 현금화 수익이 아닙니다. 경험치와 신용도는 환산하지 않습니다.');
+ const list=V.items.length?questValueItemList(V):'';
+ const details=list?(inline?'<div><b class="small">'+esc(label)+'</b>'+list+'</div>':'<details><summary>'+esc(label)+'</summary>'+list+'</details>'):'';
+ return '<div data-notr '+(required?'data-quest-need-value':'data-quest-reward-value')+' style="display:grid;gap:6px;padding:10px;background:var(--sunk);border-radius:8px;overflow-wrap:anywhere"><b>'+esc(title)+'： <span '+(required?'data-need-total':'data-reward-total')+'>'+esc(V.known?money(V.known):l('尚無可靠估值','No verified value yet','확인된 가치 없음'))+'</span></b><span class="small muted">'+esc(amountLabel)+' '+money(V.cash)+' · '+esc(l('可交易道具','Tradeable items','거래 가능품'))+' '+money(V.direct)+' · '+esc(l('不可交易／同名參考','Bound / same-name reference','거래불가 / 동명 참고'))+' '+money(V.reference)+'</span>'+(V.unknown?'<span class="small" '+(required?'data-need-unpriced':'data-reward-unpriced')+'="'+V.unknown+'">'+esc(l('另有 '+V.unknown+' 種未核實價格','Another '+V.unknown+' unpriced item types',V.unknown+'종 시세 미확인'))+'</span>':'')+details+'<p class="small muted" style="margin:0">'+esc(note)+'</p></div>';
+}
+function questRewardValueHtml(R,inline=false){return questValueHtml(R,'reward',inline);}
+function questNeedValueHtml(R,inline=true){return questValueHtml(R,'need',inline);}
+function questMiscHtml(R,excludeCash=false){
+ const l=mwText,labels={'信用':l('信用','Credit','신용도'),'經驗':l('經驗','EXP','경험치'),'金錢':l('金錢','Money','돈')},ms=Object.entries(R.misc||{}).filter(([k])=>!excludeCash||k!=='金錢');
+ return ms.length?`<div data-notr><div class="flabel">${esc(l('其他獎勵','Other rewards','기타 보상'))}</div><dl class="stats">${ms.map(([k,v])=>`<div><dt>${esc(labels[k]||k)}</dt><dd>${int(v)}</dd></div>`).join('')}</dl></div>`:'';
+}
+function qSumHtml(ids){
+ const R=qSum(ids),l=mwText,kill=Object.entries(R.kill).sort((a,b)=>b[1].n-a[1].n),reward=questRewardValueHtml(R,true),need=questNeedValueHtml(R,true),mh=questMiscHtml(R,!!reward);
+ const empty=txt=>'<p class="small muted" data-notr style="margin:0">'+esc(txt)+'</p>';
+ const group=(key,title,html)=>`<div data-quest-summary-group="${key}" style="display:grid;gap:6px;min-width:0"><h3 data-notr style="margin:0;font-size:1rem">${esc(title)}</h3>${html}</div>`;
+ const kh=kill.length?rows(kill.map(([i,r])=>row(i,chip('×'+r.n.toLocaleString('en-US'),'cond')+(r.c>1?chip(r.c+' 個任務'):'')))):empty(l('本範圍沒有擊殺要求。','No kills required in this scope.','이 범위에는 처치 요구가 없습니다.'));
+ return '<div style="display:grid;gap:14px">'+group('kill',l('要擊殺的怪物','Monsters to defeat','처치할 몬스터'),kh)+group('need',l('任務所需道具','Required quest items','임무 필요 품목'),need||empty(l('本範圍沒有交付道具要求。','No items required in this scope.','이 범위에는 제출품이 없습니다.')))+group('reward',l('任務獎勵','Quest rewards','임무 보상'),reward+mh||empty(l('本範圍沒有獎勵記錄。','No rewards recorded in this scope.','이 범위에는 보상 기록이 없습니다.')))+'</div>';
+}
+
+function questSummaryScopes(id){
+ const l=mwText,path=qPath(id),chain=qAll(path[0]),cg=get(id)?.cg,chapter=cg?[...D.quests].filter(([qid,q])=>q.cg&&q.cg[0]===cg[0]&&q.cg[2]===cg[2]).map(([qid])=>qid):[];
+ const same=(a,b)=>a.length===b.length&&a.every(k=>b.includes(k)),union=[...new Set([...chain,...chapter])],out=[];
+ const add=(key,label,ids)=>{if(ids.length>1&&!out.some(o=>same(o.ids,ids)))out.push({key,label,ids});};
+ add('chain',l('完整任務線','Full quest line','전체 임무 연계'),chain);
+ add('chapter',l('遊戲任務書整章','Full quest-book chapter','임무서 전체 장'),chapter);
+ add('combined',l('任務線＋章節（去重）','Line + chapter (deduplicated)','연계 + 장 (중복 제거)'),union);
+ if(path.length>1&&path.length<chain.length)add('path',l('由第一步至本任務','From first step to this quest','첫 임무부터 현재 임무까지'),path);
+ return {out,chain,chapter,union,overlap:chain.filter(k=>chapter.includes(k)).length};
+}
+const questSummaryCount=n=>mwText(n+' 個任務',n+' quests',n+'개 임무');
+function questScopeContent(scope){
+ const l=mwText,ids=scope.ids,set=new Set(ids),branch=ids.some(k=>(qKids()[k]||[]).filter(c=>set.has(c)).length>1);
+ const note=scope.key==='combined'?l('合計以任務 ID 去重；包括不同章節／額外任務，不代表單一必經路線。','Deduplicated by quest ID. Includes additional chapter quests; not necessarily a single required path.','임무 ID 기준 중복 제거. 장의 추가 임무를 포함하며 단일 필수 경로가 아닐 수 있습니다.'):scope.key==='chapter'?l('以遊戲任務書所列本章任務為準，不會另外加上章外任務。','Uses only quests listed in this quest-book chapter.','임무서 해당 장의 임무만 포함합니다.'):'';
+ const branchNote=branch?l('此範圍包含所有分支；可選支線不一定是必經任務。','All branches in this scope are included; optional branches may not be mandatory.','해당 범위의 모든 분기를 포함하며 선택 분기는 필수가 아닐 수 있습니다.'):'';
+ return (note?'<p class="small muted" data-notr>'+esc(note)+'</p>':'')+(branchNote?'<p class="small muted" data-notr>'+esc(branchNote)+'</p>':'')+qSumHtml(ids);
+}
+function questSum(id){
+ const l=mwText,{out,chain,chapter,overlap}=questSummaryScopes(id);if(!out.length)return '';
+ const selected=out.find(x=>x.key===ui.qSummaryScope?.[id])||out[0],multi=out.length>1;
+ const overlapNote=chapter.length>1&&chain.length>1&&(chapter.length!==chain.length||overlap!==chain.length)?l('任務線 '+chain.length+'、任務書 '+chapter.length+'，重疊 '+overlap+' 個；只顯示所選範圍，合計不重複。','Quest line '+chain.length+', chapter '+chapter.length+', overlap '+overlap+'. Only the selected scope is counted, without duplicates.','연계 '+chain.length+'개, 장 '+chapter.length+'개, 중복 '+overlap+'개. 선택 범위만 중복 없이 합산합니다.'):'';
+ return `<details class="card qsum" data-quest-summary="${esc(id)}"><summary><h2 style="display:inline;margin:0" data-notr>${esc(l('任務總需求與獎勵','Quest requirements & rewards','임무 요구 사항 및 보상'))}（<span data-quest-summary-count>${esc(questSummaryCount(selected.ids.length))}</span>）</h2></summary><div style="display:grid;gap:8px;margin-top:12px">${multi?`<label class="f" data-notr style="margin:0;min-width:0">${esc(l('計算範圍','Calculation scope','계산 범위'))}<select data-quest-summary-scope="${esc(id)}" style="width:100%;min-width:0">${out.map(o=>`<option value="${o.key}" ${o.key===selected.key?'selected':''}>${esc(o.label)}（${esc(questSummaryCount(o.ids.length))}）</option>`).join('')}</select></label>`:''}${overlapNote?`<p class="small muted" data-notr style="margin:0">${esc(overlapNote)}</p>`:''}<div data-quest-summary-content data-quest-scope="${selected.key}" data-quest-count="${selected.ids.length}">${questScopeContent(selected)}</div></div></details>`;
+}
 function questFlow(id){const path=qPath(id),root=path[0],q=get(id),ks=qKids()[id]||[];
   const pre=q.pre&&get(q.pre)?rows([row(q.pre,chip('要先完成','cond'))]):'<p class="small muted" style="margin:0">沒有前置任務，夠等級就可以直接接。</p>';
   const next=ks.length?rows(ks.map(k=>row(k,chip('完成後解鎖')+(get(k).lv?chip('Lv '+get(k).lv):'')))):'<p class="small muted" style="margin:0">這個是任務線最後一步。</p>';
@@ -1720,16 +1764,16 @@ function vQuestLines(){const q=qv();const cf=ui.qc||'';const my=N(ui.qlv||LS.get
 function questDetail(id,e){let b='';
   b+=statDl([['需要等級',e.lv],['類型',e.qt],['重置',e.rep]]);
   b+=questSum(id);
-  const cg=e.cg,chapter=cg?[...D.quests].filter(([qid,q])=>q.cg&&q.cg[0]===cg[0]&&q.cg[2]===cg[2]).map(([qid])=>qid):[];
-  if(chapter.length>1){const chain=qAll(qPath(id)[0]);if(chapter.length!==chain.length||chapter.some(k=>!chain.includes(k)))b+='<details class="card"><summary><span data-notr>'+esc(mwText('遊戲任務書：整章獎勵合計','Quest book: full chapter rewards','임무서: 전체 장 보상'))+' ('+chapter.length+')</span></summary>'+questRewardValueHtml(qSum(chapter))+'</details>';}
 
   const T=x=>x?esc(x[lang==='en'?'en':'zh']||x.zh||x.en||''):'';
   b+=section('任務內容',e.task?`<p class="pre" style="margin:0">${T(e.task)}</p>${e.ex?`<p class="pre small muted" style="margin:8px 0 0">${T(e.ex)}</p>`:''}`:'');
   b+=questFlow(id);
   b+=section('任務 NPC／地點',rows([e.npc?row(e.npc,chip('NPC')):'',e.at?row(e.at,chip('地點')):''].filter(Boolean)));
   b+=section('需要擊殺',pairRows(e.kill,'q'));
-  b+=section('需要道具',pairRows(e.need,'q'));
-  b+=section('獎勵',(e.desc?`<p class="pre" style="margin:0 0 6px">${esc(e.desc)}</p>`:'')+pairRows(e.reward,'q')+questRewardValueHtml(qSum([id])));
+  const one=qSum([id]),need=questNeedValueHtml(one,true),reward=questRewardValueHtml(one,true);
+  b+=section('需要道具',need||pairRows(e.need,'q'));
+  const remain=(e.desc||'').split(/\r?\n/).filter(line=>!line.startsWith('獎勵：')||!line.slice(3).split('、').every(x=>/^\S+\s+[\d.]+$/.test(x.trim()))).join('\n');
+  b+=section('獎勵',(remain?`<p class="pre" style="margin:0 0 6px">${esc(remain)}</p>`:'')+questMiscHtml(one,!!reward)+(reward||pairRows(e.reward,'q')));
   if(e.tk&&!TALK){loadTalk();b+=`<p class="small muted">載入任務對話中…</p>`;}
     if(TALK&&TALK[id]){e=Object.assign({},e,{talk1:TALK[id][0],talk2:TALK[id][1]});}
     if(e.talk1||e.talk2)b+=`<details class="fx"><summary>任務對話</summary>${(e.talk1||[]).map(x=>`<p class="pre" style="margin:0 0 10px">${T(x)}</p>`).join('')}${e.talk2?`<p class="flabel" style="margin:12px 0 6px">完成時</p>${e.talk2.map(x=>`<p class="pre" style="margin:0 0 10px">${T(x)}</p>`).join('')}`:''}</details>`;
@@ -5352,7 +5396,7 @@ function onAppInput(e){const t=e.target;
   if(t.id==='ecq'){ui.ecq=t.value;const pos=t.selectionStart;render();const n=$('#ecq');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}return;}
   if(t.id==='eq'){ui.eq=t.value;const pos=t.selectionStart;render();const n=$('#eq');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}return;}
   if(t.id==='mn'){ui.mn=t.value;const pos=t.selectionStart;render();const n=$('#mn');if(n){n.focus();}return;}}
-app.addEventListener('change',e=>{const t=e.target;if(t.matches&&t.matches('[data-qlv]')){ui.qlv=t.value;LS.set('gs-qlv',t.value);render();return;}if(t.matches&&t.matches('[data-sellb]')){SELLB=Math.max(0,N(t.value));LS.set('gs-sellb',SELLB);render();return;}if(t.matches&&t.matches('[data-sellm]')){SELLM=t.value;LS.set('gs-sellm',SELLM);render();return;}if(t.dataset&&t.dataset.selln){SELLN[t.dataset.selln]=t.checked?1:0;LS.set('gs-selln',SELLN);render();return;}if(t.dataset&&t.dataset.glv){ui.gLv=t.value;render();return;}if(t.dataset&&t.dataset.rng){const L=H();ui.rng=ui.rng||{};(ui.rng[L]=ui.rng[L]||{})[t.dataset.rng]=t.value;shown[L]=0;render();return;}if(t.dataset&&t.dataset.fcr){ui[t.dataset.fcr]=t.value;render();return;}if(t.dataset&&t.dataset.mwage){const v=t.value.trim();if(v==='')delete MWAGE[t.dataset.mwage];else MWAGE[t.dataset.mwage]=Math.max(100,N(v));LS.set('gs-mwage',MWAGE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mfee){const v=t.value.trim();if(v==='')delete MFEE[t.dataset.mfee];else MFEE[t.dataset.mfee]=N(v);LS.set('gs-mfee',MFEE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mwl){WAGE=N(t.value)||100;WLR=WAGE;LS.set('gs-wage2',WAGE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mpr&&ui.mid){setTimeout(render,0);}
+app.addEventListener('change',e=>{const t=e.target;if(t.dataset.questSummaryScope){const id=t.dataset.questSummaryScope,scope=questSummaryScopes(id).out.find(o=>o.key===t.value),panel=t.closest('[data-quest-summary]');if(scope&&panel){ui.qSummaryScope=ui.qSummaryScope||{};ui.qSummaryScope[id]=scope.key;const out=panel.querySelector('[data-quest-summary-content]');out.dataset.questScope=scope.key;out.dataset.questCount=scope.ids.length;out.innerHTML=questScopeContent(scope);panel.querySelector('[data-quest-summary-count]').textContent=questSummaryCount(scope.ids.length);trAll();}return;}if(t.matches&&t.matches('[data-qlv]')){ui.qlv=t.value;LS.set('gs-qlv',t.value);render();return;}if(t.matches&&t.matches('[data-sellb]')){SELLB=Math.max(0,N(t.value));LS.set('gs-sellb',SELLB);render();return;}if(t.matches&&t.matches('[data-sellm]')){SELLM=t.value;LS.set('gs-sellm',SELLM);render();return;}if(t.dataset&&t.dataset.selln){SELLN[t.dataset.selln]=t.checked?1:0;LS.set('gs-selln',SELLN);render();return;}if(t.dataset&&t.dataset.glv){ui.gLv=t.value;render();return;}if(t.dataset&&t.dataset.rng){const L=H();ui.rng=ui.rng||{};(ui.rng[L]=ui.rng[L]||{})[t.dataset.rng]=t.value;shown[L]=0;render();return;}if(t.dataset&&t.dataset.fcr){ui[t.dataset.fcr]=t.value;render();return;}if(t.dataset&&t.dataset.mwage){const v=t.value.trim();if(v==='')delete MWAGE[t.dataset.mwage];else MWAGE[t.dataset.mwage]=Math.max(100,N(v));LS.set('gs-mwage',MWAGE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mfee){const v=t.value.trim();if(v==='')delete MFEE[t.dataset.mfee];else MFEE[t.dataset.mfee]=N(v);LS.set('gs-mfee',MFEE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mwl){WAGE=N(t.value)||100;WLR=WAGE;LS.set('gs-wage2',WAGE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mpr&&ui.mid){setTimeout(render,0);}
   if(t.id==='natstart'||t.id==='nathome'||t.id==='natend'){C.nat=C.nat||{};if(t.id==='natend')C.nat.end=t.value;else if(t.id==='natstart')C.nat.start=t.value;else C.nat.home=t.checked;saveC();render();return;}
   if(t.dataset&&t.dataset.cbq){const cid=t.dataset.cbq,i=+t.dataset.i,v=Math.max(1,Math.min(99,N(t.value)||1));t.value=v;comboWrite(cid,d=>{if(d.mons[i])d.mons[i].q=v;});return;}
   if(t.dataset&&t.dataset.bs&&t.value!==''){t.value=STL(t.value);const s=stOf(BNODES[+t.dataset.bs].p);s.s=s.s||[];s.s[+t.dataset.j]=t.value;calcBonus();}
