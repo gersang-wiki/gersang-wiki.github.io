@@ -542,7 +542,8 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const nm=e=>e?(e[lang]||e.zh||e.en||e.ko||'（未命名）'):'（已刪除）';
 const alt=e=>['zh','en','ko'].filter(k=>k!==(e[lang]?lang:(e.zh?'zh':e.en?'en':'ko'))&&e[k]).map(k=>e[k]).join(' ・ ');
 let ALIAS={};
-const find=id=>{id=ALIAS[id]||id;for(const t of TK){if(D[t].has(id))return[t,D[t].get(id)];}return null;};
+let COMBO_REPLACEMENTS=new Map();
+const find=id=>{id=ALIAS[id]||id;for(const t of TK){if(D[t].has(id))return[t,D[t].get(id)];}const replacement=COMBO_REPLACEMENTS.get(id);if(replacement){const record=D.combos.get(replacement.ids[0]);if(record)return['combos',record];}return null;};
 const get=id=>{const f=find(id);return f?f[1]:null;};
 const typeOf=id=>{const f=find(id);return f?f[0]:null;};
 const sorted=t=>SC[t+'|'+lang]||(SC[t+'|'+lang]=[...D[t].entries()].sort((a,b)=>{const p=(a[1][lang]?0:1)-(b[1][lang]?0:1);if(p)return p;const x=nm(a[1]),y=nm(b[1]),u=sortKey(x),v=sortKey(y);return u<v?-1:u>v?1:x<y?-1:x>y?1:0;}));
@@ -557,7 +558,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clea
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 lang=LS.get('gs-lang','zh');if(typeof lang!=='string')lang='zh';
 let FAV=LS.get('gs-fav',[]),RECENT=LS.get('gs-recent',[]);
-function rebuild(k){if(k==='quests')_qk=null;if(k==='mercs'||k==='skills')_damageOwnerIndex=null;const m=new Map(Object.entries(BASE[k]));for(const [id,d] of DBD[k]){if(d&&d._del)m.delete(id);else m.set(id,d);}D[k]=m;for(const x in SC)if(x.startsWith(k+'|'))delete SC[x];}
+function rebuild(k){if(k==='quests')_qk=null;if(k==='mercs'||k==='skills')_damageOwnerIndex=null;const m=new Map(Object.entries(BASE[k]));for(const [id,d] of DBD[k]){if(d&&d._del)m.delete(id);else m.set(id,d);}if(k==='combos')reconcileComboDefaults(m,new Set(DBD[k].map(([id])=>id)));D[k]=m;for(const x in SC)if(x.startsWith(k+'|'))delete SC[x];}
 
 /* ---------- small pieces ---------- */
 function icon(e,px,fld){const g=e&&(fld&&e[fld]||(e.face&&(e.face[0]==='npcf'||e.img&&/^merc/.test(e.img[0]))?e.face:0)||e.img||e.face);if(!g||!ATL[g[0]])return'';const [W,H,C]=ATL[g[0]],k=px/W,x=(g[1]%C)*W*k,y=Math.floor(g[1]/C)*H*k;
@@ -1199,7 +1200,17 @@ function npcVal(id){if(!sellNpc(id))return dropVal(id);const m=1+SELLB/100;const
 function comboEV(c,n){if(c.openingOnly)return {v:0,L:[],known:0,unknown:0,missing:1};let v=0,known=0,unknown=0,missing=0;const L=[];for(const m of c.mons||[]){const x=get(m.i);if(!x){missing++;continue;}const q=N(m.q||1),s=monEV(x,n),ev=s.v*q;known+=s.L.length;unknown+=(x.drops||[]).filter(d=>!d.p).length;if(!(x.drops||[]).length)missing++;v+=ev;L.push({i:m.i,q,ev});}return{v,L,known,unknown,missing};}
 function comboValueStatus(EV){return EV.known?(EV.unknown||EV.missing?mwText('僅已知掉落','Known drops only','확인된 드랍만'):''):mwText('收益未能估算','Value unavailable','기대값 미확인');}
 function comboValueNote(EV){const s=comboValueStatus(EV);if(!s)return'';return '<span data-notr data-combo-value-status>'+chip(s,'cond')+'</span>';}
-function comboIsPlaceholder(c){return String(c.note||'').includes('預設：主怪物自己 12 隻')&&(c.mons||[]).length===1&&c.mons[0].i===c.lead&&N(c.mons[0].q)===12;}
+function comboIsPlaceholder(c){return !!c&&String(c.note||'').includes('預設：主怪物自己 12 隻')&&(c.mons||[]).length===1&&c.mons[0].i===c.lead&&N(c.mons[0].q)===12;}
+function comboHasFormationEvidence(c){return !!c?.lead&&!c.openingOnly&&!comboIsPlaceholder(c)&&Array.isArray(c.mons)&&c.mons.length>0&&c.mons.every(m=>m.i&&Number.isInteger(Number(m.q))&&Number(m.q)>0)&&(c.sourceKind==='guide'&&/^https:\/\//.test(c.sourceUrl||'')||['official','player'].includes(c.sourceKind)||/玩家整理|玩家實測|韓服資料/.test(c.note||''));}
+function reconcileComboDefaults(m,cloudIds=new Set()){
+ const evidence=new Map(),replaced=new Map();
+ for(const [id,c] of m){if(!comboHasFormationEvidence(c))continue;const key=c.lead;if(!evidence.has(key))evidence.set(key,[]);evidence.get(key).push([id,c]);}
+ for(const [id,c] of m){if(!id.startsWith('cbd-')||cloudIds.has(id)||!comboIsPlaceholder(c))continue;const matches=(evidence.get(c.lead)||[]).filter(([,x])=>!c.at||x.at===c.at);if(matches.length){m.delete(id);replaced.set(id,{lead:c.lead,ids:matches.map(([k])=>k)});}}
+ // Older shared links to the removed static defaults retain a useful destination.
+ for(const [lead,rows] of evidence){const old='cbd-'+lead;if(!m.has(old)&&!cloudIds.has(old)&&!replaced.has(old))replaced.set(old,{lead,ids:rows.map(([id])=>id)});}
+ COMBO_REPLACEMENTS=replaced;
+}
+
 function comboSourceHtml(c){if(!c.sourceUrl||!/^https:\/\/gflix\.kr\//.test(c.sourceUrl))return '';return '<p class="small muted" data-notr data-combo-source>'+esc(mwText('韓服攻略記錄 '+c.sourceDate+'；未確認國際服隊形。','Korean-server guide '+c.sourceDate+'; Global composition unverified.','한국 서버 공략 '+c.sourceDate+'; 글로벌 편성 미확인.'))+' <a href="'+esc(c.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(mwText('查閱來源','Source','출처'))+'</a></p>'+(c.openingOnly?'<p class="small muted" data-notr data-opening-only>'+esc(mwText('只列開場編隊，首領變身後的經驗與掉落不計入。','Opening formation only; transformed boss EXP and drops are not included.','초기 편성만 표시하며 변신 이후 경험치와 드랍은 포함하지 않습니다.'))+'</p>':'');}
 function comboConfidenceHtml(c){const sim=comboIsPlaceholder(c),kr=c.src==='w',player=/玩家/.test(c.note||'');const t=sim?mwText('模擬：假設12隻','Simulation: assumed 12','시뮬레이션: 12마리 가정'):kr?mwText('韓服參考','Korean server reference','한국 서버 참고'):player?mwText('玩家資料','Player-reported','이용자 제보'):mwText('待核實','Unverified','미확인');return '<span data-notr data-combo-confidence="'+(sim?'simulation':kr?'korean':player?'player':'unverified')+'">'+chip(t,'cond')+'</span>';}
 function comboValueChips(c,so,compact=false){const ev=comboEV(c);return (ev.known?chip('每場 '+int(Math.round(ev.v))+' 兩',so==='ev'?'hot':'')+(compact?'':chip('自選賣法 每場 '+int(Math.round(comboEV(c,1).v))+' 兩',so==='evn'?'hot':'')):'')+comboValueNote(ev);}
@@ -4098,7 +4109,7 @@ let EXNM=null;function exN(z){if(lang==='zh')return z;if(!EXNM){EXNM=new Map();f
   const base=String(z).replace(/\(\s*\d+\s*級\s*\)/,'').trim();const id=EXNM.get(base.replace(/[\s()（）]/g,''));if(id)return nm(get(id));
   const m=base.match(/^(.*?)\s*\(([^)]+)\)\s*$/);if(m){const id2=EXNM.get(m[1].replace(/[\s()（）]/g,''));if(id2)return nm(get(id2))+'('+m[2]+')';}return z;}
 function vExp(){const e=C.e;exMig(e);e.mons=e.mons||[];e.on=e.on||{};e.val=e.val||{};
-  const cl=sorted('combos');const q=(ui.eq||'').trim().toLowerCase();
+  const cl=sorted('combos').filter(([,c])=>!c.openingOnly);const q=(ui.eq||'').trim().toLowerCase();
   const hits=q?sorted('monsters').filter(([,m])=>hay(m).includes(q)).slice(0,8):[];
   const NZ=x=>String(x||'').toLowerCase().replace(/[\s()（）]/g,''),cq=NZ(ui.ecq);
   const chits=cq?[...cl.filter(([,c])=>NZ([nm(c),c.lead&&get(c.lead)?hay(get(c.lead)):'',...(c.mons||[]).map(m=>get(m.i)?hay(get(m.i)):'')].join(' ')).includes(cq)).map(([id,c])=>({v:id,l:nm(c)+(c.at&&get(c.at)?'（'+nm(get(c.at))+'）':''),s:(c.mons||[]).map(m=>(get(m.i)?nm(get(m.i)):m.i)+'×'+(m.q||1)).join('、')})),
@@ -5201,6 +5212,7 @@ function vGlobalEvents(saleFirst=false){
 }
 
 function route0(h){
+  const superseded=COMBO_REPLACEMENTS.get(h);if(superseded)h=superseded.ids.length===1?superseded.ids[0]:superseded.lead;
   if(h==='christmas-sale')return['global-events',vGlobalEvents(true)];
   if(h==='global-events')return[h,vGlobalEvents()];
   if(h==='x-event'){const base=vMisc('event'), link=`<p data-notr><a class="btn" href="#global-events">${esc(geT('title'))}</a></p>`;const at=base.indexOf('</h1>');return[h,at<0?link+base:base.slice(0,at+5)+link+base.slice(at+5)];}
@@ -5360,14 +5372,14 @@ app.addEventListener('click',async e=>{const t=e.target;let b;
   if((b=t.closest('[data-mclear]'))){ui.mid='';render();setTimeout(()=>{const m=$('#mq');if(m)m.focus();});return;}
   if((b=t.closest('[data-matsof]'))){ui.mid=b.dataset.matsof;ui.mn=1;return;}
   if((b=t.closest('[data-scmp]'))){const v=b.dataset.scmp;if(v==='*')SCMP=[];else SCMP=SCMP.includes(v)?SCMP.filter(x=>x!==v):[...SCMP,v];LS.set('gs-scmp',SCMP);render();return;}
-  if((b=t.closest('[data-ecpick]'))){const v=b.dataset.ecpick;if(v.startsWith('x:')){const p=EXPRE[+v.slice(2)];if(p)C.e.mons=p[1].map(m=>[m[3]||'',m[2],m[1],m[0]]);}else{const c=get(v);if(c)C.e.mons=(c.mons||[]).map(m=>[m.i,N(m.q||1)]);}ui.ecq='';saveC();render();return;}
+  if((b=t.closest('[data-ecpick]'))){const v=b.dataset.ecpick;if(v.startsWith('x:')){const p=EXPRE[+v.slice(2)];if(p)C.e.mons=p[1].map(m=>[m[3]||'',m[2],m[1],m[0]]);}else{const c=get(v);if(c&&!c.openingOnly)C.e.mons=(c.mons||[]).map(m=>[m.i,N(m.q||1)]);}ui.ecq='';saveC();render();return;}
   if((b=t.closest('[data-emadd]'))){C.e.mons=C.e.mons||[];const ex=C.e.mons.find(m=>m[0]===b.dataset.emadd);if(ex)ex[1]=N(ex[1])+1;else C.e.mons.push([b.dataset.emadd,1]);ui.eq='';saveC();render();return;}
   if((b=t.closest('[data-cbrm]'))){const cid=b.dataset.cbrm,i=+b.dataset.i;comboWrite(cid,d=>{d.mons.splice(i,1);});return;}
   if((b=t.closest('[data-cbpick]'))){const cid=b.dataset.cbpick,m=b.dataset.m;ui.cbadd=ui.cbadd||{};ui.cbadd[cid]='';comboWrite(cid,d=>{const ex=d.mons.find(x=>x.i===m);if(ex)ex.q=N(ex.q)+1;else d.mons.push({i:m,q:1});});render();return;}
   if((b=t.closest('[data-combolead]'))){const id=b.dataset.combolead;ui.comboFromExp={mons:[{i:id,q:1}],lead:id};return;}
   if((b=t.closest('[data-ecsave]'))){const L=(C.e.mons||[]).filter(m=>m[0]&&get(m[0]));if(!L.length)return;ui.comboFromExp={mons:L.map(m=>({i:m[0],q:N(m[1])||1})),lead:L[0][0]};location.hash='#new-combos';return;}
   if((b=t.closest('[data-emrm]'))){C.e.mons.splice(+b.dataset.emrm,1);saveC();render();return;}
-  if((b=t.closest('[data-expcombo]'))){const c=get(b.dataset.expcombo);if(c){C.e.mons=(c.mons||[]).map(m=>[m.i,N(m.q||1)]);saveC();}return;}
+  if((b=t.closest('[data-expcombo]'))){const c=get(b.dataset.expcombo);if(c&&!c.openingOnly){C.e.mons=(c.mons||[]).map(m=>[m.i,N(m.q||1)]);saveC();}return;}
   if((b=t.closest('[data-comboat]'))){ui.comboAt=b.dataset.comboat;return;}
   if((b=t.closest('[data-enchgo]'))){ui.ench='pre';ui.eg=0;ui.enchgo=b.dataset.enchgo;if(location.hash==='#ench'){e.preventDefault();render();}return;}
   if((b=t.closest('[data-btab]'))){bTab(b,e);return;}
@@ -5468,7 +5480,7 @@ app.addEventListener('change',e=>{const t=e.target;if(t.dataset.questSummaryScop
   if(t.dataset.eval){C.e.val=C.e.val||{};C.e.val[t.dataset.eval]=t.value;calcExp();return;}
   if(t.dataset.estg){const k=t.dataset.estg,st=+t.value;C.e.on=C.e.on||{};C.e.val=C.e.val||{};C.e.on[k]=st>0;if(st>0)C.e.val[k]=EXST[k][st-1];calcExp();return;}
   if(t.dataset.emx){C.e.mons[+t.dataset.emx][2]=t.value;calcExp();return;}
-  if(t.id==='ecombo'){if(t.value.startsWith('x:')){const p=EXPRE[+t.value.slice(2)];if(p){C.e.mons=p[1].map(m=>[m[3]||'',m[2],m[1],m[0]]);saveC();render();}return;}const c=get(t.value);if(c){C.e.mons=(c.mons||[]).map(m=>[m.i,N(m.q||1)]);saveC();render();}return;}
+  if(t.id==='ecombo'){if(t.value.startsWith('x:')){const p=EXPRE[+t.value.slice(2)];if(p){C.e.mons=p[1].map(m=>[m[3]||'',m[2],m[1],m[0]]);saveC();render();}return;}const c=get(t.value);if(c&&!c.openingOnly){C.e.mons=(c.mons||[]).map(m=>[m.i,N(m.q||1)]);saveC();render();}return;}
   if(t.id==='c-d-air'){C.d.dwa=t.value==='air'?'air':'ground';saveC();render();return;}
   if(t.matches('[data-native-trap]')){C.d.ntrap=t.checked;saveC();calcDamage();return;}
   if(t.id==='c-sk'){selectDamageSkill(t.value,C.d.who);render();return;}
