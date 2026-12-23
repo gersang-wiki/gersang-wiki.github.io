@@ -104,6 +104,19 @@ h2{font-size:1rem;margin:0 0 8px;color:var(--muted);font-weight:700;letter-spaci
 .row .side{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:45%}
 .geentry{display:flex;flex-direction:column;gap:5px;padding:9px 0;border-bottom:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
 .geentry:last-child{border-bottom:0}
+.ge-accordion{min-width:0;width:100%;overflow-wrap:anywhere}
+.ge-accordion>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;padding:7px 5px;border-radius:7px;min-width:0}
+.ge-accordion>summary::-webkit-details-marker{display:none}
+.ge-accordion>summary::after{content:"▾";flex:0 0 auto;color:var(--muted);font-size:1.05rem}
+.ge-accordion[open]>summary::after{content:"▴"}
+.ge-accordion>summary:hover,.ge-accordion>summary:focus-visible{background:var(--panel2,var(--panel));outline-offset:2px}
+.ge-accordion-title{display:flex;flex-direction:column;gap:4px;min-width:0;line-height:1.4}
+.ge-accordion-title strong{font-size:.96rem;overflow-wrap:anywhere}
+.ge-accordion-body{min-width:0;padding:4px 1px 5px}
+.ge-sale-accordion{margin:12px 0;padding:6px 12px;border:1px solid var(--line);border-radius:10px}
+.ge-sale-accordion>summary{padding:7px 0}
+.ge-sale-accordion>.ge-accordion-body{padding:0}
+
 .ge-detail{padding:10px 12px;border:1px solid var(--line);border-radius:9px;margin:3px 0 8px;min-width:0}
 .ge-detail h4{margin:0 0 4px;font-size:.95rem}
 .ge-detail ul,.ge-detail ol{margin:6px 0;padding-inline-start:1.35em;line-height:1.55}
@@ -4228,7 +4241,15 @@ function route(h){const r=route0(h);if(PGOF[h]&&r[1]){const t=pgTabs(h);const i=
 /* Same-origin snapshot of the publisher's Global server event links. */
 const GE_HOST='www.thegreatmerchant.com', GE_ROOT='https://'+GE_HOST+'/';
 const GE_ARCH=GE_ROOT+'board/bbsEvent.gs?GSbid=42102',GE_NOTICE=GE_ROOT+'board/bbsNotice.gs?GSbid=95801';
-const GE={snapshot:null,pending:null,error:false};
+const GE={snapshot:null,pending:null,error:false,expanded:new Map()};
+app.addEventListener('toggle',e=>{
+  const d=e.target;
+  if(d instanceof HTMLDetailsElement&&d.hasAttribute('data-ge-accordion')&&app.contains(d)) GE.expanded.set(d.dataset.geAccordion,d.open);
+},true);
+function geAccordion(key,title,subtitle,body,initial=false,extra=''){
+ const open=GE.expanded.has(key)?GE.expanded.get(key):initial;
+ return '<details class="ge-accordion '+extra+'" data-ge-accordion="'+esc(key)+'"'+(open?' open':'')+' data-notr><summary><span class="ge-accordion-title"><strong>'+esc(title)+'</strong>'+(subtitle?'<span class="small muted">'+esc(subtitle)+'</span>':'')+'</span></summary><div class="ge-accordion-body">'+body+'</div></details>';
+}
 const geS={
  title:['國際服官方活動','Official Global Events','글로벌 서버 공식 이벤트'],
  desc:['跟進國際服官網推介、活動公告與活動列表。標題沿用官方原文；活動條件及時間以官網伺服器為準。','Publisher highlights, notices and the event archive for the Global server. Titles use the original wording; the official server’s rules and times apply.','글로벌 서버 공식 홈페이지 추천, 공지, 이벤트 목록을 모았다. 제목은 원문이며 일정과 참여 조건은 공식 서버 기준이다.'],
@@ -4593,7 +4614,12 @@ function geRows(list,sectionKey){
       claim?geT('claims')+' · '+claim:'',
       e.followup===true?geT('follow'):''
     ].filter(Boolean);
-    return `<article class="geentry">${geLink(e.url,e.title,'gelink')}${sub.length?`<span class="small muted">${esc(sub.join('　｜　'))}</span>`:''}${geDetail(e)}</article>`;
+    const detail=geDetail(e),subtitle=sub.join('　｜　');
+    if(detail){
+      const official=geLink(e.url,mwText('查看官方原文','View official notice','공식 원문 보기'),'btn small');
+      return '<article class="geentry">'+geAccordion(sectionKey+':'+geUrl(e.url),e.title,subtitle,detail+'<div class="bar">'+official+'</div>')+'</article>';
+    }
+    return `<article class="geentry">${geLink(e.url,e.title,'gelink')}${subtitle?`<span class="small muted">${esc(subtitle)}</span>`:''}</article>`;
   }).filter(Boolean).join('');
   return section(geT(sectionKey),content||`<p class="small muted">${esc(geT('none'))}</p>`,
     ` data-ge-section="${sectionKey}" data-notr`);
@@ -4738,7 +4764,11 @@ document.addEventListener('click',openXmasOffer);
 function vGlobalEvents(saleFirst=false){
   geLoad();
   const s=GE.snapshot,updated=s&&typeof s.updatedAt==='string'&&/^\d{4}-\d{2}-\d{2}T\d\d:\d\d:\d\dZ$/.test(s.updatedAt)?s.updatedAt.replace('T',' ').slice(0,16):'';
-  const promotion=s?xmasSaleHtml(s):'';
+  const sale=s?xmasSaleHtml(s):'';
+  const promotion=sale?geAccordion('christmas-sale:'+(saleFirst?'direct':'list'),
+    mwText('國際服聖誕特賣','Global Christmas Sale','글로벌 서버 크리스마스 할인'),
+    mwText('12/22–12/30 · 原價、折扣與拍賣性價比','Dec 22–30 · Prices, discounts & auction value','12월 22~30일 · 가격, 할인율 및 경매 가치'),
+    sale,saleFirst,'ge-sale-accordion'):'';
   return `${saleFirst?promotion:''}${crumb([['活動','x-event'],[geT('title')]])}<header data-notr data-ge-title>
     <h1>${esc(geT('title'))}</h1><p class="lead">${esc(geT('desc'))}</p>
     <div class="bar" style="flex-wrap:wrap">${geLink(GE_ROOT,geT('home'),'btn small')} ${geLink(GE_ARCH,geT('sourceEvents'),'btn small')} ${geLink(GE_NOTICE,geT('sourceNotices'),'btn small')}</div>
