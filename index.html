@@ -562,8 +562,8 @@ const svChips=e=>(e.sv||[]).map(s=>chip(SV[s]||s)).join('');
 const mpTxt=x=>{if(!x)return'';const m=x.mc,h=x.hc,a=[];if(m&&m.f)a.push(`魔力 ${m.f}`);else if(m&&m.all)a.push('魔力：用光全部');else if(m&&m.pct)a.push(`魔力 最大魔力的 ${m.pct}%`);else if(x.cost)a.push(`魔力 ${x.cost}`);
   if(h&&h.f)a.push(`生命 ${h.f}`);else if(h&&h.tol1)a.push('生命：扣到只剩 1');else if(h&&h.pct)a.push(`生命 最大生命的 ${h.pct}%`);return a.join('｜');};
 function row(id,side,subExtra){const e=get(id);if(!e)return`<div class="row"><span class="nm muted">（已刪除的資料）</span></div>`;
-  const a=alt(e);const sub=[a,subExtra].filter(Boolean).join(' ｜ ');const t=typeOf(id);
-  return`<a class="row" href="#${esc(id)}">${icon(e,icoPx(t,e),t==='mercs'||t==='monsters'?'face':null)}<span class="nm">${esc(nm(e))}${sub?`<span class="sub">${a?`<span data-notr>${esc(a)}</span>`:''}${a&&subExtra?' ｜ ':''}${subExtra?esc(subExtra):''}</span>`:''}</span><span class="side">${side||''}${t==='skills'&&e.tg===2?'<span class="chip">對空</span>':''}${t==='skills'&&e.pas?'<span class="chip">被動／自動</span>':''}${t==='items'&&!String(side||'').includes('兩')&&typeof MKT!=='undefined'&&MKT&&MKT[id]&&N(MKT[id].p)>0?`<span class="chip pchip" title="${PMODE==='lo'?'拍賣歷史最低':PMODE==='avg'?'拍賣 30 日平均':'拍賣 7 日最低'}">${fmtMoney(N(MKT[id].p))}</span>`:t==='items'&&!String(side||'').includes('兩')&&typeof MKT!=='undefined'&&MKT&&ctrOf(id)&&MKT[ctrOf(id)[0]]&&N(MKT[ctrOf(id)[0]].p)>0?`<span class="chip pchip" title="可以轉成可交易版，價值等同可交易版">≈${fmtMoney(N(MKT[ctrOf(id)[0]].p)*ctrOf(id)[1])}</span>`:''}</span></a>`;}
+  const a=alt(e);const sub=[a,subExtra].filter(Boolean).join(' ｜ ');const t=typeOf(id);const ref=t==='items'&&rewardBound(id)&&REWARD_TRADE_EQUIVALENT[id]?rewardValue(id):null;
+  return`<a class="row" href="#${esc(id)}">${icon(e,icoPx(t,e),t==='mercs'||t==='monsters'?'face':null)}<span class="nm">${esc(nm(e))}${sub?`<span class="sub">${a?`<span data-notr>${esc(a)}</span>`:''}${a&&subExtra?' ｜ ':''}${subExtra?esc(subExtra):''}</span>`:''}</span><span class="side">${side||''}${t==='skills'&&e.tg===2?'<span class="chip">對空</span>':''}${t==='skills'&&e.pas?'<span class="chip">被動／自動</span>':''}${t==='items'&&!String(side||'').includes('兩')&&typeof MKT!=='undefined'&&MKT&&!rewardBound(id)&&MKT[id]&&N(MKT[id].p)>0?`<span class="chip pchip" title="${PMODE==='lo'?'拍賣歷史最低':PMODE==='avg'?'拍賣 30 日平均':'拍賣 7 日最低'}">${fmtMoney(N(MKT[id].p))}</span>`:ref&&!String(side||'').includes('兩')?`<span class="chip pchip" data-notr title="${esc(mwText('可交易同款參考價，非可套現收入','Tradeable counterpart reference, not resale income','거래 가능품 참고가, 판매 수익 아님'))}">≈${fmtMoney(ref.price)}</span>`:t==='items'&&!String(side||'').includes('兩')&&typeof MKT!=='undefined'&&MKT&&ctrOf(id)&&MKT[ctrOf(id)[0]]&&N(MKT[ctrOf(id)[0]].p)>0?`<span class="chip pchip" title="可以轉成可交易版，價值等同可交易版">≈${fmtMoney(N(MKT[ctrOf(id)[0]].p)*ctrOf(id)[1])}</span>`:''}</span></a>`;}
 const placeNames=ids=>[...new Set((ids||[]).map(p=>nm(get(p))))].join('、');
 function srcHtml(e){if(!e.src)return'';const s=SRC[e.src];
   if(s&&s.url)return`<p class="small muted" style="margin:0">資料來源：<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></p>`;
@@ -1546,7 +1546,7 @@ function vDetail(id,t,e){
       const skill=itemSkillBlock(e,id,true);
       b+=itemInfo(e,id,true)+section(`<span data-notr>${mwText('武器技能與效果','Weapon skill & effects','무기 스킬과 효과')}</span>`,skill,' data-weapon-skill')+effects+weaponStageCard(id,e)+price;
     }else b+=formula+price+itemInfo(e,id)+effects;
-    b+=priceHist(id)+varHist(id);
+    b+=rewardReferenceHtml(id)+(rewardBound(id)?'':priceHist(id))+varHist(id);
     if(e.lim){
       const LB=[['不可以在地上拾取','Cannot pick up from ground','바닥 아이템 습득 불가'],['不可以丟在地上','Cannot drop on ground','바닥에 버리기 불가'],['不可以放倉庫','Cannot store in warehouse','창고 보관 불가'],['不可以擺攤','Cannot list in stall','좌판 등록 불가'],['不可以賣給商店','Cannot sell to shops','상점 판매 불가'],['不可以做占卜酬金','Cannot pay tarot fee','점괘 복채 불가'],['不可以拍賣','Cannot list at auction','경매장 등록 불가'],['不可以交易','Cannot trade','거래 불가'],['傭兵帶著時不可以解僱','Cannot dismiss mercenary holding item','소지 용병 해고 불가'],['不可以放共用倉庫','Cannot use shared warehouse','공용 창고 보관 불가'],['不可以放商團倉庫','Cannot use guild warehouse','상단 창고 보관 불가']];
       const on=LB.filter((_,j)=>e.lim&(1<<j));
@@ -1671,9 +1671,19 @@ function qTree(id,me,n,seen,pn){seen=seen||new Set();if(seen.has(id))return'';se
 function qAll(root){const out=[];const walk=(x,s)=>{if(s.has(x))return;s.add(x);out.push(x);(qKids()[x]||[]).forEach(k=>walk(k,s));};walk(root,new Set());return out;}
 function qSum(ids){const R={kill:{},need:{},reward:{},misc:{}};ids.forEach(qid=>{const q=get(qid);if(!q)return;['kill','need','reward'].forEach(f=>(q[f]||[]).forEach(x=>{if(!get(x.i))return;const r=R[f][x.i]=R[f][x.i]||{n:0,c:0};r.n+=N(x.q)||1;r.c++;}));
     (q.desc||'').split('\n').forEach(l=>{if(!l.startsWith('獎勵：'))return;l.slice(3).split('、').forEach(x=>{const m=x.match(/^(\S+)\s+([\d.]+)/);if(m)R.misc[m[1]]=(R.misc[m[1]]||0)+N(m[2]);});});});return R;}
+function questRewardQuote(R){
+ let direct=0,reference=0,unknown=0,cash=N(R.misc?.['金錢']);const items=Object.entries(R.reward||{}).map(([id,r])=>{const a=rewardValue(id),n=r.n;const total=a?a.price*n:null;if(!a)unknown++;else if(a.face)cash+=total;else if(a.reference)reference+=total;else direct+=total;return{id,n,a,total};});
+ return {items,direct,reference,cash,unknown,known:cash+direct+reference};
+}
+function questRewardValueHtml(R){
+ const V=questRewardQuote(R),l=mwText;if(!V.items.length&&!V.cash)return '';
+ const money=n=>fmt(n)+' '+l('兩','taels','냥'),title=V.unknown?l('已知獎勵價值小計','Known reward subtotal','확인된 보상 가치 소계'):l('獎勵總參考價值','Total estimated reward value','총 보상 추정 가치');
+ const lines=V.items.sort((a,b)=>(b.total??-1)-(a.total??-1)).map(x=>'<li style="display:grid;gap:3px"><a href="#'+esc(x.id)+'">'+icon(get(x.id),24)+' '+esc(nm(get(x.id)))+' × '+fmt(x.n)+'</a><span class="small">'+(x.a?esc(money(x.total))+' · '+esc(rewardValueText(x.a))+(x.a.reference?' · '+esc(l('參考價','Reference','참고가'))+(x.a.via!==x.id?' <a href="#'+esc(x.a.via)+'">'+esc(nm(get(x.a.via)))+'</a>':''):''):esc(l('未核實價格，不計入小計','Unpriced; excluded from subtotal','시세 미확인; 소계 제외')))+'</span></li>').join('');
+ return '<div data-notr data-quest-reward-value style="display:grid;gap:6px;padding:10px;background:var(--sunk);border-radius:8px;overflow-wrap:anywhere"><b>'+esc(title)+'： <span data-reward-total>'+esc(V.known?money(V.known):l('尚無可靠估值','No verified value yet','확인된 가치 없음'))+'</span></b><span class="small muted">'+esc(l('現金獎勵','Cash rewards','직접 상금'))+' '+money(V.cash)+' · '+esc(l('可交易道具','Tradeable items','거래 가능품'))+' '+money(V.direct)+' · '+esc(l('不可交易／同名參考','Bound / same-name reference','거래불가 / 동명 참고'))+' '+money(V.reference)+'</span>'+(V.unknown?'<span class="small" data-reward-unpriced="'+V.unknown+'">'+esc(l('另有 '+V.unknown+' 種未核實價格','Another '+V.unknown+' unpriced item types',V.unknown+'종 시세 미확인'))+'</span>':'')+'<details><summary>'+esc(l('逐件估值（數量 × 單價）','Item values (quantity × unit price)','품목별 가치 (수량 × 단가)'))+'</summary><ul style="display:grid;gap:8px;padding-left:0;list-style:none">'+lines+'</ul><p class="small muted">'+esc(l('以近7日或30日拍賣最低價估算；未計手續費，無法交易的物品只代表使用價值，不是可套現收入。經驗與信用不折算金錢。','Recent 7- or 30-day auction lows. Excludes fees; bound items are replacement value, not resale income. EXP and credit are not monetized.','최근 7일 또는 30일 경매 최저가 기준. 수수료 제외. 거래불가품은 사용 가치이며 현금화 수익이 아닙니다. 경험치와 신용도는 환산하지 않습니다.'))+'</p></details></div>';
+}
 function qSumHtml(ids){const R=qSum(ids);const blk=(f,l)=>{const a=Object.entries(R[f]).sort((x,y)=>y[1].n-x[1].n);return a.length?`<div><div class="flabel">${l}（${a.length} 種）</div>${rows(a.map(([i,r])=>row(i,chip('×'+r.n.toLocaleString('en-US'),f==='reward'?'hot':'cond')+(r.c>1?chip(r.c+' 個任務'):''))))}</div>`:'';};
   const ms=Object.entries(R.misc);const mh=ms.length?`<div><div class="flabel">獎勵合計</div><dl class="stats">${ms.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${int(v)}</dd></div>`).join('')}</dl></div>`:'';
-  const h=blk('kill','要擊殺')+blk('need','要交道具')+mh+blk('reward','獎勵道具');return h?`<div style="display:grid;gap:12px">${h}</div>`:'<p class="small muted" style="margin:0">沒有需要擊殺、交道具或者獎勵。</p>';}
+  const h=questRewardValueHtml(R)+blk('kill','要擊殺')+blk('need','要交道具')+mh+blk('reward','獎勵道具');return h?`<div style="display:grid;gap:12px">${h}</div>`:'<p class="small muted" style="margin:0">沒有需要擊殺、交道具或者獎勵。</p>';}
 function questSum(id){const path=qPath(id),all=qAll(path[0]);if(all.length<2)return'';
   const br=(qKids()[path[0]]||[]).length>1||all.some(x=>(qKids()[x]||[]).length>1);
   return`<details class="card qsum"><summary><h2 style="display:inline;margin:0">成條任務線總需求和獎勵（${all.length} 個任務）</h2></summary><div style="margin-top:12px">${qSumHtml(all)}${path.length>1&&path.length<all.length?`<details class="fx" style="margin-top:12px"><summary>只計由第一步做到這一步（${path.length} 個任務）</summary>${qSumHtml(path)}</details>`:''}${br?'<p class="small muted" style="margin:8px 0 0">任務線有分支，總數全部計入所有分支。</p>':''}</div></details>`;}
@@ -1691,7 +1701,7 @@ function vQuestLines(){const q=qv();const cf=ui.qc||'';const my=N(ui.qlv||LS.get
   const vis=B=>(!q||B.hits.length)&&!(my>0&&B.lo>my);
   const sec=B=>{const np=[];B.L.forEach(r=>{const n=r[1].npc;if(n&&get(n)&&!np.includes(n))np.push(n);});const first=B.L[0][1];const f=first.npc&&get(first.npc);let prev='';
     const steps=B.L.map((r,k)=>{const x=r[1];const h=(x.npc&&x.npc!==prev&&get(x.npc)?`<li class="qnpc small"><span class="muted">接任務：</span> <a href="#${esc(x.npc)}"><b>${esc(nm(get(x.npc)))}</b></a>${x.at&&get(x.at)?` <span class="muted">（${esc(nm(get(x.at)))}）</span>`:''}</li>`:'')+`<li>${qStep(r[0],'',k+1)}</li>`;prev=x.npc||prev;return h;}).join('');
-    return`<details class="fx qline"${B.hits.length?' open':''}><summary>${f?icon(f,28):''}<b>${esc(cn(B.b))}</b>　<span class="small">${B.L.length} 個任務${B.lo?'｜'+(B.lo===B.hi?'Lv '+B.lo:'Lv '+B.lo+'–'+B.hi):''}</span>${np.length?`<div class="small muted" style="margin-top:2px">${np.length>1?`<span>${np.length} 個 NPC：</span>`:''}${np.slice(0,4).map(k=>esc(nm(get(k)))).join(' → ')}${np.length>4?' …':''}</div>`:''}${B.hits.length?`<div class="small" style="margin-top:4px">符合搜尋：${B.hits.slice(0,5).map(h=>`<b>${esc(nm(get(h)))}</b>`).join('、')}${B.hits.length>5?'…':''}（已標示）</div>`:''}</summary><ol class="qflow">${steps}</ol></details>`;};
+    return`<details class="fx qline"${B.hits.length?' open':''}><summary>${f?icon(f,28):''}<b>${esc(cn(B.b))}</b>　<span class="small">${B.L.length} 個任務${B.lo?'｜'+(B.lo===B.hi?'Lv '+B.lo:'Lv '+B.lo+'–'+B.hi):''}</span>${np.length?`<div class="small muted" style="margin-top:2px">${np.length>1?`<span>${np.length} 個 NPC：</span>`:''}${np.slice(0,4).map(k=>esc(nm(get(k)))).join(' → ')}${np.length>4?' …':''}</div>`:''}${B.hits.length?`<div class="small" style="margin-top:4px">符合搜尋：${B.hits.slice(0,5).map(h=>`<b>${esc(nm(get(h)))}</b>`).join('、')}${B.hits.length>5?'…':''}（已標示）</div>`:''}</summary><ol class="qflow">${steps}</ol>${questRewardValueHtml(qSum(B.L.map(r=>r[0])))}</details>`;};
   const shown=tops.filter(A=>!cf||String(A.a)===cf);
   const body=shown.map(A=>{const L=A.list.filter(vis);if(!L.length)return'';const n=L.reduce((t,B)=>t+B.L.length,0);return`<h2 style="margin:18px 0 6px">${esc(cn(A.a))}<span class="small muted">（${L.length} 個章節，${n} 個任務）</span></h2>${L.map(sec).join('')}`;}).join('');
   return`<div class="tabs" role="group" aria-label="任務分類"><button type="button" data-qc="" aria-pressed="${!cf}">全部</button>${tops.map(A=>`<button type="button" data-qc="${A.a}" aria-pressed="${cf===String(A.a)}">${esc(cn(A.a))}</button>`).join('')}</div>
@@ -1701,13 +1711,16 @@ function vQuestLines(){const q=qv();const cf=ui.qc||'';const my=N(ui.qlv||LS.get
 function questDetail(id,e){let b='';
   b+=statDl([['需要等級',e.lv],['類型',e.qt],['重置',e.rep]]);
   b+=questSum(id);
+  const cg=e.cg,chapter=cg?[...D.quests].filter(([qid,q])=>q.cg&&q.cg[0]===cg[0]&&q.cg[2]===cg[2]).map(([qid])=>qid):[];
+  if(chapter.length>1){const chain=qAll(qPath(id)[0]);if(chapter.length!==chain.length||chapter.some(k=>!chain.includes(k)))b+='<details class="card"><summary><span data-notr>'+esc(mwText('遊戲任務書：整章獎勵合計','Quest book: full chapter rewards','임무서: 전체 장 보상'))+' ('+chapter.length+')</span></summary>'+questRewardValueHtml(qSum(chapter))+'</details>';}
+
   const T=x=>x?esc(x[lang==='en'?'en':'zh']||x.zh||x.en||''):'';
   b+=section('任務內容',e.task?`<p class="pre" style="margin:0">${T(e.task)}</p>${e.ex?`<p class="pre small muted" style="margin:8px 0 0">${T(e.ex)}</p>`:''}`:'');
   b+=questFlow(id);
   b+=section('任務 NPC／地點',rows([e.npc?row(e.npc,chip('NPC')):'',e.at?row(e.at,chip('地點')):''].filter(Boolean)));
   b+=section('需要擊殺',pairRows(e.kill,'q'));
   b+=section('需要道具',pairRows(e.need,'q'));
-  b+=section('獎勵',(e.desc?`<p class="pre" style="margin:0 0 6px">${esc(e.desc)}</p>`:'')+pairRows(e.reward,'q'));
+  b+=section('獎勵',(e.desc?`<p class="pre" style="margin:0 0 6px">${esc(e.desc)}</p>`:'')+pairRows(e.reward,'q')+questRewardValueHtml(qSum([id])));
   if(e.tk&&!TALK){loadTalk();b+=`<p class="small muted">載入任務對話中…</p>`;}
     if(TALK&&TALK[id]){e=Object.assign({},e,{talk1:TALK[id][0],talk2:TALK[id][1]});}
     if(e.talk1||e.talk2)b+=`<details class="fx"><summary>任務對話</summary>${(e.talk1||[]).map(x=>`<p class="pre" style="margin:0 0 10px">${T(x)}</p>`).join('')}${e.talk2?`<p class="flabel" style="margin:12px 0 6px">完成時</p>${e.talk2.map(x=>`<p class="pre" style="margin:0 0 10px">${T(x)}</p>`).join('')}`:''}</details>`;
@@ -2874,12 +2887,30 @@ const shopReason=r=>r.reason?(mallLang()?(mallReason[r.reason]?.[mallLang()-1]||
 const shopDate=v=>v?new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(v)):'';
 const shopAuctionDate=v=>new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(v));
 const shopRatioFmt=new Intl.NumberFormat('zh-HK',{maximumFractionDigits:2});
+// Native Korean exact item/duration plus equivalent use description; reviewed wording differences only.
+const REWARD_TRADE_EQUIVALENT={"gi3967":"gi3799","gi3968":"gi3506","gi5929":"gi5860","gi3029":"gi895","gi3030":"gi853","gi3031":"gi840","gi3038":"gi843","gi3039":"gi842","gi3040":"gi2219","gi3044":"gi2223","gi3045":"gi2224","gi3046":"gi2225","gi3047":"gi2226","gi3049":"gi3037","gi3339":"gi3335","gi3340":"gi3336","gi3341":"gi3337","gi3699":"gi3634","gi3969":"gi2266","gi3947":"gi2218","gi3944":"gi3798","gi3966":"gi3760","gi3970":"gi880","gi4006":"gi4005","gi4481":"gi4477","gi4482":"gi4478","gi4483":"gi4479","gi4484":"gi4480","gi4753":"gi4750","gi4754":"gi4751","gi4907":"gi4904","gi4920":"gi4918","gi4921":"gi4919","gi4929":"gi4775","gi4930":"gi4776","gi5011":"gi5007","gi5019":"gi5015","gi5027":"gi5023","gi5051":"gi5047","gi5052":"gi5048","gi5053":"gi5049","gi5054":"gi5050","gi5075":"gi4749","gi5121":"gi5088","gi5132":"gi4858","gi5197":"gi5196","gi5291":"gi5250","gi5292":"gi5251","gi5293":"gi5252","gi5333":"gi5331","gi5334":"gi5332","gi5370":"gi5015","gi5374":"gi5023","gi5378":"gi5047","gi5379":"gi5048","gi5380":"gi5049","gi5381":"gi5050","gi5382":"gi4477","gi5383":"gi4478","gi5384":"gi4479","gi5385":"gi4480","gi5387":"gi4749","gi5389":"gi4005","gi5391":"gi4750","gi5392":"gi4751","gi5393":"gi3335","gi5394":"gi3336","gi5395":"gi3337","gi5398":"gi4904","gi5400":"gi4918","gi5401":"gi4919","gi5403":"gi5088","gi5511":"gi3037","gi5883":"gi5131","gi5884":"gi3465","gi5885":"gi3461","gi5886":"gi3469","gi5887":"gi3470","gi5888":"gi3459","gi5889":"gi3462","gi5890":"gi3468","gi6138":"gi6059","gi6212":"gi6211","gi6417":"gi6415","gi6532":"gi5023","gi6533":"gi5015","gi6534":"gi5007","gi6539":"gi5047","gi6540":"gi4477","gi6541":"gi5088","gi6542":"gi5080","gi6543":"gi5079","gi6544":"gi5081","gi6547":"gi3335","gi6550":"gi5023","gi6551":"gi5015","gi6552":"gi5007","gi6557":"gi5047","gi6558":"gi4477","gi6559":"gi5088","gi6560":"gi5080","gi6561":"gi5079","gi6562":"gi5081","gi6565":"gi3335","gi6568":"gi5023","gi6569":"gi5015","gi6570":"gi5007","gi6575":"gi5047","gi6576":"gi4477","gi6577":"gi5088","gi6578":"gi5080","gi6579":"gi5079","gi6580":"gi5081","gi6583":"gi3335","gi6586":"gi5023","gi6587":"gi5015","gi6588":"gi5007","gi6593":"gi5047","gi6594":"gi4477","gi6595":"gi5088","gi6596":"gi5080","gi6597":"gi5079","gi6598":"gi5081","gi6601":"gi3335","gi6604":"gi5023","gi6605":"gi5015","gi6606":"gi5007","gi6611":"gi5047","gi6612":"gi4477","gi6613":"gi5088","gi6614":"gi5080","gi6615":"gi5079","gi6616":"gi5081","gi6619":"gi3335","gi6622":"gi5023","gi6623":"gi5015","gi6624":"gi5007","gi6629":"gi5047","gi6630":"gi4477","gi6631":"gi5088","gi6632":"gi5080","gi6633":"gi5079","gi6634":"gi5081","gi6637":"gi3335","gi6640":"gi5023","gi6641":"gi5015","gi6642":"gi5007","gi6647":"gi5047","gi6648":"gi4477","gi6649":"gi5088","gi6650":"gi5080","gi6651":"gi5079","gi6652":"gi5081","gi6655":"gi3335","gi6658":"gi5023","gi6659":"gi5015","gi6660":"gi5007","gi6665":"gi5047","gi6666":"gi4477","gi6667":"gi5088","gi6668":"gi5080","gi6669":"gi5079","gi6670":"gi5081","gi6673":"gi3335","gi6676":"gi5023","gi6677":"gi5015","gi6678":"gi5007","gi6683":"gi5047","gi6684":"gi4477","gi6685":"gi5088","gi6686":"gi5080","gi6687":"gi5079","gi6688":"gi5081","gi6691":"gi3335","gi6694":"gi5023","gi6695":"gi5015","gi6696":"gi5007","gi6701":"gi5047","gi6702":"gi4477","gi6703":"gi5088","gi6704":"gi5080","gi6705":"gi5079","gi6706":"gi5081","gi6709":"gi3335","gi6712":"gi5023","gi6713":"gi5015","gi6714":"gi5007","gi6719":"gi5047","gi6720":"gi4477","gi6721":"gi5088","gi6722":"gi5080","gi6723":"gi5079","gi6724":"gi5081","gi6727":"gi3335","gi6730":"gi5023","gi6731":"gi5015","gi6732":"gi5007","gi6737":"gi5047","gi6738":"gi4477","gi6739":"gi5088","gi6740":"gi5080","gi6741":"gi5079","gi6742":"gi5081","gi6745":"gi3335","gi6793":"gi3482","gi6794":"gi3459","gi6796":"gi3461","gi6797":"gi3462","gi6798":"gi3468","gi6799":"gi3469","gi6800":"gi3465","gi4536":"gi3987","gi3961":"gi1060","gi3962":"gi1061","gi3963":"gi1062","gi3964":"gi1063","gi3965":"gi1064","gi7814":"gi840","gi7815":"gi840","gi7816":"gi840","gi7817":"gi840","gi7818":"gi840","gi7819":"gi840","gi7820":"gi840","gi7821":"gi840","gi7822":"gi840","gi7823":"gi840","gi7824":"gi840","gi7825":"gi840","gi7826":"gi3634","gi7827":"gi3634","gi7828":"gi3634","gi7829":"gi3634","gi7830":"gi3634","gi7831":"gi3634","gi7832":"gi3634","gi7833":"gi3634","gi7834":"gi3634","gi7835":"gi3634","gi7836":"gi3634","gi7837":"gi3634","gi7838":"gi3037","gi7839":"gi3037","gi7840":"gi3037","gi7841":"gi3037","gi7842":"gi3037","gi7843":"gi3037","gi7844":"gi3037","gi7845":"gi3037","gi7846":"gi3037","gi7847":"gi3037","gi7848":"gi3037","gi7849":"gi3037","gi9856":"gi3337","gi9857":"gi4904","gi9858":"gi4480","gi9860":"gi5050","gi11653":"gi840","gi11654":"gi842","gi3948":"gi1012","gi3949":"gi1013","gi3950":"gi1014","gi3951":"gi1015","gi3952":"gi1016","gi3953":"gi1017","gi3954":"gi1018","gi3955":"gi1019","gi3956":"gi1020","gi3957":"gi1021","gi3958":"gi1022","gi3959":"gi1023","gi3986":"gi3432"};
 function shopAuction(r){
   if(!r.item||r.reason||r.compare===false||!(r.gp>0))return null;
   const m=MKT[r.item],qty=r.units||1;
   const p=Number(m?.p7??m?.p),ts=Number(m?.ts7??m?.ts);
   if(!m||m.src!=='拍賣所'||m.sv!=='gl'||!Number.isFinite(p)||p<=0||!Number.isFinite(ts)||ts<=0)return null;
   return {price:p,qty,ratio:p*qty/r.gp,date:shopAuctionDate(ts),basis:m.pk===7?'7 日最低':(MKT_WIN||30)+' 日最低',stale:Date.now()-ts>86400000*(MKT_WIN||30)};
+}
+function rewardBound(id){const e=get(id)||{};return Boolean(e.lim&(64|128))||/不可交易|交易不可|綁定/.test(e.zh||'');}
+function rewardValue(id){
+ const bound=rewardBound(id),via=bound?REWARD_TRADE_EQUIVALENT[id]:id;const face=faceOf(get(id));if(face>0)return{price:face,via:id,face:true,reference:false,bound:false};
+ if(!via||rewardBound(via))return null;
+ const a=shopAuction({item:via,gp:1});if(!a||a.stale)return null;
+ return {...a,via,reference:bound||['gi5131','gi10655'].includes(id),bound};
+}
+function rewardValueText(a){
+ if(!a)return mwText('未有可靠拍賣價','No verified auction price','확인된 경매가 없음');
+ if(a.face)return fmt(a.price)+' '+mwText('兩（兌換面額）','taels (face value)','냥 (교환 액면가)');return fmt(a.price)+' '+mwText('兩','taels','냥')+' · '+a.date+' · '+mwText(a.basis.startsWith('7')?'7 日最低':'30 日最低',a.basis.startsWith('7')?'7-day low':'30-day low',a.basis.startsWith('7')?'7일 최저가':'30일 최저가');
+}
+function rewardReferenceHtml(id){
+ const via=REWARD_TRADE_EQUIVALENT[id];if(!via)return '';
+ const a=rewardValue(id),l=mwText, item=get(via),label=l('不可交易版的參考價值','Bound item reference value','거래불가 아이템 참고 가치');
+ return section('<span data-notr>'+esc(label)+'</span>', '<div data-notr data-bound-reference="'+esc(via)+'" style="display:grid;gap:6px"><a href="#'+esc(via)+'">'+icon(item,26)+' '+esc(nm(item))+'</a><b>'+esc(rewardValueText(a))+'</b><span class="small muted">'+esc(l('同款同期限可交易版本的購買成本；不是此件的拍賣價或可變現金額。','Replacement cost of the equivalent tradeable item, not a listing or cash resale value.','동일 아이템·기간의 거래 가능품 구입 비용이며 해당 아이템의 판매가가 아닙니다.'))+'</span></div>');
 }
 function shopPageUrl(r){
  const cat=r.kind==='event'?'1':r.kind==='outlet'?'2':'';
@@ -3002,7 +3033,7 @@ function loadMkt(){fetch('prices.json?v='+Date.now().toString(36).slice(0,-4)).t
     MKT_ARCH[k]={h:H,lo:lo[1],lots:lo[0],p:0,p7:0,a30:0,n30:0,archived:true};
   }
   VARMAP=0;
-  MKT=M;MKT_T=x.t;pApply();/* 要在 MKT=M 之後：之前在舊 MKT 上套用，重新載入後歷史最低／30 日平均無效 */if(ui.mid||shopRefreshView())schedule();}).catch(()=>{});}
+  MKT=M;MKT_T=x.t;pApply();/* 要在 MKT=M 之後：之前在舊 MKT 上套用，重新載入後歷史最低／30 日平均無效 */if(ui.mid||shopRefreshView()||/^#(?:quests|quest|q-lines|gq\d+)$/.test(location.hash))schedule();}).catch(()=>{});}
 let MKT_WIN=30,MKT_T=0,MKV=[];let ENCHB=null;
 // 附魔／強化版（拍賣所名有 <前綴>）：prices.json 的 v，和原裝分開計；在原裝道具頁和對應的附魔道具頁顯示
 function varSection(id,EL,SL){const G=varGroups(),b0=G.of.get(id);
@@ -4829,8 +4860,8 @@ function xmasTitle(id){
 }
 function xmasPartPrice(id){
  if(id==='gi13155')return null;
- const a=shopAuction({item:id,gp:1});
- return a&&!a.stale?a:null;
+ const a=rewardValue(id);
+ return a&&!a.face?a:null;
 }
 function xmasQuote(o){
  const [key,gp,label,ids,gifts,appearance=false]=o;
@@ -4881,7 +4912,7 @@ function xmasSaleHtml(snapshot){
   const refNote=l('拍賣資料未區分同名版本；此價不計入排行','Auction data do not identify the exact version; excluded from rankings','경매 데이터에서 동명 버전을 구분할 수 없어 순위에서 제외');
   const parts=r.parts.map(p=>{
    const a=p.price||p.reference;
-   const value=a?won(a.price)+' · '+a.date+' · '+l(a.basis.startsWith('7')?'7 日':'30 日',a.basis.startsWith('7')?'7 days':'30 days',a.basis.startsWith('7')?'7일':'30일')+(p.reference?' · '+refNote:''):noPrice;
+   const value=a?won(a.price)+' · '+a.date+' · '+l(a.basis.startsWith('7')?'7 日':'30 日',a.basis.startsWith('7')?'7 days':'30 days',a.basis.startsWith('7')?'7일':'30일')+(p.reference?' · '+refNote:a.bound?' · '+l('可交易版參考價','Tradeable counterpart reference','거래 가능품 참고가')+' ('+xmasTitle(a.via)+')':''):noPrice;
    return '<li>'+detailLink(p.id,xmasTitle(p.id),p.qty)+'<span>'+esc(value)+'</span></li>';
   }).join('');
   const gift=r.gifts?'<li>'+detailLink('gi4763',giftAlt,r.gifts)+'<span>'+esc(l('贈品，不計入估值','Bonus, excluded from estimates','증정품, 추정가 제외'))+'</span></li>':'';
