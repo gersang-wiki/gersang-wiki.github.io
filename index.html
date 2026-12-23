@@ -3665,6 +3665,31 @@ function trSk(m,t){const names=(m.sk||[]).map(k=>get(k)).filter(Boolean).map(x=>
 // Ability.lua V26–V29 / 2025 Korean live notices: transfer FROM the caster,
 // with same-element Four Deva priority. Never multiply the recipient's own stat.
 const MING_TRANSFER={guV26:'str',guV27:'vit',guV28:'int',guV29:'dex'};
+const MING_POWER_WEAPON={guV26:'gi13269',guV27:'gi13270',guV28:'gi13271',guV29:'gi13272'};
+// V26/V27 native level-5 descriptions and Korean live V34400; V28/V29 power confirmed in Korean live V34500 (not in older native talent text).
+// A designation is explicit, separate from the automatic highest-stat transfer.
+function mingPowerEligible(x){return !!(x&&MING_POWER_WEAPON[x.id]&&MING_POWER_WEAPON[x.id]===x.eq?.W&&Object.hasOwn(x,'talents')&&memberTalentRank(x,0)===5);}
+function mingPowerTransfer(d=C.d){
+ const T=d.tid!=null?TEAMS[d.tid]:null,rows=T?.m||[],ids=rows.map(x=>x.id);
+ if(!ids.includes(d.who)||new Set(ids).size!==ids.length)return null;
+ const found=[];
+ for(const x of rows){
+  const k=MING_TRANSFER[x.id];
+  if(!k||x.id===d.who||!mingPowerEligible(x)||x.mingPowerTarget!==d.who||!(d.tm||[]).includes(x.id)||N((d.tt||{})[x.id+'.0.0'])!==5)continue;
+  const src=memberStat(x.id,k);found.push({mid:x.id,k,src,weapon:x.eq.W,p:20,add:src*.2});
+ }
+ if(!found.length)return null;
+ const groups=new Set(found.map(x=>['guV26','guV27'].includes(x.mid)?'firewind':'waterthunder'));
+ // Same recipient for the pair cannot stack; cross-pair stacking has not been confirmed.
+ return {...found[0],extra:found.slice(1),crossPair:groups.size>1};
+}
+function mingPowerEditor(x,i){
+ if(!MING_TRANSFER[x.id])return '';
+ const l=mwText,T=curTeam(),eligible=mingPowerEligible(x),candidates=(T?.m||[]).filter(y=>y.id!==x.id&&get(y.id)),selected=candidates.some(y=>y.id===x.mingPowerTarget)?x.mingPowerTarget:'';
+ const title=l('真覺權能：額外能力轉移','True awakening power: extra stat transfer','진각 권능: 추가 능력치 이전');
+ const note=eligible?l('指定一名隊友，額外轉移自身對應能力的 20%。相同對象的同類權能不疊加，按隊伍順序優先。','Choose one ally for an extra 20% of the caster’s matching stat. Same-target powers of the pair do not stack; team order takes priority.','아군 한 명을 지정해 시전자 해당 능력치 20%를 추가 이전한다. 같은 계열 권능은 동일 대상에 중첩되지 않으며 부대 순서가 우선이다.'):l('需裝備對應真覺武器，並確認第一項特性已設定 5 級。','Equip the matching true awakening weapon and explicitly set the first talent to rank 5.','해당 진각 무기를 장착하고 첫 특성을 명시적으로 5레벨로 설정하세요.');
+ return `<div data-notr data-ming-power-editor style="display:grid;min-width:0;gap:5px;border:1px solid var(--line);border-radius:8px;padding:8px"><b>${esc(title)}</b><p class="small muted" style="margin:0">${esc(note)}</p><p class="small muted" style="margin:0">${esc(l('依韓服正式更新 V34400／V34500；國際服實裝以遊戲內為準。','Based on Korean live V34400/V34500; confirm availability in the international client.','한국 본서버 V34400/V34500 기준; 글로벌 적용은 게임 내 확인.'))}</p>${eligible?`<label class="f" style="margin:0">${esc(l('指定隊友','Designated ally','지정 아군'))}<select data-ming-power-target="${i}"><option value="">${esc(l('未指定（不計）','Not designated (excluded)','미지정 (미적용)'))}</option>${candidates.map(y=>`<option value="${esc(y.id)}" ${y.id===selected?'selected':''}>${esc(nm(get(y.id)))}</option>`).join('')}</select></label>`:''}</div>`;
+}
 function mingTransfer(L){
  const d=C.d,k=MING_TRANSFER[L.mid],l=mwText;
  if(!k||L.key!==L.mid+'.0.0')return null;
@@ -3913,6 +3938,10 @@ function calcDamage(){const d=C.d;const o=$('#o-d');if(!o)return;const detailOpe
    R.S[mt.k]+=mt.add;if(mt.k==='str'){R.mn+=mt.add*0.4;R.mx+=mt.add*0.4;}
    stpTxt.push(`${nm(get(mid))} · ${L.name}: ${fmt(mt.src)} × ${fmt(mt.p)}% = +${fmt(mt.add)} (`+mwText('來源能力轉移','Transferred caster stat','시전자 능력치 이전')+')');
   }
+  const powerTransfer=mingPowerTransfer(d);
+  if(powerTransfer){const t=powerTransfer;R.S[t.k]+=t.add;if(t.k==='str'){R.mn+=t.add*.4;R.mx+=t.add*.4;}
+    stpTxt.push(nm(get(t.mid))+' · '+mwText('真覺權能：指定對象','True awakening power: designated ally','진각 권능: 지정 대상')+' · '+fmt(t.src)+' × 20% = +'+fmt(t.add));
+    if(t.extra.length)stpTxt.push(mwText('多項權能指定相同對象：僅按隊伍順序計首項。','Multiple powers designate the same ally: first in team order counted.','동일 대상 복수 권능: 부대 순서 첫 번째만 적용.')+(t.crossPair?' '+mwText('跨組疊加未核實。','Cross-pair stacking unverified.','다른 계열 중첩 미확인.'):''));}
   let xmul=1;const xnTxt=[];all0.filter(x=>x.L.fx.k==='xn').forEach(({L,v})=>{const pp=Math.min(100,v);xmul*=1+(L.fx.n-1)*pp/100;xnTxt.push(`${L.name}：${pp}% 機率 ${L.fx.n} 倍`);});
   const native=unifiedNative(d.sk),nativeData=NATIVE_MULTI_INPUT[d.sk],nativeKey=native?rankTraitKey(d.who,d.sk):'',fn=skillFn(S.f);const rt=S.rate&&!nativeData?.variantRateFor?(d.rate==null||d.rate===''?70:N(d.rate))/70:1;const targetScale=S.air&&d.dwa==='air'&&!['gs223','gs726'].includes(d.sk)?S.air/100:1;
   const formulaRaw=(a,rank=null)=>native?unifiedRaw(d.sk,R,a,rank):fn?fn(a,R.lv,R.S.str,R.S.dex,R.S.vit,R.S.int):null;const F=a=>{const v=formulaRaw(a);return v===null||!Number.isFinite(v)?NaN:v*rt*targetScale;};
@@ -4086,7 +4115,7 @@ function memberEditor(x,i){const m=get(x.id);x.eq=x.eq||{};x.a=x.a||{};const cod
    <div class="bins">${[['s','力量'],['d','敏捷'],['v','體力'],['i','智力']].map(([k,l])=>`<label class="bf"><span>${l} ＋</span><input type="number" data-tmx="${i}.${k}" value="${esc((x.x||{})[k]||'')}" placeholder="0"></label>`).join('')}</div>
    <div class="small muted" data-notr data-member-total-stats>${esc(mwText('總能力（含裝備及套裝，未計隊伍加成）','Total stats (gear and sets included; before team buffs)','총 능력치 (장비·세트 포함, 팀 버프 전)'))}: ${[['str','s',mwText('力量','STR','힘')],['dex','d',mwText('敏捷','AGI','민첩')],['vit','v',mwText('體力','VIT','체력')],['int','i',mwText('智力','INT','지력')]].map(([k,q,n])=>esc(n)+' '+int(N(st[k])+N((x.a||{})[q])+eqStat(x,q)+N((x.x||{})[q]))).join(' / ')}</div>
    ${(()=>{const rows=[['s',mwText('力量','STR','힘')],['d',mwText('敏捷','AGI','민첩')],['v',mwText('體力','VIT','체력')],['i',mwText('智力','INT','지력')]].map(([q,n])=>[n,equipSetStat(x.eq,q)]).filter(([,v])=>v);return rows.length?'<div data-notr data-member-set-stats class="small muted">'+esc(mwText('其中套裝加成','Included set bonuses','포함된 세트 보너스'))+': '+rows.map(([n,v])=>esc(n)+' +'+int(v)).join(' / ')+'</div>':'';})()}
-   ${memberTalentEditor(x,i)}
+   ${memberTalentEditor(x,i)}${mingPowerEditor(x,i)}
    <div style="display:grid;gap:8px">${SLOTS.map(([k,l,g])=>{const it=get(x.eq[k]);return`<div class="exm" style="grid-template-columns:72px 1fr auto"><span class="small muted">${l}</span>${it?`<span>${icon(it,24)} ${esc(nm(it))}<span class="small muted" style="display:block">${esc(eqSum(it))}</span></span><button type="button" data-teqr="${i}.${k}" aria-label="移除">✕</button>`:`<span>${pkUI('teq_'+k,'',sorted('items').filter(([,y])=>y.eq&&g.includes(y.eq.g)&&canUse(y,code)).sort((a,b)=>N(b[1].eq.lv)-N(a[1].eq.lv)),'找'+l)}</span><span></span>`}</div>`;}).join('')}</div></div>`;}
 function equipmentSets(eq){const cnt=new Map(),seen=new Set();SLOTS.forEach(([k])=>{const id=(eq||{})[k],it=get(id);if(!id||!it)return;(itemSets().get(id)||[]).forEach(st=>{const key=st.id+'|'+(it.eq?.g||id);if(seen.has(key))return;seen.add(key);cnt.set(st,(cnt.get(st)||0)+1);});});return cnt;}
 const equipBaseStat=(eq,k)=>SLOTS.reduce((a,[slot])=>a+N(get((eq||{})[slot])?.eq?.[k]),0);
@@ -5327,6 +5356,7 @@ app.addEventListener('change',e=>{const t=e.target;if(t.matches&&t.matches('[dat
   if(t.id==='natstart'||t.id==='nathome'||t.id==='natend'){C.nat=C.nat||{};if(t.id==='natend')C.nat.end=t.value;else if(t.id==='natstart')C.nat.start=t.value;else C.nat.home=t.checked;saveC();render();return;}
   if(t.dataset&&t.dataset.cbq){const cid=t.dataset.cbq,i=+t.dataset.i,v=Math.max(1,Math.min(99,N(t.value)||1));t.value=v;comboWrite(cid,d=>{if(d.mons[i])d.mons[i].q=v;});return;}
   if(t.dataset&&t.dataset.bs&&t.value!==''){t.value=STL(t.value);const s=stOf(BNODES[+t.dataset.bs].p);s.s=s.s||[];s.s[+t.dataset.j]=t.value;calcBonus();}
+  if(t.dataset.mingPowerTarget!=null){const T=curTeam(),x=T?.m[Number(t.dataset.mingPowerTarget)];if(mingPowerEligible(x)){const target=t.value;if(target===''||T.m.some(y=>y.id===target&&y.id!==x.id)){x.mingPowerTarget=target;saveT();const y=scrollY;render();scrollTo(0,y);}}return;}
   if(t.dataset.teamTalent){const [i,ti]=t.dataset.teamTalent.split('.').map(Number),x=curTeam()?.m[i];if(x){const max=memberTalentMax(get(x.id)?.tr?.[ti]);if(max>1){x.talents=memberTalentStore(x);x.talents[ti]=Math.max(0,Math.min(max,Math.floor(N(t.value))));saveT();const y=scrollY;render();scrollTo(0,y);}}return;}
   if(t.id==='dteam'){ui.tmi=+t.value;render();return;}
   if(t.dataset.tsp!=null){const T=curTeam();T.sp=T.sp||[];T.sp[+t.dataset.tsp]=t.value;T.sp=T.sp.map(x=>x||'');ui.tfo=1;saveT();render();return;}
