@@ -366,7 +366,7 @@ section.card{scroll-margin-top:72px}
 .qsum>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.qsum>summary::-webkit-details-marker{display:none}.qsum>summary::before{content:"▸";font-size:14px;transition:transform .15s}.qsum[open]>summary::before{transform:rotate(90deg)}
 .rank{width:28px;height:28px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font-weight:700;font-size:.85rem}.fstat{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--muted)}.fstat b{color:var(--ink);font-weight:600}
 .fgrid{display:grid;grid-template-columns:repeat(4,44px);gap:4px}.fgrid span{height:44px;border:1px dashed var(--line);border-radius:8px;display:grid;place-items:center;color:var(--muted)}.fgrid span.on{background:var(--accent);color:var(--accent-ink);border:0;font-weight:700}.setc summary{cursor:pointer}
-.plist{display:grid;gap:0}.prow{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.prow:last-child{border-bottom:0}.pico{flex:none}.pbody{flex:1;min-width:0;display:grid;gap:6px}.phead{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.pname{font-weight:700;margin-right:4px}.pmats{display:flex;flex-wrap:wrap;gap:6px}.pmat{display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 4px;border:1px solid var(--line);border-radius:999px;font-size:.85rem;text-decoration:none;color:inherit}.pmat b{font-weight:600;color:var(--muted)}
+.plist{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:0}.prow{display:flex;min-width:0;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.prow:last-child{border-bottom:0}.pico{flex:none}.pbody{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.phead{display:flex;min-width:0;flex-wrap:wrap;gap:6px;align-items:center}.pname{font-weight:700;margin-right:4px;min-width:0;overflow-wrap:anywhere}.phead>a.chip{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}.pmats{display:flex;flex-wrap:wrap;gap:6px}.pmat{display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 4px;border:1px solid var(--line);border-radius:999px;font-size:.85rem;text-decoration:none;color:inherit}.pmat b{font-weight:600;color:var(--muted)}
 .tdet{display:block}.tdet>summary{cursor:pointer;list-style:none}.tdet>summary::-webkit-details-marker{display:none}.tdet[open]>summary{margin-bottom:8px}
 .stepn{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--sunk);font-weight:700;font-size:.85rem}
 .side .chip{white-space:normal;max-width:100%;overflow-wrap:anywhere}
@@ -1394,7 +1394,7 @@ function sideFor(t,e){
   if(t==='monsters'){const rv=(ui.rng||{}).monsters||{},so=sortBy.monsters;return elChip(e.el)+chip(mLv(e)?mLv(e)[0]+' 級':'')+chip(e.grade)+((so==='pr'||so==='mr'||rv.pr||rv.mr)&&(e.pr!=null||e.mr!=null)?chip('打擊抵抗 '+(e.pr??'?')+'・法術抵抗 '+(e.mr??'?'),'cond'):'')+((sortBy.monsters==='ev'||sortBy.monsters==='evn')&&(e.drops||[]).length?monValueChips(e,so):'');}
   if(t==='mercs')return chip(e.cat)+chip(e.job)+chip(e.nat);
   if(t==='skills')return e.f?chip('有公式','hot'):'';
-  if(t==='items'){const id=idOf(e),so=sortBy.items,di=id&&dropInfo(id),m=id&&mkt(id),nv=id&&(varGroups().base.get(id)||[]).length;return chip(e.sub||e.cat)+(nv?chip(nv+' 個版本','cond'):'')+(iLv(e)?chip('Lv '+iLv(e),'hot'):'')+(so==='atk'&&e.eq&&e.eq.mx?chip('攻擊 '+(e.eq.mn||0)+'–'+e.eq.mx):'')+((so==='drop'||filt.items&&filt.items.how==='怪物掉落')&&di?chip(di.n+' 隻怪掉・最高 '+di.p+'%','cond'):'')+((so==='pra'||so==='prd')&&m&&m.src!=='NPC'?chip(int(m.p)+' 兩'):'');}
+  if(t==='items'){const id=idOf(e),so=sortBy.items,di=id&&dropInfo(id),m=id&&mkt(id),nv=id&&(varGroups().base.get(id)||[]).length;return chip(e.sub||e.cat)+(nv?chip(nv+' 個版本','cond'):'')+(iLv(e)?chip('Lv '+iLv(e),'hot'):'')+(so==='atk'&&e.eq&&e.eq.mx?chip('攻擊 '+(e.eq.mn||0)+'–'+e.eq.mx):'')+((so==='drop'||filt.items&&filt.items.how==='怪物掉落')&&di?'<span data-notr>'+chip(di.known?mwText(di.n+' 隻怪掉・已知最高 '+di.p+'%',di.n+' monsters · known max '+di.p+'%',di.n+'종 · 확인된 최고 '+di.p+'%'):mwText(di.n+' 隻怪掉・機率未知',di.n+' monsters · rate unknown',di.n+'종 · 확률 미확인'),'cond')+'</span>':'')+((so==='pra'||so==='prd')&&m&&m.src!=='NPC'?chip(int(m.p)+' 兩'):'');}
   if(t==='combos')return chip(int(comboExp(e))+' 經驗','hot')+((sortBy.combos==='ev'||sortBy.combos==='evn')?chip('每場 '+int(Math.round(comboEV(e).v))+' 兩',sortBy.combos==='ev'?'hot':'')+chip('自選賣法 每場 '+int(Math.round(comboEV(e,1).v))+' 兩',sortBy.combos==='evn'?'hot':''):'');
   if(t==='quests')return (e.lv?chip('Lv '+e.lv,'hot'):'')+(e.pre&&D.quests.has(e.pre)?chip('有前置','cond'):'');
   return'';}
@@ -1423,13 +1423,13 @@ function estCost(id,path=[],memo={}){if(id in memo)return memo[id];const ex=get(
   if(r&&r.m.length){let c=N(r.fee);for(const [m,q] of r.m){const v=estCost(m,[...path,id],memo);if(!isFinite(v)){c=NaN;break;}c+=q*v;}c/=r.y||1;if(isFinite(c)&&!(c>=best))best=c;}
   return memo[id]=best;}
 let DROPI=null,IDO=null;
-const dropInfo=id=>{if(!DROPI){DROPI=new Map();for(const [,m] of D.monsters||[])for(const d of m.drops||[]){const x=DROPI.get(d.i)||{n:0,p:0};x.n++;x.p=Math.max(x.p,parseFloat(d.p)||0);DROPI.set(d.i,x);}}return DROPI.get(id);};
+const dropInfo=id=>{if(!DROPI){DROPI=new Map();for(const [,m] of D.monsters||[])for(const d of m.drops||[]){const x=DROPI.get(d.i)||{n:0,p:0,known:0};x.n++;if(d.p!=null&&d.p!==''&&Number.isFinite(parseFloat(d.p))){x.p=Math.max(x.p,parseFloat(d.p));x.known++;}DROPI.set(d.i,x);}}return DROPI.get(id);};
 const idOf=e=>{if(!IDO){IDO=new WeakMap();for(const [k,x] of D.items||[])IDO.set(x,k);}return IDO.get(e);};
 const iLv=e=>N((e.eq||{}).lv);
 const iLvBand=e=>{const l=iLv(e);if(!e.eq)return[];if(!l)return['沒有等級要求'];if(l<50)return['Lv 1–49'];if(l<100)return['Lv 50–99'];if(l<150)return['Lv 100–149'];if(l<200)return['Lv 150–199'];return['Lv 200+'];};
 const iHow=e=>{const id=idOf(e);if(!id)return[];const r=[];if(dropInfo(id))r.push('怪物掉落');if((e.recipe||[]).length)r.push('可以製作');if(townBuy(id)>0)r.push('城鎮／NPC 有賣');if(mkt(id)&&mkt(id).src!=='NPC')r.push('拍賣所有價');return r;};
 const SLOTN={W:'武器',H:'頭盔',A:'盔甲',C:'衣服',G:'手套',B:'腰帶',S:'鞋子',R:'戒指',Y:'寶珠・星宿石',J:'手環',V:'綁腿',N:'項鍊',P:'耳環',Q:'外型',X:'氣息'};
-const facVal=(t,e,k)=>t==='items'&&k==='slot'?(e.eq&&SLOTN[e.eq.g]?[SLOTN[e.eq.g]]:[]):t==='items'&&k==='vt'?varType(e):t==='items'&&k==='trade'?[/不可交易|交易不可/.test(e.zh||'')?'不可交易':'可以交易']:t==='items'&&k==='how'?iHow(e):t==='items'&&k==='ilv'?iLvBand(e):t==='monsters'&&k==='mlv'?(mLv(e)?[mLvTxt(e)]:[]):Array.isArray(e[k])&&k!=='sv'?e[k].map(String):k==='lvb'?[lvBand(e.lv)]:k==='sv'?(e.sv||[]):t==='skills'&&k==='calc'?[e.f?'可以計算':'未有公式']:t==='skills'&&k==='tgt'?(e.tg===2?['地面和空中']:e.tg===0&&e.f?['只打地面']:[]):t==='skills'&&k==='ucat'?[...new Set((e.users||[]).map(u=>get(u)&&get(u).cat).filter(Boolean))]:t==='skills'&&k==='who'?[...((e.users||[]).length?['傭兵技能']:[]),...((e.musers||[]).length||e.mon?['怪物技能']:[]),...((e.wi||[]).length?['武器技能']:[])]:(e[k]!=null&&e[k]!==''?[String(e[k])]:[]);
+const facVal=(t,e,k)=>t==='items'&&k==='slot'?(e.eq&&SLOTN[e.eq.g]?[SLOTN[e.eq.g]]:[]):t==='items'&&k==='vt'?varType(e):t==='items'&&k==='trade'?[(e.lim&128)||/不可交易|交易不可|綁定/.test(e.zh||'')?'不可交易':'可以交易']:t==='items'&&k==='how'?iHow(e):t==='items'&&k==='ilv'?iLvBand(e):t==='monsters'&&k==='mlv'?(mLv(e)?[mLvTxt(e)]:[]):Array.isArray(e[k])&&k!=='sv'?e[k].map(String):k==='lvb'?[lvBand(e.lv)]:k==='sv'?(e.sv||[]):t==='skills'&&k==='calc'?[e.f?'可以計算':'未有公式']:t==='skills'&&k==='tgt'?(e.tg===2?['地面和空中']:e.tg===0&&e.f?['只打地面']:[]):t==='skills'&&k==='ucat'?[...new Set((e.users||[]).map(u=>get(u)&&get(u).cat).filter(Boolean))]:t==='skills'&&k==='who'?[...((e.users||[]).length?['傭兵技能']:[]),...((e.musers||[]).length||e.mon?['怪物技能']:[]),...((e.wi||[]).length?['武器技能']:[])]:(e[k]!=null&&e[k]!==''?[String(e[k])]:[]);
 function vList(t){
   const q=qv();const f=filt[t]=filt[t]||(t==='skills'?{who:'傭兵技能'}:t==='items'?{trade:'可以交易',vt:'原裝'}:{});let all=sorted(t);
   if(q)all=all.filter(([,e])=>hay(e).includes(q));
@@ -1539,6 +1539,11 @@ function vDetail(id,t,e){
       b+=itemInfo(e,id,true)+section(`<span data-notr>${mwText('武器技能與效果','Weapon skill & effects','무기 스킬과 효과')}</span>`,skill,' data-weapon-skill')+effects+weaponStageCard(id,e)+price;
     }else b+=formula+price+itemInfo(e,id)+effects;
     b+=priceHist(id)+varHist(id);
+    if(e.lim){
+      const LB=[['不可以在地上拾取','Cannot pick up from ground','바닥 아이템 습득 불가'],['不可以丟在地上','Cannot drop on ground','바닥에 버리기 불가'],['不可以放倉庫','Cannot store in warehouse','창고 보관 불가'],['不可以擺攤','Cannot list in stall','좌판 등록 불가'],['不可以賣給商店','Cannot sell to shops','상점 판매 불가'],['不可以做占卜酬金','Cannot pay tarot fee','점괘 복채 불가'],['不可以拍賣','Cannot list at auction','경매장 등록 불가'],['不可以交易','Cannot trade','거래 불가'],['傭兵帶著時不可以解僱','Cannot dismiss mercenary holding item','소지 용병 해고 불가'],['不可以放共用倉庫','Cannot use shared warehouse','공용 창고 보관 불가'],['不可以放商團倉庫','Cannot use guild warehouse','상단 창고 보관 불가']];
+      const on=LB.filter((_,j)=>e.lim&(1<<j));
+      b+=section('<span data-notr>'+mwText('交易和存放限制','Trading and storage restrictions','거래 및 보관 제한')+'</span>',`<div class="chips" data-notr data-native-item-limits>${on.map(x=>chip(mwText(...x),'cond')).join('')}</div><p class="small muted" data-notr>${esc(mwText('依遊戲原檔的限制欄位；不代表即時國際服的拍賣狀態。','Restrictions from the game files; these do not establish current Global auction availability.','게임 원본의 제한 정보이며 글로벌 서버의 실시간 경매 상태를 보장하지 않습니다.'))}</p>`);
+    }
     {if(!ENCHB){ENCHB={};for(const [k,x] of D.items)if(x.base&&x.affix){const g=x.sock?'s':'e';ENCHB[g+x.base]=ENCHB[g+x.base]||[];ENCHB[g+x.base].push(k);}}
      const EL=(ENCHB['e'+id]||[]).slice().sort((a,b)=>(get(a).affix.g-get(b).affix.g)||String(get(a).affix.n).localeCompare(get(b).affix.n));
      const SL=(ENCHB['s'+id]||[]).slice().sort((a,b)=>(get(a).sock-get(b).sock)||String(nm(get(a))).localeCompare(nm(get(b))));
@@ -1547,8 +1552,7 @@ function vDetail(id,t,e){
     {const ss=itemSets().get(id);if(ss)b+=`<section class="card"><h2>套裝效果</h2><div style="display:grid;gap:8px">${ss.map(st=>setCard(st,true,id)).join('')}</div></section>`;}
     {const J=(SY().jewel||{})[id];if(J&&J.length){const KL={s:'力量',d:'敏捷',v:'體力',i:'智力',el:'屬性值',lel:'地屬性值',atk:'傷害 %',dr:'傷害減少 %',cp:'爆擊率 %',cd:'爆擊傷害 %'};
       b+=section(`寶石鑲嵌版本（${J.length}）`,`<div class="tw"><table class="dt"><tr><th>前綴</th><th>額外能力</th></tr>${J.map(([p,st])=>`<tr><td>${esc(p)}</td><td>${Object.entries(st).map(([k,v])=>`${KL[k]||k} +${fmt(v)}`).join('、')||'<span class="muted">有孔，未鑲寶石</span>'}</td></tr>`).join('')}</table></div>`);}}
-    if(e.lim){const LB=['不可以在地上拾取','不可以丟在地上','不可以放倉庫','不可以擺攤','不可以賣給商店','不可以做占卜酬金','不可以拍賣','不可以交易','傭兵帶著時不可以解僱','不可以放共用倉庫','不可以放商團倉庫'];const on=LB.filter((_,j)=>e.lim&(1<<j));
-      b+=section('交易和存放限制',`<div class="chips">${on.map(x=>`<span class="chip cond">${esc(x)}</span>`).join('')}</div>`);}
+
     {const T=SY().ticket||[];const a=T.filter(x=>x[0]===id),bb=T.filter(x=>x[1]===id);
      if(a.length)b+=section('兌換券可以換',rows(a.map(x=>row(x[1],x[2]?chip('+'+x[2],'hot'):''))));
      if(bb.length)b+=section('可以用兌換券換',rows(bb.map(x=>row(x[0]))));}
