@@ -104,6 +104,13 @@ h2{font-size:1rem;margin:0 0 8px;color:var(--muted);font-weight:700;letter-spaci
 .row .side{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:45%}
 .geentry{display:flex;flex-direction:column;gap:5px;padding:9px 0;border-bottom:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
 .geentry:last-child{border-bottom:0}
+.ge-detail{padding:10px 12px;border:1px solid var(--line);border-radius:9px;margin:3px 0 8px;min-width:0}
+.ge-detail h4{margin:0 0 4px;font-size:.95rem}
+.ge-detail ul,.ge-detail ol{margin:6px 0;padding-inline-start:1.35em;line-height:1.55}
+.ge-detail li+li{margin-top:4px}
+.ge-detail .bar{flex-wrap:wrap}
+.ge-detail details{margin:8px 0}
+.ge-detail summary{cursor:pointer;font-weight:600}
 .gelink{font-weight:600;line-height:1.4;padding:3px 0}
 .searchtools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
 .searchtools:empty{display:none}
@@ -1352,7 +1359,7 @@ function vHome(){
   const rec=RECENT.filter(id=>get(id)).slice(0,8),fav=FAV.filter(id=>get(id)).slice(0,8);
   return`${xmasHomePin()}<div><h1>巨商資料，一站查齊</h1><p class="lead">所有資料直接由台港服和國際服遊戲檔讀出，中英韓對照，全部互相連結。</p></div>
   ${statusBox()}
-  <nav class="quick" aria-label="常用工具">${[['official-mall',ml('quick')],['mats','材料計算'],['nation','轉國計算'],['team','我的隊伍'],['damage','傷害計算'],['bonus','紅利計算'],['farm','練功地點'],['exp','經驗計算'],['gear','裝備搜尋'],['sets','套裝效果'],['craft','製作配方']].map(([k,l])=>`<a class="btn small" href="#${k}">${l}</a>`).join('')}</nav>
+  <nav class="quick" aria-label="常用工具">${[['global-events',geT('title')],['official-mall',ml('quick')],['mats','材料計算'],['nation','轉國計算'],['team','我的隊伍'],['damage','傷害計算'],['bonus','紅利計算'],['farm','練功地點'],['exp','經驗計算'],['gear','裝備搜尋'],['sets','套裝效果'],['craft','製作配方']].map(([k,l])=>`<a class="btn small" href="#${k}"${k==='global-events'?' data-notr data-ge-quick':''}>${l}</a>`).join('')}</nav>
   ${fav.length?section('我的收藏',`<div class="pmats">${fav.map(id=>`<a class="pmat" href="#${esc(id)}">${icon(get(id),22)}<span>${esc(nm(get(id)))}</span></a>`).join('')}</div>`):''}
   ${rec.length?section('最近看過',`<div class="pmats">${rec.map(id=>`<a class="pmat" href="#${esc(id)}">${icon(get(id),22)}<span>${esc(nm(get(id)))}</span></a>`).join('')}</div>`):''}
   ${X.fresh&&X.fresh.ids.length?section(esc(X.fresh.title),rows(X.fresh.ids.filter(get).slice(0,6).map(id=>row(id,chip(TYPES[typeOf(id)].l))))+`<div class="more"><a class="btn" href="#fresh">查看全部 ${X.fresh.ids.length} 筆新資料</a></div>`):''}
@@ -4270,6 +4277,310 @@ function geLoad(){
     if(['','#home','#global-events','#christmas-sale'].includes(location.hash))schedule();
   });
 }
+// Verified publisher facts; keyed to exact event URL so stale summaries never attach to a new event.
+const GE_DETAILS={
+ "https://www.thegreatmerchant.com/event/2026/20261207_M2rchAntYF1N/intro.gs": {
+  "title": [
+   "活動玩法與獎勵",
+   "Event guide & rewards",
+   "이벤트 참여 및 보상"
+  ],
+  "groups": [
+   {
+    "heading": [
+     "商人的起點（19 階段）",
+     "Merchant’s Beginning (19 stages)",
+     "상인의 시작 (19단계)"
+    ],
+    "rows": [
+     [
+      "完成各階段任務可獲積分，用積分兌換獎品，另有階段達成獎勵。",
+      "Stage objectives earn exchange points; milestones have their own rewards.",
+      "단계별 임무로 교환 점수를 얻으며 단계 달성 보상도 있습니다."
+     ],
+     [
+      "同一篇章內可提前完成後續任務，進度會保留；但須依序領取各階段獎勵。",
+      "Progress on later objectives is saved within the same chapter; claim stage rewards in sequence.",
+      "같은 편의 후속 임무 진행도도 저장되지만 단계 보상은 순서대로 수령해야 합니다."
+     ],
+     [
+      "第 1 階段獎勵：Herding Command ×2。第 10 階段有兩款靈獸遺物箱，各隨機提供一尊 Lv 200 石像。第 19 階段列出力量、敏捷、智慧、體質戒指各 2 只。",
+      "Reward highlights: stage 1, Herding Command ×2; stage 10, two relic boxes, each containing a random Lv 200 statue; stage 19 lists two rings of each attribute.",
+      "주요 보상: 1단계 Herding Command 2개, 10단계 신규 신수 유물 상자 2종(각 무작위 200레벨 석상), 19단계 힘·민첩·지력·체력 반지 각 2개."
+     ],
+     [
+      "領取第 19 階段獎勵後，須在官網按解鎖商人挑戰。起點與挑戰的玩法進度不共用。",
+      "Claim stage 19, then unlock the Challenge on the official page. Gameplay progress is tracked separately for the two chapters.",
+      "19단계 보상을 받은 뒤 공식 페이지에서 도전을 해제하세요. 두 편의 플레이 진행도는 별도로 집계됩니다."
+     ]
+    ],
+    "link": [
+     "https://www.thegreatmerchant.com/event/2026/20261207_M2rchAntYF1N/main_1.gs",
+     [
+      "起點：官方任務與兌換表",
+      "Beginning: official missions & exchange",
+      "시작: 공식 임무 및 교환표"
+     ]
+    ]
+   },
+   {
+    "heading": [
+     "商人挑戰（25 階段）",
+     "Merchant’s Challenge (25 stages)",
+     "상인의 도전 (25단계)"
+    ],
+    "rows": [
+     [
+      "解鎖後逐階段完成任務並領取獎勵；每 5 階段有額外達成獎勵。可提前累積本篇章的後續任務進度。",
+      "After unlocking, complete objectives and claim rewards in order. Every fifth stage has a milestone reward; later objectives can be credited within this chapter.",
+      "해제 후 임무 보상을 순차 수령하며 5단계마다 달성 보상이 있습니다. 같은 편의 후속 임무도 미리 진행할 수 있습니다."
+     ],
+     [
+      "第 5 階段：天照套裝（30日）、太皇戒指（30日）×2、神獸經驗卷（1億）×2。",
+      "Stage 5: 30-day Amaterasu set, two 30-day Taehwang rings and two 100M Sinsu EXP scrolls.",
+      "5단계: 30일 아마테라스 세트, 30일 태황 반지 2개, 신수 경험치 1억 두루마리 2개."
+     ],
+     [
+      "第 10 階段：Taru Wings（30日）、神獸經驗卷（1億）×4。",
+      "Stage 10: 30-day Taru Wings and four 100M Sinsu EXP scrolls.",
+      "10단계: Taru Wings 30일, 신수 경험치 1억 두루마리 4개."
+     ],
+     [
+      "第 15 階段：四天王套裝（30日）獎勵選項；第 20 階段列有四神獸戒指各 2 只及經驗卷（1億）×2。",
+      "Stage 15 lists 30-day Four Deva sets; stage 20 lists two rings for each of the four beasts and two 100M EXP scrolls.",
+      "15단계: 30일 사천왕 세트 보상 목록. 20단계: 사신수 반지 각 2개와 1억 경험치 두루마리 2개."
+     ],
+     [
+      "第 25 階段：天照、拔都、皇帝及蚩尤天王套裝列為達成獎勵；官網領取介面為準。",
+      "Stage 25 displays Amaterasu, Batu, Emperor and King Chiyou sets; confirm the claim arrangement on the official page.",
+      "25단계: 아마테라스, 바투, 황제, 치우천왕 세트가 표시됩니다. 수령 방식은 공식 페이지에서 확인하세요."
+     ]
+    ],
+    "link": [
+     "https://www.thegreatmerchant.com/event/2026/20261207_M2rchAntYF1N/main_2.gs",
+     [
+      "挑戰：官方完整任務及獎勵",
+      "Challenge: complete official objectives & rewards",
+      "도전: 공식 임무 및 전체 보상"
+     ]
+    ],
+    "tasks": [
+     [
+      "招募麒麟",
+      "Recruit Kirin",
+      "기린 고용"
+     ],
+     [
+      "於友好度商店購買物品 1 次",
+      "Make one Friendship Shop purchase",
+      "우호도 상점 1회 구매"
+     ],
+     [
+      "完成酒館派遣 1 次",
+      "Finish one tavern dispatch",
+      "주막 파견 1회 완료"
+     ],
+     [
+      "戰鬥獲得 300 件道具",
+      "Collect 300 battle drops",
+      "전투로 아이템 300개 획득"
+     ],
+     [
+      "戰鬥獲得 Cold Crab Claw ×20",
+      "Collect 20 Cold Crab Claws in combat",
+      "전투로 Cold Crab Claw 20개 획득"
+     ],
+     [
+      "使用高級 Herding Command ×3",
+      "Use advanced herd commands 3 times",
+      "고급 Herding Command 3회 사용"
+     ],
+     [
+      "進入個人競技場第 16 階段",
+      "Reach individual arena stage 16",
+      "개인 전투 투기장 16단계 입장"
+     ],
+     [
+      "購買 Jang Kun 寶箱 1 次",
+      "Buy one Jang Kun treasure chest",
+      "Jang Kun 보물상자 1회 구매"
+     ],
+     [
+      "完成藏寶圖 1 次",
+      "Finish one treasure map",
+      "보물지도 1회 완료"
+     ],
+     [
+      "取得祖先聖域入場資格",
+      "Obtain Ancestral Sanctum entry",
+      "Ancestral Sanctum 입장 자격 획득"
+     ],
+     [
+      "戰鬥獲得 500 件道具",
+      "Collect 500 battle drops",
+      "전투로 아이템 500개 획득"
+     ],
+     [
+      "完成 Great Sage Raid 5 次",
+      "Finish 5 Great Sage raids",
+      "Great Sage Raid 5회 완료"
+     ],
+     [
+      "完成 Specter Explore 3 次",
+      "Finish 3 Specter Explorations",
+      "Specter Explore 3회 완료"
+     ],
+     [
+      "戰鬥獲得 Cold Soul Stone ×20",
+      "Collect 20 Cold Soul Stones in combat",
+      "전투로 Cold Soul Stone 20개 획득"
+     ],
+     [
+      "招募任一四天王",
+      "Recruit a member of the Four Devas",
+      "사천왕 중 1명 고용"
+     ],
+     [
+      "戰鬥獲得 Perils Soul ×5",
+      "Collect 5 Perils Souls in combat",
+      "전투로 Perils Soul 5개 획득"
+     ],
+     [
+      "累計登入 10 天",
+      "Log in on 10 days",
+      "누적 로그인 10일"
+     ],
+     [
+      "戰鬥獲得 Dubhe、Merak、Phecda 或 Megrez 強化材料共 2 件",
+      "Collect 2 of the four listed star enchantments in combat",
+      "전투로 Dubhe·Merak·Phecda·Megrez 강화 재료 중 총 2개 획득"
+     ],
+     [
+      "戰鬥獲得火、水、風、雷小型屬性石共 5 件",
+      "Collect 5 small elemental stones (flame/water/wind/thunder) in combat",
+      "전투로 화·수·풍·뇌 소형 속성석 총 5개 획득"
+     ],
+     [
+      "戰鬥獲得 1,000 件道具",
+      "Collect 1,000 battle drops",
+      "전투로 아이템 1,000개 획득"
+     ],
+     [
+      "戰鬥獲得任意五屬性的 Specter Stone 共 3 件",
+      "Collect 3 Specter Stones of any of five elements in combat",
+      "전투로 5속성 Specter Stone 중 총 3개 획득"
+     ],
+     [
+      "戰鬥獲得火、水、風、雷封印共 2 件",
+      "Collect 2 flame/water/wind/thunder seals in combat",
+      "전투로 화·수·풍·뇌 봉인 총 2개 획득"
+     ],
+     [
+      "戰鬥獲得五色結晶粉 ×2",
+      "Collect 2 Five Color Crystal Powders in combat",
+      "전투로 오색결정가루 2개 획득"
+     ],
+     [
+      "戰鬥獲得 Nightmare Seal ×2",
+      "Collect 2 Nightmare Seals in combat",
+      "전투로 Nightmare Seal 2개 획득"
+     ],
+     [
+      "進入個人競技場第 29 階段",
+      "Enter individual arena stage 29",
+      "개인 전투 투기장 29단계 입장"
+     ]
+    ]
+   },
+   {
+    "heading": [
+     "領取規則",
+     "Claim rules",
+     "수령 유의 사항"
+    ],
+    "rows": [
+     [
+      "任務以伺服器日曆計算；當日完成的進度於翌日 02:00 更新到活動頁。",
+      "Web progress updates at 02:00 on the server day after completion.",
+      "완료한 임무는 서버 기준 다음 날 02:00에 웹 진행도에 반영됩니다."
+     ],
+     [
+      "領獎限期：2027-02-07 23:59:59（伺服器時間）。這是領獎期限，不代表任務截止日。所有活動獎品均不可交易。",
+      "Claim deadline: 2027-02-07 23:59:59 server time. This is not necessarily the mission closing date. Rewards are non-tradable.",
+      "보상 수령 기한: 서버 시간 2027-02-07 23:59:59. 임무 종료일과 동일하다는 의미는 아닙니다. 보상은 거래할 수 없습니다."
+     ]
+    ]
+   }
+  ]
+ },
+ "https://www.thegreatmerchant.com/board/bbsNotice.gs?GSbid=95801&GSuid=10609&page=1": {
+  "title": [
+   "聖誕經驗加成",
+   "Christmas EXP bonus",
+   "크리스마스 경험치 혜택"
+  ],
+  "groups": [
+   {
+    "heading": [
+     "活動時間與效果",
+     "Date & bonus",
+     "기간 및 혜택"
+    ],
+    "rows": [
+     [
+      "2026年12月25日，300% 經驗值，持續 24 小時。官方公告未列開始時區，請以伺服器公告為準。",
+      "December 25, 2026: 300% EXP for 24 hours. The notice does not identify a time zone; check server timing.",
+      "2026년 12월 25일, 24시간 경험치 300%. 공지에 시간대가 명시되지 않아 서버 시간을 확인하세요."
+     ]
+    ]
+   }
+  ]
+ },
+ "https://www.thegreatmerchant.com/board/bbsNotice.gs?GSbid=95801&GSuid=10608&page=1": {
+  "title": [
+   "聖誕特賣規則",
+   "Christmas sale rules",
+   "크리스마스 할인 규칙"
+  ],
+  "groups": [
+   {
+    "heading": [
+     "期限與注意事項",
+     "Dates & restrictions",
+     "기간 및 유의 사항"
+    ],
+    "rows": [
+     [
+      "2026年12月22日 00:00 至 12月30日 07:00；公告未標明時區。",
+      "Dec 22 at 00:00 to Dec 30 at 07:00, 2026; the notice does not specify a time zone.",
+      "2026년 12월 22일 00:00부터 12월 30일 07:00까지. 공지에 시간대는 명시되지 않았습니다."
+     ],
+     [
+      "符合條件的商品附贈隨機禮盒；領取贈品後不得取消交易。特賣品不可交易，服飾以外可依官方規則於酒館轉換。",
+      "Eligible purchases include random giftboxes. Transactions cannot be cancelled after accepting the gift. Sale items are non-tradable; except clothing, conversion at the tavern follows official rules.",
+      "해당 상품에는 무작위 선물상자가 제공됩니다. 선물 수령 후 구매 취소가 불가합니다. 할인 상품은 거래 불가이며 의상 외 상품은 공식 규칙에 따라 주막에서 전환할 수 있습니다."
+     ]
+    ]
+   }
+  ],
+  "internal": [
+   "查看 GP、折扣及拍賣性價比",
+   "Compare GP, discounts & auction value",
+   "GP·할인율·경매 가성비 비교"
+  ]
+ }
+};
+
+function geDetail(e){
+ const d=GE_DETAILS[geUrl(e.url)];
+ if(!d)return '';
+ const tr=a=>esc(mwText(...a));
+ const groups=d.groups.map(g=>'<section><h4>'+tr(g.heading)+'</h4><ul>'+g.rows.map(row=>'<li>'+tr(row)+'</li>').join('')+'</ul>'+
+ (g.tasks?'<details><summary>'+tr(['查看 25 階段任務','View all 25 stage objectives','25단계 임무 보기'])+'</summary><ol>'+g.tasks.map(row=>'<li>'+tr(row)+'</li>').join('')+'</ol></details>':'')+
+ (g.link?'<div class="bar">'+geLink(g.link[0],mwText(...g.link[1]),'btn small')+'</div>':'')+'</section>').join('');
+ return '<div class="ge-detail" data-ge-detail data-notr><h3>'+tr(d.title)+'</h3>'+groups+(d.internal?'<a class="btn small" href="#christmas-sale">'+tr(d.internal)+'</a>':'')+'</div>';
+}
+
 function geRows(list,sectionKey){
   const day=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)?s:'';
   const content=list.slice(0,12).map(e=>{
@@ -4281,7 +4592,7 @@ function geRows(list,sectionKey){
       claim?geT('claims')+' · '+claim:'',
       e.followup===true?geT('follow'):''
     ].filter(Boolean);
-    return `<article class="geentry">${geLink(e.url,e.title,'gelink')}${sub.length?`<span class="small muted">${esc(sub.join('　｜　'))}</span>`:''}</article>`;
+    return `<article class="geentry">${geLink(e.url,e.title,'gelink')}${sub.length?`<span class="small muted">${esc(sub.join('　｜　'))}</span>`:''}${geDetail(e)}</article>`;
   }).filter(Boolean).join('');
   return section(geT(sectionKey),content||`<p class="small muted">${esc(geT('none'))}</p>`,
     ` data-ge-section="${sectionKey}" data-notr`);
