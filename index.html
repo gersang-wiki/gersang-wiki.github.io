@@ -542,7 +542,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const nm=e=>e?(e[lang]||e.zh||e.en||e.ko||'（未命名）'):'（已刪除）';
 const alt=e=>['zh','en','ko'].filter(k=>k!==(e[lang]?lang:(e.zh?'zh':e.en?'en':'ko'))&&e[k]).map(k=>e[k]).join(' ・ ');
 let ALIAS={};
-let COMBO_REPLACEMENTS=new Map(),COMMUNITY_COMBOS=new WeakSet();
+let COMBO_REPLACEMENTS=new Map(),COMMUNITY_COMBOS=new WeakSet(),COMBO_KR_MATCHES=new WeakMap();
 const find=id=>{id=ALIAS[id]||id;for(const t of TK){if(D[t].has(id))return[t,D[t].get(id)];}const replacement=COMBO_REPLACEMENTS.get(id);if(replacement){const record=D.combos.get(replacement.ids[0]);if(record)return['combos',record];}return null;};
 const get=id=>{const f=find(id);return f?f[1]:null;};
 const typeOf=id=>{const f=find(id);return f?f[0]:null;};
@@ -568,7 +568,7 @@ function svgIcon(e,px,cx,cy){const g=e&&e.img;if(!g||!ATL[g[0]])return'';const [
 const icoPx=(t,e)=>{if(!e)return 0;if((t==='mercs'||t==='monsters')&&e.face)return 44;if(!e.img)return 0;const s=e.img[0];return /^(mon|merc)/.test(s)?48:/^map/.test(s)?54:/^npc/.test(s)?40:/^sk/.test(s)?34:36;};
 const elChip=el=>el?`<span class="chip el el-${esc(el)}">${esc(el)}</span>`:'';
 const chip=(s,c)=>s==null||s===''?'':`<span class="chip${c?' '+c:''}">${esc(s)}</span>`;
-const svChips=e=>(e.sv||[]).map(s=>chip(SV[s]||s)).join('');
+const svChips=e=>comboServers(e).map(s=>chip(SV[s]||s)).join('');
 const mpTxt=x=>{if(!x)return'';const m=x.mc,h=x.hc,a=[];if(m&&m.f)a.push(`魔力 ${m.f}`);else if(m&&m.all)a.push('魔力：用光全部');else if(m&&m.pct)a.push(`魔力 最大魔力的 ${m.pct}%`);else if(x.cost)a.push(`魔力 ${x.cost}`);
   if(h&&h.f)a.push(`生命 ${h.f}`);else if(h&&h.tol1)a.push('生命：扣到只剩 1');else if(h&&h.pct)a.push(`生命 最大生命的 ${h.pct}%`);return a.join('｜');};
 function row(id,side,subExtra){const e=get(id);if(!e)return`<div class="row"><span class="nm muted">（已刪除的資料）</span></div>`;
@@ -1200,26 +1200,40 @@ function npcVal(id){if(!sellNpc(id))return dropVal(id);const m=1+SELLB/100;const
 function comboEV(c,n){if(c.openingOnly)return {v:0,L:[],known:0,unknown:0,missing:1};let v=0,known=0,unknown=0,missing=0;const L=[];for(const m of c.mons||[]){const x=get(m.i);if(!x){missing++;continue;}const q=N(m.q||1),s=monEV(x,n),ev=s.v*q;known+=s.L.length;unknown+=(x.drops||[]).filter(d=>!d.p).length;if(!(x.drops||[]).length)missing++;v+=ev;L.push({i:m.i,q,ev});}return{v,L,known,unknown,missing};}
 function comboValueStatus(EV){return EV.known?(EV.unknown||EV.missing?mwText('僅已知掉落','Known drops only','확인된 드랍만'):''):mwText('收益未能估算','Value unavailable','기대값 미확인');}
 function comboValueNote(EV){const s=comboValueStatus(EV);if(!s)return'';return '<span data-notr data-combo-value-status>'+chip(s,'cond')+'</span>';}
-function comboIsPlaceholder(c){return !!c&&String(c.note||'').includes('預設：主怪物自己 12 隻')&&(c.mons||[]).length===1&&c.mons[0].i===c.lead&&N(c.mons[0].q)===12;}
+function comboIsPlaceholder(c){return !!c&&!COMMUNITY_COMBOS.has(c)&&String(c.note||'').includes('預設：主怪物自己 12 隻')&&(c.mons||[]).length===1&&c.mons[0].i===c.lead&&N(c.mons[0].q)===12;}
 function comboHasFormationEvidence(c,community=false){return !!c?.lead&&!c.openingOnly&&!comboIsPlaceholder(c)&&Array.isArray(c.mons)&&c.mons.length>0&&c.mons.every(m=>m.i&&Number.isInteger(Number(m.q))&&Number(m.q)>0)&&(community||c.sourceKind==='guide'&&/^https:\/\//.test(c.sourceUrl||'')||['official','player'].includes(c.sourceKind)||/玩家整理|玩家實測|韓服資料/.test(c.note||''));}
 function reconcileComboDefaults(m,cloudIds=new Set()){
- const evidence=new Map(),replaced=new Map();COMMUNITY_COMBOS=new WeakSet();
- for(const [id,c] of m){const community=cloudIds.has(id);if(community&&c&&typeof c==='object')COMMUNITY_COMBOS.add(c);if(!comboHasFormationEvidence(c,community))continue;const key=c.lead;if(!evidence.has(key))evidence.set(key,[]);evidence.get(key).push([id,c]);}
+ const evidence=new Map(),replaced=new Map();COMMUNITY_COMBOS=new WeakSet();COMBO_KR_MATCHES=new WeakMap();
+ for(const [id,c] of m)if(cloudIds.has(id)&&c&&typeof c==='object')COMMUNITY_COMBOS.add(c);
+ const players=new Map();
+ for(const [id,c] of m){if(comboConfidenceKey(c)!=='player'||c.openingOnly)continue;const sig=comboFormationSignature(c);if(!sig)continue;if(!players.has(sig))players.set(sig,[]);players.get(sig).push([id,c]);}
+ for(const [id,c] of [...m]){if(cloudIds.has(id)||comboConfidenceKey(c)!=='korean'||!c.sourceUrl||c.openingOnly)continue;
+  const matches=(players.get(comboFormationSignature(c))||[]).filter(([,p])=>!p.at||!c.at||p.at===c.at);
+  if(!matches.length)continue;matches.sort((a,b)=>Number(!!b[1].at&&b[1].at===c.at)-Number(!!a[1].at&&a[1].at===c.at)||Number(cloudIds.has(b[0]))-Number(cloudIds.has(a[0])));
+  const [pid,p]=matches[0],refs=COMBO_KR_MATCHES.get(p)||[];refs.push(c);COMBO_KR_MATCHES.set(p,refs);m.delete(id);replaced.set(id,{lead:p.lead,ids:[pid]});
+ }
+ for(const [id,c] of m){const community=cloudIds.has(id);if(!comboHasFormationEvidence(c,community))continue;const key=c.lead;if(!evidence.has(key))evidence.set(key,[]);evidence.get(key).push([id,c]);}
  for(const [id,c] of m){if(!id.startsWith('cbd-')||cloudIds.has(id)||!comboIsPlaceholder(c))continue;const matches=(evidence.get(c.lead)||[]).filter(([,x])=>!c.at||x.at===c.at);if(matches.length){m.delete(id);replaced.set(id,{lead:c.lead,ids:matches.map(([k])=>k)});}}
  // Older shared links to the removed static defaults retain a useful destination.
  for(const [lead,rows] of evidence){const old='cbd-'+lead;if(!m.has(old)&&!cloudIds.has(old)&&!replaced.has(old))replaced.set(old,{lead,ids:rows.map(([id])=>id)});}
  COMBO_REPLACEMENTS=replaced;
 }
 
-function comboSourceHtml(c){if(!c.sourceUrl||!/^https:\/\/(?:gflix\.kr\/|www\.gersangjjang\.com\/monster\/)/.test(c.sourceUrl))return '';return '<p class="small muted" data-notr data-combo-source>'+esc(c.sourceDateKind==='accessed'?mwText('韓服攻略（查閱 '+c.sourceDate+'）；未確認國際服隊形。','Korean-server guide (accessed '+c.sourceDate+'); Global composition unverified.','한국 서버 공략 (확인 '+c.sourceDate+'); 글로벌 편성 미확인.'):mwText('韓服攻略記錄 '+c.sourceDate+'；未確認國際服隊形。','Korean-server guide '+c.sourceDate+'; Global composition unverified.','한국 서버 공략 '+c.sourceDate+'; 글로벌 편성 미확인.'))+' <a href="'+esc(c.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(mwText('查閱來源','Source','출처'))+'</a></p>'+(c.openingOnly?'<p class="small muted" data-notr data-opening-only>'+esc(mwText('只列開場編隊，首領變身後的經驗與掉落不計入。','Opening formation only; transformed boss EXP and drops are not included.','초기 편성만 표시하며 변신 이후 경험치와 드랍은 포함하지 않습니다.'))+'</p>':'');}
+function comboFormationSignature(c){if(!c?.lead||!Array.isArray(c.mons)||!c.mons.length)return null;const counts=new Map();for(const x of c.mons){const q=Number(x.q);if(!x.i||!Number.isInteger(q)||q<=0)return null;counts.set(x.i,(counts.get(x.i)||0)+q);}if(!counts.has(c.lead))return null;return c.lead+"|"+JSON.stringify([...counts].sort((a,b)=>a[0].localeCompare(b[0])));}
+function comboSources(c){return [...(COMMUNITY_COMBOS.has(c)?[]:[c]),...(COMBO_KR_MATCHES.get(c)||[])].filter(x=>x.sourceUrl);}
+function comboServers(c){return [...new Set([...(c.sv||[]),...(COMBO_KR_MATCHES.get(c)||[]).flatMap(x=>x.sv||[])])];}
+function comboPlaces(c){return [...new Set([c.at,...(COMBO_KR_MATCHES.get(c)||[]).map(x=>x.at)].filter(Boolean))];}
+function comboSourceHtml(c){return comboSources(c).map(comboSingleSourceHtml).join('');}
+function comboSingleSourceHtml(c){if(!c.sourceUrl||!/^https:\/\/(?:gflix\.kr\/|www\.gersangjjang\.com\/monster\/)/.test(c.sourceUrl))return '';return '<p class="small muted" data-notr data-combo-source>'+esc(c.sourceDateKind==='accessed'?mwText('韓服攻略（查閱 '+c.sourceDate+'）；未確認國際服隊形。','Korean-server guide (accessed '+c.sourceDate+'); Global composition unverified.','한국 서버 공략 (확인 '+c.sourceDate+'); 글로벌 편성 미확인.'):mwText('韓服攻略記錄 '+c.sourceDate+'；未確認國際服隊形。','Korean-server guide '+c.sourceDate+'; Global composition unverified.','한국 서버 공략 '+c.sourceDate+'; 글로벌 편성 미확인.'))+(c.at&&get(c.at)?' '+esc(mwText('參考地點：','Reference location: ','참고 위치: '))+esc(nm(get(c.at)))+'。':'')+' <a href="'+esc(c.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(mwText('查閱來源','Source','출처'))+'</a></p>'+(c.openingOnly?'<p class="small muted" data-notr data-opening-only>'+esc(mwText('只列開場編隊，首領變身後的經驗與掉落不計入。','Opening formation only; transformed boss EXP and drops are not included.','초기 편성만 표시하며 변신 이후 경험치와 드랍은 포함하지 않습니다.'))+'</p>':'');}
 function comboConfidenceKey(c){const community=COMMUNITY_COMBOS.has(c);return community?'player':comboIsPlaceholder(c)?'simulation':c.src==='w'?'korean':/玩家/.test(c.note||'')?'player':'unverified';}
 const COMBO_CONFIDENCE_ORDER=['player','korean','simulation','unverified'];
 function comboConfidenceName(k,compact=false){return k==='simulation'?(compact?mwText('預設模擬','Simulation','기본 시뮬레이션'):mwText('模擬：假設12隻','Simulation: assumed 12','시뮬레이션: 12마리 가정')):k==='korean'?mwText('韓服參考','Korean server reference','한국 서버 참고'):k==='player'?mwText('玩家資料','Player-reported','이용자 제보'):mwText('待核實','Unverified','미확인');}
-function comboConfidenceHtml(c){const k=comboConfidenceKey(c);return '<span data-notr data-combo-confidence="'+k+'">'+chip(comboConfidenceName(k),'cond')+'</span>';}
-function comboConfidenceFilter(all,f){const l=mwText,items=all.filter(([,c])=>!f.sv||(c.sv||[]).includes(f.sv)),cnt=new Map(COMBO_CONFIDENCE_ORDER.map(k=>[k,0]));for(const [,c] of items){const k=comboConfidenceKey(c);cnt.set(k,(cnt.get(k)||0)+1);}
+function comboConfidenceKeys(c){const k=comboConfidenceKey(c);return COMBO_KR_MATCHES.has(c)?['player','korean']:[k];}
+function comboConfidenceHtml(c){return comboConfidenceKeys(c).map(k=>'<span data-notr data-combo-confidence="'+k+'">'+chip(comboConfidenceName(k),'cond')+'</span>').join(' ');}
+function comboConfidenceFilter(all,f){const l=mwText,items=all.filter(([,c])=>!f.sv||comboServers(c).includes(f.sv)),cnt=new Map(COMBO_CONFIDENCE_ORDER.map(k=>[k,0]));for(const [,c] of items){for(const k of comboConfidenceKeys(c))cnt.set(k,(cnt.get(k)||0)+1);}
  const label=l('可信度','Evidence / confidence','신뢰도');
  const btn=(k,n,t)=>'<button type="button" data-filt="confidence" data-v="'+k+'" aria-pressed="'+((f.confidence||'')===k)+'" data-confidence-count="'+n+'">'+esc(t)+' <span class="n">'+int(n)+'</span></button>';
- return '<section class="card" data-notr data-combo-confidence-filter style="padding:10px;margin:8px 0"><div class="small" style="font-weight:600;margin-bottom:6px">'+esc(label)+'</div><div class="filters" role="group" aria-label="'+esc(label)+'">'+btn('',items.length,l('全部','All','전체'))+COMBO_CONFIDENCE_ORDER.map(k=>btn(k,cnt.get(k),comboConfidenceName(k,true))).join('')+'</div><p class="small muted" style="margin:6px 0 0">'+esc(l('玩家資料未必已核實；韓服參考不可視為國際服實測。','Player reports are not necessarily verified; Korean references are not Global-server observations.','이용자 제보는 검증되지 않았을 수 있으며 한국 참고 자료는 글로벌 서버 실측이 아닙니다.'))+'</p></section>';
+ return '<section class="card" data-notr data-combo-confidence-filter style="padding:10px;margin:8px 0"><div class="small" style="font-weight:600;margin-bottom:6px">'+esc(label)+'</div><div class="filters" role="group" aria-label="'+esc(label)+'">'+btn('',items.length,l('全部','All','전체'))+COMBO_CONFIDENCE_ORDER.map(k=>btn(k,cnt.get(k),comboConfidenceName(k,true))).join('')+'</div><p class="small muted" style="margin:6px 0 0">'+esc(l('同一組合可有多個來源標籤；韓服參考不可視為國際服實測。','One group may have multiple evidence labels; Korean references are not Global-server observations.','한 조합에 여러 출처 태그가 있을 수 있으며 한국 참고 자료는 글로벌 서버 실측이 아닙니다.'))+'</p></section>';
 }
 
 function comboValueChips(c,so,compact=false){const ev=comboEV(c);return (ev.known?chip('每場 '+int(Math.round(ev.v))+' 兩',so==='ev'?'hot':'')+(compact?'':chip('自選賣法 每場 '+int(Math.round(comboEV(c,1).v))+' 兩',so==='evn'?'hot':'')):'')+comboValueNote(ev);}
@@ -1445,7 +1459,7 @@ function subFor(t,e){
   if(t==='npcs')return e.at?nm(get(e.at)):'';
   if(t==='places')return e.region||'';
   if(t==='quests')return[e.npc?nm(get(e.npc)):'',e.qt||''].filter(Boolean).join('，');
-  if(t==='combos')return[e.at?nm(get(e.at)):'',(e.mons||[]).map(m=>`${nm(get(m.i))}×${m.q||1}`).join('、')].filter(Boolean).join('｜');
+  if(t==='combos')return[comboPlaces(e).map(i=>get(i)?nm(get(i)):'').filter(Boolean).join('、'),(e.mons||[]).map(m=>`${nm(get(m.i))}×${m.q||1}`).join('、')].filter(Boolean).join('｜');
   return'';}
 const lvBand=l=>{l=N(l);if(!l)return'未有等級';const a=l<50?1:Math.floor(l/50)*50;return`Lv ${a}–${Math.floor(l/50)*50+49}`;};
 let RFM=null,VARG=null;
@@ -1469,7 +1483,7 @@ const iLv=e=>N((e.eq||{}).lv);
 const iLvBand=e=>{const l=iLv(e);if(!e.eq)return[];if(!l)return['沒有等級要求'];if(l<50)return['Lv 1–49'];if(l<100)return['Lv 50–99'];if(l<150)return['Lv 100–149'];if(l<200)return['Lv 150–199'];return['Lv 200+'];};
 const iHow=e=>{const id=idOf(e);if(!id)return[];const r=[];if(dropInfo(id))r.push('怪物掉落');if((e.recipe||[]).length)r.push('可以製作');if(townBuy(id)>0)r.push('城鎮／NPC 有賣');if(mkt(id)&&mkt(id).src!=='NPC')r.push('拍賣所有價');return r;};
 const SLOTN={W:'武器',H:'頭盔',A:'盔甲',C:'衣服',G:'手套',B:'腰帶',S:'鞋子',R:'戒指',Y:'寶珠・星宿石',J:'手環',V:'綁腿',N:'項鍊',P:'耳環',Q:'外型',X:'氣息'};
-const facVal=(t,e,k)=>t==='combos'&&k==='confidence'?[comboConfidenceKey(e)]:t==='items'&&k==='slot'?(e.eq&&SLOTN[e.eq.g]?[SLOTN[e.eq.g]]:[]):t==='items'&&k==='vt'?varType(e):t==='items'&&k==='trade'?[(e.lim&128)||/不可交易|交易不可|綁定/.test(e.zh||'')?'不可交易':'可以交易']:t==='items'&&k==='how'?iHow(e):t==='items'&&k==='ilv'?iLvBand(e):t==='monsters'&&k==='mlv'?(mLv(e)?[mLvTxt(e)]:[]):Array.isArray(e[k])&&k!=='sv'?e[k].map(String):k==='lvb'?[lvBand(e.lv)]:k==='sv'?(e.sv||[]):t==='skills'&&k==='calc'?[e.f?'可以計算':'未有公式']:t==='skills'&&k==='tgt'?(e.tg===2?['地面和空中']:e.tg===0&&e.f?['只打地面']:[]):t==='skills'&&k==='ucat'?[...new Set((e.users||[]).map(u=>get(u)&&get(u).cat).filter(Boolean))]:t==='skills'&&k==='who'?[...((e.users||[]).length?['傭兵技能']:[]),...((e.musers||[]).length||e.mon?['怪物技能']:[]),...((e.wi||[]).length?['武器技能']:[])]:(e[k]!=null&&e[k]!==''?[String(e[k])]:[]);
+const facVal=(t,e,k)=>t==='combos'&&k==='confidence'?comboConfidenceKeys(e):t==='combos'&&k==='sv'?comboServers(e):t==='items'&&k==='slot'?(e.eq&&SLOTN[e.eq.g]?[SLOTN[e.eq.g]]:[]):t==='items'&&k==='vt'?varType(e):t==='items'&&k==='trade'?[(e.lim&128)||/不可交易|交易不可|綁定/.test(e.zh||'')?'不可交易':'可以交易']:t==='items'&&k==='how'?iHow(e):t==='items'&&k==='ilv'?iLvBand(e):t==='monsters'&&k==='mlv'?(mLv(e)?[mLvTxt(e)]:[]):Array.isArray(e[k])&&k!=='sv'?e[k].map(String):k==='lvb'?[lvBand(e.lv)]:k==='sv'?(e.sv||[]):t==='skills'&&k==='calc'?[e.f?'可以計算':'未有公式']:t==='skills'&&k==='tgt'?(e.tg===2?['地面和空中']:e.tg===0&&e.f?['只打地面']:[]):t==='skills'&&k==='ucat'?[...new Set((e.users||[]).map(u=>get(u)&&get(u).cat).filter(Boolean))]:t==='skills'&&k==='who'?[...((e.users||[]).length?['傭兵技能']:[]),...((e.musers||[]).length||e.mon?['怪物技能']:[]),...((e.wi||[]).length?['武器技能']:[])]:(e[k]!=null&&e[k]!==''?[String(e[k])]:[]);
 function vList(t){
   const q=qv();const f=filt[t]=filt[t]||(t==='skills'?{who:'傭兵技能'}:t==='items'?{trade:'可以交易',vt:'原裝'}:{});let all=sorted(t);
   if(q)all=all.filter(([,e])=>hay(e).includes(q));
@@ -1653,13 +1667,13 @@ function vDetail(id,t,e){
     if(mz.length)b+=section(`同區怪物（${mz.length}）`,'<p class="small muted" style="margin:0 0 8px"><span>怪物圖鑑只寫了地區名，沒有寫是哪層，所以這裡都可能有。</span><span>例如：</span><span>'+esc(nm(get((mz[0][1].at||[])[0])||{}))+'</span></p>'+rows(mz.map(mrow)));
     {const kids=sorted('places').filter(([,p])=>p.parent===id).map(([x])=>x);const km=sorted('monsters').filter(([mid,m])=>!msS.has(mid)&&(m.at||[]).some(a=>kids.includes(a)));
      if(km.length)b+=section(`內部地點的怪物（${km.length}）`,rows(km.map(([x,m])=>row(x,elChip(m.el)+(m.grade==='Boss'?chip('Boss','cond'):''),(m.at||[]).filter(a=>kids.includes(a)).map(a=>nm(get(a))).join('、')))));
-     const pm=new Map();sorted('combos').forEach(([,c])=>{if(!(c.lead&&msS.has(c.lead))&&c.at!==id)return;(c.mons||[]).forEach(m=>{if(!msS.has(m.i)&&get(m.i)&&!km.some(x=>x[0]===m.i))pm.set(m.i,c.lead);});});
+     const pm=new Map();sorted('combos').forEach(([,c])=>{if(!(c.lead&&msS.has(c.lead))&&!comboPlaces(c).includes(id))return;(c.mons||[]).forEach(m=>{if(!msS.has(m.i)&&get(m.i)&&!km.some(x=>x[0]===m.i))pm.set(m.i,c.lead);});});
      if(pm.size)b+=section(`戰鬥時一起出現（${pm.size}）`,rows([...pm].map(([x,l])=>row(x,elChip(get(x).el),get(l)?'和 '+nm(get(l))+' 一隊':''))));}
     b+=section('這裡的 NPC',rows(sorted('npcs').filter(([,n])=>n.at===id).map(([x,n])=>row(x,'',n.role||''))));
-    b+=section('怪物組合',rows(sorted('combos').filter(([,c])=>c.at===id).map(([x,c])=>row(x,comboConfidenceHtml(c)+chip(int(comboExp(c))+(c.openingOnly?' 開場經驗':' 經驗'),comboIsPlaceholder(c)||c.openingOnly?'cond':'hot'),subFor('combos',c)))))+(db&&canWrite!==false?`<div class="bar"><a class="btn" href="#new-combos" data-comboat="${esc(id)}">＋ 新增這裡的怪物組合</a></div>`:'');
+    b+=section('怪物組合',rows(sorted('combos').filter(([,c])=>comboPlaces(c).includes(id)).map(([x,c])=>row(x,comboConfidenceHtml(c)+chip(int(comboExp(c))+(c.openingOnly?' 開場經驗':' 經驗'),comboIsPlaceholder(c)||c.openingOnly?'cond':'hot'),subFor('combos',c)))))+(db&&canWrite!==false?`<div class="bar"><a class="btn" href="#new-combos" data-comboat="${esc(id)}">＋ 新增這裡的怪物組合</a></div>`:'');
     b+=section('這裡的任務',rows(sorted('quests').filter(([,n])=>n.at===id).map(([x])=>row(x))));}
   if(t==='quests')b+=questDetail(id,e);
-  if(t==='combos'){b+=section(mwText('資料可信度','Formation evidence','편성 출처'),comboConfidenceHtml(e)+comboSourceHtml(e)+(comboIsPlaceholder(e)?'<p class="small muted" data-notr>'+esc(mwText('尚無實際隊員及隻數資料。以下按主怪物 12 隻模擬，經驗和收益不是實測值。','Actual composition and quantities are unknown. EXP and value below model twelve copies of the lead monster, not an observed battle.','실제 편성 및 수량은 미확인입니다. 아래 경험치와 기대값은 대표 몬스터 12마리 가정이며 실측값이 아닙니다.'))+'</p>':''));if(e.lead)b+=section('主怪物',rows([row(e.lead)]));b+=section('地點',e.at?rows([row(e.at)]):'');
+  if(t==='combos'){b+=section(mwText('資料可信度','Formation evidence','편성 출처'),comboConfidenceHtml(e)+comboSourceHtml(e)+(comboIsPlaceholder(e)?'<p class="small muted" data-notr>'+esc(mwText('尚無實際隊員及隻數資料。以下按主怪物 12 隻模擬，經驗和收益不是實測值。','Actual composition and quantities are unknown. EXP and value below model twelve copies of the lead monster, not an observed battle.','실제 편성 및 수량은 미확인입니다. 아래 경험치와 기대값은 대표 몬스터 12마리 가정이며 실측값이 아닙니다.'))+'</p>':''));if(e.lead)b+=section('主怪物',rows([row(e.lead)]));b+=section('地點',rows(comboPlaces(e).map(i=>row(i))));
     b+=section(`怪物隊員（共 ${(e.mons||[]).reduce((a,m)=>a+N(m.q||1),0)} 隻）`,comboCard(id,e,null,true));
     b+=section('經驗',`<p class="big" style="margin:0">${int(comboExp(e))}</p><p class="small muted" style="margin:4px 0 0">${e.openingOnly?esc(mwText('開場怪物經驗合計（未計變身及加成）','Opening monster EXP sum (excludes transformation and bonuses)','초기 몬스터 경험치 합계 (변신 및 보너스 제외)')):'每場怪物經驗合計（未計加成）'}</p>${e.openingOnly?'':`<div class="bar" style="margin-top:10px"><a class="btn pri" href="#exp" data-expcombo="${esc(id)}">用這個組合計升級</a></div>`}`);
     {const EV=comboEV(e),ex=comboExp(e);if(EV.known){const top=[...EV.L].sort((a,b)=>b.ev-a.ev).filter(x=>x.ev/EV.v>=0.01);
