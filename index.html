@@ -3622,17 +3622,45 @@ const UNIFIED_RANK_TRAIT={gshcrescent:0,gshfrost_dragon:0,gs431:0,gs219:1,gs220:
 function rankTraitKey(mid,id){const ti=UNIFIED_RANK_TRAIT[id],b=id==='gs852'?[0,50,70,100,150,200]:NATIVE_MULTI_INPUT[id]?.bonus,v=get(mid)?.tr?.[ti]?.st?.[0];return ti!=null&&b&&v&&JSON.stringify(v)===JSON.stringify(b.slice(1))?`${mid}.${ti}.0`:'';}
 function trLines(mid){const m=get(mid);const out=[];(m&&m.tr||[]).forEach((t,ti)=>(t.ex||[]).forEach((x,j)=>{const z=((x&&x.zh)||TXT(x)).replace(/[\uF900-\uFAFF]/g,c=>c.normalize('NFKC'));const nativeRank=(m.sk||[]).some(id=>rankTraitKey(mid,id)===`${mid}.${ti}.${j}`);const fx=nativeRank?{k:'pct'}:trFx(z);if(!fx)return;const v=t.st[j]||t.st[0]||[];if(!v.length)return;out.push({key:`${mid}.${ti}.${j}`,mid,name:TXT(t.n),z,v,fx,t,sk:trSk(m,t),team:(fx.k==='stp'&&!fx.self)||fx.k==='xfer'||(fx.k!=='pct'&&fx.k!=='atk'&&fx.k!=='xn')||/我軍|屬性(角色|傭兵)|受到的傷害增加|對象.{0,12}受到/.test(z)});}));return out;}
 function trSk(m,t){const names=(m.sk||[]).map(k=>get(k)).filter(Boolean).map(x=>nm(x)).filter(n=>n&&n.length>1);const all=[TXT(t.n),...(t.ex||[]).map(TXT)].join(' ');return names.find(n=>all.includes(n))||'';}
+// Ability.lua V26–V29 / 2025 Korean live notices: transfer FROM the caster,
+// with same-element Four Deva priority. Never multiply the recipient's own stat.
+const MING_TRANSFER={guV26:'str',guV27:'vit',guV28:'int',guV29:'dex'};
+function mingTransfer(L){
+ const d=C.d,k=MING_TRANSFER[L.mid],l=mwText;
+ if(!k||L.key!==L.mid+'.0.0')return null;
+ const T=d.tid!=null?TEAMS[d.tid]:null,el=get(L.mid)?.el;
+ const rows=T?.m||[],ids=rows.map(x=>x.id),source=rows.find(x=>x.id===L.mid);
+ const result={k,rank:Math.max(0,Math.min(L.v.length,Math.floor(N((d.tt||{})[L.key])))),src:0,add:0,reason:''};
+ const stop=(reason)=>({...result,reason});
+ if(L.mid===d.who)return stop(l('自身不是已核實的轉移對象','Self transfer not verified','자기 이전 미확인'));
+ if(!source||!ids.includes(d.who)||!d.tm?.includes(L.mid))return stop(l('請從「我的隊伍」載入完整隊伍，確認轉移來源及對象','Load the complete saved team to verify giver and recipient','내 부대 전체를 불러와 이전 대상 확인'));
+ if(new Set(ids).size!==ids.length)return stop(l('隊伍有重複角色，無法確認轉移對象','Duplicate members: recipient not verified','중복 용병: 이전 대상 미확인'));
+ const R=dStats(),stat=id=>id===d.who?R.S[k]:memberStat(id,k);
+ const kings=ids.filter(id=>get(id)?.cat==='四天王'&&get(id)?.el===el);
+ let target;
+ if(kings.length===1)target=kings[0];
+ else if(kings.length>1)return stop(l('同屬性天王多於一位，優先順序未確認','Multiple matching Devas: priority unverified','동일 속성 사천왕 복수: 우선순위 미확인'));
+ else{
+  const ranks=ids.map(id=>({id,value:stat(id)})).sort((a,b)=>b.value-a.value);
+  if(!ranks.length||ranks[0].id===L.mid||ranks[0].value===ranks[1]?.value)return stop(l('最高能力為來源自身或並列，對象待確認','Caster highest or tied: target unverified','시전자 최고 또는 동률: 대상 미확인'));
+  target=ranks[0].id;
+ }
+ if(target!==d.who)return stop(l('轉移對象為 ','Recipient: ','이전 대상: ')+nm(get(target)));
+ const src=stat(L.mid),p=L.fx.base+(result.rank?N(L.v[result.rank-1]):0);
+ return {...result,src,p,add:src*p/100};
+}
 function trOk(L){const d=C.d,mon=get(d.mon),z=L.z;const own=L.mid===d.who;
   if((L.fx.k==='pct'||L.fx.k==='atk'||L.fx.k==='xn')){if(!own&&!L.team)return'只加隊友自己的技能';if(own&&L.sk&&!L.team&&d.sk&&get(d.sk)&&nm(get(d.sk))!==L.sk)return'只加「'+L.sk+'」，現在正在選另一招';}
   if(L.fx.k==='mav'&&!(d.mel||dStats().el))return'輸出兵沒有屬性';
   if(L.fx.k==='stp'&&L.fx.self&&!own)return'只加隊友自己';
+  if(L.fx.k==='stp'&&!L.fx.self){const mt=mingTransfer(L);return mt?mt.reason:mwText('尚未確認轉移對象及來源','Transfer source and target not verified','이전 시전자·대상 미확인');}
   if(L.fx.k==='xfer'&&own)return'是轉移給隊友，不加自己';if(mon){if(/空中/.test(z)&&mon.move!=='空中')return'目標不是空中怪物';if(/地面/.test(z)&&mon.move==='空中')return'目標是空中怪物';}
   if(L.fx.k==='red'&&d.dt==='a')return mwText('絕對傷害不受抵抗影響','Absolute damage ignores resistance','절대 피해는 저항 무시');
   if(L.fx.k==='red'&&L.fx.r!=='b'&&L.fx.r!==(d.dt||'m'))return L.fx.r==='p'?'技能是法術傷害，扣打抗沒有用':'技能是打擊傷害，扣法抗沒有用';
   const m=z.match(/([火水風雷地土])屬性(傭兵|角色)/);if(m){const me=d.mel||dStats().el;const e=m[1]==='地'?'土':m[1];if(me!==e)return'輸出兵不是'+m[1]+'屬性';}return'';}
 const trTxt=(L,p)=>esc(L.z.replace(/%%/g,'%').replace(/%[gd]/,fmt(L.v[Math.max(0,Math.min(L.v.length,p)-1)])).replace(/\\n|\n/g,'').replace(/[，、,]\s*$/,'').trim());
-function trRow(L,store){const p=store[L.key];const on=p>0;const fxl=L.fx.k==='red'?chip(L.fx.r==='p'?'扣打抗':L.fx.r==='m'?'扣法抗':'扣抗','cond'):L.fx.k==='eav'?chip('扣對手屬性值','cond'):L.fx.k==='mav'?chip('加屬性值','hot'):L.fx.k==='stp'?chip('加能力%','hot'):L.fx.k==='xfer'?chip('轉移能力','hot'):L.fx.k==='xn'?chip(L.fx.n+'倍機率（計期望值）','hot'):L.fx.k==='pct'?chip('傷害%','hot'):chip('攻擊力','hot');
-  return`<div class="exr" style="flex-wrap:wrap"><label style="white-space:normal"><input type="checkbox" data-dtr="${esc(L.key)}" ${on?'checked':''}> ${icon(L.t,22)}<b>${esc(L.name)}</b> ${fxl}</label><span class="small muted">點數</span><input type="number" min="1" max="${L.v.length}" data-dtp="${esc(L.key)}" value="${on?p:L.v.length}"><div class="small muted" style="flex-basis:100%">${trTxt(L,on?p:L.v.length)}</div>${trOk(L)?`<div class="small" style="flex-basis:100%;color:var(--warn,#b45309)">不計：${esc(trOk(L))}</div>`:''}</div>`;}
+function trRow(L,store){const p=store[L.key];const on=p>0;const mt=MING_TRANSFER[L.mid]&&L.key===L.mid+'.0.0'?mingTransfer(L):null;const fxl=L.fx.k==='red'?chip(L.fx.r==='p'?'扣打抗':L.fx.r==='m'?'扣法抗':'扣抗','cond'):L.fx.k==='eav'?chip('扣對手屬性值','cond'):L.fx.k==='mav'?chip('加屬性值','hot'):L.fx.k==='stp'?chip('加能力%','hot'):L.fx.k==='xfer'?chip('轉移能力','hot'):L.fx.k==='xn'?chip(L.fx.n+'倍機率（計期望值）','hot'):L.fx.k==='pct'?chip('傷害%','hot'):chip('攻擊力','hot');
+  return`<div class="exr" style="flex-wrap:wrap"><label style="white-space:normal"><input type="checkbox" data-dtr="${esc(L.key)}" ${on?'checked':''}> ${icon(L.t,22)}<b>${esc(L.name)}</b> ${fxl}</label><span class="small muted">點數</span><input type="number" min="1" max="${L.v.length}" data-dtp="${esc(L.key)}" value="${on?p:L.v.length}"><div class="small muted" style="flex-basis:100%">${mt?esc(mwText('基礎轉移 10%，特性加成依等級；未投點仍有基礎效果。','Base transfer 10%; talent adds by level, including base at rank 0.','기본 이전 10%, 특성 레벨 추가. 0레벨도 기본 적용.'))+' '+(on?trTxt(L,p):''):trTxt(L,on?p:L.v.length)}</div>${trOk(L)?`<div class="small" style="flex-basis:100%;color:var(--warn,#b45309)">不計：${esc(trOk(L))}</div>`:''}</div>`;}
 /* teammate skills that lower resistance */
 const RDRX=/(抵抗|防禦力|resist)/i;
 const SUMRD={gs283:{r:'p',lvd:10,note:'召喚的鐵弩射「猛毒箭」，令敵人打擊抵抗減少（遊戲檔公式：等級 ÷ 10）'},gs419:{r:'p',lvd:10,note:'召喚的強化弩車射「三連猛毒箭」，令敵人打擊抵抗減少（遊戲檔公式：等級 ÷ 10）'}};
@@ -3772,10 +3800,14 @@ function calcDamage(){const d=C.d;const o=$('#o-d');if(!o)return;const detailOpe
   const lf=$('#d-left');if(lf)lf.textContent='剩 '+(R.pts-R.used);
   if(!S||(!S.f&&!unifiedNative(d.sk))){o.innerHTML=`<p class="small muted" style="margin:0">${d.who?'這隻兵沒有遊戲檔有公式的傷害技能，計不到。可以在「我的隊伍」選另一隻做輸出。':'選了輸出兵才可以計算。'}</p>`;saveC();return;}
   const TF=d.tfx?teamFx(TEAMS[d.tid!=null?d.tid:ui.tmi],d.mel||R.el):null;if(TF){R.S.str+=TF.s;R.S.dex+=TF.d;R.S.int+=TF.i;R.S.vit+=TF.v;const ad=TF.s*0.4;R.mn+=ad;R.mx+=ad;}
-  const teammates=(d.tm||[]).filter(mid=>mid!==d.who);const pick0=(store,mid)=>trLines(mid).filter(L=>store[L.key]>0&&!trOk(L)).map(L=>({L,v:N(L.v[Math.min(L.v.length,store[L.key])-1])}));
+  const teammates=[...new Set(d.tm||[])].filter(mid=>mid!==d.who);const pick0=(store,mid)=>trLines(mid).filter(L=>store[L.key]>0&&!trOk(L)).map(L=>({L,v:N(L.v[Math.min(L.v.length,store[L.key])-1])}));
   const all0=[...(d.who?pick0(d.tr,d.who):[]),...teammates.flatMap(m=>pick0(d.tt,m))];const stpTxt=[];
   all0.filter(x=>x.L.fx.k==='xfer').forEach(({L,v})=>{const X=xferInfo(L.mid);if(!X)return;const ov=(d.txs||{})[L.mid];const src=ov!=null&&ov!==''?N(ov):memberStat(L.mid,X.st);const p=X.base+((d.txw||{})[L.mid]?X.wpn:0)+v;const add=src*p/100;R.S[X.st]+=add;if(X.st==='str'){R.mn+=add*0.4;R.mx+=add*0.4;}stpTxt.push(`${nm(get(L.mid))} 轉移${XSTN[X.st]} ${fmt(p)}% × ${int(src)} ＝ +${int(add)}`);});
-  all0.filter(x=>x.L.fx.k==='stp').forEach(({L,v})=>{const k=L.fx.st;const p=L.fx.base+v;const before=R.S[k];R.S[k]=R.S[k]*(1+p/100);if(k==='str'){const ad=(R.S.str-before)*0.4;R.mn+=ad;R.mx+=ad;}stpTxt.push(`${L.name}：${({str:'力量',dex:'敏捷',int:'智力',vit:'體力'})[k]} +${fmt(p)}%`);});
+  all0.filter(x=>x.L.fx.k==='stp'&&x.L.fx.self).forEach(({L,v})=>{const k=L.fx.st;const p=L.fx.base+v;const before=R.S[k];R.S[k]=R.S[k]*(1+p/100);if(k==='str'){const ad=(R.S.str-before)*0.4;R.mn+=ad;R.mx+=ad;}stpTxt.push(`${L.name}：${XSTN[k]} +${fmt(p)}%`);});
+  for(const mid of teammates){const L=trLines(mid).find(x=>x.key===mid+'.0.0'&&x.fx.k==='stp'&&!x.fx.self);if(!L||!MING_TRANSFER[mid])continue;const mt=mingTransfer(L);if(!mt)continue;if(mt.reason){stpTxt.push(nm(get(mid))+' · '+mt.reason);continue;}
+   R.S[mt.k]+=mt.add;if(mt.k==='str'){R.mn+=mt.add*0.4;R.mx+=mt.add*0.4;}
+   stpTxt.push(`${nm(get(mid))} · ${L.name}: ${fmt(mt.src)} × ${fmt(mt.p)}% = +${fmt(mt.add)} (`+mwText('來源能力轉移','Transferred caster stat','시전자 능력치 이전')+')');
+  }
   let xmul=1;const xnTxt=[];all0.filter(x=>x.L.fx.k==='xn').forEach(({L,v})=>{const pp=Math.min(100,v);xmul*=1+(L.fx.n-1)*pp/100;xnTxt.push(`${L.name}：${pp}% 機率 ${L.fx.n} 倍`);});
   const native=unifiedNative(d.sk),nativeData=NATIVE_MULTI_INPUT[d.sk],nativeKey=native?rankTraitKey(d.who,d.sk):'',fn=skillFn(S.f);const rt=S.rate&&!nativeData?.variantRateFor?(d.rate==null||d.rate===''?70:N(d.rate))/70:1;const targetScale=S.air&&d.dwa==='air'&&!['gs223','gs726'].includes(d.sk)?S.air/100:1;
   const formulaRaw=(a,rank=null)=>native?unifiedRaw(d.sk,R,a,rank):fn?fn(a,R.lv,R.S.str,R.S.dex,R.S.vit,R.S.int):null;const F=a=>{const v=formulaRaw(a);return v===null||!Number.isFinite(v)?NaN:v*rt*targetScale;};
