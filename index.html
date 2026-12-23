@@ -2212,8 +2212,7 @@ function specialDamageLink(id){
 }
 function specialDamageMenu(){
  const ids=[...Object.keys(NATIVE_MULTI_INPUT),'gs405'].filter(get);
- return section(esc(mwText('特殊公式與特性計算','Special formulas and talents','특수 공식 및 특성 계산')),
-   '<div class="grid2">'+ids.map(id=>'<a class="btn" href="'+esc(specialDamageHref(id))+'">'+icon(get(id),20)+' '+esc(nm(get(id)))+'</a>').join('')+'</div>',' data-notr');
+ return '<details class="card" data-special-damage-menu data-notr><summary style="cursor:pointer;font-weight:600">'+esc(mwText('其他特殊技能計算（選擇性）','Other special skill calculators (optional)','기타 특수 스킬 계산기 (선택)'))+' <span class="small muted">('+ids.length+')</span></summary><div class="grid2" style="margin-top:12px">'+ids.map(id=>'<a class="btn" href="'+esc(specialDamageHref(id))+'">'+icon(get(id),20)+' '+esc(nm(get(id)))+'</a>').join('')+'</div></details>';
 }
 function specialDamageTool(id){
  const skill=get(id),l=mwText;if(!skill||!specialDamageAvailable(id))return vDamage();
@@ -3676,7 +3675,6 @@ function vDamage(){const d=C.d;d.eq=d.eq||{};d.tr=d.tr||{};d.tm=d.tm||[];d.tt=d.
   const elo=[['','（跟資料）']].concat(ELS.map(e=>[e,e]));
   const own=d.who?trLines(d.who):[];
   return`${crumb([['傷害計算']])}<h1>傷害計算</h1><p class="lead">選目標怪物和輸出兵，配好等級、紅利和裝備，再勾選扣抗和增益，就會計算一招打多少傷害。</p>
- ${specialDamageMenu()}
  <section class="card" style="display:grid;gap:10px"><h2 style="margin:0">一、目標怪物</h2>
   ${mon?`<div class="row">${icon(mon,40)}<span class="nm">${esc(nm(mon))}<span class="sub">${[mon.el?mon.el+'屬性'+(mon.av?' '+mon.av:''):'無屬性',`打抗 ${N(mon.pr)}`,`法抗 ${N(mon.mr)}`,mon.move].filter(Boolean).join('｜')}</span></span><button type="button" class="btn" data-dclr="mon">換</button></div>`:pkUI('mon','找怪物',sorted('monsters'))}
   <details class="fx"><summary>自己改對手數值</summary><div class="grid2">${sel('eel','對手屬性',elo)}${ci('d','eav','對手屬性值',mon?String(N(mon.av)):'0')}${ci('d','res','對手抵抗（留空跟資料）',mon?String(N(d.dt==='p'?mon.pr:mon.mr)):'0')}</div></details></section>
@@ -3684,6 +3682,7 @@ function vDamage(){const d=C.d;d.eq=d.eq||{};d.tr=d.tr||{};d.tm=d.tm||[];d.tt=d.
   ${teamBar()}
   ${who?`<div class="row">${icon(who,44,'face')}<span class="nm">${esc(nm(who))}<span class="sub">${esc(who.cat||'')}${R.el?'｜'+R.el+'屬性':''}</span></span><button type="button" class="btn" data-dclr="who">換</button></div>`:pkUI('who','找傭兵（只列有傷害技能的）',mercs)}
   ${who?(sks.length>1?`<label class="f">技能<select id="c-sk">${sks.map(k=>`<option value="${esc(k)}" ${d.sk===k?'selected':''}>${esc(nm(damageSkill(k)))}</option>`).join('')}</select></label>`:S?`<div class="small muted">技能：<b>${esc(nm(S))}</b></div>`:''):''}
+  ${d.sk&&specialDamageAvailable(d.sk)?`<a class="btn small" data-notr href="${esc(specialDamageHref(d.sk))}">${esc(mwText('此技能的特殊公式計算','Special calculator for this skill','이 스킬의 특수 공식 계산'))}</a>`:''}
   ${S?`<p class="formula" style="margin:0">${prettyF(S.f)}</p>${S.rate?'<p class="small muted" style="margin:0">× 魔法命中率 ÷ 70</p>':''}`:''}
   ${d.sk==="daewhui_spear_squall"||d.sk==="gshdaewhui_high_spear"?`<p class="small muted" style="margin:0" data-notr>${esc(mwText("此選項只切換技能公式，不會自動更換裝備。","This option changes the skill formula only; it does not change your equipment.","이 옵션은 스킬 공식만 변경하며 장비는 자동으로 변경하지 않습니다."))}</p>`:''}
   ${['gshgs_yacha_weapon','yacha_annihilation_unshielded'].includes(d.sk)?`<p class="small muted" style="margin:0" data-notr>${esc(mwText("須裝備專用武器；請按目標有無護盾選擇公式。此選項不會自動更換裝備，也不計護盾移除或回魔量。","Requires the signature weapon; choose the formula according to whether the target has a shield. This does not equip the weapon or calculate shield removal or MP recovery.","전용 무기가 필요하며 대상 보호막 유무에 따라 공식을 선택하세요. 무기 자동 장착, 보호막 제거 및 마법력 회복량은 계산하지 않습니다."))}</p>`:''}
@@ -3713,6 +3712,7 @@ function vDamage(){const d=C.d;d.eq=d.eq||{};d.tr=d.tr||{};d.tm=d.tm||[];d.tt=d.
   ${own.length?`<div class="small muted">${esc(nm(who))} 自己的特性</div>${own.map(x=>trRow(x,d.tr)).join('')}`:''}
   <div class="grid2">${ci('d','atkp','攻擊力 ＋')}${ci('d','dmgp','傷害 ＋%')}${sel('mel','我方屬性',elo)}${ci('d','mav','屬性值 ＋（裝備以外）')}${ci('d','ext','追加傷害 %')}</div></section>
  <section class="card" aria-live="polite"><h2>結果</h2><div id="o-d" class="out"></div></section>
+ ${specialDamageMenu()}
  <p class="small muted" style="margin:0">技能公式由遊戲檔讀出。攻擊力 ＝ 角色基本攻擊 ＋ 武器攻擊 ＋ 等級 × 0.6 ＋ 總力量 × 0.4 ＋ 裝備攻擊力（遊戲檔 Character List 寫明的公式）。抗性減傷 ＝ ×（215 − 有效抵抗 × 0.8）÷ 500，有效抵抗 0–260。扣抗武器公式（遊戲檔 SkillDamgeFormula）：黑蓮系列 ＝ 1 ＋ 等級 ÷ 4.1，其他 ＝ 1 ＋ 等級 ÷ 5。抗性 0 都只計 43% 傷害，是遊戲本身的設計。屬性：火剋風、風剋雷、雷剋水、水剋火；剋屬：屬性值 ≥ 對手就 ＋我方屬性值%，低過對手就 ＋我方 −（差距 ÷ 2）%；被剋：−對手屬性值%；互不剋或者無屬性：低過對手就 −差距 × 1.5%；土打其他屬性 ＋5%，其他屬性打土 −30%。</p>`;}
 function calcDamage(){const d=C.d;const o=$('#o-d');if(!o)return;const R=dStats();const S=d.sk&&damageSkill(d.sk);
   const ds=$('#d-stat');if(ds)ds.innerHTML=`<table class="bd"><tr><td>力量／敏捷／體力／智力</td><td>${int(R.S.str)}／${int(R.S.dex)}／${int(R.S.vit)}／${int(R.S.int)}</td></tr><tr><td>攻擊力</td><td>${fmt(R.mn)}–${fmt(R.mx)}</td></tr>${R.E.ea?`<tr><td>屬性值</td><td>${R.E.ea} <span class="small muted">（兵本身 ${R.E.base||0}${R.E.ea-(R.E.base||0)-(R.E.sea||0)?` ＋ 裝備 ${R.E.ea-(R.E.base||0)-(R.E.sea||0)}`:''}${R.E.sea?` ＋ 套裝 ${R.E.sea}`:''}）</span></td></tr>`:''}${R.E.sets&&R.E.sets.length?`<tr><td>套裝效果</td><td>${esc(R.E.sets.join('、'))} <span class="small muted">（已計入總能力）</span></td></tr>`:''}</table>`;
