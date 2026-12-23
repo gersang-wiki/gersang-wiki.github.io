@@ -2189,11 +2189,26 @@ function specialDamageTool(id){
 function nativeInlineTalent(id){return id==='gs852'||Boolean(NATIVE_MULTI_INPUT[id]?.bonus);}
 function nativeMultiCard(id){
  const c=NATIVE_MULTI_INPUT[id],talent=nativeInlineTalent(id),l=mwText;
- const variantChoices=id==='gshdarkking_fire_tornado' ? [['無明王武器','No Ming Wang weapon','명왕 무기 없음'],['普通明王武器','Basic Ming Wang weapon','일반 명왕 무기'],['高級明王武器','Advanced Ming Wang weapon','고급 명왕 무기']] : id==='gshgs_jiguk_weapon2' ? [['下火龍','Lower flame dragon','하화룡'],['上火龍','Upper flame dragon','상화룡']] : null;
  const variantIndex=c.variantIndex??3;
+ const fieldName=c.fields[variantIndex]?.[1];
+ const namedVariants={
+  'Weapon variant (none 0 / basic 1 / advanced 2)':[['武器版本','Weapon variant','무기 버전'],[['無明王武器','No Ming Wang weapon','명왕 무기 없음'],['普通明王武器','Basic Ming Wang weapon','일반 명왕 무기'],['高級明王武器','Advanced Ming Wang weapon','고급 명왕 무기']]],
+  'Variant (lower 0 / upper 1)':[ ['火龍版本','Flame dragon variant','화룡 버전'],[['下火龍','Lower flame dragon','하화룡'],['上火龍','Upper flame dragon','상화룡']]],
+  'Version (player 0 / monster 1)':[ ['使用者','Caster','사용 주체'],[['玩家','Player','플레이어'],['怪物','Monster','몬스터']]],
+  'Version (normal 0 / awakened 1)':[ ['角色版本','Character variant','캐릭터 종류'],[['普通','Normal','일반'],['覺醒','Awakened','각성']]],
+  'Stage (0=start; 1=end; 2=burn return)':[ ['傷害階段','Damage stage','피해 단계'],[['開始','Start','시작'],['結束','End','종료'],['灼燒回傳','Burn return','화상 반환']]],
+  'Stage (first 0 / second 1)':[ ['傷害階段','Damage stage','피해 단계'],[['第一段','First stage','1차'],['第二段','Second stage','2차']]],
+  'Target (ground 0 / air 1)':[ ['命中對象','Target','대상'],[['地面','Ground','지상'],['空中','Air','공중']]],
+  'Variant (player ground 0 / air 1 / monster 2)':[ ['版本及對象','Variant and target','종류 및 대상'],[['玩家對地','Player vs ground','플레이어 지상'],['玩家對空','Player vs air','플레이어 공중'],['怪物','Monster','몬스터']]],
+  'Variant (bond normal 0 / awakened 1; non-bond reference normal 2 / awakened 3)':[ ['角色版本','Character variant','캐릭터 종류'],[['羈絆普通','Bond normal','인연 일반'],['羈絆覺醒','Bond awakened','인연 각성'],['非羈絆普通（原檔參考）','Non-bond normal (reference)','일반 참고'],['非羈絆覺醒（原檔參考）','Non-bond awakened (reference)','각성 참고']]],
+  'Element (0 fire / 1 thunder / 2 water / 3 wind)':[ ['屬性','Element','속성'],[['火','Fire','화'],['雷','Thunder','뇌'],['水','Water','수'],['風','Wind','풍']]],
+  'Double proc (no 0 / yes 1)':[ ['雙倍觸發','Double proc','2배 발동'],[['未觸發','Not triggered','미발동'],['已觸發','Triggered','발동']]],
+  'Triple proc (no 0 / yes 1)':[ ['三倍觸發','Triple proc','3배 발동'],[['未觸發','Not triggered','미발동'],['已觸發','Triggered','발동']]]
+ };
+ const namedVariant=namedVariants[fieldName],variantChoices=namedVariant?.[1];
  const inputs=c.fields.map((v,i)=>{
   if(variantChoices&&i===variantIndex&&variantChoices.length===c.variantCoeff?.length){
-   return '<label class="native-calc-field"><span>'+esc(id==='gshdarkking_fire_tornado'?l('武器版本','Weapon variant','무기 버전'):l('火龍版本','Flame dragon variant','화룡 버전'))+'</span><select data-native-multi-input>'+variantChoices.map((choice,k)=>'<option value="'+k+'">'+esc(mwTri(choice))+'</option>').join('')+'</select></label>';
+   return '<label class="native-calc-field"><span>'+esc(mwTri(namedVariant[0]))+'</span><select data-native-multi-input>'+variantChoices.map((choice,k)=>'<option value="'+k+'">'+esc(mwTri(choice))+'</option>').join('')+'</select></label>';
   }
   return '<label class="native-calc-field"><span>'+esc(mwTri(v))+'</span><input data-native-multi-input type="number" inputmode="numeric" min="'+c.min[i]+'" '+(talent&&i===(c.rankIndex??3)?'max="'+(c.bonus?c.bonus.length-1:5)+'" value="0"':(c.zoneCoeff&&i===4||c.variantCoeff&&i===(c.variantIndex??3))?'max="'+(c.variantCoeff?c.variantCoeff.length-1:1)+'" value="0"':'')+' step="1"></label>';
  }).join('');
