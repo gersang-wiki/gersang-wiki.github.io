@@ -549,7 +549,7 @@ const CATS=['武器','盔甲','頭盔','手套','腰帶','鞋子','戒指','飾�
 const MCAT=['主角','傭兵','1次將帥','2次將帥','改造將帥','覺醒將帥','傳說將帥','明王','四天王','怪物','轉職怪物','幻獸','凶獸','神獸'];
 const FAC={monsters:[['nat','地區'],['zone','地圖區域','nat'],['el','屬性'],['mlv','定類魔法等級'],['grade','階級'],['move','類型']],
   mercs:[['cat','類別'],['job','轉職','cat'],['nat','國家']],skills:[['who','類別'],['ucat','兵種類別'],['calc','傷害公式'],['tgt','攻擊對象']],
-  items:[['cat','分類'],['slot','部位'],['sub','細分類','cat'],['vt','版本類型'],['trade','交易'],['how','取得方法'],['ilv','裝備等級']],places:[['region','類型']],combos:[['confidence','可信度']],quests:[['qt','類型'],['lvb','等級']],npcs:[['fn','功能'],['nat','國家']]};
+  items:[['cat','分類'],['sub','細分類','cat'],['vt','版本類型'],['trade','交易'],['how','取得方法'],['ilv','裝備等級']],places:[['region','類型']],combos:[['confidence','可信度']],quests:[['qt','類型'],['lvb','等級']],npcs:[['fn','功能'],['nat','國家']]};
 const RNG={monsters:[['pr','打擊抵抗','≤'],['mr','法術抵抗','≤'],['hp','生命','≤'],['exp','經驗值','≥']]};
 const SORTS={monsters:[['nm','名稱'],['exp','經驗值'],['hp','生命'],['ev','掉落期望價值'],['evn','自選賣法價值'],['pr','打擊抵抗（低至高）',1],['mr','法術抵抗（低至高）',1]],mercs:[['nm','名稱'],['base','基本能力']],skills:[['nm','名稱'],['cost','魔力消耗']],quests:[['lv','等級（低至高）',1],['nm','名稱']],combos:[['nm','名稱'],['cexp','經驗值'],['ev','掉落期望價值'],['evn','自選賣法價值']],items:[['nm','名稱'],['ilvd','裝備等級（高至低）'],['ilva','裝備等級（低至高）'],['atk','最大攻擊力'],['drop','掉落率（高至低）'],['pra','拍賣價（低至高）'],['prd','拍賣價（高至低）']]};
 const D={},BASE={},DBD={},SC={};TK.forEach(k=>{D[k]=new Map();BASE[k]={};DBD[k]=[];});
@@ -1553,9 +1553,12 @@ const iLv=e=>N((e.eq||{}).lv);
 const iLvBand=e=>{const l=iLv(e);if(!e.eq)return[];if(!l)return['沒有等級要求'];if(l<50)return['Lv 1–49'];if(l<100)return['Lv 50–99'];if(l<150)return['Lv 100–149'];if(l<200)return['Lv 150–199'];return['Lv 200+'];};
 const iHow=e=>{const id=idOf(e);if(!id)return[];const r=[];if(dropInfo(id))r.push('怪物掉落');if((e.recipe||[]).length)r.push('可以製作');if(townBuy(id)>0)r.push('城鎮／NPC 有賣');if(mkt(id)&&mkt(id).src!=='NPC')r.push('拍賣所有價');return r;};
 const SLOTN={W:'武器',H:'頭盔',A:'盔甲',C:'衣服',G:'手套',B:'腰帶',S:'鞋子',R:'戒指',Y:'寶珠・星宿石',J:'手環',V:'綁腿',N:'項鍊',P:'耳環',Q:'外型',X:'氣息'};
-const facVal=(t,e,k)=>t==='combos'&&k==='confidence'?comboConfidenceKeys(e):t==='combos'&&k==='sv'?comboServers(e):t==='items'&&k==='slot'?(e.eq&&SLOTN[e.eq.g]?[SLOTN[e.eq.g]]:[]):t==='items'&&k==='vt'?varType(e):t==='items'&&k==='trade'?[(e.lim&128)||/不可交易|交易不可|綁定/.test(e.zh||'')?'不可交易':'可以交易']:t==='items'&&k==='how'?iHow(e):t==='items'&&k==='ilv'?iLvBand(e):t==='monsters'&&k==='mlv'?(mLv(e)?[mLvTxt(e)]:[]):Array.isArray(e[k])&&k!=='sv'?e[k].map(String):k==='lvb'?[lvBand(e.lv)]:k==='sv'?(e.sv||[]):t==='skills'&&k==='calc'?[e.f?'可以計算':'未有公式']:t==='skills'&&k==='tgt'?(e.tg===2?['地面和空中']:e.tg===0&&e.f?['只打地面']:[]):t==='skills'&&k==='ucat'?[...new Set((e.users||[]).map(u=>get(u)&&get(u).cat).filter(Boolean))]:t==='skills'&&k==='who'?[...((e.users||[]).length?['傭兵技能']:[]),...((e.musers||[]).length||e.mon?['怪物技能']:[]),...((e.wi||[]).length?['武器技能']:[])]:(e[k]!=null&&e[k]!==''?[String(e[k])]:[]);
+const itemCategory=e=>{const slot=SLOTN[e.eq?.g];if(!slot)return e.cat?[e.cat]:[];return [slot,...(e.cat&&['付費道具','其他'].includes(e.cat)?[e.cat]:[])];};
+const itemEquipCategory=v=>Object.values(SLOTN).includes(v);
+const facVal=(t,e,k)=>t==='items'&&k==='cat'?itemCategory(e):t==='combos'&&k==='confidence'?comboConfidenceKeys(e):t==='combos'&&k==='sv'?comboServers(e):t==='items'&&k==='slot'?(e.eq&&SLOTN[e.eq.g]?[SLOTN[e.eq.g]]:[]):t==='items'&&k==='vt'?varType(e):t==='items'&&k==='trade'?[(e.lim&128)||/不可交易|交易不可|綁定/.test(e.zh||'')?'不可交易':'可以交易']:t==='items'&&k==='how'?iHow(e):t==='items'&&k==='ilv'?iLvBand(e):t==='monsters'&&k==='mlv'?(mLv(e)?[mLvTxt(e)]:[]):Array.isArray(e[k])&&k!=='sv'?e[k].map(String):k==='lvb'?[lvBand(e.lv)]:k==='sv'?(e.sv||[]):t==='skills'&&k==='calc'?[e.f?'可以計算':'未有公式']:t==='skills'&&k==='tgt'?(e.tg===2?['地面和空中']:e.tg===0&&e.f?['只打地面']:[]):t==='skills'&&k==='ucat'?[...new Set((e.users||[]).map(u=>get(u)&&get(u).cat).filter(Boolean))]:t==='skills'&&k==='who'?[...((e.users||[]).length?['傭兵技能']:[]),...((e.musers||[]).length||e.mon?['怪物技能']:[]),...((e.wi||[]).length?['武器技能']:[])]:(e[k]!=null&&e[k]!==''?[String(e[k])]:[]);
 function vList(t){
   const q=qv();const f=filt[t]=filt[t]||(t==='skills'?{who:'傭兵技能'}:t==='items'?{trade:'可以交易',vt:'原裝'}:{});let all=sorted(t);
+  if(t==='items'&&f.slot){f.cat=f.slot;delete f.slot;f.sub='';}
   if(q)all=all.filter(([,e])=>hay(e).includes(q));
   const comboFilterUi=t==='combos'?comboConfidenceFilter(all,f):'';
   let fb='';
@@ -1563,7 +1566,7 @@ function vList(t){
     if(k==='confidence'&&t==='combos')continue;
     if(dep&&!f[dep])continue;
     const cnt=new Map();
-    for(const [,e] of all){if(dep&&e[dep]!==f[dep])continue;for(const v of facVal(t,e,k))cnt.set(v,(cnt.get(v)||0)+1);}
+    for(const [,e] of all){if(dep&&!facVal(t,e,dep).includes(f[dep]))continue;if(t==='items'&&(k==='cat'||k==='sub')&&['vt','trade','how','ilv','sv'].some(key=>f[key]&&!facVal(t,e,key).includes(f[key])))continue;for(const v of facVal(t,e,k))cnt.set(v,(cnt.get(v)||0)+1);}if(t==='items'&&f[k]&&!cnt.has(f[k]))cnt.set(f[k],0);
     if(!cnt.size||(!f[k]&&[...cnt.values()].every(n=>n===all.length)))continue;
     let vals=[...cnt.entries()].sort((a,b)=>b[1]-a[1]);
     if(k==='mlv')vals.sort((a,b)=>parseInt(a[0])-parseInt(b[0]));
@@ -1577,11 +1580,11 @@ function vList(t){
   {const RG=RNG[t];if(RG){const rv=(ui.rng=ui.rng||{})[t]=ui.rng[t]||{};
     fb+=`<div class="fgroup"><span class="flabel">數值範圍</span><div class="filters" style="gap:8px">${RG.map(([k,l,op])=>`<label class="small" style="display:flex;align-items:center;gap:4px">${l} ${op}<input type="number" inputmode="numeric" min="0" data-rng="${k}" value="${rv[k]??''}" placeholder="不限" style="width:84px"></label>`).join('')}${RG.some(([k])=>rv[k]!=null&&rv[k]!=='')?'<button type="button" data-rngclr="1">清除數值</button>':''}</div></div>`;
     for(const [k,,op] of RG){const v=rv[k];if(v==null||v==='')continue;const n=+v;all=all.filter(([,e])=>e[k]!=null&&(op==='≤'?N(e[k])<=n:N(e[k])>=n));}}}
-  const EQM=t==='items'&&!!f.slot;
+  const EQM=t==='items'&&itemEquipCategory(f.cat);
   if(EQM){const who=ui.gw&&get(ui.gw),code=who?codeOf(ui.gw):'',lvmax=N(ui.glv);
     if(who)all=all.filter(([,x])=>x.eq&&canUse(x,code));if(lvmax)all=all.filter(([,x])=>x.eq&&N(x.eq.lv)<=lvmax);
     fb+=`<div class="fgroup"><span class="flabel">裝備</span><div style="display:grid;gap:8px;flex:1;min-width:240px">${who?`<div class="row">${icon(who,40,'face')}<span class="nm">${esc(nm(who))}<span class="sub">只列它用得的裝備</span></span><button type="button" class="btn" data-gclr="1">換</button></div>`:pkUI('gw','哪個用（可以不選）',sorted('mercs'),'打傭兵名')}
-     <label class="f">我的等級（只列需求等級夠的，可以不填）<input type="number" min="1" max="260" inputmode="numeric" id="glv" value="${esc(ui.glv||'')}" placeholder="例：150"></label>${f.slot==='衣服'?'<p class="small muted" style="margin:0">衣服只有主角可以穿，很多會加傭兵攻擊力和防禦力；可以按「傭兵攻擊」「傭兵防禦」排序。</p>':''}</div></div>`;}
+     <label class="f">我的等級（只列需求等級夠的，可以不填）<input type="number" min="1" max="260" inputmode="numeric" id="glv" value="${esc(ui.glv||'')}" placeholder="例：150"></label>${f.cat==='衣服'?'<p class="small muted" style="margin:0">衣服只有主角可以穿，很多會加傭兵攻擊力和防禦力；可以按「傭兵攻擊」「傭兵防禦」排序。</p>':''}</div></div>`;}
   let hidN=0;if(t==='npcs'&&!f.fn&&!q){const b=all.length;all=all.filter(([,e])=>!(e.fn||[]).some(x=>x==='商團資訊'||x==='出口'));hidN=b-all.length;}
   let so=sortBy[t]||(SORTS[t]?SORTS[t][0][0]:'nm');if(String(so).startsWith('g_')&&!EQM)so='nm';const asc=SORTS[t]&&(SORTS[t].find(x=>x[0]===so)||[])[2];
   if(t==='items'&&so.startsWith('g_')){const k=so.slice(2);const V=new Map(all.map(([id,e])=>[id,e.eq?gval(e.eq,k):-1]));all=[...all].sort((a,b)=>V.get(b[0])-V.get(a[0])||N((b[1].eq||{}).lv)-N((a[1].eq||{}).lv));}
@@ -5252,7 +5255,7 @@ const GSL=[['W','武器'],['H','頭盔'],['AC','盔甲／服裝'],['G','手套']
 const GSO=[['lv','需求等級'],['atk','攻擊'],['s','力量'],['d','敏捷'],['v','體力'],['i','智力'],['ac','防禦'],['pr','打抗'],['mr','法抗'],['ev','屬性值'],['ma','傭兵攻擊'],['md','傭兵防禦']];
 const gval=(e,k)=>k==='atk'?(N(e.mn)+N(e.mx))/2:N(e[k]);
 const timed=x=>/\d+\s*日|不可交易|體驗|期限/.test(x.zh||'');
-function vGear(){const sl=ui.gsl||'W';const base=filt.items||{trade:'可以交易',vt:'原裝'};filt.items=Object.assign({trade:'可以交易',vt:'原裝'},base,{slot:SLOTN[sl[0]]||'武器'});ui.fopen=true;if(!sortBy.items||sortBy.items==='nm')sortBy.items='ilvd';shown.items=0;try{history.replaceState(null,'','#items');}catch(x){}return vList('items');}
+function vGear(){const sl=ui.gsl||'W';const base=filt.items||{trade:'可以交易',vt:'原裝'};filt.items=Object.assign({trade:'可以交易',vt:'原裝'},base,{cat:SLOTN[sl[0]]||'武器',slot:'',sub:''});ui.fopen=true;if(!sortBy.items||sortBy.items==='nm')sortBy.items='ilvd';shown.items=0;try{history.replaceState(null,'','#items');}catch(x){}return vList('items');}
 function vGearOld(){const sl=ui.gsl||'W',so=ui.gso||'lv',lvmax=N(ui.glv),who=ui.gw&&get(ui.gw),code=who?codeOf(ui.gw):'';const tm=ui.gtm==='1';
   let L=sorted('items').filter(([,x])=>x.eq&&sl.includes(x.eq.g)&&(sl!=='R'||x.eq.g==='R')&&(!lvmax||N(x.eq.lv)<=lvmax)&&(!who||canUse(x,code))&&(tm||!timed(x)));
   L.sort((a,b)=>gval(b[1].eq,so)-gval(a[1].eq,so)||N(b[1].eq.lv)-N(a[1].eq.lv));
