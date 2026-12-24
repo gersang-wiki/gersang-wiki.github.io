@@ -271,6 +271,11 @@ textarea{min-height:76px;resize:vertical}
 .out{font-variant-numeric:tabular-nums}
 .big{font-family:var(--display);font-size:1.9rem;line-height:1.2;color:var(--accent)}
 .tw{overflow-x:auto}
+[data-market-daily] .dt{table-layout:fixed}
+[data-market-daily] .dt th,[data-market-daily] .dt td{white-space:normal;overflow-wrap:anywhere}
+[data-market-daily] .dt th:first-child{width:33%}
+[data-market-daily] .dt th:nth-child(2){width:38%}
+@media(max-width:480px){[data-market-daily] .dt th,[data-market-daily] .dt td{padding:5px 4px}[data-market-daily] .dt{font-size:.78rem}}
 table.bd{width:100%;border-collapse:collapse;font-size:.9rem}
 table.bd td{padding:5px 0;border-top:1px solid var(--line)}
 table.bd td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
@@ -3006,7 +3011,7 @@ const MALL_LANG={
  notprice:['商品標價不當作本道具售價。','Do not use the offer price as the price of this item.','해당 상품의 가격은 이 아이템의 판매가가 아닙니다.'],
  estimate:['GP 估值（非拍賣價）','GP estimate (not auction price)','GP 추정가 (경매가 아님)'],
  samples:['款樣本','item samples','개 표본'],
- average:['無拍賣價的商品按平均兩／GP × GP估值（整份商品）；只取有近期國際服拍賣價、已確認同款的一般商城道具，同款重複包裝選每件GP最低者，每款等權平均。不可交易品僅為使用價值；不作拍賣行情或套現價。','Missing auction values use the mean gold/GP × GP (whole offer). One sample per confirmed regular shop item with recent Global auction prices; use the lowest GP/unit pack, equally weighted. Bound items are use value only, not auction or resale prices.','경매가 없는 상품은 평균 냥/GP × GP (전체 상품)로 추정합니다. 최근 국제 서버 경매가가 확인된 일반 상품의 품목별 최저 개당 GP 묶음을 하나씩 동일 가중 평균합니다. 거래불가품은 사용 가치일 뿐 경매·재판매가가 아닙니다.']
+ average:['每款有近期國際服拍賣價的正常商城道具取每件GP最低包裝。估值樣本排除食物、短期增益、時效及重複消耗品，以及已確認可製作或掉落的道具；其餘等權平均。護身符優先用至少兩款同系列真實比例。所有真實拍賣價保留；不可交易品只作使用價值，估值不是拍賣價。','One recent, confirmed Global auction sample per regular shop item, using its lowest GP/unit pack. Exclude food, temporary buffs, timed and repeat consumables, and confirmed crafting/drop sources from the equally weighted estimation mean. Zodiac talismans use at least two same-family confirmed ratios when available. Actual auction data is retained; bound items represent use value only, and estimates are not auction prices.','최근 국제 서버 실제 경매가가 있는 일반 상품별 최저 개당 GP 묶음을 표본으로 사용합니다. 식량, 일시적 버프, 기간제·반복 소모품과 제작·드롭 확인 품목은 추정 평균에서 제외합니다. 수호부는 같은 계열의 확인된 비율 두 종류 이상을 우선 적용합니다. 실제 경매가는 유지하며 거래불가품은 사용 가치이고 추정가는 경매가가 아닙니다.']
 };
 const mallLang=()=>lang==='en'?1:lang==='ko'?2:0;
 const ml=(k,...v)=>MALL_LANG[k][mallLang()].replace(/\{(\d+)\}/g,(_,i)=>String(v[i]??''));
@@ -3043,11 +3048,21 @@ function shopAuction(r){
   return {price:p,qty,ratio:p*qty/r.gp,date:shopAuctionDate(ts),basis:m.pk===7?'7 日最低':(MKT_WIN||30)+' 日最低',stale:Date.now()-ts>86400000*(MKT_WIN||30)};
 }
 // Use one confirmed normal-catalog item in the mean; choose the lowest regular GP per unit if packs repeat.
-function shopGpAverage(){
- const per=new Map();for(const r of SHOP_FEED?.rows||[]){if(r.kind!=='catalog'||!r.item||rewardBound(r.item))continue;const a=shopAuction(r);if(!a||a.stale||!Number.isFinite(a.ratio)||a.ratio<=0)continue;const cost=r.gp/a.qty,old=per.get(r.item);if(!old||cost<old.cost)per.set(r.item,{cost,ratio:a.ratio});}
- const count=per.size;if(!count)return null;return {ratio:[...per.values()].reduce((sum,x)=>sum+x.ratio,0)/count,count};
+function shopGpSamples(){
+ const per=new Map();for(const r of SHOP_FEED?.rows||[]){if(r.kind!=='catalog'||!r.item||rewardBound(r.item))continue;const a=shopAuction(r);if(!a||a.stale||!Number.isFinite(a.ratio)||a.ratio<=0)continue;const cost=r.gp/a.qty,old=per.get(r.item);if(!old||cost<old.cost)per.set(r.item,{id:r.item,cost,ratio:a.ratio});}return [...per.values()];
 }
-function shopGpEstimate(gp,via){const a=shopGpAverage();if(!a||!Number.isFinite(gp)||gp<=0)return null;return {price:Math.round(gp*a.ratio),gp,ratio:a.ratio,count:a.count,via,estimated:true,reference:true,bound:!!via&&rewardBound(via)};}
+function shopGpAverage(){const a=shopGpSamples();return a.length?{ratio:a.reduce((n,r)=>n+r.ratio,0)/a.length,count:a.length}:null;}
+const gpMedian=a=>{const v=a.map(x=>x.ratio).sort((x,y)=>x-y),n=v.length;return n?(v[(n-1)>>1]+v[n>>1])/2:null;};
+// Only the 12 verified zodiac guardian talismans share an exact GP price and product family.
+const shopGpFamily=id=>/^gi10(?:1[2-9]|2[0-3])$/.test(id||'')?'zodiac':null;
+// Exclude short-term/repeated consumables and confirmed alternate in-game sources from the GP valuation benchmark, not auction data.
+function shopGpExcludeReason(id){const e=get(id)||{};if(['增益・經驗','食物','體力恢復','魔力恢復','變身'].includes(e.sub)||['gi4005','gi13193'].includes(id))return 'consumable';if(['gi3798','gi5860','gi4637'].includes(id))return 'alternate';return '';}
+const shopGpEligible=()=>shopGpSamples().filter(x=>!shopGpExcludeReason(x.id));
+const gpMean=a=>a.length?a.reduce((n,x)=>n+x.ratio,0)/a.length:null;
+function shopGpBenchmark(via){const a=shopGpEligible();if(!a.length)return null;const family=shopGpFamily(via);const same=family?a.filter(x=>x.id!==via&&shopGpFamily(x.id)===family):[];return same.length>=2?{ratio:gpMean(same),count:same.length,method:'family'}:{ratio:gpMean(a),count:a.length,method:'filtered'};}
+const shopGpMethod=a=>a.method==='family'?mwText('同系列平均','Same-family mean','동일 계열 평균'):mwText('排除消耗品後平均','Filtered shop mean','소모품 제외 평균');
+function shopGpExcludedHtml(){const a=shopGpSamples().filter(x=>shopGpExcludeReason(x.id));return a.length?'<details class="fx" data-shop-gp-exclusions data-notr><summary>'+mwText('不納入估值的樣本','Samples excluded from the benchmark','추정 기준에서 제외된 표본')+' ('+a.length+')</summary>'+rows(a.sort((x,y)=>x.ratio-y.ratio).map(x=>row(x.id,chip(shopRatioFmt.format(x.ratio)+' '+ml('ratiounit')),mwText(...(shopGpExcludeReason(x.id)==='consumable'?['短期／重複消耗品','Short-term / repeat consumable','단기·반복 소모품']:['原檔確認可製作或掉落','Confirmed crafting or monster drop','제작 또는 몬스터 드롭 확인'])))))+'</details>':'';}
+function shopGpEstimate(gp,via){const a=shopGpBenchmark(via);if(!a||!Number.isFinite(gp)||gp<=0)return null;return {price:Math.round(gp*a.ratio),gp,ratio:a.ratio,count:a.count,method:a.method,via,estimated:true,reference:true,bound:!!via&&rewardBound(via)};}
 // An offer GP is valid for the whole offer; per-item valuation requires known exact item and quantity.
 function shopUnitGp(id){const rows=(SHOP_FEED?.rows||[]).filter(r=>r.kind==='catalog'&&r.item===id&&(r.compare!==false||r.reason==='不可交易'||r.reason==='商城商品為綁定版本，不使用可交易版的拍賣價'||r.reason==='重生之書有兩個道具編號，拍賣資料未分開版本'||r.reason==='拍賣資料把同名的金色精靈蛋和增加信用度的金蛋合併，未能分辨掛牌')&&r.reason!=='官網未標明每份糧食數量');const values=rows.map(r=>r.gp/(r.units||1)).filter(x=>Number.isFinite(x)&&x>0);return values.length?Math.min(...values):null;}
 function rewardBound(id){const e=get(id)||{};return Boolean(e.lim&(64|128))||/不可交易|交易不可|綁定/.test(e.zh||'');}
@@ -3059,7 +3074,7 @@ function rewardValue(id){
 }
 function rewardValueText(a){
  if(!a)return mwText('未有可靠拍賣價','No verified auction price','확인된 경매가 없음');
- if(a.estimated)return '≈'+fmt(a.price)+' '+mwText('兩（GP 估值）','taels (GP estimate)','냥 (GP 추정)')+' · '+shopRatioFmt.format(a.gp)+' GP × '+shopRatioFmt.format(a.ratio)+' '+ml('ratiounit')+' ('+a.count+' '+mwText('款樣本','item samples','개 표본')+')';
+ if(a.estimated)return '≈'+fmt(a.price)+' '+mwText('兩（GP 估值）','taels (GP estimate)','냥 (GP 추정)')+' · '+shopRatioFmt.format(a.gp)+' GP × '+shopRatioFmt.format(a.ratio)+' '+ml('ratiounit')+' ('+shopGpMethod(a)+' · '+a.count+' '+mwText('款樣本','item samples','개 표본')+')';
  if(a.face)return fmt(a.price)+' '+mwText('兩（兌換面額）','taels (face value)','냥 (교환 액면가)');return fmt(a.price)+' '+mwText('兩','taels','냥')+' · '+a.date+' · '+mwText(a.basis.startsWith('7')?'7 日最低':'30 日最低',a.basis.startsWith('7')?'7-day low':'30-day low',a.basis.startsWith('7')?'7일 최저가':'30일 최저가');
 }
 function rewardReferenceHtml(id){
@@ -3083,7 +3098,7 @@ function shopComparison(r){
   const pack=a.qty>1?ml('pack',a.qty,int(a.price*a.qty)):'';
   return `<div class="mallvalue"><b>${shopRatioFmt.format(a.ratio)} ${ml('ratiounit')}</b><span class="mallmeta">${ml('auction')} ${ml('min',parseInt(a.basis,10))} ${int(a.price)} ${ml('gold')}${esc(pack)} · <time>${esc(a.date)}</time>${a.stale?' · '+ml('aged'):''}</span></div>`;
  }
- const e=shopGpEstimate(r.gp,r.item);return `<div class="mallvalue">${e?`<b data-shop-gp-estimate>≈${int(e.price)} ${ml('gold')}</b><span class="mallmeta">${esc(ml('estimate'))} · ${shopRatioFmt.format(e.ratio)} ${ml('ratiounit')} · ${e.count} ${ml('samples')}</span>`:''}<span class="mallstatus">${a?.stale?esc(ml('aged')+' '+int(a.price)+' '+ml('gold')+' · '+a.date):esc(ml('reason',shopReason(r)))}</span></div>`;
+ const e=shopGpEstimate(r.gp,r.item);return `<div class="mallvalue">${e?`<b data-shop-gp-estimate>≈${int(e.price)} ${ml('gold')}</b><span class="mallmeta">${esc(ml('estimate'))} · ${shopRatioFmt.format(e.ratio)} ${ml('ratiounit')} · ${shopGpMethod(e)} · ${e.count} ${ml('samples')}</span>`:''}<span class="mallstatus">${a?.stale?esc(ml('aged')+' '+int(a.price)+' '+ml('gold')+' · '+a.date):esc(ml('reason',shopReason(r)))}</span></div>`;
 }
 const shopGp=r=>int(r.gp)+' GP'+(r.units?ml('packgp',r.units):'');
 const shopClose=()=>`<a href="#official-mall">${ml('return')}</a>`;
@@ -3114,7 +3129,7 @@ function vOfficialMall(){
   <label class="f">${ml('category')}<select id="mall-kind"><option value="all">${ml('all')}</option>${Object.keys(shopKinds).map(k=>`<option value="${k}" ${SHOP_UI.kind===k?'selected':''}>${ml(k)}</option>`).join('')}</select></label>
   <label class="mallrank"><input id="mall-rank" type="checkbox" ${SHOP_UI.rank?'checked':''}> ${ml('rank')}</label></section>
   <details class="mallinfo"><summary>${ml('method')}</summary>
-   <p>${ml('formula',int(MKT_WIN||30))}</p><p data-shop-average>${ml('average')} ${(()=>{const a=shopGpAverage();return a?shopRatioFmt.format(a.ratio)+' '+ml('ratiounit')+' · '+a.count+' '+ml('samples'):''})()}</p>
+   <p>${ml('formula',int(MKT_WIN||30))}</p><p data-shop-average>${ml('average')} ${(()=>{const a=shopGpAverage();const b=shopGpBenchmark();return a?mwText('全部樣本平均','All-sample mean','전체 평균')+' '+shopRatioFmt.format(a.ratio)+' '+ml('ratiounit')+' ('+a.count+') · '+mwText('估值基準（篩選後平均）','Estimation benchmark (filtered mean)','추정 기준 (필터링 평균)')+' '+(b?shopRatioFmt.format(b.ratio)+' '+ml('ratiounit')+' ('+b.count+')':mwText('沒有合適樣本','No eligible samples','적합한 표본 없음')):''})()}</p>${shopGpExcludedHtml()}
    <p>${esc(shopChecked())} · <a href="${SHOP_SOURCE}">${ml('home')}</a>｜${ml('marketupdated')}: ${esc(dated)}${ml('tz')} · ${ml('unmatched',total-paired)}</p>
    ${!SHOP_FEED.rows.some(r=>r.kind!=='catalog')?`<p>${ml('nospecial')}</p>`:''}
   </details><div id="mall-results">${shopRows()}</div></div>`;
@@ -3274,9 +3289,9 @@ function priceHist(id){const m=MKT[id]||MKT_ARCH[id];if(!m||(!N(m.p)&&!m.h?.leng
     st(l('歷史最低','Historical low','역대 최저가'),m.lo,m.lots?dt(m.lots):'',!archived&&PMODE==='lo')+
     (latest?st(l('最近一次錄得的最低價','Latest recorded daily low','최근 기록 일별 최저가'),latest[1],dt(latest[0]),false):'')+'</div>';
   return section(l('國際服拍賣所歷史價格（Auction）','Global auction price history','글로벌 경매장 가격 기록'),`${freshness}${cards}${archived?'':pModeHtml()}${svg}${m.out?`<p class="small muted" style="margin:4px 0">${mwTri(['已標記','Flagged','검토 표시'])} ${m.out.length} ${mwTri(['日明顯偏低的價格（仍納入最低價及平均價；請核對遊戲內掛單）','unusually low daily prices (included in lowest and average prices; verify in-game listings)','일의 낮은 가격 (최저가 및 평균에 포함; 게임 내 매물을 확인하세요)'])}: ${m.out.map(h=>dt(h[0])+' '+int(N(h[1]))+' 兩').join('、')}</p>`:''}${ambNote(id)}
-   ${H.length?`<details class="fx" style="margin-top:8px"><summary>每日最低價紀錄（${H.length}）</summary><div class="tw"><table class="dt"><tr><th>日期</th><th class="r">單價（兩）</th><th>來源</th></tr>${H.slice().reverse().map(x=>`<tr><td>${dt(x[0])}</td><td class="r">${int(N(x[1]))}</td><td>${src(x[2])}</td></tr>`).join('')}</table></div></details>`:''}
+   ${H.length?`<details class="fx" style="margin-top:8px" data-market-daily data-notr><summary>${l("每日最低價紀錄","Daily low records","일별 최저가 기록")}（${H.length}）</summary><div class="tw"><table class="dt"><tr><th scope="col">${l("日期","Date","날짜")}</th><th scope="col" class="r">${l("單價（兩）","Unit price (liang)","단가 (냥)")}</th><th scope="col">${l("來源","Source","출처")}</th></tr>${H.slice().reverse().map(x=>`<tr><td>${dt(x[0])}</td><td class="r">${int(N(x[1]))}</td><td>${src(x[2])}</td></tr>`).join('')}</table></div></details>`:''}
    ${archived?'':mktSupply(id)}
-   <p class="small muted" style="margin:6px 0 0">價錢來自站長在國際服拍賣所（Auction）截圖，再用程式讀取：不是每日都有更新，截圖時沒有掛賣的道具就沒有價錢，亦可能有漏讀或者讀錯，只供參考，請以遊戲內為準。同一日只記最低單價；計成本預設用過去 7 日最低價（7 日內沒有記錄就用 30 日最低），可以在上面改用 30 日平均或歷史最低；30 日內沒有記錄的材料，用賣 NPC 價（基本價格 ÷ 3）。</p>`);}
+   <p class="small muted" data-notr data-market-cost-guide style="margin:6px 0 0">${esc(l("價格取自國際服拍賣所截圖，每日只記最低單價；可能缺漏或讀錯，請以遊戲內為準。成本預設採7日最低（無紀錄則30日最低），亦可選30日平均或歷史最低。缺實際購買價格時，適用的商城道具按GP同系列／篩選後平均估值，其餘使用適用NPC價；手動輸入優先。GP估值不列入拍賣紀錄。","Prices come from Global auction screenshots; only each day's lowest unit price is recorded. Records may be missing or misread; check in-game prices. Cost defaults to the 7-day low (30-day low if absent); you may select the 30-day average or historical low. If an actual purchase price is unavailable, eligible shop items use the same-family or filtered mean GP ratio; other items use applicable NPC values. Manual prices take priority. GP estimates are not auction records.","국제 서버 경매장 스크린샷에서 일별 최저 단가만 기록합니다. 누락 또는 오인식이 있을 수 있으므로 게임 내 가격을 확인하세요. 비용은 기본 7일 최저가(없으면 30일 최저가)이며 30일 평균 또는 역대 최저가도 선택할 수 있습니다. 실제 구매가가 없으면 해당 아이템몰 상품은 동일 계열 또는 필터링 GP 평균으로 추정하고, 그 외에는 적용 가능한 NPC 가격을 사용합니다. 수동 입력이 우선이며 GP 추정가는 경매 기록에 포함하지 않습니다."))}</p>`);}
 /* ---------- professional skills ---------- */
 const PROM={ore:[['gn177','北京附近'],['gn182','詭異的洞窟內']],herb:[['gn178','大屯山上方'],['gn183','匡廬山附近']],smith:[['gn179','江界附近'],['gn184','匡廬山附近']],alchemy:[['gn180','大邱下方'],['gn185','匡廬山附近']],jewelry:[['gn181','築前下方'],['gn186','匡廬山附近']]};
 function proMasters(k){const L=(PROM[k]||[]).filter(([id])=>get(id));if(!L.length)return'';
