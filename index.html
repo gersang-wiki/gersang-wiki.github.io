@@ -1649,7 +1649,7 @@ function vDetail(id,t,e){
   if(t==='monsters'){
     if(e.face&&e.img)b+=`<section class="card bodycard"><div class="bodyimg">${rotImg(e,140)}</div><div class="bodystat">${statDl([['經驗值',e.exp==null?'':String(e.exp)],['生命',e.hp],['魔力',e.mp==null?'':String(e.mp)],['攻擊力',e.atk],['打擊抵抗',e.pr!=null&&e.pr!==''?e.pr+'%':''],['法術抵抗',e.mr!=null&&e.mr!==''?e.mr+'%':''],['屬性值',e.av==null?'':String(e.av)],['移動',e.move]])}</div></section>`;
     else b+=section('能力',statDl([['經驗值',e.exp==null?'':String(e.exp)],['生命',e.hp],['魔力',e.mp==null?'':String(e.mp)],['攻擊力',e.atk],['打擊抵抗',e.pr!=null&&e.pr!==''?e.pr+'%':''],['法術抵抗',e.mr!=null&&e.mr!==''?e.mr+'%':''],['屬性值',e.av==null?'':String(e.av)],['移動',e.move]]));
-    b+=irangPreNativeHtml(id)+irangMonsterNativeHtml(id);if(IRANG_NATIVE[id])b+=irangPhaseLink(id);
+    b+=irangPreNativeHtml(id)+irangMonsterNativeHtml(id);b+=abyssBasicAttackHtml(ABYSS_BASIC_NATIVE.findIndex(x=>x.id===id),1,true);if(IRANG_NATIVE[id])b+=irangPhaseLink(id);
     if(e.expNativeConflict){const x=e.expNativeConflict;b+=section(mwText('經驗資料差異','EXP source discrepancy','경험치 출처 차이'),'<p class="small muted" data-notr data-monster-exp-conflict>'+esc(mwText('現有參考 '+int(x.guide)+'；原檔 '+int(x.native)+'。暫保留參考值，國際服實戰尚未核實。','Current reference '+int(x.guide)+'; native file '+int(x.native)+'. Reference retained pending Global live verification.','현재 참고 '+int(x.guide)+'; 원본 '+int(x.native)+'. 글로벌 실전 확인 전 참고값 유지.'))+' · Character List '+x.line+' · <a href="'+esc(x.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(mwText('韓服參考','KR reference','한국 참고'))+'</a></p>');}
     {const v=mLv(e);if(v){const ok=MSK.filter(x=>x[0]>=v[0]).flatMap(x=>x[1]),no=MSK.filter(x=>x[0]<v[0]).flatMap(x=>x[1]);
       b+=section('定類魔法等級',`<p style="margin:0 0 6px"><b>${v[0]} 級</b>${v[1]?'・'+v[1]:''}${v[2]?'<span class="small muted">（遊戲資料沒有寫，按生命估計）</span>':''}</p>`+
@@ -4968,6 +4968,31 @@ function abyssBossName(bi){return [mwText('暗黑六字明王','Dark Six-Syllabl
 function abyssModeName(m){return ({all:mwText('所有難度','All difficulties','모든 난이도'),easy:mwText('簡單','Easy','쉬움'),normal:mwText('普通','Normal','보통'),hard:mwText('困難','Hard','어려움')})[m]||m;}
 function abyssRewardNote(){return mwText('遊戲原檔各獎勵欄的機率；不代表互斥抽取或每場必定獲得，實際發放規則未經驗證。','Probabilities from individual reward slots in the game data; exclusivity and actual award rules are not verified.','게임 원본의 개별 보상 확률입니다. 상호 배타적 추첨 및 실제 지급 규칙은 미확인입니다.');}
 function itemAbyssRewardHtml(id){const rows=abyssRewardRows(id);if(!rows.length)return '';const groups=[...new Set(rows.map(r=>r.bi))];return section(mwText('深淵獎勵來源','Abyss reward sources','심연 보상 출처'),'<div data-notr data-abyss-item-rewards class="plist">'+groups.map(bi=>'<div class="prow"><div class="pbody"><div class="phead"><a href="#abyss-'+bi+'-'+rows.find(r=>r.bi===bi).lv+'" class="pname">'+esc(abyssBossName(bi))+'</a></div>'+rows.filter(r=>r.bi===bi).map(r=>'<div data-abyss-item-row class="small"><a href="#abyss-'+r.bi+'-'+r.lv+'">'+esc(mwText('等級','Level','레벨'))+' '+r.lv+' · '+esc(mwText('第 '+r.stage+' 層','Stage '+r.stage,r.stage+'층'))+' · '+esc(abyssModeName(r.mode))+'</a> · ×'+r.q+' · <b>'+pct(r.p)+'</b></div>').join('')+'</div></div>').join('')+'<p class="small muted">'+esc(abyssRewardNote())+'</p></div>');}
+const ABYSS_BASIC_NATIVE=[
+ {id:'gmP52',atb:'SIXWORD',type:'m',chr:75978,attr:2364,deep:{type:'p',ids:['P115','P116'],chr:[80942,80973],attr:2594}},
+ {id:'gmP54',atb:'HORSEHEAD',type:'m',chr:76032,attr:2368,deep:{type:'m',ids:['P130','P131'],chr:[81003,81034],attr:2596}},
+ {id:'gmP89',atb:'LOVECOLOR',type:'m',chr:80059,attr:2475},
+ {id:'gmP91',atb:'PEACOCK',type:'p',chr:80114,attr:2479}
+];
+function abyssBasicAttackHtml(bi,lv=1,detail=false){
+ const x=ABYSS_BASIC_NATIVE[bi],e=x&&get(x.id),deep=lv===2?x?.deep:null;if(!x||!e||lv===2&&!deep)return '';
+ const t=mwText,damage=k=>k==='p'?t('打擊','Physical','타격'):t('法術','Magic','마법'),tr=(k,v)=>'<tr><td>'+esc(k)+'</td><td>'+esc(v)+'</td></tr>';
+ const title=t('普通攻擊（原檔）','Basic attack (native data)','일반 공격 (원본 자료)');
+ let rows=tr(t('傷害屬性','Damage type','피해 유형'),damage(deep?deep.type:x.type));
+ let source,note='';
+ if(deep){
+  rows+=tr(t('高階角色代碼','Higher-tier character IDs','상위 단계 캐릭터 코드'),deep.ids.join(' / '))+tr(t('傷害公式、消耗、射程','Formula, MP, range','피해 공식, MP, 사거리'),t('未核實','Unverified','미확인'));
+  source='CharInfo '+deep.chr.join(', ')+' · AttackAtbInfo '+deep.attr+' · ATTACKATB_ABYSS_'+x.atb+'2_ATK';
+  note=t('高階使用獨立攻擊屬性，不套用等級 1 的公式。原檔角色資料可確認打擊類型，未找到獨立傷害公式。','The higher-tier boss uses a separate attack attribute. Do not apply the Level 1 formula; the damage type is confirmed but the separate formula is not.','상위 단계는 별도 공격 속성을 사용합니다. 1단계 공식은 적용하지 않으며 피해 유형만 확인되었습니다.');
+ }else{
+  rows+=tr(t('原檔普通攻擊公式','Native basic attack formula','원본 일반 공격 공식'),t('攻擊力','Attack power','공격력')+' × 1')+tr(t('消耗 MP','MP cost','MP 소모'),'0')+tr(t('原檔射程／範圍參數','Native range / area parameters','원본 사거리 / 범위 값'),'30 / 0');
+  source='CharInfo '+x.chr+' · AttackAtbInfo '+x.attr+' · SkillInfo 8923–8926 · SkillDamgeFormula 10511–10525 · ORDER_ABYSS_MONSTER_BRIGHTKING_ATK';
+  note=t('原檔四屬性普通攻擊共用公式；此處只列該攻擊，並非其他技能或實戰最終傷害。角色有對空旗標，單招對空條件、打擊間隔、次數尚未核實。','The four elements share the native basic attack formula. This is not the formula for other skills or final combat damage. The character has an aerial-attack flag; attack-specific aerial conditions, interval and hit count remain unverified.','네 속성의 원본 평타 공식이 동일합니다. 다른 스킬이나 최종 실전 피해 공식이 아닙니다. 캐릭터에 공중 공격 플래그가 있으나 개별 공격의 공중 조건, 간격, 횟수는 미확인입니다.');
+ }
+ const level=t('等級 ','Level ','레벨 ')+lv,link=detail?(x.deep?'<p class="small"><a href="#abyss-'+bi+'-2">'+esc(t('查看等級 2 的獨立普攻','See the separate Level 2 basic attack','2단계 별도 평타 보기'))+'</a></p>':''):(lv===1?'<a href="#'+esc(x.id)+'">'+esc(nm(e))+'</a>':esc(abyssBossName(bi)));
+ return '<section class="card" data-notr data-abyss-basic="'+esc(x.id)+'" data-abyss-basic-tier="'+lv+'"><h2>'+esc(title)+' · '+esc(level)+'</h2>'+(detail?'':'<div class="phead">'+icon(e,28,'face')+link+'</div>')+'<table class="bd">'+rows+'</table><p class="small muted">'+esc(note)+'</p><p class="small muted" style="overflow-wrap:anywhere">'+esc(source)+'</p>'+(detail?link:'')+'</section>';
+}
+
 function vAbyss(){const t=mwText,head=t('深淵','Abyss','심연'),elements={'風':t('風','Wind','풍'),'雷':t('雷','Thunder','뇌'),'火':t('火','Fire','화'),'水':t('水','Water','수')},A=SY().abyss||[];const bi=Math.min(A.length-1,N(ui.abb));const B=A[bi];if(!B)return`${crumb([['深淵']])}<h1 data-notr>${esc(head)}</h1><p class="muted" data-notr>${esc(t('沒有資料。','No data available.','자료가 없습니다.'))}</p>`;
   const lvs=[...new Set(B.st.map(x=>x[0]))];const lv=lvs.includes(N(ui.abl))?N(ui.abl):lvs[0];
   const modes=['easy','normal','hard'].filter(m=>sorted('monsters').some(([,x])=>(x.aby||[]).some(a=>a[0]===lv&&a[1]===m)));const md=modes.includes(ui.abm)?ui.abm:modes[0];
@@ -4978,6 +5003,7 @@ function vAbyss(){const t=mwText,head=t('深淵','Abyss','심연'),elements={'�
   <div style="margin-top:10px" data-notr>${tabsUI('abb',A.map((x,i)=>[String(i),abyssBossName(i)+' ('+(elements[x.el]||x.el)+')']),String(bi))}</div>
   <div style="margin-top:8px" data-notr>${tabsUI('abl',lvs.map(l=>[String(l),t('等級 ','Level ','레벨 ')+l]),String(lv))}</div>
   ${section('<span data-notr>'+esc(t('每層獎勵','Stage rewards','층별 보상'))+'</span>',`<p class="small muted" data-notr>${esc(abyssRewardNote())}</p><div class="plist">${B.st.filter(x=>x[0]===lv).map(([l,m,st,dr])=>`<div class="prow"><span class="pico rank">${st}</span><div class="pbody"><div class="phead"><span class="pname" data-notr>${esc(t("第 "+st+" 層","Stage "+st,st+"층"))}</span><span class="chip" data-notr>${esc(abyssModeName(m))}</span></div>${dr.length?`<div class="pmats">${dr.map(([i,q,p])=>{const x=get(i);return x?`<a href="#${esc(i)}" class="pmat">${icon(x,22)}<span>${esc(nm(x))}</span><b>×${q}　${p}%</b></a>`:'';}).join('')}</div>`:'<div class="small muted" data-notr>${esc(t("沒有額外獎勵","No additional reward","추가 보상 없음"))}</div>'}</div></div>`).join('')}</div>`)}
+  ${abyssBasicAttackHtml(bi,lv)}
   <section class="card" data-abyss-monster-stats><h2 data-notr>${esc(t("深淵怪物能力","Abyss monster stats","심연 몬스터 능력치"))}</h2><div data-notr>${tabsUI("abm",modes.map(m=>[m,abyssModeName(m)]),md)}</div>
    <p class="small muted" data-notr>${esc(t("等級 ","Level ","레벨 ")+lv)} · ${esc(abyssModeName(md||"all"))} · ${esc(t(mons.length+" 隻",mons.length+" monsters",mons.length+"마리"))}。 ${esc(t("原檔沒有列明各怪物隸屬哪位暗黑明王，以下為該等級與難度的全部怪物。","The native data does not assign these monsters to specific Dark Ming Kings; all monsters for this level and difficulty are shown.","원본 자료에는 몬스터별 암흑명왕 배정이 없어 이 레벨 및 난이도의 모든 몬스터를 표시합니다."))}</p>
    <p class="small muted" data-notr>${esc(t("如欄位超出畫面，可左右滑動查看。","Swipe horizontally if needed to see all columns.","필요하면 좌우로 스크롤해 전체 열을 확인하세요."))}</p><div class="tw"><table class="dt" data-abyss-stat-table><tr data-notr><th>${esc(t("怪物","Monster","몬스터"))}</th><th class="r">${esc(t("生命","HP","생명력"))}</th><th class="r">${esc(t("打抗","Physical resistance","타격저항"))}</th><th class="r">${esc(t("法抗","Magic resistance","마법저항"))}</th><th class="r">${esc(t("屬性值","Element value","속성값"))}</th></tr>${mons.map(([id,x,a])=>`<tr><td><a href="#${esc(id)}">${icon(x,22,'face')||icon(x,22)} ${esc(nm(x))}</a></td><td class="r">${int(a[2])}</td><td class="r">${a[3]}%</td><td class="r">${a[4]}%</td><td class="r">${a[5]}</td></tr>`).join('')}</table></div></section>`;}
