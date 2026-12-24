@@ -1761,7 +1761,7 @@ function qTree(id,me,n,seen,pn){seen=seen||new Set();if(seen.has(id))return'';se
   else if(ks.length>1)h+=`<div class="qbranch small muted">完成後可以選 ${ks.length} 條路：</div><ul class="qflow sub">${ks.map(k=>qTree(k,me,n+1,seen,qq.npc)).join('')}</ul></li>`;
   else h+='</li>';return h;}
 function qAll(root){const out=[];const walk=(x,s)=>{if(s.has(x))return;s.add(x);out.push(x);(qKids()[x]||[]).forEach(k=>walk(k,s));};walk(root,new Set());return out;}
-function qSum(ids){const R={kill:{},need:{},reward:{},misc:{}};[...new Set(ids)].forEach(qid=>{const q=get(qid);if(!q)return;['kill','need','reward'].forEach(f=>(q[f]||[]).forEach(x=>{if(!get(x.i))return;const r=R[f][x.i]=R[f][x.i]||{n:0,c:0};r.n+=N(x.q)||1;r.c++;}));
+function qSum(ids){const R={kill:{},need:{},reward:{},misc:{}};[...new Set(ids)].forEach(qid=>{const q=get(qid);if(!q)return;if(N(q.expAll)>0)R.misc['全隊經驗']=(R.misc['全隊經驗']||0)+N(q.expAll);['kill','need','reward'].forEach(f=>(q[f]||[]).forEach(x=>{if(!get(x.i))return;const r=R[f][x.i]=R[f][x.i]||{n:0,c:0};r.n+=N(x.q)||1;r.c++;}));
     (q.desc||'').split('\n').forEach(l=>{if(!l.startsWith('獎勵：'))return;l.slice(3).split('、').forEach(x=>{const m=x.match(/^(\S+)\s+([\d.]+)/);if(m)R.misc[m[1]]=(R.misc[m[1]]||0)+N(m[2]);});});});return R;}
 function questRewardQuote(R){
  let direct=0,reference=0,gpEstimated=0,unknown=0,cash=N(R.misc?.['金錢']);const items=Object.entries(R.reward||{}).map(([id,r])=>{const a=rewardValue(id),n=r.n;const total=a?a.price*n:null;if(!a)unknown++;else if(a.face)cash+=total;else if(a.estimated)gpEstimated+=total;else if(a.reference)reference+=total;else direct+=total;return{id,n,a,total,c:r.c||1};});
@@ -1789,7 +1789,7 @@ function questValueHtml(R,kind='reward',inline=false){
 function questRewardValueHtml(R,inline=false){return questValueHtml(R,'reward',inline);}
 function questNeedValueHtml(R,inline=true){return questValueHtml(R,'need',inline);}
 function questMiscHtml(R,excludeCash=false){
- const l=mwText,labels={'信用':l('信用','Credit','신용도'),'經驗':l('經驗','EXP','경험치'),'金錢':l('金錢','Money','돈')},ms=Object.entries(R.misc||{}).filter(([k])=>!excludeCash||k!=='金錢');
+ const l=mwText,labels={'信用':l('信用','Credit','신용도'),'經驗':l('經驗','EXP','경험치'),'全隊經驗':l('全隊經驗','Party EXP','전체 경험치'),'金錢':l('金錢','Money','돈')},ms=Object.entries(R.misc||{}).filter(([k])=>!excludeCash||k!=='金錢');
  return ms.length?`<div data-notr><div class="flabel">${esc(l('其他獎勵','Other rewards','기타 보상'))}</div><dl class="stats">${ms.map(([k,v])=>`<div><dt>${esc(labels[k]||k)}</dt><dd>${int(v)}</dd></div>`).join('')}</dl></div>`:'';
 }
 function qSumHtml(ids){
@@ -1861,6 +1861,7 @@ function questDetail(id,e){let b='';
   const remain=(e.desc||'').split(/\r?\n/).filter(line=>!line.startsWith('獎勵：')||!line.slice(3).split('、').every(x=>/^\S+\s+[\d.]+$/.test(x.trim()))).join('\n');
   b+=section('獎勵',(remain?`<p class="pre" style="margin:0 0 6px">${esc(remain)}</p>`:'')+questMiscHtml(one,!!reward)+(reward||pairRows(e.reward,'q')));
   if(e.koNativeQuest)b+='<p class="small muted" data-notr data-quest-native-title>'+mwText('韓文任務名稱：遊戲原檔','Korean quest title: native game data','한국어 임무명: 원본 게임 데이터')+' · '+esc(e.koNativeQuest.title)+'</p>';
+  if(e.expAllNative)b+='<p class="small muted" data-notr data-quest-expall-source>'+mwText('全隊經驗：遊戲原檔 ExpAll','Party EXP: native game data ExpAll','전체 경험치: 원본 게임 데이터 ExpAll')+'</p>';
   if(e.rewardNativeAudit)b+='<p class="small muted" data-notr data-quest-native-reward>'+mwText('道具獎勵已按遊戲原檔完整核對','Item rewards cross-checked with native game data','아이템 보상 원본 게임 데이터 대조')+'</p>';
   if(e.rewardVerified)b+='<p class="small muted" data-notr data-quest-reward-verified>'+mwText('任務獎勵已與國際服更新及原檔核對','Quest rewards cross-checked against Global update and native data','퀘스트 보상 국제 서버 공지 및 원본 대조')+' · <a href="'+esc(e.rewardVerified.source)+'" target="_blank" rel="noopener noreferrer">'+esc(e.rewardVerified.date)+' '+esc(e.rewardVerified.patch)+'</a></p>';
   if(e.tk&&!TALK){loadTalk();b+=`<p class="small muted">載入任務對話中…</p>`;}
