@@ -549,7 +549,7 @@ const CATS=['武器','盔甲','頭盔','手套','腰帶','鞋子','戒指','飾�
 const MCAT=['主角','傭兵','1次將帥','2次將帥','改造將帥','覺醒將帥','傳說將帥','明王','四天王','怪物','轉職怪物','幻獸','凶獸','神獸'];
 const FAC={monsters:[['nat','地區'],['zone','地圖區域','nat'],['el','屬性'],['mlv','定類魔法等級'],['grade','階級'],['move','類型']],
   mercs:[['cat','類別'],['job','轉職','cat'],['nat','國家']],skills:[['who','類別'],['ucat','兵種類別'],['calc','傷害公式'],['tgt','攻擊對象']],
-  items:[['cat','分類'],['sub','細分類','cat'],['vt','版本類型'],['trade','交易'],['how','取得方法'],['ilv','裝備等級']],places:[['region','類型']],combos:[['confidence','可信度']],quests:[['qt','類型'],['lvb','等級']],npcs:[['fn','功能'],['nat','國家']]};
+  items:[['cat','分類'],['sub','細分類','cat'],['vt','道具狀態'],['trade','交易'],['how','取得方法'],['ilv','裝備等級']],places:[['region','類型']],combos:[['confidence','可信度']],quests:[['qt','類型'],['lvb','等級']],npcs:[['fn','功能'],['nat','國家']]};
 const RNG={monsters:[['pr','打擊抵抗','≤'],['mr','法術抵抗','≤'],['hp','生命','≤'],['exp','經驗值','≥']]};
 const SORTS={monsters:[['nm','名稱'],['exp','經驗值'],['hp','生命'],['ev','掉落期望價值'],['evn','自選賣法價值'],['pr','打擊抵抗（低至高）',1],['mr','法術抵抗（低至高）',1]],mercs:[['nm','名稱'],['base','基本能力']],skills:[['nm','名稱'],['cost','魔力消耗']],quests:[['lv','等級（低至高）',1],['nm','名稱']],combos:[['nm','名稱'],['cexp','經驗值'],['ev','掉落期望價值'],['evn','自選賣法價值']],items:[['nm','名稱'],['ilvd','裝備等級（高至低）'],['ilva','裝備等級（低至高）'],['atk','最大攻擊力'],['drop','掉落率（高至低）'],['pra','拍賣價（低至高）'],['prd','拍賣價（高至低）']]};
 const D={},BASE={},DBD={},SC={};TK.forEach(k=>{D[k]=new Map();BASE[k]={};DBD[k]=[];});
@@ -1542,7 +1542,7 @@ function varGroups(){if(VARG)return VARG;VARG={base:new Map(),of:new Map()};cons
   for(const [k,e] of D.items||[]){if(e.base&&e.affix&&get(e.base)){add(String(e.base),k,e.sock?'s':'e');continue;}
     const key=vKey(e.zh);if(key&&key!==e.zh){const b=byZh.get(key);if(b&&b!==k&&!vKey(get(b).zh).localeCompare(key)&&get(b).zh===key){const vi=vInfo(e);add(b,k,vi.up?'u':vi.tm?'t':'n');}}}
   return VARG;}
-const varType=e=>{const id=idOf(e);if(!id)return['原裝'];const b=varGroups().of.get(id);if(!b)return['原裝'];const t=(varGroups().base.get(b)||[]).find(x=>x[0]===id)[1];return[{s:'開孔／入石',e:'鬼道',u:'強化 +N',t:'限時版',n:'不可交易版'}[t]];};
+const varType=e=>{const id=idOf(e),vi=vInfo(e);if(e.eq&&vi.up)return ['強化 +N'];if(vi.tm)return ['限時版'];const b=id&&varGroups().of.get(id),t=b&&(varGroups().base.get(b)||[]).find(x=>x[0]===id)?.[1];return [{s:'開孔／入石',e:'鬼道',u:'強化 +N',t:'限時版'}[t]||'原裝'];};
 function estCost(id,path=[],memo={}){if(id in memo)return memo[id];const ex=get(id),bs=ex&&ex.affix?(mkt(id)&&mkt(id).src!=='NPC'?{p:N(mkt(id).p)}:null):buySrc(id);let best=bs&&bs.p>0?bs.p:NaN;const r0=path.length<8&&!path.includes(id)?recipeFor(id):null;const r=r0&&ex&&ex.affix&&r0.m.length===1&&r0.m[0][0]===String(ex.base)?null:r0;
   if(r&&r.m.length){let c=N(r.fee);for(const [m,q] of r.m){const v=estCost(m,[...path,id],memo);if(!isFinite(v)){c=NaN;break;}c+=q*v;}c/=r.y||1;if(isFinite(c)&&!(c>=best))best=c;}
   return memo[id]=best;}
@@ -1555,10 +1555,11 @@ const iHow=e=>{const id=idOf(e);if(!id)return[];const r=[];if(dropInfo(id))r.pus
 const SLOTN={W:'武器',H:'頭盔',A:'盔甲',C:'衣服',G:'手套',B:'腰帶',S:'鞋子',R:'戒指',Y:'寶珠・星宿石',J:'手環',V:'綁腿',N:'項鍊',P:'耳環',Q:'外型',X:'氣息'};
 const itemCategory=e=>{const slot=SLOTN[e.eq?.g];if(!slot)return e.cat?[e.cat]:[];return [slot,...(e.cat&&['付費道具','其他'].includes(e.cat)?[e.cat]:[])];};
 const itemEquipCategory=v=>Object.values(SLOTN).includes(v);
-const facVal=(t,e,k)=>t==='items'&&k==='cat'?itemCategory(e):t==='combos'&&k==='confidence'?comboConfidenceKeys(e):t==='combos'&&k==='sv'?comboServers(e):t==='items'&&k==='slot'?(e.eq&&SLOTN[e.eq.g]?[SLOTN[e.eq.g]]:[]):t==='items'&&k==='vt'?varType(e):t==='items'&&k==='trade'?[(e.lim&128)||/不可交易|交易不可|綁定/.test(e.zh||'')?'不可交易':'可以交易']:t==='items'&&k==='how'?iHow(e):t==='items'&&k==='ilv'?iLvBand(e):t==='monsters'&&k==='mlv'?(mLv(e)?[mLvTxt(e)]:[]):Array.isArray(e[k])&&k!=='sv'?e[k].map(String):k==='lvb'?[lvBand(e.lv)]:k==='sv'?(e.sv||[]):t==='skills'&&k==='calc'?[e.f?'可以計算':'未有公式']:t==='skills'&&k==='tgt'?(e.tg===2?['地面和空中']:e.tg===0&&e.f?['只打地面']:[]):t==='skills'&&k==='ucat'?[...new Set((e.users||[]).map(u=>get(u)&&get(u).cat).filter(Boolean))]:t==='skills'&&k==='who'?[...((e.users||[]).length?['傭兵技能']:[]),...((e.musers||[]).length||e.mon?['怪物技能']:[]),...((e.wi||[]).length?['武器技能']:[])]:(e[k]!=null&&e[k]!==''?[String(e[k])]:[]);
+const itemSubcategory=e=>{const sub=e.sub,slot=SLOTN[e.eq?.g];if(!sub||sub===e.cat||sub===slot)return [];if(sub==='不可交易')return e.eq?[['C_Main','C_Main2nd'].includes(e.eq.only)?'角色專用':'一般']:[];return [sub];};
+const facVal=(t,e,k)=>t==='items'&&k==='cat'?itemCategory(e):t==='items'&&k==='sub'?itemSubcategory(e):t==='combos'&&k==='confidence'?comboConfidenceKeys(e):t==='combos'&&k==='sv'?comboServers(e):t==='items'&&k==='slot'?(e.eq&&SLOTN[e.eq.g]?[SLOTN[e.eq.g]]:[]):t==='items'&&k==='vt'?varType(e):t==='items'&&k==='trade'?[(e.lim&128)||/不可交易|交易不可|綁定/.test(e.zh||'')?'不可交易':'可以交易']:t==='items'&&k==='how'?iHow(e):t==='items'&&k==='ilv'?iLvBand(e):t==='monsters'&&k==='mlv'?(mLv(e)?[mLvTxt(e)]:[]):Array.isArray(e[k])&&k!=='sv'?e[k].map(String):k==='lvb'?[lvBand(e.lv)]:k==='sv'?(e.sv||[]):t==='skills'&&k==='calc'?[e.f?'可以計算':'未有公式']:t==='skills'&&k==='tgt'?(e.tg===2?['地面和空中']:e.tg===0&&e.f?['只打地面']:[]):t==='skills'&&k==='ucat'?[...new Set((e.users||[]).map(u=>get(u)&&get(u).cat).filter(Boolean))]:t==='skills'&&k==='who'?[...((e.users||[]).length?['傭兵技能']:[]),...((e.musers||[]).length||e.mon?['怪物技能']:[]),...((e.wi||[]).length?['武器技能']:[])]:(e[k]!=null&&e[k]!==''?[String(e[k])]:[]);
 function vList(t){
   const q=qv();const f=filt[t]=filt[t]||(t==='skills'?{who:'傭兵技能'}:t==='items'?{trade:'可以交易',vt:'原裝'}:{});let all=sorted(t);
-  if(t==='items'&&f.slot){f.cat=f.slot;delete f.slot;f.sub='';}
+  if(t==='items'){if(f.slot){f.cat=f.slot;delete f.slot;f.sub='';}if(f.vt==='不可交易版'){f.vt='原裝';f.trade='不可交易';}if(f.sub==='不可交易'){f.sub='';f.trade='不可交易';}if(f.sub===f.cat)f.sub='';}
   if(q)all=all.filter(([,e])=>hay(e).includes(q));
   const comboFilterUi=t==='combos'?comboConfidenceFilter(all,f):'';
   let fb='';
@@ -1567,14 +1568,15 @@ function vList(t){
     if(dep&&!f[dep])continue;
     const cnt=new Map();
     for(const [,e] of all){if(dep&&!facVal(t,e,dep).includes(f[dep]))continue;if(t==='items'&&(k==='cat'||k==='sub')&&['vt','trade','how','ilv','sv'].some(key=>f[key]&&!facVal(t,e,key).includes(f[key])))continue;for(const v of facVal(t,e,k))cnt.set(v,(cnt.get(v)||0)+1);}if(t==='items'&&f[k]&&!cnt.has(f[k]))cnt.set(f[k],0);
-    if(!cnt.size||(!f[k]&&[...cnt.values()].every(n=>n===all.length)))continue;
+    if(!cnt.size||(!f[k]&&[...cnt.values()].every(n=>n===all.length))||(t==='items'&&k==='sub'&&!f.sub&&cnt.size===1&&[...all].filter(([,e])=>facVal(t,e,'cat').includes(f.cat)&&['vt','trade','how','ilv','sv'].every(key=>!f[key]||facVal(t,e,key).includes(f[key]))).length===[...cnt.values()][0]))continue;
     let vals=[...cnt.entries()].sort((a,b)=>b[1]-a[1]);
     if(k==='mlv')vals.sort((a,b)=>parseInt(a[0])-parseInt(b[0]));
     if(k==='ilv'){const O=['Lv 1–49','Lv 50–99','Lv 100–149','Lv 150–199','Lv 200+','沒有等級要求'];vals.sort((a,b)=>O.indexOf(a[0])-O.indexOf(b[0]));}
     if(k==='el')vals=ELS.filter(x=>cnt.has(x)).map(x=>[x,cnt.get(x)]);
     if(k==='ucat'&&t==='skills')vals=MCAT.filter(x=>cnt.has(x)).map(x=>[x,cnt.get(x)]);
     if(k==='cat'&&t==='mercs')vals=MCAT.filter(x=>cnt.has(x)).map(x=>[x,cnt.get(x)]);
-    fb+=`<div class="fgroup"><span class="flabel">${l}</span><div class="filters" aria-label="${l}"><button type="button" data-filt="${k}" data-v="" aria-pressed="${!f[k]}">全部</button>${vals.map(([v,n])=>`<button type="button" data-filt="${k}" data-v="${esc(v)}" aria-pressed="${f[k]===String(v)}">${esc(k==='sv'?(SV[v]||v):v)} <span class="n">${n}</span></button>`).join('')}</div></div>`;
+    const label=t==="items"&&k==="vt"?mwText("道具狀態","Item state","아이템 상태"):l;
+    fb+=`<div class="fgroup"><span class="flabel" ${t==="items"&&k==="vt"?"data-notr":""}>${label}</span><div class="filters" aria-label="${label}"><button type="button" data-filt="${k}" data-v="" aria-pressed="${!f[k]}">全部</button>${vals.map(([v,n])=>`<button type="button" data-filt="${k}" data-v="${esc(v)}" aria-pressed="${f[k]===String(v)}">${esc(k==='sv'?(SV[v]||v):v)} <span class="n">${n}</span></button>`).join('')}</div></div>`;
   }
   for(const [k] of FAC[t].concat([['sv']]))if(f[k])all=all.filter(([,e])=>facVal(t,e,k).includes(f[k]));
   {const RG=RNG[t];if(RG){const rv=(ui.rng=ui.rng||{})[t]=ui.rng[t]||{};
