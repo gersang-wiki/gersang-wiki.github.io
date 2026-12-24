@@ -535,7 +535,8 @@ main:has(.gstree){grid-template-columns:minmax(0,1fr)}main:has(.gstree) .fx,main
 [data-reinf-cost] .rf-table td:nth-child(1){font-size:1rem;font-weight:700}
 [data-reinf-cost] .rf-table td:last-child{font-weight:700}
 [data-reinf-cost] .rf-table .rf-value{text-align:right;white-space:nowrap;min-width:0}
-}</style>
+}#site-update:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;margin:0 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);color:var(--ink);overflow-wrap:anywhere}#site-update[hidden]{display:none!important}#site-update-message{flex:1 1 180px;min-width:0;font-size:.87rem}#site-update-link{white-space:normal;max-width:100%;flex:0 0 auto}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -554,7 +555,7 @@ main:has(.gstree){grid-template-columns:minmax(0,1fr)}main:has(.gstree) .fx,main
   <a class="mbrand" href="#home"><img src="img/fav96.png" alt="" width="22" height="22" style="vertical-align:-5px;margin-right:5px;border-radius:5px">巨商百科</a>
   <input id="q" type="search" autocomplete="off" placeholder="搜尋怪物、傭兵、技能、道具、地點…" aria-label="搜尋全站">
 </div></header>
-<div class="wrap"><main id="app"></main></div>
+<div class="wrap"><div id="site-update" hidden data-notr role="status"><span id="site-update-message"></span><a id="site-update-link" class="btn pri" href="./"></a></div><main id="app"></main></div>
 </div>
 </div>
 <div id="toast" role="status"></div>
@@ -6034,7 +6035,15 @@ function searchKeyboard(e){
   if(next<rows.length)rows[next].focus();
 }
 
-function render(){ROUTE={};STATM=null;const h=location.hash.replace(/^#/,'')||'home';let cur,html;try{[cur,html]=route(h);}catch(e){console.error(e);cur='';html=`<h1>頁面出錯</h1><p>請截圖這段給開發者：</p><pre class="small" style="white-space:pre-wrap">${esc(String(e&&e.stack||e).slice(0,800))}</pre><p><a href="#home">返回首頁</a></p>`;}
+function siteLocalModified(value){const m=String(value||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2}):(\d{2})$/);if(!m)return NaN;const [,mo,da,yr,h,mi,se]=m.map(Number);const d=new Date(yr,mo-1,da,h,mi,se);return d.getFullYear()===yr&&d.getMonth()===mo-1&&d.getDate()===da&&d.getHours()===h&&d.getMinutes()===mi&&d.getSeconds()===se?d.getTime():NaN;}
+function siteIsNewer(local,remote,now=Date.now()){const a=siteLocalModified(local),b=typeof remote==='string'&&/GMT$/i.test(remote.trim())?Date.parse(remote):NaN;return Number.isFinite(a)&&Number.isFinite(b)&&b<=now+60000&&a<=now+60000&&b-a>60000;}
+function siteUpdateUrl(href,stamp=Date.now(),forProbe=false){const u=new URL(href);if(forProbe){u.hash='';u.search='';u.searchParams.set('check',String(stamp));}else{u.searchParams.set('v',String(stamp));}return u;}
+let SITE_UPDATE_AVAILABLE=false,SITE_UPDATE_STARTED=false,SITE_UPDATE_LAST=0;
+function siteUpdateBanner(){const box=document.getElementById('site-update');if(!box)return;box.hidden=!SITE_UPDATE_AVAILABLE;if(!SITE_UPDATE_AVAILABLE)return;document.getElementById('site-update-message').textContent=mwText('網站有較新版本。先保存未完成的輸入，再重新整理。','A newer site version is available. Save unfinished inputs before refreshing.','새 사이트 버전이 있습니다. 작성 중인 입력을 저장한 뒤 새로고침하세요.');const a=document.getElementById('site-update-link');a.textContent=mwText('重新整理','Refresh','새로고침');a.href=siteUpdateUrl(location.href).href;}
+async function checkSiteUpdate(){if(SITE_UPDATE_AVAILABLE||document.visibilityState!=='visible'||!/^https?:$/.test(location.protocol)||Date.now()-SITE_UPDATE_LAST<300000)return;SITE_UPDATE_LAST=Date.now();try{const response=await fetch(siteUpdateUrl(location.href,SITE_UPDATE_LAST,true),{method:'HEAD',cache:'no-store',redirect:'error',credentials:'same-origin'});if(response.ok&&siteIsNewer(document.lastModified,response.headers.get('Last-Modified'))){SITE_UPDATE_AVAILABLE=true;siteUpdateBanner();}}catch(e){}}
+function startSiteUpdate(){if(SITE_UPDATE_STARTED)return;SITE_UPDATE_STARTED=true;setTimeout(checkSiteUpdate,30000);setInterval(checkSiteUpdate,300000);document.addEventListener('visibilitychange',checkSiteUpdate);}
+
+function render(){siteUpdateBanner();ROUTE={};STATM=null;const h=location.hash.replace(/^#/,'')||'home';let cur,html;try{[cur,html]=route(h);}catch(e){console.error(e);cur='';html=`<h1>頁面出錯</h1><p>請截圖這段給開發者：</p><pre class="small" style="white-space:pre-wrap">${esc(String(e&&e.stack||e).slice(0,800))}</pre><p><a href="#home">返回首頁</a></p>`;}
   const active=document.activeElement;
   const ref=searchRoute===h&&active?.matches('a.row,a.qstep.hit')&&app.contains(active)&&searchRows(h).includes(active)?active.getAttribute('href'):'';
   renderNav(cur);app.innerHTML=html;
@@ -6319,7 +6328,7 @@ async function sbInit(){
   return{collection:col=>({doc:id=>ref(col,id),
       onSnapshot(cb,err){const f=async()=>{const all=[];for(let from=0;;from+=1000){const {data,error}=await sb.from('gs_docs').select('id,data').eq('col',col).range(from,from+999);if(error){err&&err(error);return;}all.push(...data);if(data.length<1000)break;}cb({docs:all.map(r=>sd(r.id,r.data))});};f();live(col,f);return()=>{};}}),
     doc:path=>{const a=path.split('/');return ref(a.slice(0,-1).join('/'),a[a.length-1]);}};}
-async function boot(){render();setTimeout(anlHit,1500);loadBase();
+async function boot(){render();startSiteUpdate();setTimeout(anlHit,1500);loadBase();
   const timer=setTimeout(()=>{if(load==='loading'){load='slow';schedule();}},10000);
   try{if(window.claude&&claude.use){db=await claude.use('db');user=await claude.use('user');}}catch(e){}
   if(!db){try{db=await sbInit();canWrite=true;}catch(e){db=null;}}
