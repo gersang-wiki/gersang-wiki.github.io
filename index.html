@@ -5145,19 +5145,21 @@ function formCostHtml(bookId,lvs){const UP=lvs.filter(L=>L.m.length||L.fee);cons
   let fr=ui.fcf==null||ui.fcf===''?0:N(ui.fcf),to=N(ui.fct)||maxL;fr=Math.max(0,Math.min(maxL,fr));to=Math.max(Math.max(1,fr),Math.min(maxL,to));
   const opt=(v,lab,sel)=>`<option value="${v}"${v===sel?' selected':''}>${lab}</option>`;
   const pick=`<div class="bar" style="margin:0 0 10px;align-items:center;gap:8px"><label class="small">由<select data-fcr="fcf">${opt(0,hasBook?'未有（合成陣法書）':'Lv 0',fr)}${Array.from({length:maxL},(_,i)=>opt(i+1,'Lv '+(i+1),fr)).join('')}</select></label><label class="small">升到<select data-fcr="fct">${Array.from({length:maxL},(_,i)=>i+1).filter(v=>v>=Math.max(1,fr)).map(v=>opt(v,'Lv '+v,to)).join('')}</select></label></div>`;
-  lvs=UP.filter(L=>L.l>=Math.max(1,fr)&&L.l<to);if(fr>0)bookId=null;
-  SYNA={};const A={raw:{},fee:0,sum:0,tools:new Set()};const s0=MNC;MNC=SYNA;let tree='',bookNote='';
+  const LV=UP.filter(L=>L.l>=Math.max(1,fr)&&L.l<to);if(fr>0)bookId=null;
+  const agg=new Map();let upfee=0;LV.forEach(L=>{upfee+=N(L.fee);L.m.forEach(([i,q])=>agg.set(i,(agg.get(i)||0)+N(q)));});
+  const bk=bookId&&get(bookId),r=bk&&recipeFor(bookId),bookPriced=!!bk&&((r&&r.m.length)||!/不可交易/.test(bk.zh||''));
+  const list=[...(bookPriced?[[bookId,1]]:[]),...agg];SYNA=synBatchPlan(list);
+  const A={raw:{},fee:0,sum:0,tools:new Set()},s0=MNC;MNC=SYNA;let tree='';
   const strip=h=>h.replace(/<div class="bar" style="margin:2px 0 6px"><button type="button" class="btn" data-mnc="[^"]*">[^<]*<\/button><\/div>/g,'');
   const tot=()=>A.sum+A.fee;
-  try{const bk=bookId&&get(bookId);
-    if(bk){const r=recipeFor(bookId);if((r&&r.m.length)||!/不可交易/.test(bk.zh||'')){synAuto(bookId);const b0=tot();const h=expand(bookId,1,0,A,SYNP);tree+=`<li><b>陣法書</b> ${chip('小計 '+int(Math.round(tot()-b0))+' 兩')}<ul>${h}</ul></li>`;}
-      else{tree+=`<li><b>陣法書</b><ul><li>${row(bookId,chip('不可以交易，沒有計錢'))}</li></ul></li>`;}}
-    {const LV=lvs.filter(L=>L.m.length||L.fee);if(LV.length){const agg=new Map();let fee=0;LV.forEach(L=>{fee+=N(L.fee);L.m.forEach(([i,q])=>agg.set(i,(agg.get(i)||0)+N(q)));});
-      const b0=tot();const inner=[...agg].map(([i,q])=>{synAuto(i);return expand(i,q,1,A,SYNP);}).join('');A.fee+=fee;
-      tree+=`<li><b>升級 Lv ${LV[0].l} → ${LV[LV.length-1].l+1}（${LV.length} 級合計）</b> ${fee?chip('手續費 '+int(fee)+' 兩'):''}${chip('小計 '+int(Math.round(tot()-b0))+' 兩')}${inner?`<ul>${inner}</ul>`:''}</li>`;}}
+  const group=(kind,title,make,extraFee=0)=>{const b0=tot(),f0=A.fee,raw0={...A.raw},inner=make();A.fee+=extraFee;const raw={};for(const [id,q] of Object.entries(A.raw))if(q>(raw0[id]||0))raw[id]=q-(raw0[id]||0);return '<li data-form-group="'+kind+'" data-syn-fee="'+(A.fee-f0)+'"><b>'+esc(title)+'</b> '+(extraFee?chip('手續費 '+int(extraFee)+' 兩'):'')+'<span class="chip" data-notr data-syn-own>'+esc(synSubtotalText(tot()-b0,costMissingIds(raw).length))+'</span>'+(inner?'<ul>'+inner+'</ul>':'')+'</li>';};
+  try{
+    if(bookPriced)tree+=group('book',mwText('陣法書','Formation book','진형서'),()=>expand(bookId,1,1,A,SYNP));
+    else if(bk)tree+='<li data-form-book-excluded><b>'+esc(mwText('陣法書','Formation book','진형서'))+'</b><ul><li>'+row(bookId,'<span class="chip" data-notr>'+esc(mwText('不可交易，取得成本未確認；未計入','Untradeable; acquisition cost unverified and excluded','거래 불가, 획득 비용 미확인 (합계 제외)'))+'</span>')+'</li></ul></li>';
+    if(LV.length)tree+=group('upgrade',mwText('升級','Upgrade','강화')+' Lv '+LV[0].l+' → '+(LV[LV.length-1].l+1),()=>[...agg].map(([i,q])=>expand(i,q,1,A,SYNP)).join(''),upfee);
   }finally{MNC=s0;}
-  const top=to;const miss=Object.keys(A.raw).filter(k=>!unitPrice(k));
-  return`<section class="card" id="synbox"><h2 style="margin-top:0">合成和升級成本</h2><p class="small muted" style="margin:0 0 8px">選由多少級升到多少級，那段升級要的道具和手續費會合併計算總數（未有陣法書就連合成陣法書都計入）。道具可以製作的話，會比較「買」和「自己合成」，自動選便宜些那個（亮起的就是選了的做法）。每樣材料下面可以改為自己的單價。</p>${pick}
+  const top=to;
+  return`<section class="card" id="synbox"><h2 style="margin-top:0">合成和升級成本</h2><p class="small muted" style="margin:0 0 8px">選由多少級升到多少級，那段升級要的道具和手續費會合併計算總數（未有陣法書就連合成陣法書都計入）。道具按實際需要數量比較買入與整批製作，包括陣法書；缺價時不能確定最低成本。每樣材料可以改為自己的單價。</p>${pick}${bk&&!bookPriced?'<p class="small muted" data-notr data-form-book-note>'+esc(mwText('陣法書取得成本未計；下列只是已知升級成本。','Book acquisition cost is excluded; the total covers known upgrade costs only.','진형서 획득 비용 제외, 확인된 강화 비용만 합산.'))+'</p>':''}
    <div class="mcalc" data-fee="${A.fee}"><div class="mtree"><ul>${strip(tree)}</ul></div></div>
    <div class="mtot"><div><span>${fr?`Lv ${fr} → Lv ${top}`:`Lv 0 → Lv ${top}`}</span> <span data-cost-total-title data-notr>${esc(costTotalText(costMissingIds(A.raw).length))}</span> <b id="m-total">${int(Math.round(tot()))}</b> 兩</div>${costGpSummary(A.raw)}${A.fee?`<div class="small muted"><span>當中手續費</span> ${int(A.fee)} 兩</div>`:''}${costCoverageHtml(A.raw)}</div></section>`;}
 function vDisp(S,di){const x=(S.disp||[])[di];const F=S.form||[];const tabs=tabsUI('fmi',[...F.map((y,i)=>[String(i),y.n]),...(S.disp||[]).map((y,i)=>['d'+i,y.n])],'d'+di);if(!x)return'';const need=x.need&&get(x.need);const book=x.book&&get(x.book);
