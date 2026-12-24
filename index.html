@@ -1855,13 +1855,14 @@ function vFresh(){const f=X.fresh;if(!f)return`<h1>最新更新</h1>${statusBox(
   ${TK.map(t=>{const a=ids.filter(id=>typeOf(id)===t);return a.length?section(`${TYPES[t].l}（${a.length}）`,rows(a.map(id=>row(id,sideFor(t,get(id)),subFor(t,get(id)))))):'';}).join('')}`;}
 
 /* ---------- mercenaries ---------- */
-const JOBK=['轉職','改造','覺醒'];
+const JOBK=['轉職','改造','覺醒','職業書','訓練'];
+const jobKindLabel=k=>k==='職業書'?mwText('職業書','Job book','직업서'):k==='訓練'?mwText('訓練','Training','훈련'):k;
 function chainOf(id){const c=[id];let cur=get(id),guard=0;
   while(cur&&guard++<8){const f=(cur.from||[]).find(x=>JOBK.includes(x.k)&&get(x.id));if(!f||c.includes(f.id))break;c.unshift(f.id);cur=get(f.id);}return c;}
 function rootOf(id){return chainOf(id)[0];}
 function treeHtml(id,me,seen){seen=seen||new Set();if(seen.has(id))return'';seen.add(id);const e=get(id);if(!e)return'';
   const kids=(e.to||[]).filter(x=>get(x.id)&&!seen.has(x.id));
-  return`<li><a class="node${id===me?' me':''}" href="#${esc(id)}">${icon(e,36,'face')}<span>${esc(nm(e))}</span></a>${kids.length?`<ul>${kids.map(k=>{const oth=k.k==='傳說'?((get(k.id).from||[]).filter(x=>x.k==='傳說'&&x.id!==id&&get(x.id)).map(x=>x.id)):[];return`<li style="list-style:none"><span class="how">${esc(k.k)}${k.lv?` Lv ${k.lv}`:''}</span>${treeHtml(k.id,me,seen).replace(/^<li>|<\/li>$/g,'')}${oth.length?`<div class="small muted" style="margin:-4px 0 6px 46px"><span>還要連同：</span>${oth.map(o=>`<a href="#${esc(o)}">${esc(nm(get(o)))}</a>`).join('、')}</div>`:''}</li>`;}).join('')}</ul>`:''}</li>`;}
+  return`<li><a class="node${id===me?' me':''}" href="#${esc(id)}">${icon(e,36,'face')}<span>${esc(nm(e))}</span></a>${kids.length?`<ul>${kids.map(k=>{const oth=k.k==='傳說'?((get(k.id).from||[]).filter(x=>x.k==='傳說'&&x.id!==id&&get(x.id)).map(x=>x.id)):[];return`<li style="list-style:none"><span class="how">${esc(jobKindLabel(k.k))}${k.lv?` Lv ${k.lv}`:''}</span>${treeHtml(k.id,me,seen).replace(/^<li>|<\/li>$/g,'')}${oth.length?`<div class="small muted" style="margin:-4px 0 6px 46px"><span>還要連同：</span>${oth.map(o=>`<a href="#${esc(o)}">${esc(nm(get(o)))}</a>`).join('、')}</div>`:''}</li>`;}).join('')}</ul>`:''}</li>`;}
 const TXT=x=>x?(x[lang==='en'?'en':'zh']||x.zh||x.en||''):'';
 
 // Source: awakened Vajra Yacha AbilityStat and ChineseT OnlineText 42655–42668.
@@ -1906,8 +1907,8 @@ function mercTraits(id, traits){
 const statueUntradeable=e=>!!e&&/不可交易/.test(e.zh||'');
 function mercDetail(id,e){let b='';const s=e.st||{};
   if(e.cat==='主角')b+=section('主角資料',statDl([['國家',e.nat],['性別',e.sex],['轉職',e.job],['職業',TXT(e.jobn)],['需要等級',s.lv||'']]));
-  if(e.face&&e.img)b+=`<section class="card bodycard"><div class="bodyimg">${rotImg(e,120)}</div><div class="bodystat">${e.desc?`<p class="pre" style="margin:0">${esc(TXT(e.desc))}</p>`:''}${e.hire?`<p class="small muted" style="margin:8px 0 0">${esc(TXT(e.hire))}</p>`:''}${certLinks(id)}</div></section>`;
-  else   b+=section(e.desc||e.hire?'介紹':'',(e.desc?`<p class="pre" style="margin:0">${esc(e.desc[lang==='en'?'en':'zh']||e.desc.zh||e.desc.en||'')}</p>`:'')+(e.hire?`<p class="small muted" style="margin:8px 0 0">${esc(TXT(e.hire))}</p>`:'')+certLinks(id));
+  if(e.face&&e.img)b+=`<section class="card bodycard"><div class="bodyimg">${rotImg(e,120)}</div><div class="bodystat">${e.desc?`<p class="pre" style="margin:0">${esc(TXT(e.desc))}</p>`:''}${e.hire?`<p class="small muted" style="margin:8px 0 0">${esc(e.hire.ko?mwText(e.hire.zh,e.hire.en,e.hire.ko):TXT(e.hire))}</p>`:''}${certLinks(id)}</div></section>`;
+  else   b+=section(e.desc||e.hire?'介紹':'',(e.desc?`<p class="pre" style="margin:0">${esc(e.desc[lang==='en'?'en':'zh']||e.desc.zh||e.desc.en||'')}</p>`:'')+(e.hire?`<p class="small muted" style="margin:8px 0 0">${esc(e.hire.ko?mwText(e.hire.zh,e.hire.en,e.hire.ko):TXT(e.hire))}</p>`:'')+certLinks(id));
   const sv=v=>v==null?'':String(v), rp=v=>v==null?'':v+'%', statLabel=(zh,en,ko)=>'<span data-notr>'+mwText(zh,en,ko)+'</span>';
   b+=section('基本能力',statDl([['力量',sv(s.str)],['敏捷',sv(s.dex)],['體力',sv(s.vit)],['智力',sv(s.int)],['合計',sv(e.base)],['生命',sv(s.hp)],['魔力',sv(s.mp)],['防禦',sv(s.ac)],['打擊抵抗',rp(s.pr)],['法術抵抗',rp(s.mr)],['攻擊力',s.atk?.length===2?s.atk.join('–'):''],['移動速度',sv(s.spd)],['負重',sv(s.lift)],[statLabel('屬性值','Elemental attribute','속성값'),sv(s.eld)]] )
     +statDl([[statLabel('火屬性抵抗','Fire resistance','화속성 저항'),sv(s.fr)],[statLabel('冰屬性抵抗','Ice resistance','빙속성 저항'),sv(s.ir)],[statLabel('雷屬性抵抗','Thunder resistance','뇌속성 저항'),sv(s.tr)],[statLabel('風屬性抵抗','Wind resistance','풍속성 저항'),sv(s.wr)]])
@@ -1917,8 +1918,8 @@ function mercDetail(id,e){let b='';const s=e.st||{};
   b+=asceticTotemLinks(id)+improvedTotemLinks(id);
   b+=mwMercWeapons(id)+oldMingMerc(id)+kingMercWeapons(id);
   const fr=(e.from||[]).filter(x=>get(x.id));
-  if(fr.length)b+=section(e.legend?'傳說將帥材料':'由哪個轉過來',rows(fr.map(x=>row(x.id,(e.legend?(get(x.id).cat?chip(get(x.id).cat):''):chip(x.k,'cond'))+(x.lv?chip('Lv '+x.lv):''))))
-    +(fr.some(x=>x.items)?`<p class="small muted" style="margin:10px 0 4px">另外需要道具</p>`+rows(fr.flatMap(x=>(x.items||[]).map(it=>row(it[0],chip('×'+it[1],'cond'))))):''));
+  if(fr.length)b+=section(e.legend?'傳說將帥材料':['guC62','guC63'].includes(id)?'<span data-notr>'+mwText('任一四國一轉主角（選一）','Any of eight first-job characters (choose one)','4국 1차 주인공 중 택1')+'</span>':fr.some(x=>x.k==='訓練')?'<span data-notr>'+mwText('四種訓練素材（選一）','Four training sources (choose one)','훈련 재료 4종 (택1)')+'</span>':'由哪個轉過來',rows(fr.map(x=>row(x.id,(e.legend?(get(x.id).cat?chip(get(x.id).cat):''):chip(jobKindLabel(x.k),'cond'))+(x.lv?chip('Lv '+x.lv):''))))
+    +(fr.some(x=>x.items)?`<p class="small muted" style="margin:10px 0 4px">另外需要道具</p>`+rows((['guC62','guC63'].includes(id)?fr.slice(0,1):fr).flatMap(x=>(x.items||[]).map(it=>row(it[0],chip('×'+it[1],'cond'))))):''));
   if(e.summon&&get(e.summon))b+=section('召喚道具',rows([row(e.summon,chip('×1','cond'))]));
   const r=rootOf(id);
   if(get(r)&&(get(r).to||[]).length)b+=section('完整轉職路線',`<div class="tree"><ul>${treeHtml(r,id)}</ul></div>`);
@@ -3585,9 +3586,10 @@ const INDIA_MONSTER_TRAINING=new Set(['guF3','guF9','guF2','guF14','guD79','guF1
 function ruleOf(id){const e=get(id);if(!e)return{t:'base'};const fr=(e.from||[]).filter(x=>get(x.id));
   if(id==='guF40')return{t:'base',fixed:500};
   if(e.cat==='主角'&&/^guB1[0-9]$/.test(id)&&fr.length===1)return{t:'job',mainSecond:true,d:5,alts:fr.map(x=>({...x,lv:250}))};
-  if(e.cat==='主角'&&e.base===450&&fr.length===1)return{t:'job',d:5,alts:fr.map(x=>({...x,lv:150})),unsure:['guC62','guC63'].includes(id)};
+  if(['guC62','guC63'].includes(id)&&fr.length)return{t:'job',sameJob:true,d:1,alts:fr};
+  if(e.cat==='主角'&&e.base===450&&fr.length===1)return{t:'job',d:5,alts:fr.map(x=>({...x,lv:150}))};
   if(INDIA_MONSTER_TRAINING.has(id)&&fr.length===1)return{t:'job',d:1,india:true,monster:true,alts:fr};
-  if(!fr.length&&INDIA[id]){const al=INDIA[id].filter(x=>get(x)).map(x=>({id:x,lv:100,k:'轉職'}));if(al.length)return{t:'job',d:1,india:true,alts:al};}
+  if(INDIA[id]){const al=fr.filter(x=>x.k==='訓練'&&INDIA[id].includes(x.id));if(al.length)return{t:'job',d:1,india:true,alts:al};}
   if(!fr.length){if(e.cat==='神獸'&&id!=='guT79')return/기린/.test(e.ko||'')?{t:'statue',n:4,lab:'神獸石像'}:{t:'statue',n:3,lab:'幻獸石像'};return{t:'base'};}
   const lg=fr.filter(x=>x.k==='傳說');if(lg.length)return{t:'legend',kids:lg};
   const cb=fr.filter(x=>x.k==='合成');
@@ -3597,16 +3599,16 @@ function ruleOf(id){const e=get(id);if(!e)return{t:'base'};const fr=(e.from||[])
   const alts=fr.filter(x=>JOBK.includes(x.k));if(!alts.length)return{t:'base'};
   return{t:'job',d:e.cat==='凶獸'?10:5,alts,unsure:e.cat==='明王'||e.cat==='怪物'};}
 const STL=v=>Math.max(100,Math.min(200,Math.round((N(v)||100)/10)*10));
-const RULE_TXT=r=>({base:r.fixed?mwText('固定僱用紅利 ＋'+r.fixed,'Fixed hire bonus +'+r.fixed,'고정 고용 보너스 +'+r.fixed):'沒有前置，紅利 0（可以自己填已知紅利）',job:r.mainSecond?mwText('二轉維持 Lv250；韓服參考計算為一轉總能力 ÷ 5（國際服待實測）','Second job retains Lv250; KR reference estimates first-job total stats / 5 (Global unverified)','2차 전직 Lv250 유지; 한국 참고 계산식은 1차 총 스탯 / 5 (국제 서버 미검증)'):r.india?(r.monster?mwText('紅利 ＝ 前置怪物等級（Lv100以上）','Bonus = prerequisite monster level (Lv100+)','보너스 = 재료 몬스터 레벨 (Lv100 이상)'):'紅利 ＝ 用來轉的四國傭兵等級（要 Lv100 以上）'):`紅利 ＝ 前置兵總能力 ÷ ${r.d}`,legend:mwText('紅利 ＝ 四個材料純能力（不含白衣）合計 ÷ 20 ＋ 白衣紅利合計 ÷ 4','Bonus = total pure stats (excluding Rebirth) / 20 + total Rebirth bonus / 4','보너스 = 백의 제외 순수 스탯 합계 / 20 + 백의 스탯 합계 / 4'),sum:`紅利 ＝ 材料總能力合計 ÷ ${r.d}`,avg:'紅利 ＝ 材料等級平均',statue:`紅利 ＝ ${r.n} 個${r.lab}等級平均（石像只有 Lv100、110…200，每 10 級一種）`})[r.t]+(r.unsure?'（這條公式未有官方資料證實）':'');
+const RULE_TXT=r=>({base:r.fixed?mwText('固定僱用紅利 ＋'+r.fixed,'Fixed hire bonus +'+r.fixed,'고정 고용 보너스 +'+r.fixed):'沒有前置，紅利 0（可以自己填已知紅利）',job:r.sameJob?mwText('職業書換國籍／職業：保留原一轉等級及紅利，不額外取得轉職紅利（韓服參考；十匙一飯另計）','Job book changes nationality/job: retains first-job level and bonus; no extra promotion bonus (KR reference; nationality-change bonus separate)','직업서 국적·직업 변경: 1차 레벨·보너스 승계, 전직 보너스 추가 없음 (한국 참고; 십시일반 별도)'):r.mainSecond?mwText('二轉維持 Lv250；韓服參考計算為一轉總能力 ÷ 5（國際服待實測）','Second job retains Lv250; KR reference estimates first-job total stats / 5 (Global unverified)','2차 전직 Lv250 유지; 한국 참고 계산식은 1차 총 스탯 / 5 (국제 서버 미검증)'):r.india?(r.monster?mwText('紅利 ＝ 前置怪物等級（Lv100以上）','Bonus = prerequisite monster level (Lv100+)','보너스 = 재료 몬스터 레벨 (Lv100 이상)'):'紅利 ＝ 用來轉的四國傭兵等級（要 Lv100 以上）'):`紅利 ＝ 前置兵總能力 ÷ ${r.d}`,legend:mwText('紅利 ＝ 四個材料純能力（不含白衣）合計 ÷ 20 ＋ 白衣紅利合計 ÷ 4','Bonus = total pure stats (excluding Rebirth) / 20 + total Rebirth bonus / 4','보너스 = 백의 제외 순수 스탯 합계 / 20 + 백의 스탯 합계 / 4'),sum:`紅利 ＝ 材料總能力合計 ÷ ${r.d}`,avg:'紅利 ＝ 材料等級平均',statue:`紅利 ＝ ${r.n} 個${r.lab}等級平均（石像只有 Lv100、110…200，每 10 級一種）`})[r.t]+(r.unsure?'（這條公式未有官方資料證實）':'');
 const BONUS_CERT_200={guD58:'gi7329',guD55:'gi7330',guD57:'gi7331',guD56:'gi7332'};
 const BN=()=>C.b.n=C.b.n||{};
 const stOf=p=>BN()[p]||(BN()[p]={});
 const hasB=s=>s&&s.B!==''&&s.B!=null&&isFinite(parseFloat(s.B));
 function bnode(id,p,minL,depth,how){const r=depth>9?{t:'base'}:ruleOf(id);const s=stOf(p);const n={id,p,e:get(id),r,minL:minL||1,how,kids:[],d:depth};n.maxL=(n.minL>250||canBrk(n.e))?260:250;
-  if(r.t==='job'){n.ai=Math.min(N(s.alt),r.alts.length-1);const a=r.alts[n.ai];n.kids=[bnode(a.id,p+'>'+a.id,a.lv,depth+1,a.k)];}
+  if(r.t==='job'){n.ai=Math.max(0,Math.min(Math.floor(N(s.alt)||0),r.alts.length-1));const a=r.alts[n.ai];n.kids=[bnode(a.id,p+'>'+a.id,r.sameJob?n.minL:a.lv,depth+1,a.k)];if(r.sameJob)n.kids[0].sameLevelAs=n.p;}
   else if(r.kids)n.kids=r.kids.map((k,i)=>bnode(k.id,p+'>'+i+k.id,k.lv,depth+1,k.k));
   return n;}
-const lvOf=n=>{const v=N(stOf(n.p).L);return Math.max(n.minL,Math.min(n.maxL||250,v||n.minL));};
+const lvOf=n=>{const v=N(stOf(n.sameLevelAs||n.p).L);return Math.max(n.minL,Math.min(n.maxL||250,v||n.minL));};
 const totOf=n=>(n.e.base||0)+accAt(lvOf(n))+bonusOf(n);
 const whitePoints=v=>Math.max(0,Math.min(300,Math.floor(N(v)||0)));
 const whiteEligible=e=>!!e&&['1次將帥','2次將帥','改造將帥','覺醒將帥'].includes(e.cat);
@@ -3615,13 +3617,13 @@ const materialWhiteBonus=n=>whitePoints(stOf(n.p).W);
 const whiteSingle=L=>Math.floor(Math.max(1,Math.min(250,Math.floor(N(L)||1)))/2);
 function bonusOf(n){const s=stOf(n.p);if(hasB(s))return Math.floor(N(s.B));const r=n.r;
   if(r.t==='base')return r.fixed||0;
-  if(r.t==='job')return r.india?lvOf(n.kids[0]):Math.floor(totOf(n.kids[0])/r.d);
+  if(r.t==='job')return r.sameJob?bonusOf(n.kids[0]):r.india?lvOf(n.kids[0]):Math.floor(totOf(n.kids[0])/r.d);
   if(r.t==='sum')return Math.floor(n.kids.reduce((a,k)=>a+totOf(k),0)/r.d);
   if(r.t==='legend')return Math.floor(n.kids.reduce((a,k)=>a+totOf(k),0)/20)+Math.floor(n.kids.reduce((a,k)=>a+materialWhiteBonus(k),0)/4);
   if(r.t==='avg')return Math.floor(n.kids.reduce((a,k)=>a+lvOf(k),0)/n.kids.length);
   if(r.t==='statue'){const ss=s.s||[];let t=0;for(let i=0;i<r.n;i++)t+=STL(ss[i]);return Math.floor(t/r.n);}
   return 0;}
-function expOf(n,root){const s=stOf(n.p);let c=root?0:expAt(lvOf(n));if(hasB(s))return c;
+function expOf(n,root){const s=stOf(n.p);let c=root||n.sameLevelAs?0:expAt(lvOf(n));if(hasB(s))return c;
   if(n.r.t==='statue'){const ss=s.s||[];for(let i=0;i<n.r.n;i++)c+=expAt(STL(ss[i]));}
   for(const k of n.kids)c+=expOf(k,false);return c;}
 /* frontiers: arrays of {v,c,a}, v desc, c strictly desc */
@@ -3638,6 +3640,7 @@ function fB(n,memo){if(memo.has(n.p))return memo.get(n.p);const s=stOf(n.p),r=n.
   else if(r.t==='base')out=[{v:r.fixed||0,c:0,a:{}}];
   else if(r.t==='statue'){const m=mergeAll(Array(r.n).fill(0).map(()=>pareto([200,190,180,170,160,150,140,130,120,110,100].map(L=>({v:L,c:expAt(L),a:{L}})))));out=pareto(m.map(x=>({v:Math.floor(x.v/r.n),c:x.c,a:{m:x}})));}
   else if(r.t==='avg'){const m=mergeAll(n.kids.map(k=>lvF(k.minL,k.maxL)));out=pareto(m.map(x=>({v:Math.floor(x.v/n.kids.length),c:x.c,a:{m:x}})));}
+  else if(r.t==='job'&&r.sameJob){const pts=[];r.alts.forEach((a,ai)=>{const kid=ai===n.ai?n.kids[0]:bnode(a.id,n.p+'>'+a.id,n.minL,n.d+1,a.k);kid.sameLevelAs=n.p;for(const b of fB(kid,memo))pts.push({v:b.v,c:b.c,a:{alt:ai,kid,b}});});out=pareto(pts);}
   else if(r.t==='job'){const pts=[];r.alts.forEach((a,ai)=>{const kid=ai===n.ai?n.kids[0]:bnode(a.id,n.p+'>'+a.id,a.lv,n.d+1,a.k);for(const t of fT(kid,memo))pts.push({v:r.india?N(t.a&&t.a.L):Math.floor(t.v/r.d),c:t.c,a:{alt:ai,kid,t}});});out=pareto(pts);}
   else{const m=mergeAll(n.kids.map(k=>fT(k,memo)));const d=r.t==='legend'?20:r.d;const w=r.t==='legend'?Math.floor(n.kids.reduce((a,k)=>a+materialWhiteBonus(k),0)/4):0;
     out=pareto(m.map(x=>({v:Math.floor(x.v/d)+w,c:x.c,a:{m:x}})));}
@@ -3650,22 +3653,22 @@ function fT(n,memo){const key=n.p+'#T';if(memo.has(key))return memo.get(key);con
 function applyB(n,pt){const s=stOf(n.p),r=n.r,a=pt.a;if(a.fix)return;
   if(r.t==='statue'){s.s=splitM(a.m,r.n).map(x=>x.a.L);return;}
   if(r.t==='avg'){splitM(a.m,n.kids.length).forEach((x,i)=>{stOf(n.kids[i].p).L=x.a.L;});return;}
-  if(r.t==='job'){s.alt=a.alt;stOf(a.kid.p).L=a.t.a.L;applyB(a.kid,a.t.a.b);return;}
+  if(r.t==='job'){s.alt=a.alt;if(r.sameJob){applyB(a.kid,a.b);return;}stOf(a.kid.p).L=a.t.a.L;applyB(a.kid,a.t.a.b);return;}
   if(a.m)splitM(a.m,n.kids.length).forEach((x,i)=>{stOf(n.kids[i].p).L=x.a.L;applyB(n.kids[i],x.a.b);});}
 let BT=null,BNODES=[];
 function bonusTargets(){return sorted('mercs').filter(([id])=>ruleOf(id).t!=='base');}
 function cardHtml(n,root,parent){const i=BNODES.push(n)-1;const s=stOf(n.p),r=n.r,fix=hasB(s);
   const f=(l,attr,v,ph)=>`<label class="bf"><span>${l}</span><input type="number" ${attr} value="${esc(v==null?'':v)}" placeholder="${ph}"></label>`;
   let ins='';
-  if(!root)ins+=f('等級',`min="${n.minL}" max="${n.maxL}" data-bl="${i}"`,s.L,n.minL>1?'最低 '+n.minL:'1');
+  if(!root)ins+=n.sameLevelAs?`<span class="small muted" data-notr data-same-job>${mwText('職業書保留等級，不重複練等','Job book retains level; no extra leveling','직업서 레벨 유지, 중복 육성 없음')}</span>`:f('等級',`min="${n.minL}" max="${n.maxL}" data-bl="${i}"`,s.L,n.minL>1?'最低 '+n.minL:'1');
   if(!root)ins+=f(r.t==='base'?'已有紅利':'已知紅利',`min="0" data-bb="${i}"`,s.B,r.t==='base'?String(r.fixed||0):'自動');
   if(!root&&BONUS_CERT_200[n.id])ins+=`<div class="bf wide"><span data-notr>${mwText('修練書兇獸證書（韓服資料）','Training-book Peril Certificate (KR reference)','수련서 흉수 증서 (한국 참고)')}</span><button type="button" class="btn small" data-bcert="${i}" data-notr>${hasB(s)&&N(s.B)===200?mwText('已套用200・還原合成','200 applied · use crafting','200 적용 · 합성으로') : mwText('持有證書：套用200紅利','Have certificate: apply 200 bonus','증서 보유: 보너스 200 적용')}</button><a data-notr href="https://gflix.kr/?p=60503" target="_blank" rel="noopener noreferrer" class="small">${mwText('參考來源','Reference','참고 출처')}</a></div>`;
   if(n.how==='傳說')ins+=f(mwText('白衣從軍紅利（另計）','Rebirth bonus (separate)','백의종군 보너스 (별도)'),`min="0" max="300" data-bw="${i}"`,s.W,'0');
   if(n.maxL>250)ins+=`<span class="small muted">上限 Lv260</span>`;
-  const alt=r.t==='job'&&r.alts.length>1&&!fix?`<label class="bf wide"><span>前置兵</span><select data-balt="${i}">${r.alts.map((a,j)=>`<option value="${j}" ${j===n.ai?'selected':''}>${esc(nm(get(a.id)))}</option>`).join('')}</select></label>`:'';
+  const alt=r.t==='job'&&r.alts.length>1&&!fix?`<label class="bf wide">${r.sameJob?`<span data-notr>${mwText('原一轉主角（選一）','Original first job (choose one)','기존 1차 주인공 (택1)')}</span>`:'<span>前置兵</span>'}<select data-balt="${i}">${r.alts.map((a,j)=>`<option value="${j}" ${j===n.ai?'selected':''}>${esc(nm(get(a.id)))}</option>`).join('')}</select></label>`:'';
   const st=r.t==='statue'&&!fix?Array(r.n).fill(0).map((_,j)=>f(`石像${j+1}`,`min="100" max="200" step="10" data-bs="${i}" data-j="${j}"`,((s.s||[])[j]??'')===''?'':STL((s.s||[])[j]),'100')).join(''):'';
-  const source=r.t==='legend'?"https://www.gersang.co.kr/news/notice.gs?GSbid=1004&GScid=&GSserKey=&GSserType=&page=32":r.mainSecond?"https://www.gersangjjang.com/point/index.asp":n.e.cat==='主角'&&r.t==='job'?"https://www.gersang.co.kr/gersang/guide_09.gs":n.id==='guT79'?"https://www.gersang.co.kr/news/notice.gs?GSbid=1004&GScid=&GSserKey=&GSserType=&page=32":['guT113','guF40'].includes(n.id)?"https://www.gersang.co.kr/news/notice.gs?GSbid=1004&GScid=&GSserKey=&GSserType=&page=24":['guF31','guF32','guF33'].includes(n.id)||INDIA_MONSTER_TRAINING.has(n.id)?"https://www.gersangjjang.com/point/budong.asp":'';
-  return`<div class="bcard${root?' root':''}"><div class="bhead"><a class="bface" href="#${esc(n.id)}">${icon(n.e,root?64:48,'face')||icon(n.e,root?64:48)}</a><div style="min-width:0"><a href="#${esc(n.id)}" class="bname">${esc(nm(n.e))}</a><div class="chips" style="margin-top:2px">${chip(n.e.cat)}${!root&&n.how?chip(({'傳說':'傳說將帥合成材料','轉職':'轉職前置','合成':'合成材料'}[n.how]||n.how)+(n.minL>1?'・要 Lv'+n.minL:''),'cond'):''}</div>${parent?`<div class="small muted">→ 用來做 ${esc(nm(parent.e))}</div>`:''}</div></div>
+  const source=r.t==='legend'?"https://www.gersang.co.kr/news/notice.gs?GSbid=1004&GScid=&GSserKey=&GSserType=&page=32":r.sameJob?"https://gs.mangot5.com/game/gs/mall/web?categoryNo=443&itemName=&offset=36":r.india&&!r.monster?"https://www.gersangjjang.com/yongbing/xunlian.asp":n.e.nat==='印度'&&['1次將帥','2次將帥'].includes(n.e.cat)?"https://www.gersangjjang.com/yongbing/2jiang.asp":r.mainSecond?"https://www.gersangjjang.com/point/index.asp":n.e.cat==='主角'&&r.t==='job'?"https://www.gersang.co.kr/gersang/guide_09.gs":n.id==='guT79'?"https://www.gersang.co.kr/news/notice.gs?GSbid=1004&GScid=&GSserKey=&GSserType=&page=32":['guT113','guF40'].includes(n.id)?"https://www.gersang.co.kr/news/notice.gs?GSbid=1004&GScid=&GSserKey=&GSserType=&page=24":['guF31','guF32','guF33'].includes(n.id)||INDIA_MONSTER_TRAINING.has(n.id)?"https://www.gersangjjang.com/point/budong.asp":'';
+  return`<div class="bcard${root?' root':''}"><div class="bhead"><a class="bface" href="#${esc(n.id)}">${icon(n.e,root?64:48,'face')||icon(n.e,root?64:48)}</a><div style="min-width:0"><a href="#${esc(n.id)}" class="bname">${esc(nm(n.e))}</a><div class="chips" style="margin-top:2px">${chip(n.e.cat)}${!root&&n.how?chip(({'傳說':'傳說將帥合成材料','轉職':'轉職前置','合成':'合成材料'}[n.how]||jobKindLabel(n.how))+(n.minL>1?'・要 Lv'+n.minL:''),'cond'):''}</div>${parent?`<div class="small muted">→ 用來做 ${esc(nm(parent.e))}</div>`:''}</div></div>
    <div class="bform small muted">基本能力 ${n.e.base||0}｜${esc(RULE_TXT(r))}${source?` · <a data-notr data-bonus-source href="${esc(source)}" target="_blank" rel="noopener noreferrer">${mwText('公式來源','Formula source','공식 출처')}</a>`:''}</div>
    ${ins||alt||st?`<div class="bins">${ins}${alt}${st}</div>`:''}<div class="small out" id="bo-${i}"></div>${fix&&n.kids.length?'<div class="small muted">已填紅利，前置兵不用計。</div>':''}</div>`;}
 let CERTL=null;function certLinks(mid){if(!CERTL){CERTL={};const mz={};[...D.mercs.entries()].forEach(([k,e])=>{if(e&&e.zh&&!mz[e.zh])mz[e.zh]=k;});[...D.items.entries()].forEach(([k,e])=>{const z=String(e&&e.zh||'');if(!/^怪物證書/.test(z)||/\d+日|測試/.test(z))return;const m=z.match(/證書\s*[(（](.+?)[)）]/);const id=m&&mz[m[1].trim()];if(id)(CERTL[id]=CERTL[id]||[]).push(k);});Object.values(CERTL).forEach(a=>a.sort((x,y)=>/不可交易/.test(get(x).zh)-/不可交易/.test(get(y).zh)));}
@@ -3746,7 +3749,7 @@ function vBonus(){const b=C.b;const tgt=b.who&&get(b.who)?b.who:'';BNODES=[];
   BT=tgt?bnode(tgt,'r:'+tgt,1,0,''):null;
   return`${crumb([['紅利計算']])}<h1>紅利計算</h1><p class="lead">點擊分頁再點擊頭像選最終角色，會逐層列出它的合成兵和前置兵。每隻兵可以填等級，或者直接填「已知紅利」（例如任務送的將領卷）。一般最高 Lv250；傳說將帥、四天王與明王突破後可達 Lv260。覺醒天王、明王的前置角色須達 Lv260。</p>
   <section class="card">${pick}</section>
-  ${BT?`<section class="card" aria-live="polite"><h2>結果</h2><div id="o-bsum"></div>${BT.r.mainSecond?`<p data-notr class="small muted">${mwText('二轉官方確認保留250級；韓服參考計算器採用一轉總能力 ÷ 5。國際服實際紅利公式仍待實測，以下結果為參考估算。','The official update confirms that Lv250 is retained. A Korean calculator uses first-job total stats / 5; the Global server formula is unverified, so results are estimates.','공식 공지에서 Lv250 유지 확인. 한국 계산기는 1차 총 스탯 / 5 사용; 국제 서버 공식은 미검증이므로 참고 추정치입니다.')} <a href="https://www.gersang.co.kr/news/notice.gs?GSbid=1004&GScid=&GSserKey=&GSserType=&page=24" target="_blank" rel="noopener noreferrer">${mwText('官方公告','Official update','공식 공지')}</a> · <a href="https://www.gersangjjang.com/point/index.asp" target="_blank" rel="noopener noreferrer">${mwText('韓服參考','KR reference','한국 참고')}</a></p>`:''}
+  ${BT?`<section class="card" aria-live="polite"><h2>結果</h2><div id="o-bsum"></div>${(BT.r.sameJob||(BT.r.mainSecond&&['guB18','guB19'].includes(BT.id)))?`<p data-notr class="small muted">${mwText('職業書換國籍另有「十匙一飯」紅利：每次5點，累計最多300點，不計入轉職紅利公式。','Nationality changes with job books grant a separate 5-point bonus (cap 300), excluded from promotion bonus calculations.','직업서 국적 변경 시 십시일반 5포인트, 누적 최대 300. 전직 보너스 계산에는 포함하지 않습니다.')} <a href="https://www.gersang.co.kr/news/notice.gs?GSbid=1004&GScid=&GSserKey=&GSserType=&page=32" target="_blank" rel="noopener noreferrer">${mwText('官方公告','Official update','공식 공지')}</a></p>`:''}${BT.r.mainSecond?`<p data-notr class="small muted">${mwText('二轉官方確認保留250級；韓服參考計算器採用一轉總能力 ÷ 5。國際服實際紅利公式仍待實測，以下結果為參考估算。','The official update confirms that Lv250 is retained. A Korean calculator uses first-job total stats / 5; the Global server formula is unverified, so results are estimates.','공식 공지에서 Lv250 유지 확인. 한국 계산기는 1차 총 스탯 / 5 사용; 국제 서버 공식은 미검증이므로 참고 추정치입니다.')} <a href="https://www.gersang.co.kr/news/notice.gs?GSbid=1004&GScid=&GSserKey=&GSserType=&page=24" target="_blank" rel="noopener noreferrer">${mwText('官方公告','Official update','공식 공지')}</a> · <a href="https://www.gersangjjang.com/point/index.asp" target="_blank" rel="noopener noreferrer">${mwText('韓服參考','KR reference','한국 참고')}</a></p>`:''}
     <div class="grid2" style="margin-top:10px">${whiteEligible(BT.e)?ci('b','wh','最終角色白衣從軍（0–300）'):''}${ci('b','tg','目標紅利')}</div>
     <div class="bar" style="margin-top:10px"><button type="button" class="btn pri" data-bopt="max">一鍵最高紅利</button><button type="button" class="btn pri" data-bopt="tg">計目標紅利最少經驗</button><button type="button" class="btn" data-bopt="min">填返最低等級</button><button type="button" class="btn" data-bopt="clr">清除</button></div>
     <div id="o-bopt" class="small" style="margin-top:8px"></div></section>
@@ -3754,14 +3757,14 @@ function vBonus(){const b=C.b;const tgt=b.who&&get(b.who)?b.who:'';BNODES=[];
   <section class="card"><h2>白衣從軍</h2><div class="grid2">${ci('b','mu','白衣從軍時等級')}${ci('b','muPrev',mwText('已有白衣紅利（0–300）','Existing Rebirth bonus (0–300)','기존 백의 보너스 (0–300)'))}</div><div id="o-b4" class="out" style="margin-top:10px"></div>
    <p class="small muted" style="margin:8px 0 0">${mwText('白衣從軍只適用合資格將帥，按使用時等級 ÷ 2；累積上限 300。傳說將帥不能使用，材料白衣紅利按合成公式另計。','Rebirth applies to eligible generals: level / 2, cumulative cap 300. Legendary generals cannot use it; materials’ Rebirth bonus is calculated separately.','백의종군은 해당 장수 레벨 / 2, 누적 최대 300. 전설장수는 사용 불가, 재료 백의 보너스는 별도 계산.')} <a data-notr href="https://gs.mangot5.com/game/gs/mall/web?categoryNo=443" target="_blank" rel="noopener noreferrer">${mwText('官方商城說明','Official shop description','공식 상점 안내')}</a></p></section>
   <details class="fx"><summary>計算規則和資料來源</summary><div class="small" style="display:grid;gap:6px">
-   <p style="margin:0">總能力 ＝ 基本能力 ＋ 升級能力點 ＋ 紅利（不計裝備）。升級能力點照遊戲升級表：每級 4 點，Lv120 起每級另加 1–17 點。經驗用同一升級表，一般轉職後由 Lv1 再練，主角二轉維持 Lv250。等級上限 250；傳說將帥、天王、明王及主角二轉可突破到 260。</p>
+   <p style="margin:0">總能力 ＝ 基本能力 ＋ 升級能力點 ＋ 紅利（不計裝備）。升級能力點照遊戲升級表：每級 4 點，Lv120 起每級另加 1–17 點。經驗用同一升級表，一般轉職後由 Lv1 再練，主角二轉維持 Lv250；印度職業書保留一轉等級，不重複計算經驗。等級上限 250；傳說將帥、天王、明王及主角二轉可突破到 260。</p>
    <p style="margin:0">將帥轉職、改造、覺醒、覺醒四天王：前置兵總能力 ÷ 5。覺醒凶獸：凶獸總能力 ÷ 10。傳說將帥：四個材料（總能力 − 白衣從軍）÷ 20 ＋ 白衣從軍平均。轉職怪物：材料怪物等級平均（印度是總能力 ÷ 10）。凶獸：三隻轉職怪物總能力 ÷ 30。四天王、明王：材料總能力 ÷ 10。神獸：石像等級平均。</p>
    <p style="margin:0">簡化：轉職怪物所需的多隻同種怪物當同一等級計。部分怪物公式及主角二轉額外紅利未有資料證實，畫面會註明。</p>
    <p style="margin:0">來源：<a href="https://www.jhnsoft.co.kr/gersang-bonus-stat-calculator/" target="_blank" rel="noopener">거상 보너스스텟 계산기</a>、<a href="https://www.fmkorea.com/895011283" target="_blank" rel="noopener">FM Korea</a>、<a href="https://namu.wiki/w/%EC%B2%9C%ED%95%98%EC%A0%9C%EC%9D%BC%EC%83%81%20%EA%B1%B0%EC%83%81/%ED%99%98%EC%88%98%EA%B3%84%20%EB%AA%AC%EC%8A%A4%ED%84%B0" target="_blank" rel="noopener">나무위키 환수계 몬스터</a>、<a href="https://namu.wiki/w/%EC%B2%9C%ED%95%98%EC%A0%9C%EC%9D%BC%EC%83%81%20%EA%B1%B0%EC%83%81/%EA%B3%A0%EC%9A%A9%EA%B0%80%EB%8A%A5%20%EB%AA%AC%EC%8A%A4%ED%84%B0/%EC%A1%B0%EC%84%A0" target="_blank" rel="noopener">나무위키 고용가능 몬스터</a>。</p></div></details>`;}
 function calcBonus(){const b=C.b;
   BNODES.forEach((n,i)=>{const el=$('#bo-'+i);if(!el)return;const s=stOf(n.p);const B=bonusOf(n);
     if(i===0){el.innerHTML=`紅利 <b>${B}</b>`;return;}
-    el.innerHTML=`紅利 <b>${B}</b>${hasB(s)?'（已填）':''}｜Lv ${lvOf(n)}｜總能力 <b>${totOf(n)}</b><span class="bform"><br>${n.e.base||0} ＋ 升級 ${accAt(lvOf(n))} ＋ 紅利 ${B}｜升級經驗 ${int(expAt(lvOf(n)))}</span>`;});
+    el.innerHTML=`紅利 <b>${B}</b>${hasB(s)?'（已填）':''}｜Lv ${lvOf(n)}｜總能力 <b>${totOf(n)}</b><span class="bform"><br>${n.e.base||0} ＋ 升級 ${accAt(lvOf(n))} ＋ 紅利 ${B}｜升級經驗 ${int(n.sameLevelAs?0:expAt(lvOf(n)))}</span>`;});
   if(BT&&$('#o-bsum')){const B=bonusOf(BT),wh=finalWhiteBonus(BT);
     $('#o-bsum').innerHTML=`<div class="big">${B+wh}</div><div class="small muted">${esc(nm(BT.e))} 最終紅利（${B}${wh?` ＋ 白衣從軍 ${wh}`:''}）</div><table class="bd" style="margin-top:8px"><tr><td>現在設定要練的總經驗</td><td>${int(expOf(BT,true))}</td></tr></table>`;}
   const o4=$('#o-b4');if(o4)o4.innerHTML=`<table class="bd"><tr><td>白衣從軍紅利</td><td>${Math.min(300-whitePoints(b.muPrev),whiteSingle(b.mu))}</td></tr><tr><td data-notr>${mwText('累積白衣紅利','Total Rebirth bonus','누적 백의 보너스')}</td><td>${Math.min(300,whitePoints(b.muPrev)+whiteSingle(b.mu))} / 300</td></tr></table>`;
