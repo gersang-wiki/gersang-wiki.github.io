@@ -3936,7 +3936,7 @@ function statueItems(mid,lvs){const r=ruleOf(mid),X=statIdx(),out=[];const n=r.n
   const rt=X.root[mid];if(rt)out.push([rt,10]);if(get(SEAL))out.push([SEAL,n]);return out;}
 const hireOf=mid=>N(get(mid)&&get(mid).st&&get(mid).st.cost);
 const hireItems=mid=>{const e=get(mid);return e&&e.cat==='怪物'&&!(e.from||[]).length&&N(e.seal)>0&&get('gi853')?[['gi853',N(e.seal)]]:[];};
-const itemsCost=L=>L.reduce((a,[i,q])=>a+synUnit(i)*q,0);
+const itemsCost=L=>L.reduce((a,[i,q])=>a+synUnit(i,q)*q,0);
 function routeItems(mid,depth){depth=depth||0;if(ROUTE[mid])return ROUTE[mid];ROUTE[mid]={m:[],f:0};if(depth>9)return ROUTE[mid];const r=ruleOf(mid);let out=[],f=hireOf(mid);
   const sub=en=>{const R=routeItems(en.id,depth+1);return{m:[...(en.items||[]),...R.m],f:R.f};};const cost=x=>itemsCost(x.m)+x.f;
   const sm=get(mid)&&get(mid).summon;if(r.t==='base'&&sm&&get(sm))out=[[sm,1]];
@@ -3947,26 +3947,36 @@ function routeItems(mid,depth){depth=depth||0;if(ROUTE[mid])return ROUTE[mid];RO
   const ct=certOf(mid);if(ct&&ct.p>0&&ct.p<itemsCost(out)+f){out=[[ct.id,1]];f=0;}
   const mm=new Map();out.forEach(([i,q])=>mm.set(i,(mm.get(i)||0)+q));return ROUTE[mid]={m:[...mm],f};}
 let SYNA={};const SYNP=['~syn'];
-function synAuto(id){if(SYNA['#'+id])return;SYNA['#'+id]=1;const s=MNC;MNC=SYNA;try{const walk=(x,path,depth)=>{const r=depth<6&&!path.includes(x)?recipeFor(x):null;if(!r||!r.m.length)return;for(const [m] of r.m)walk(m,[...path,x],depth+1);
-    if(!('@'+x in SYNA)){SYNA['@'+x]=1;delete SYNA[x];const b=realPrice(x),c=craftReal(x,path,depth,true);if(b>0&&isFinite(c)&&b<c)SYNA[x]=1;}};walk(id,SYNP,1);}finally{MNC=s;}}
-function synUnit(id){synAuto(id);const s=MNC;MNC=SYNA;try{const b=realPrice(id),c=craftReal(id,SYNP,1,false);return b>0&&!(isFinite(c)&&c<b)?b:isFinite(c)&&c>0?c:unitPrice(id);}finally{MNC=s;}}
-function synOwn(n,memo){if(memo.has(n.p))return memo.get(n.p);let c=hireOf(n.id);for(const en of synEnts(n))for(const [i,q] of en.items||[])c+=synUnit(i)*q;for(const k of n.kids)c+=synCost(k,memo).c;memo.set(n.p,c);return c;}
+
+function synBatchPlan(list){const occurs=new Map(),prior=MNC,plan={};MNC=plan;try{
+ const walk=(x,q,path,depth)=>{const r=depth<6&&!path.includes(x)?recipeFor(x):null;if(!r||!r.m.length||q<=0)return;if(!occurs.has(x))occurs.set(x,[]);occurs.get(x).push({q,path,depth});const times=r.rate?q/r.y:Math.ceil(q/r.y);if(!Number.isFinite(times)||times<0)return;for(const [m,u] of r.m)if(u>0)walk(m,u*times,[...path,x],depth+1);};
+ for(const [i,q] of list)walk(i,q,SYNP,1);
+ for(const [id,L] of [...occurs].sort((a,b)=>Math.max(...b[1].map(x=>x.depth))-Math.max(...a[1].map(x=>x.depth)))){const b=costFinishedQuote(id);if(!b)continue;const c=L.reduce((v,e)=>v+craftBatchCost(id,e.q,e.path,e.depth,true),0),p=b.p*L.reduce((v,e)=>v+e.q,0);if(Number.isFinite(c)&&p<c)plan[id]=1;}
+ return plan;
+ }finally{MNC=prior;}}
+function synAuto(id,n=1){const plan=synBatchPlan([[id,n]]);Object.assign(SYNA,plan);}
+function synUnit(id,n=1){const prior=MNC;MNC=synBatchPlan([[id,n]]);try{const c=craftBatchCost(id,n,SYNP,1,false);return Number.isFinite(c)?c/n:unitPrice(id);}finally{MNC=prior;}}
+function synItems(n){const mm=new Map();for(const en of synEnts(n))for(const [i,q] of en.items||[])mm.set(i,(mm.get(i)||0)+q);return [...mm];}
+function synOwn(n,memo){if(memo.has(n.p))return memo.get(n.p);let c=hireOf(n.id);for(const [i,q] of synItems(n))c+=synUnit(i,q)*q;for(const k of n.kids)c+=synCost(k,memo).c;memo.set(n.p,c);return c;}
+function synSubtotalText(sum,missing){return mwText(missing?'已知合成小計':'自己合',missing?'Known crafting subtotal':'Craft subtotal',missing?'확인 제작 소계':'제작 소계')+' '+int(Math.round(sum))+' '+mwText('兩','liang','냥')+(missing?' · '+mwText('缺價 '+missing+' 款',missing+' unpriced items','가격 미확인 '+missing+'종'):'');}
+function synUpdateSubtotals(box){for(const li of box.querySelectorAll('[data-syn-fee]')){const v=li.querySelector('[data-syn-own]');if(!v)continue;let sum=N(li.dataset.synFee),raw={};for(const i of li.querySelectorAll('input[data-mpr]')){const k=i.dataset.mpr,q=N(i.dataset.q);raw[k]=(raw[k]||0)+q;sum+=unitPrice(k)*q;}v.textContent=synSubtotalText(sum,costMissingIds(raw).length);}}
 function synCost(n,memo){const key=n.p+'#c';if(memo.has(key))return memo.get(key);let o;if(hasB(stOf(n.p)))o={c:0,have:1};else{const own=synOwn(n,memo),ct=certOf(n.id);
     o={c:own,cert:ct,own};}memo.set(key,o);return o;}
 let SYNM=null;
 function synHtml(root){SYNM=new Map();SYNA={};const memo=SYNM;const A={raw:{},fee:0,sum:0,tools:new Set()};let fixed=0,used=0;
   const strip=h=>h.replace(/<div class="bar" style="margin:2px 0 6px"><button type="button" class="btn" data-mnc="[^"]*">[^<]*<\/button><\/div>/g,'');
-  const items=n=>{const mm=new Map();for(const en of synEnts(n))for(const [i,q] of en.items||[])mm.set(i,(mm.get(i)||0)+q);return[...mm];};
-  const node=(n,isRoot)=>{const o=synCost(n,memo);
-    if(o.have)return`<li>${row(n.id,chip('已填紅利，不計錢'))}</li>`;
-    const ct=o.cert&&o.cert.p>0&&o.cert.id!==n.e?.summon?o.cert:null;
-    const h=hireOf(n.id);fixed+=h;const its=items(n);its.forEach(([i])=>synAuto(i));used+=its.length+(h?1:0);
-    const bs=n.r.t==='base'&&!its.length;const chips=(h?chip((n.r.t==='base'?'招聘 ':'費用 ')+int(h)+' 兩',bs&&ct&&!isRoot?'hot':'cond'):'')+(ct&&!isRoot?`<span class="chip" data-notr data-cert-alternative="${esc(ct.id)}">${mwText('另購證書（不計入）','Alternative certificate (excluded)','별도 증서 (합계 제외)')}  ${ct.gpEstimate?'≈':''}${int(ct.p)} ${mwText('兩','gold','냥')}${ct.gpEstimate?' · '+mwText('GP估值','GP estimate','GP 추정'):''}</span>`:'')+(o.own>0&&!bs?chip('自己合 '+int(Math.round(o.own))+' 兩',ct&&!isRoot?'hot':''):'');
+
+  const byNode=new Map(),list=[];const collect=n=>{if(hasB(stOf(n.p)))return;const L=synItems(n);byNode.set(n.p,L);list.push(...L);n.kids.forEach(collect);};collect(root);SYNA=synBatchPlan(list);
+  const node=(n,isRoot)=>{if(hasB(stOf(n.p)))return '<li>'+row(n.id,chip('已填紅利，不計錢'))+'</li>';
+    const c=certOf(n.id),ct=c&&c.p>0&&c.id!==n.e?.summon?c:null,h=hireOf(n.id),its=byNode.get(n.p)||[],fee0=A.fee+fixed,sum0=A.sum,raw0={...A.raw};fixed+=h;used+=its.length+(h?1:0);
     const inner=its.map(([i,q])=>expand(i,q,1,A,SYNP)).join('')+n.kids.map(k=>node(k,false)).join('');
-    return`<li>${row(n.id,chips)}${inner?`<ul>${inner}</ul>`:''}</li>`;};
+    const fee=A.fee+fixed-fee0,amount=A.sum-sum0+fee,raw={};for(const [id,q] of Object.entries(A.raw))if(q>(raw0[id]||0))raw[id]=q-(raw0[id]||0);
+    const missing=costMissingIds(raw).length,bs=n.r.t==='base'&&!its.length;
+    const chips=(h?chip((n.r.t==='base'?'招聘 ':'費用 ')+int(h)+' 兩',bs&&ct&&!isRoot?'hot':'cond'):'')+(ct&&!isRoot?'<span class="chip" data-notr data-cert-alternative="'+esc(ct.id)+'">'+mwText('另購證書（不計入）','Alternative certificate (excluded)','별도 증서 (합계 제외)')+' '+(ct.gpEstimate?'≈':'')+int(ct.p)+' '+mwText('兩','gold','냥')+(ct.gpEstimate?' · '+mwText('GP估值','GP estimate','GP 추정'):'')+'</span>':'')+(!bs?'<span class="chip" data-notr data-syn-own>'+esc(synSubtotalText(amount,missing))+'</span>':'');
+    return '<li data-syn-fee="'+fee+'">'+row(n.id,chips)+(inner?'<ul>'+inner+'</ul>':'')+'</li>';};
   const s0=MNC;MNC=SYNA;let tree;try{tree=strip(node(root,true));}finally{MNC=s0;}
   const rootCert=certOf(root.id),ct=rootCert?.id===root.e?.summon?null:rootCert;if(!used&&!(ct&&ct.p>0))return'';const own=A.sum+A.fee+fixed;
-  return`<section class="card" id="synbox"><h2 style="margin-top:0">合成成本</h2><p class="small muted" data-notr style="margin:0 0 8px">${mwText('成本跟隨上方所選的紅利培養路線。另購證書可能有不同紅利，只顯示報價、不自動代替前置兵。以證書直接僱用的角色仍計證書成本。道具可買或製作時選較低成本。已知紅利視為已持有角色，不計其取得成本。','Costs follow the selected bonus training route above. Alternative certificates may award different bonuses: prices are shown but never silently replace prerequisites. Certificate-only hires include the certificate cost. Items use the cheaper purchase or crafting route. A known bonus means the unit is already owned; its acquisition cost is excluded.','비용은 위에서 선택한 보너스 육성 경로를 따릅니다. 다른 증서는 보너스가 다를 수 있어 가격만 표시하고 재료를 자동 대체하지 않습니다. 증서 전용 고용은 증서 비용을 포함합니다. 아이템은 구매·제작 중 저렴한 쪽을 적용합니다. 보너스 직접 입력은 보유 용병으로 간주하여 획득 비용을 제외합니다.')}</p>
+  return`<section class="card" id="synbox"><h2 style="margin-top:0">合成成本</h2><p class="small muted" data-notr style="margin:0 0 8px">${mwText('成本跟隨上方所選的紅利培養路線。另購證書可能有不同紅利，只顯示報價、不自動代替前置兵。以證書直接僱用的角色仍計證書成本。道具按所需數量比較買入與整批製作，缺價不宣稱最低成本。已知紅利視為已持有角色，不計其取得成本。','Costs follow the selected bonus training route above. Alternative certificates may award different bonuses: prices are shown but never silently replace prerequisites. Certificate-only hires include the certificate cost. Items compare purchase and whole-batch crafting for the required quantities; missing prices prevent a lowest-cost claim. A known bonus means the unit is already owned; its acquisition cost is excluded.','비용은 위에서 선택한 보너스 육성 경로를 따릅니다. 다른 증서는 보너스가 다를 수 있어 가격만 표시하고 재료를 자동 대체하지 않습니다. 증서 전용 고용은 증서 비용을 포함합니다. 필요 수량 기준 구매와 전체 제작 단위를 비교하며 미확인 가격은 최저 비용으로 확정하지 않습니다. 보너스 직접 입력은 보유 용병으로 간주하여 획득 비용을 제외합니다.')}</p>
    <div class="mcalc" data-fee="${A.fee+fixed}"><div class="mtree"><ul>${tree}</ul></div></div>
    <div class="mtot"><div><span data-cost-total-title data-notr>${esc(costTotalText(costMissingIds(A.raw).length))}</span><b id="m-total">${int(Math.round(own))}</b> 兩</div>${costGpSummary(A.raw)}${costCoverageHtml(A.raw)}${fixed?`<div class="small muted"><span>當中招聘／轉職費用</span> ${int(fixed)} 兩</div>`:''}${ct&&ct.p>0?`<div class="small"><span data-notr>${mwText('另購證書（不計入）','Alternative certificate (excluded)','별도 증서 (합계 제외)')}</span> <a href="#${esc(ct.id)}">${esc(nm(get(ct.id)))}</a> <span>${ct.gpEstimate?'≈':''}${int(ct.p)} 兩${ct.gpEstimate?' · '+mwText('GP估值','GP estimate','GP 추정'):''}</span></div>`:''}</div></section>`;}
 function stagesHtml(root){
@@ -6009,7 +6019,7 @@ function onAppInput(e){const t=e.target;
   if(t.id==='tdl'){curTeam().dl=t.value;saveT();return;}
   if(t.dataset.tfx){C.d.tfx=t.checked?1:0;if(C.d.tid==null)C.d.tid=ui.tmi;calcDamage();return;}
   if(t.id==='tname'){const T=curTeam();T.n=t.value;saveT();return;}
-  if(t.dataset.mpr){const k0=t.dataset.mpr;MPR[k0]=t.value;if(t.value==='')delete MPR[k0];LS.set('gs-mprice',MPR);cloudSave();const box=t.closest('.mcalc');if(!box)return;let sum=N(box.dataset.fee),gp=0,raw={};box.querySelectorAll('input[data-mpr]').forEach(i=>{const k=i.dataset.mpr,q=N(i.dataset.q),u=unitPrice(k);if(i!==t&&k===k0)i.value=t.value;raw[k]=(raw[k]||0)+q;sum+=u*q;if(costGpSource(k))gp+=u*q;const c=i.parentElement.querySelector('[data-msub]');if(c)c.textContent=costPriceKnown(k)?int(u*q):'–';const sl=i.parentElement.querySelector('[data-cost-price-source]');if(sl)sl.textContent=costPriceLabel(k,buySrc(k));});const gsum=$('[data-cost-gp-summary]');if(gsum){gsum.hidden=!gp;gsum.textContent=costGpText(gp);}const tt=$('#m-total');if(tt)tt.textContent=int(sum);const missing=costMissingIds(raw),label=$('[data-cost-total-title]'),coverage=$('[data-cost-missing]');if(label)label.textContent=costTotalText(missing.length);if(coverage){coverage.hidden=!missing.length;coverage.textContent=costCoverageText(missing);}const pp=$('#m-per');if(pp)pp.textContent=missing.length?'—':int(sum/Math.max(1,N(pp.dataset.made)));const compare=$('[data-cost-compare]');if(compare){compare.innerHTML=costCompareHtml(compare.dataset.costCompare,N(compare.dataset.costMade),sum,missing.length);compare.hidden=!compare.innerHTML;}return;}
+  if(t.dataset.mpr){const k0=t.dataset.mpr;MPR[k0]=t.value;if(t.value==='')delete MPR[k0];LS.set('gs-mprice',MPR);cloudSave();const box=t.closest('.mcalc');if(!box)return;let sum=N(box.dataset.fee),gp=0,raw={};box.querySelectorAll('input[data-mpr]').forEach(i=>{const k=i.dataset.mpr,q=N(i.dataset.q),u=unitPrice(k);if(i!==t&&k===k0)i.value=t.value;raw[k]=(raw[k]||0)+q;sum+=u*q;if(costGpSource(k))gp+=u*q;const c=i.parentElement.querySelector('[data-msub]');if(c)c.textContent=costPriceKnown(k)?int(u*q):'–';const sl=i.parentElement.querySelector('[data-cost-price-source]');if(sl)sl.textContent=costPriceLabel(k,buySrc(k));});const gsum=$('[data-cost-gp-summary]');if(gsum){gsum.hidden=!gp;gsum.textContent=costGpText(gp);}const tt=$('#m-total');if(tt)tt.textContent=int(sum);const missing=costMissingIds(raw),label=$('[data-cost-total-title]'),coverage=$('[data-cost-missing]');if(label)label.textContent=costTotalText(missing.length);if(coverage){coverage.hidden=!missing.length;coverage.textContent=costCoverageText(missing);}const pp=$('#m-per');if(pp)pp.textContent=missing.length?'—':int(sum/Math.max(1,N(pp.dataset.made)));const compare=$('[data-cost-compare]');if(compare){compare.innerHTML=costCompareHtml(compare.dataset.costCompare,N(compare.dataset.costMade),sum,missing.length);compare.hidden=!compare.innerHTML;}if(box.closest('#synbox'))synUpdateSubtotals(box);return;}
   if(t.dataset.dwl){C.d.wd[+t.dataset.dwl][1]=t.value;calcDamage();return;}
   if(t.dataset.dtl){C.d.tl=C.d.tl||{};C.d.tl[t.dataset.dtl]=t.value;const mid=t.dataset.dtl;tmSkills(mid).forEach(S=>{const i=document.querySelector(`[data-dtv="${CSS.escape(S.key)}"]`);if(i)i.placeholder=tmSkVal(S,t.value)?fmt(tmSkVal(S,t.value)):'自己填';});calcDamage();return;}
   if(t.dataset.dtv){C.d.tv=C.d.tv||{};C.d.tv[t.dataset.dtv]=t.value;C.d.ts=C.d.ts||{};if(t.value!==''){C.d.ts[t.dataset.dtv]=1;const cb=document.querySelector(`[data-dts="${CSS.escape(t.dataset.dtv)}"]`);if(cb)cb.checked=true;}calcDamage();return;}
