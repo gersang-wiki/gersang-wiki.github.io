@@ -3596,6 +3596,7 @@ function ruleOf(id){const e=get(id);if(!e)return{t:'base'};const fr=(e.from||[])
   return{t:'job',d:e.cat==='凶獸'?10:5,alts,unsure:e.cat==='明王'||e.cat==='怪物'};}
 const STL=v=>Math.max(100,Math.min(200,Math.round((N(v)||100)/10)*10));
 const RULE_TXT=r=>({base:r.fixed?mwText('固定僱用紅利 ＋'+r.fixed,'Fixed hire bonus +'+r.fixed,'고정 고용 보너스 +'+r.fixed):'沒有前置，紅利 0（可以自己填已知紅利）',job:r.india?(r.monster?mwText('紅利 ＝ 前置怪物等級（Lv100以上）','Bonus = prerequisite monster level (Lv100+)','보너스 = 재료 몬스터 레벨 (Lv100 이상)'):'紅利 ＝ 用來轉的四國傭兵等級（要 Lv100 以上）'):`紅利 ＝ 前置兵總能力 ÷ ${r.d}`,legend:'紅利 ＝ 四個材料總能力合計 ÷ 20 ＋ 材料白衣從軍平均',sum:`紅利 ＝ 材料總能力合計 ÷ ${r.d}`,avg:'紅利 ＝ 材料等級平均',statue:`紅利 ＝ ${r.n} 個${r.lab}等級平均（石像只有 Lv100、110…200，每 10 級一種）`})[r.t]+(r.unsure?'（這條公式未有官方資料證實）':'');
+const BONUS_CERT_200={guD58:'gi7329',guD55:'gi7330',guD57:'gi7331',guD56:'gi7332'};
 const BN=()=>C.b.n=C.b.n||{};
 const stOf=p=>BN()[p]||(BN()[p]={});
 const hasB=s=>s&&s.B!==''&&s.B!=null&&isFinite(parseFloat(s.B));
@@ -3651,6 +3652,7 @@ function cardHtml(n,root,parent){const i=BNODES.push(n)-1;const s=stOf(n.p),r=n.
   let ins='';
   if(!root)ins+=f('等級',`min="${n.minL}" max="${n.maxL}" data-bl="${i}"`,s.L,n.minL>1?'最低 '+n.minL:'1');
   if(!root)ins+=f(r.t==='base'?'已有紅利':'已知紅利',`min="0" data-bb="${i}"`,s.B,r.t==='base'?String(r.fixed||0):'自動');
+  if(!root&&BONUS_CERT_200[n.id])ins+=`<div class="bf wide"><span data-notr>${mwText('修練書兇獸證書（韓服資料）','Training-book Peril Certificate (KR reference)','수련서 흉수 증서 (한국 참고)')}</span><button type="button" class="btn small" data-bcert="${i}" data-notr>${hasB(s)&&N(s.B)===200?mwText('已套用200・還原合成','200 applied · use crafting','200 적용 · 합성으로') : mwText('持有證書：套用200紅利','Have certificate: apply 200 bonus','증서 보유: 보너스 200 적용')}</button><a data-notr href="https://gflix.kr/?p=60503" target="_blank" rel="noopener noreferrer" class="small">${mwText('參考來源','Reference','참고 출처')}</a></div>`;
   if(n.how==='傳說')ins+=f('白衣從軍',`min="0" max="300" data-bw="${i}"`,s.W,'0');
   if(n.maxL>250)ins+=`<span class="small muted">上限 Lv260</span>`;
   const alt=r.t==='job'&&r.alts.length>1&&!fix?`<label class="bf wide"><span>前置兵</span><select data-balt="${i}">${r.alts.map((a,j)=>`<option value="${j}" ${j===n.ai?'selected':''}>${esc(nm(get(a.id)))}</option>`).join('')}</select></label>`:'';
@@ -3735,7 +3737,7 @@ function vBonus(){const b=C.b;const tgt=b.who&&get(b.who)?b.who:'';BNODES=[];
    <div class="bpick">${FN[tab].map(([id,e])=>`<button type="button" class="bpk${id===tgt?' on':''}" data-bpick="${esc(id)}" onclick="bPick(this,event)" title="${esc(nm(e))}" aria-label="${esc(nm(e))}">${icon(e,56,'face')||icon(e,56)}<span class="bpn">${esc(nm(e))}</span></button>`).join('')||'<span class="muted small">沒有角色</span>'}</div>
    ${tgt?`<div class="bsel"><a href="#${esc(tgt)}">${icon(get(tgt),40,'face')||''}</a><div><a class="bname" href="#${esc(tgt)}">${esc(nm(get(tgt)))}</a><div class="small muted">${esc(get(tgt).cat||'')}</div></div></div>${(()=>{const r=ruleOf(tgt);const L=r.kids||r.alts||[];return L.length?`<div class="small muted" style="margin:8px 0 4px">${r.alts?(r.alts.length>1?'前置兵（選一隻）':'前置兵'):'合成兵'}</div><div class="mcl">${L.map(k=>mcell({m:k.id})+(k.lv>1?`<span class="small muted">Lv${k.lv}</span>`:'')).join('')}</div>`:'';})()}`:'<p class="small muted" style="margin:8px 0 0">點擊頭像選最終角色</p>'}`;
   BT=tgt?bnode(tgt,'r:'+tgt,1,0,''):null;
-  return`${crumb([['紅利計算']])}<h1>紅利計算</h1><p class="lead">點擊分頁再點擊頭像選最終角色，會逐層列出它的合成兵和前置兵。每隻兵可以填等級，或者直接填「已知紅利」（例如任務送的將領卷）。一般最高 Lv250，只有傳說將帥和天王可以突破到 260。</p>
+  return`${crumb([['紅利計算']])}<h1>紅利計算</h1><p class="lead">點擊分頁再點擊頭像選最終角色，會逐層列出它的合成兵和前置兵。每隻兵可以填等級，或者直接填「已知紅利」（例如任務送的將領卷）。一般最高 Lv250；傳說將帥、四天王與明王突破後可達 Lv260。覺醒天王、明王的前置角色須達 Lv260。</p>
   <section class="card">${pick}</section>
   ${BT?`<section class="card" aria-live="polite"><h2>結果</h2><div id="o-bsum"></div>
     <div class="grid2" style="margin-top:10px">${ci('b','wh','最終角色白衣從軍（0–300）')}${ci('b','tg','目標紅利')}</div>
@@ -3757,7 +3759,7 @@ function calcBonus(){const b=C.b;
     $('#o-bsum').innerHTML=`<div class="big">${B+wh}</div><div class="small muted">${esc(nm(BT.e))} 最終紅利（${B}${wh?` ＋ 白衣從軍 ${wh}`:''}）</div><table class="bd" style="margin-top:8px"><tr><td>現在設定要練的總經驗</td><td>${int(expOf(BT,true))}</td></tr></table>`;}
   const o4=$('#o-b4');if(o4)o4.innerHTML=`<table class="bd"><tr><td>白衣從軍紅利</td><td>${Math.floor(N(b.mu)/2)}</td></tr></table>`;
   saveC();}
-const canBrk=e=>!!e&&(e.cat==='傳說將帥'||e.cat==='四天王');
+const canBrk=e=>!!e&&['傳說將帥','四天王','明王'].includes(e.cat);
 function runOpt(mode){if(!BT)return;const msg=$('#o-bopt');
   if(mode==='clr'){const N0=BN(),r=BT.p;for(const k of Object.keys(N0))if(k===r||k.startsWith(r+'>'))delete N0[k];saveC();render();return;}
   if(mode==='brk'){BNODES.forEach(n=>{stOf(n.p).brk=true;});saveC();render();return;}
@@ -5469,6 +5471,7 @@ app.addEventListener('click',async e=>{const t=e.target;let b;
   if((b=t.closest('[data-natall]'))){C.nat=C.nat||{};C.nat.sel=sorted('mercs').filter(([,e])=>e.cat==='傳說將帥'&&(e.from||[]).some(f=>f.k==='傳說')).map(([id])=>id);saveC();render();return;}
   if((b=t.closest('[data-natclr]'))){C.nat=C.nat||{};C.nat.sel=[];saveC();render();return;}
   if((b=t.closest('[data-bftoggle]'))){ui.bf=!ui.bf;render();return;}
+  if((b=t.closest('[data-bcert]'))){const n=BNODES[Number(b.dataset.bcert)];if(n&&BONUS_CERT_200[n.id]){const s=stOf(n.p);if(hasB(s)&&N(s.B)===200)delete s.B;else s.B=200;saveC();render();}return;}
   if((b=t.closest('[data-bopt]'))){runOpt(b.dataset.bopt);return;}
   if((b=t.closest('[data-bonusof]'))){C.b.who=b.dataset.bonusof;ui.btab=null;ui.bsyn=!!b.dataset.bsyn;saveC();return;}
   if((b=t.closest('[data-dmgskill]'))){if(selectDamageSkill(b.dataset.dmgskill,b.dataset.dmgowner)){if(location.hash==='#damage')render();else location.hash='#damage';}else toast(mwText('未有可用傭兵對應此技能','No playable mercenary linked to this skill','이 스킬에 연결된 용병이 없습니다'));return;}
