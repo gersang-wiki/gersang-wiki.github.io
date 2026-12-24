@@ -5278,12 +5278,14 @@ function xmasQuote(o){
   // Show it as a reference, not as an exact match for the sale SKU.
   return {id,qty,price:id==='gi5131'?null:price,reference:id==='gi5131'?price:null,estimate};
  });
- const known=parts.reduce((a,p)=>a+(p.price?p.qty*p.price.price:0),0);
- const all=!appearance&&parts.every(p=>p.price);const estimateTotal=appearance?shopGpEstimate(gp)?.price:null;const extra=parts.reduce((a,p)=>a+(p.estimate?p.estimate.price*p.qty:0),0);const mixed=!appearance&&extra>0&&parts.every(p=>p.price||p.reference||p.estimate)?parts.reduce((a,p)=>a+(p.price||p.reference||p.estimate).price*p.qty,0):estimateTotal;
+ const baseKnown=parts.reduce((a,p)=>a+(p.price?p.qty*p.price.price:0),0);
+ // Unopened Global giftbox is a separate auction reference, not the random prize EV.
+ const g=gifts?shopAuction({item:'gi13620',gp:1}):null,giftQuote=g&&!g.stale?g:null,giftValue=giftQuote?giftQuote.price*gifts:0,known=baseKnown+giftValue;
+ const all=!appearance&&parts.every(p=>p.price)&&(!gifts||giftQuote);const estimateTotal=appearance?shopGpEstimate(gp)?.price:null;const extra=parts.reduce((a,p)=>a+(p.estimate?p.estimate.price*p.qty:0),0);const mixed=!appearance&&extra>0&&parts.every(p=>p.price||p.reference||p.estimate)&&(!gifts||giftQuote)?parts.reduce((a,p)=>a+(p.price||p.reference||p.estimate).price*p.qty,0)+giftValue:estimateTotal;
  const regular=parts.map(p=>(XMAS_PRE_SALE_GP[p.id]||0)*p.qty);
  const reg=regular.every(x=>x>0)?regular.reduce((a,x)=>a+x,0):null;
  const discount=reg===null?null:100*(reg-gp)/reg;
- return {key,gp,label:label?mwTri(label):xmasTitle(key),gifts,appearance,parts,known,all,mixed,extra,ratio:all?known/gp:null,reg,discount};
+ return {key,gp,label:label?mwTri(label):xmasTitle(key),gifts,appearance,parts,baseKnown,giftQuote,giftValue,known,all:Boolean(all),mixed,extra,ratio:all?known/gp:null,reg,discount};
 }
 function xmasNotice(snapshot){
  return snapshot?.announcements?.find(r=>{const u=geUrl(r?.url);return u&&new URL(u).searchParams.get('GSuid')===String(XMAS_SALE_NOTICE);});
@@ -5305,7 +5307,7 @@ function xmasSaleHtml(snapshot){
  const n=v=>num.format(v), won=v=>n(v)+' '+l('兩','taels','냥'), gp=v=>n(v)+' GP', per=l('兩／GP','taels/GP','냥/GP');
  const offers=XMAS_SALE_OFFERS.map(xmasQuote), ranked=offers.filter(r=>r.all).sort((a,b)=>b.ratio-a.ratio);
  const singles=offers.filter(r=>r.key.startsWith('gi')), sets=offers.filter(r=>!r.key.startsWith('gi')&&!r.appearance), looks=offers.filter(r=>r.appearance);
- const basis=l('拍賣估值優先採近 7 日最低價，其次採近 30 日最低價；缺價有 GP 原價時按平均比例估值；估值不參與真實拍賣排行。未扣兌換或交易費用。','Auction estimates use the 7-day low, then the 30-day low. Missing values with known GP prices use average GP estimates, excluded from auction rankings. Conversion and transaction fees are excluded.','경매 추정가는 7일 최저가, 없으면 30일 최저가를 사용한다. GP 추정가는 경매 순위에서 제외되며 교환·거래 비용은 포함하지 않는다.');
+ const basis=l('拍賣估值優先採近 7 日最低價，其次採近 30 日最低價；缺價有 GP 原價時按篩選後平均或同系列比例估值；估值不參與真實拍賣排行。未扣兌換或交易費用。','Auction estimates use the 7-day low, then the 30-day low. Missing values with known GP prices use filtered or same-family GP estimates, excluded from auction rankings. Conversion and transaction fees are excluded.','경매 추정가는 7일 최저가, 없으면 30일 최저가를 사용한다. GP 추정가는 경매 순위에서 제외되며 교환·거래 비용은 포함하지 않는다.');
  const noPrice=l('無可核實拍賣價','No verified auction price','확인된 경매가 없음');
  const giftAlt=l('鐵西的禮盒','Cho Chul Hee’s Giftbox','철희의 선물상자');
  const giftBadge=r=>r.gifts?'<span class="xsale-gift" title="'+esc(giftAlt)+'">'+icon(get('gi13620'),15)+' '+esc(l('禮盒','Giftbox','선물상자')+' ×'+r.gifts)+'</span>':'';
@@ -5322,17 +5324,17 @@ function xmasSaleHtml(snapshot){
    const value=a?.estimated?rewardValueText(a):a?won(a.price)+' · '+a.date+' · '+l(a.basis.startsWith('7')?'7 日':'30 日',a.basis.startsWith('7')?'7 days':'30 days',a.basis.startsWith('7')?'7일':'30일')+(p.reference?' · '+refNote:a.bound?' · '+l('可交易版參考價','Tradeable counterpart reference','거래 가능품 참고가')+' ('+xmasTitle(a.via)+')':''):noPrice;
    return '<li>'+detailLink(p.id,xmasTitle(p.id),p.qty)+'<span>'+esc(value)+'</span></li>';
   }).join('');
-  const gift=r.gifts?'<li>'+detailLink('gi13620',giftAlt,r.gifts)+'<span>'+esc(l('贈品，不計入估值','Bonus, excluded from estimates','증정품, 추정가 제외'))+'</span></li>':'';
+  const gift=r.gifts?'<li data-xsale-gift-value="'+r.giftValue+'">'+detailLink('gi13620',giftAlt,r.gifts)+'<span>'+esc(r.giftQuote?l('未開箱拍賣參考','Unopened box auction reference','미개봉 상자 경매 참고가')+' '+won(r.giftQuote.price)+' × '+r.gifts+' = '+won(r.giftValue)+' · '+r.giftQuote.date+' · '+l('同名版本未區分','Same-name versions not distinguished','동명 버전 미구분'):noPrice)+'</span></li>':'';
   const assets=(r.key.startsWith('gi')?r.parts:r.parts.slice(0,2)).map(p=>icon(get(p.id),r.parts.length>1?26:37)).join('');
   const compact=!r.key.startsWith('gi')&&r.parts.length>1?'<span class="xsale-pack">'+esc(r.parts.map(p=>xmasTitle(p.id)+' ×'+p.qty).join(' · '))+'</span>':'';
   const regularLabel=r.key.startsWith('gi')?l('活動前原價','Pre-sale price','행사 전 정가'):l('活動前逐件購買','Pre-sale price when bought separately','행사 전 개별 구매가');
   const regular=r.reg!==null?'<del aria-label="'+esc(regularLabel+' '+gp(r.reg))+'" title="'+esc(regularLabel)+'">'+gp(r.reg)+'</del>':'';
-  const value=r.mixed!=null?'<b data-xsale-gp-estimate>≈'+esc(won(r.mixed))+'</b> · '+esc(ml('estimate')):r.all?'<b>'+esc(n(r.ratio)+' '+per)+'</b> · '+esc(won(r.known)):r.appearance?esc(l('不作轉售排行','Not ranked for resale','재판매 순위 제외')):r.known?esc(l('已知拍賣小計','Known auction subtotal','확인된 경매 소계')+' '+won(r.known)):reference?'<span data-xsale-reference>'+esc(refLabel+' '+won(reference.price)+' · '+n(reference.price*r.parts[0].qty/r.gp)+' '+per)+'</span>':esc(noPrice);
-  const rank=rankMap.get(r.key);
+  const inclGift=r.gifts&&r.giftQuote?'<span data-xsale-includes-gift> · '+esc(l('含禮盒參考','Includes giftbox reference','선물상자 참고가 포함'))+'</span>':'';const value=r.mixed!=null?'<b data-xsale-gp-estimate>≈'+esc(won(r.mixed))+'</b> · '+esc(ml('estimate'))+(r.appearance?'':inclGift):r.all?'<b>'+esc(n(r.ratio)+' '+per)+'</b> · '+esc(won(r.known))+inclGift:r.appearance?esc(l('不作轉售排行','Not ranked for resale','재판매 순위 제외')):reference&&(!r.gifts||r.giftQuote)?'<span data-xsale-reference>'+esc(refLabel+' '+won(reference.price*r.parts[0].qty+r.giftValue)+' · '+n((reference.price*r.parts[0].qty+r.giftValue)/r.gp)+' '+per)+'</span>'+inclGift:r.known?esc(l('已知拍賣小計','Known auction subtotal','확인된 경매 소계')+' '+won(r.known))+inclGift:esc(noPrice);
+  const giftExtra=r.appearance&&r.giftQuote?' · '+esc(l('禮盒參考價','Giftbox reference','선물상자 참고가')+' '+won(r.giftValue)):'';const rank=rankMap.get(r.key);
   return '<details class="xsale-row'+(rank===1?' xsale-best':'')+'" data-xsale="'+esc(r.key)+'" data-xsale-gp="'+r.gp+'" data-xsale-value="'+(r.all?r.known:'')+'"><summary>'+
    '<span class="xsale-line"><span class="xsale-art" aria-hidden="true">'+assets+'</span><b class="xsale-label">'+esc(r.label)+'</b>'+
    '<span class="xsale-price">'+regular+'<strong>'+gp(r.gp)+'</strong></span><span class="xsale-badges">'+badge+giftBadge(r)+'</span>'+
-   compact+'<span class="xsale-meta">'+value+'</span></span></summary><ul class="xsale-parts">'+parts+gift+'</ul></details>';
+   compact+'<span class="xsale-meta">'+value+giftExtra+'</span></span></summary><ul class="xsale-parts">'+parts+gift+'</ul></details>';
  };
  const groups=[
   ['single',l('單品特價','Single-item offers','단품 할인'),singles],
@@ -5345,9 +5347,9 @@ function xmasSaleHtml(snapshot){
   const parts=(r.key.startsWith('gi')?r.parts:r.parts.slice(0,2)),art=parts.map(p=>icon(get(p.id),parts.length>1?23:32)).join('');
   return '<li><button type="button" data-xsale-jump="'+esc(r.key)+'"><span class="xsale-rank-num">'+rankMap.get(r.key)+'.</span><span class="xsale-rank-art" aria-hidden="true">'+art+'</span><span class="xsale-rank-label">'+esc(r.label)+'</span><b class="xsale-rank-value">'+esc(n(r.ratio)+' '+per)+'</b></button></li>';
  }).join('');
- const rankHtml=ranked.length?'<section class="xsale-ranking" data-xsale-group="rank"><h3>'+esc(l('拍賣性價比','Auction value per GP','GP당 경매 가치'))+'</h3><ol class="xsale-ranklist">'+rankItems(ranked.slice(0,3))+'</ol>'+
+ const rankHtml=ranked.length?'<section class="xsale-ranking" data-xsale-group="rank"><h3>'+esc(l('拍賣性價比（含禮盒參考）','Auction value per GP (incl. giftbox reference)','GP당 경매 가치 (선물상자 참고가 포함)'))+'</h3><ol class="xsale-ranklist">'+rankItems(ranked.slice(0,3))+'</ol>'+
  (ranked.length>3?'<details class="xsale-more"><summary>'+esc(l('展開其餘排行','See the rest of the rankings','나머지 순위 보기'))+'</summary><ol class="xsale-ranklist" start="4">'+rankItems(ranked.slice(3))+'</ol></details>':'')+'</section>':'';
- const rules=l('特賣商品原為不可交易；依官方公告，服裝以外可到客棧轉換。禮盒內容隨機，不計入拍賣估值或折扣。','Sale items start untradeable. Per the official notice, non-clothing items can be converted at the Tavern. Random giftbox contents are excluded from auction estimates and discounts.','할인 상품은 처음 거래 불가이며, 공식 공지에 따르면 의상 외에는 주막에서 교환할 수 있다. 무작위 선물상자는 경매 추정가와 할인율에 포함하지 않는다.');
+ const rules=l('特賣商品原為不可交易；依官方公告，服裝以外可到客棧轉換。鐵西禮盒按未開箱近期拍賣價（同名版本未區分）計入總價值及性價比；不另加隨機內容期望值，也不改原價折扣。','Sale items start untradeable. Per the official notice, non-clothing items can be converted at the Tavern. The unopened Cho Chul Hee giftbox auction reference (same-name versions not distinguished) is included in total value and GP ratio. Random prize EV is not added and the discount is unchanged.','할인 상품은 처음 거래 불가이며, 공식 공지에 따르면 의상 외에는 주막에서 교환할 수 있다. 철희 선물상자의 미개봉 경매 참고가(동명 버전 미구분)는 총 가치 및 GP 비율에 포함한다. 무작위 구성품 기대값은 추가하지 않으며 할인율은 그대로 유지한다.');
  const discountNote=l('折扣以 12 月 20 日核對的活動前商城價為準；禮包以同款同數量逐件加總。無法核實原價的商品不估折扣。','Discounts use pre-sale shop prices checked on Dec 20. Bundle benchmarks sum the same items and quantities bought separately. No discount is estimated without a verified regular price.','할인율은 12월 20일 확인한 행사 전 상점가 기준이다. 묶음은 동일 품목과 수량의 개별 정가를 합산한다. 정가를 확인할 수 없으면 할인율을 추정하지 않는다.');
  const date=MKT_T?'<span>'+esc(l('拍賣快照','Auction snapshot','경매 스냅샷')+' '+new Date(MKT_T).toISOString().slice(0,16).replace('T',' ')+' UTC')+'</span>':'';
  return '<section class="card xsale" data-xsale-root data-notr><header class="xsale-hero"><div><p class="xsale-kicker">'+esc(l('巨商國際服商城','The Great Merchant Global Shop','거상 국제 서버 상점'))+'</p><h2>'+esc(l('聖誕商城優惠','Christmas Shop Sale','크리스마스 상점 할인'))+'</h2><p>'+esc(l('對照原價、特價與贈品','Compare regular prices, sale prices and bonus gifts','정가·할인가·증정품 비교'))+'</p></div><div class="xsale-window"><strong>'+esc(l('12/22 00:00 至 12/30 07:00','Dec 22 00:00 to Dec 30 07:00','12월 22일 00:00~12월 30일 07:00'))+'</strong><span>'+esc(l('2026 年・公告未註明時區','2026 · notice does not specify a time zone','2026년 · 공지 시간대 미기재'))+'</span></div></header>'+
