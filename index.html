@@ -23,6 +23,7 @@
 <link rel="canonical" href="https://gersang-wiki.github.io/">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
 <style>
+[data-exp-conflict-panel]:empty{display:none}
 [data-unified-damage-page]{min-width:0;overflow-wrap:anywhere}[data-unified-damage-page] .card,[data-unified-damage-page] .exr,[data-unified-damage-page] .grid2,[data-unified-damage-page] .grid2>*{min-width:0;max-width:100%}[data-unified-damage-page] select,[data-unified-damage-page] input{max-width:100%;min-width:0}[data-unified-damage-page] .row .nm{min-width:0;overflow-wrap:anywhere}[data-unified-damage-page] .bd td{overflow-wrap:anywhere;white-space:normal}
 
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -4485,14 +4486,15 @@ function vExp(){const e=C.e;exMig(e);e.mons=e.mons||[];e.on=e.on||{};e.val=e.val
   <section class="card" style="display:grid;gap:10px"><h2 style="margin:0" data-notr>${mwText("三、經驗加成","3. EXP bonuses","3. 경험치 보너스")}</h2><p class="small muted" data-notr style="margin:0">${esc(mwText("下列數值是計算公式的係數，不等同於最終經驗值增加百分比。推算項目已註明。","Values below are formula coefficients, not direct percentage increases in final EXP. Estimated entries are labelled.","아래 값은 계산 공식의 계수이며 최종 경험치 증가율과 동일하지 않습니다. 추정 항목은 표시합니다."))}</p>
    ${ci('e','r','伺服器經驗倍率（平時 1，七倍經填 7）','1')}
    ${['k','m','p','mir'].map(g=>`<div><div class="small muted" style="margin-bottom:4px">${esc(exGroupLabel(g))}</div><div class="exg">${grp(g)}</div></div>`).join('')}
-   <details class="fx"><summary>計法（已經用實際打怪數據核對）</summary><div class="small" style="line-height:1.8">
-    基礎 ＝ Σ 怪物經驗 × 隻數（有挑釁符 ×2）<br>
-    尾刀倍數 k ＝ 1 ＋ 七福 ＋ 新手<br>倍率 M ＝ 伺服器倍率 ＋ 七福 ＋ 新手<br>
-    吸經 ＝ 基礎 ×（k ＋ M × 加成合計）÷ 10<br>
-    ・主角：加成合計全部計入；兵：只計 Feast、商團宴會、日積月累<br>
-    ・鏡兵：兵吸經 ＋ 基礎 × k ÷ 10<br>
-    打手 ＝ 基礎 × M ＋ 兵吸經</div></details></section>
-  <section class="card" aria-live="polite"><h2>結果</h2><div id="o-e" class="out"></div></section>
+   <details class="fx" data-notr data-exp-formula><summary>${mwText("計法（已用實際打怪數據核對）","Formula (checked against observed battles)","계산식 (실전 데이터 대조)")}</summary><div class="small" style="line-height:1.8">
+    ${mwText("基礎 ＝ Σ 怪物經驗 × 隻數（有挑釁符 ×2）","Base = Σ monster EXP × count (Provoke ×2)","기본 = Σ 몬스터 경험치 × 수량 (도발부 ×2)")}<br>
+    ${mwText("尾刀倍數 k ＝ 1 ＋ 七福 ＋ 新手","Kill multiplier k = 1 + Everything Goes + beginner","막타 배율 k = 1 + 다다익선 + 초보")}<br>
+    ${mwText("倍率 M ＝ 伺服器倍率 ＋ 七福 ＋ 新手","Multiplier M = server multiplier + Everything Goes + beginner","배율 M = 서버 배율 + 다다익선 + 초보")}<br>
+    ${mwText("吸經 ＝ 基礎 ×（k ＋ M × 加成合計）÷ 10","Shared EXP = base × (k + M × total bonus) ÷ 10","흡수 경험치 = 기본 × (k + M × 보너스 합계) ÷ 10")}<br>
+    ${mwText("主角：加成合計全部計入；兵：只計 Feast、商團宴會、日積月累","Main: all bonuses; mercenaries: Feast, guild banquet and Double Bonus EXP","주인공: 전체 보너스; 용병: 잔치, 상단연회, 일취월장")}<br>
+    ${mwText("鏡兵：兵吸經 ＋ 基礎 × k ÷ 10","Mirror merc. = merc. shared EXP + base × k ÷ 10","거울 용병 = 용병 흡수 경험치 + 기본 × k ÷ 10")}<br>
+    ${mwText("打手 ＝ 基礎 × M ＋ 兵吸經","Attacker = base × M + merc. shared EXP","격수 = 기본 × M + 용병 흡수 경험치")}</div></details></section>
+  <section class="card" aria-live="polite"><h2 data-notr>${mwText("結果","Results","결과")}</h2><div id="o-e" class="out"></div></section>
   <details class="fx" data-exp-level-table data-notr><summary>${mwText("完整升級表","Full level table","전체 레벨 표")}</summary>${wideTableHint(mwText("完整升級表","Full level table","전체 레벨 표"))}<table class="dt"><tr><th scope="col" class="r">${mwText("等級","Level","레벨")}</th><th scope="col" class="r">${mwText("累積經驗","Cumulative EXP","누적 경험치")}</th><th scope="col" class="r">${mwText("升下一級要","EXP to next level","다음 레벨 경험치")}</th><th scope="col" class="r">${mwText("當級能力點","Level stat points","현재 레벨 능력치")}</th><th scope="col" class="r">${mwText("累積能力點","Cumulative stat points","누적 능력치")}</th></tr>${(X.lv||[]).map(r=>`<tr><td class="r">${r[0]}</td><td class="r">${int(r[1])}</td><td class="r">${int(r[2])}</td><td class="r">${r[0]>1?4+r[3]:0}</td><td class="r">${accAt(r[0])}</td></tr>`).join('')}</table></div></details>`;}
 function expRoles(e){exMig(e);const on=e.on||{},val=e.val||{};const V=k=>{const d=EXB.find(x=>x[0]===k);return on[k]?N(EXST[k]&&val[k]!=null?val[k]:d[2]):0;};
   const base=(e.mons||[]).reduce((s,m)=>s+emExp(m)*N(m[1]),0)*(on.tb?2:1);
@@ -4510,11 +4512,11 @@ function calcExp(){const e=C.e,T=X.lv||[];if(!T.length)return;const o=$('#o-e');
   if(!expMonsterInputsValid(e)){o.innerHTML='<p class="small" data-notr role="alert" data-exp-invalid-monsters style="color:var(--red)">'+esc(mwText('怪物數量必須為正整數，經驗必須為非負整數。','Monster counts must be positive integers and EXP nonnegative integers.','몬스터 수량은 양의 정수, 경험치는 0 이상의 정수여야 합니다.'))+'</p>';saveC();return;}
   const team=expTeamInputs(e);if(team.errors.length){o.innerHTML='<div data-notr data-exp-invalid-team role="alert" class="small" style="color:var(--red)">'+team.errors.map(k=>'<p style="margin:4px 0">'+esc(expTeamError(k))+'</p>').join('')+'</div>';saveC();return;}
   const R=expRoles(e);const sec=team.sec;
-  const tm=n=>{const h=n*sec/3600;return sec>0?(h<1?fmt(h*60)+' 分鐘':fmt(h)+' 小時'+(h>=3?`（遊戲 ${fmt(h/3)} 日）`:'')):'';};
+  const tm=n=>{const h=n*sec/3600;return sec>0?(h<1?fmt(h*60)+' '+mwText('分鐘','min','분'):fmt(h)+' '+mwText('小時','h','시간')+(h>=3?'（'+mwText('遊戲 '+fmt(h/3)+' 日',fmt(h/3)+' game days','게임 '+fmt(h/3)+'일')+'）':'')):'';};
   const row=(l,v)=>{const n=v>0?Math.ceil(need/v):0;return`<tr><td>${l}</td><td class="r">${int(v)}</td><td class="r"><b>${v>0?n.toLocaleString('en-US'):'—'}</b></td><td class="r small">${v>0?tm(n):''}</td></tr>`;};
-  o.innerHTML=`<table class="bd"><tr><td>由 Lv ${a} 到 Lv ${b} 還要</td><td>${int(need)}</td></tr><tr data-exp-current-total><td data-notr>${mwText('角色目前總累積經驗','Current cumulative EXP','현재 누적 경험치')}</td><td>${int(L.total)}</td></tr><tr><td>基礎經驗（每場）</td><td>${int(R.base)}</td></tr><tr><td>尾刀倍數 k／倍率 M</td><td>${fmt(R.k)}／${fmt(R.M)}</td></tr><tr><td>加成合計（主角／兵）</td><td>${fmt(R.A)}／${fmt(R.P)}</td></tr></table>
-   ${R.base>0?`<div class="tw" style="margin-top:10px"><table class="dt"><tr><th>哪個升</th><th class="r">每場經驗</th><th class="r">要打幾場</th><th class="r">時間</th></tr>${row('打手（尾刀＋吸經）',R.killer)}${row('主角（吸經）',R.main)}${row('兵（吸經）',R.merc)}${R.mir!==R.merc?row('鏡兵（吸經）',R.mir):''}</table></div>`+(()=>{const n=1+team.pk,mi=team.pm,others=team.others;const tot=R.killer+R.main+R.merc*others+R.mir*mi;return`<table class="bd" data-exp-team-total style="margin-top:10px"><tr><td><b>每場全隊總經驗</b><div class="small muted">主角 1 ＋ 打手 1 ＋ 普通兵 ${others}${mi?` ＋ 鏡兵 ${mi}`:''}（兵共 ${n-1} 隻）</div></td><td><b>${int(tot)}</b></td></tr></table>`;})():'<p class="small muted" style="margin:8px 0 0">加入怪物後才可以計算場數。</p>'}
-   <p class="small muted" style="margin:8px 0 0">期間取得能力點 ${Math.max(0,accAt(b)-accAt(a))} 點。</p>`;saveC();}
+  o.innerHTML=`<table class="bd" data-notr data-exp-result-summary><tr><td>${esc(mwText("Lv "+a+" 至 Lv "+b+" 尚需","EXP needed from Lv "+a+" to Lv "+b,"Lv "+a+"~"+b+" 필요 경험치"))}</td><td>${int(need)}</td></tr><tr data-exp-current-total><td data-notr>${mwText('角色目前總累積經驗','Current cumulative EXP','현재 누적 경험치')}</td><td>${int(L.total)}</td></tr><tr><td>${esc(mwText("基礎經驗（每場）","Base EXP per battle","전투당 기본 경험치"))}</td><td>${int(R.base)}</td></tr><tr><td>${esc(mwText("尾刀倍數 k／倍率 M","Killing-blow k / multiplier M","막타 k / 배율 M"))}</td><td>${fmt(R.k)}／${fmt(R.M)}</td></tr><tr><td>${esc(mwText("加成合計（主角／兵）","Bonus sum (main / merc.)","보너스 합계 (주인공 / 용병)"))}</td><td>${fmt(R.A)}／${fmt(R.P)}</td></tr></table>
+   ${R.base>0?`<div style="margin-top:10px">${wideTableHint(mwText("升級結果","Level-up results","레벨업 결과"))}<table class="dt" data-notr data-exp-role-results><tr><th scope="col">${mwText("角色","Role","역할")}</th><th scope="col" class="r">${mwText("每場經驗","EXP / battle","전투당 경험치")}</th><th scope="col" class="r">${mwText("場數","Battles","전투 횟수")}</th><th scope="col" class="r">${mwText("時間","Time","시간")}</th></tr>${row(mwText("打手（尾刀＋吸經）","Attacker (kill + share)","격수 (막타 + 흡수)"),R.killer)}${row(mwText("主角（吸經）","Main (share)","주인공 (흡수)"),R.main)}${row(mwText("兵（吸經）","Mercenary (share)","용병 (흡수)"),R.merc)}${R.mir!==R.merc?row(mwText("鏡兵（吸經）","Mirror merc. (share)","거울 용병 (흡수)"),R.mir):''}</table></div></div>`+(()=>{const n=1+team.pk,mi=team.pm,others=team.others;const tot=R.killer+R.main+R.merc*others+R.mir*mi;return`<table class="bd" data-notr data-exp-team-total style="margin-top:10px"><tr><td><b>${mwText("每場全隊總經驗","Team EXP / battle","전투당 부대 총 경험치")}</b><div class="small muted">${mwText("主角","Main","주인공")} 1 ＋ ${mwText("打手","Attacker","격수")} 1 ＋ ${mwText("普通兵","Mercenaries","일반 용병")} ${others}${mi?` ＋ ${mwText("鏡兵","Mirror merc.","거울 용병")} ${mi}`:''}（${mwText("兵共 "+(n-1)+" 隻",(n-1)+" mercenaries","용병 총 "+(n-1)+"명")}）</div></td><td><b>${int(tot)}</b></td></tr></table>`;})():'<p class="small muted" data-notr style="margin:8px 0 0">'+esc(mwText('加入怪物後才可以計算場數。','Add monsters to calculate battle count.','몬스터를 추가하면 전투 횟수를 계산합니다.'))+'</p>'}
+   <p class="small muted" data-notr data-exp-stat-points style="margin:8px 0 0">${esc(mwText("期間取得能力點","Stat points gained","획득 능력치 점수"))} ${Math.max(0,accAt(b)-accAt(a))}</p>`;refreshWideTableHints(o);saveC();}
 
 
 
