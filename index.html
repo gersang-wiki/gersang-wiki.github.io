@@ -1664,7 +1664,7 @@ function vDetail(id,t,e){
     const pg=proGather(id);
     if(pg.length)b+=section('採集',`<table class="dt"><tr><th>技能</th><th class="r">需要等級</th><th class="r">費用</th></tr>${pg.map(([k,p])=>`<tr><td><a href="#pro">${PRO_L[k]}</a></td><td class="r">${p.lv}</td><td class="r">${int(p.fee)}</td></tr>`).join('')}</table>`);
     const mk=(e.recipe||[]).length||e.by,po=proOf(id);
-    {const st=statOf(id);if(st&&get(st.mon))b+=section('如何製作',rows([row(st.mon,chip('合成再封印','hot')+chip('Lv '+st.lv))])+`<p class="small muted" style="margin:8px 0 0">合成這隻幻獸，練到 Lv ${st.lv} 或以上，再封印成石像。</p><div class="bar" style="margin-top:8px"><a class="btn" href="#mats" data-matsof="${esc(id)}">計入所有原材料</a></div>`);}
+    {const st=statOf(id);if(st&&get(st.mon))b+=section('如何製作',rows([row(st.mon,chip('合成再封印','hot')+chip('Lv '+st.lv))])+`<p class="small muted" style="margin:8px 0 0"><span data-notr>${mwText('取得此角色並練至','Obtain this unit and level it to','해당 용병 획득 후 육성 레벨')} Lv ${st.lv}${st.lv===200?'+' :'–'+(st.lv+9)}${mwText('，再向操練師_幻封印。','; then seal it through Trainer Hwan.',' 후 조련사_환에게 봉인.')} ${st.dragon?mwText('新幻獸龍只能封印 Lv200 不可交易石像。','New dragons seal only as untradeable Lv200 statues.','신환수룡은 거래불가 Lv200 석상만 봉인 가능.') :''}</span></p><div class="bar" style="margin-top:8px"><a class="btn" href="#mats" data-matsof="${esc(id)}">計入所有原材料</a></div>`);}
     if(mk||po.length)b+=section('如何製作',(e.by?rows([row(e.by,chip('製作 NPC'),get(e.by)&&get(e.by).at?nm(get(get(e.by).at)):'')]):'')+facHtml(e)+vilHtml(e)+pairRows(e.recipe,'q')+(()=>{const r=(e.recipe||[]).length?recipeFor0(id):null;if(!r||!r.m.length)return'';const c=unitCost(r.m,r.fee,r.y,id);return isFinite(c)?`<p class="small" style="margin:6px 0 0">${chip('合 '+int(Math.round(c))+' 兩／個','hot')}${r.y>1?` <span class="muted">每次做 ${r.y} 個，已計每個成本</span>`:''}</p>`:'';})()
       +po.map(([k,p])=>`<p class="small" style="margin:10px 0 4px"><a href="#pro">${PRO_L[k]}</a> Lv ${p.lv}–${p.cap}，每次做 ${p.n} 件，手續費 ${int(p.fee)}</p>${rows(p.m.map(m=>row(m[0],chip('×'+m[1],'cond')+(m[2]?chip('+'+m[2]):''))))}${(()=>{const c=unitCost(p.m.map(m=>[m[0],m[1]]),p.fee,p.n||1,id);return isFinite(c)?`<p class="small" style="margin:6px 0 0">${chip('合 '+int(Math.round(c))+' 兩／個','hot')}</p>`:'';})()}`).join('')
       +(((e.recipe||[]).some(r=>r.q!=='工具')||po.some(([k,p])=>p.m.length))?`<div class="bar" style="margin-top:8px"><a class="btn" href="#mats" data-matsof="${esc(id)}">計入所有原材料</a></div>`:`<p class="small muted" style="margin:8px 0 0">只需要工具和作業量，不消耗材料。</p>`));
@@ -1904,7 +1904,11 @@ function mercTraits(id, traits){
  }).join('')+'</div><p class="small muted" style="margin:8px 0 0" data-notr>'+esc(l('特性以點數升級；表格列出每級原檔數值。','Talents upgrade with points; tables show native values by rank.','특성 포인트로 강화하며 표는 레벨별 원본 값을 표시합니다.'))+'</p>');
 }
 
-const statueUntradeable=e=>!!e&&/不可交易/.test(e.zh||'');
+const OLD_FEY=new Set(['guM102','guM123','guM124','guM125']);
+const SACRED_STATUE_SPECIES=new Set(['guE74','guE75','guE76','guE77']);
+const DRAGON_FEY=new Set(['guT116','guT117','guT121','guT122']);
+const DRAGON_STATUE_IDS=new Set(['gi10747','gi10748','gi10749','gi10750']);
+const statueUntradeable=e=>!!e&&(!!(e.lim&128)||/不可交易|交易不可|綁定/.test(e.zh||'')||/거래\s*불가/.test(e.ko||''));
 function mercDetail(id,e){let b='';const s=e.st||{};
   if(e.cat==='主角')b+=section('主角資料',statDl([['國家',e.nat],['性別',e.sex],['轉職',e.job],['職業',TXT(e.jobn)],['需要等級',s.lv||'']]));
   if(e.face&&e.img)b+=`<section class="card bodycard"><div class="bodyimg">${rotImg(e,120)}</div><div class="bodystat">${e.desc?`<p class="pre" style="margin:0">${esc(TXT(e.desc))}</p>`:''}${e.hire?`<p class="small muted" style="margin:8px 0 0">${esc(e.hire.ko?mwText(e.hire.zh,e.hire.en,e.hire.ko):TXT(e.hire))}</p>`:''}${certLinks(id)}</div></section>`;
@@ -2893,10 +2897,10 @@ function recipeFor0(id){const st=statOf(id);if(st){const R=routeItems(st.mon);re
 let MNC=LS.get('gs-mnocraft',{});
 const buyIt=(id,depth)=>depth>0&&!!MNC[id];
 let TWS=null;const townBuy=id=>{if(!TWS){TWS=new Set();(SY().towns||[]).forEach(t=>(t.goods||[]).forEach(([i])=>TWS.add(i)));if(!TWS.size){TWS=null;return 0;}}return TWS.has(id)&&!faceOf(get(id))?basePrice(id):0;};
-const buySrc0=id=>{const m=mkt(id),a=m&&m.src!=='NPC'?N(m.p):0,t=townBuy(id);return a>0&&(!(t>0)||a<=t)?{p:a,k:'A',m}:t>0?{p:t,k:'T'}:null;};
+const buySrc0=id=>{if(DRAGON_STATUE_IDS.has(id))return null;const m=mkt(id),a=m&&m.src!=='NPC'?N(m.p):0,t=townBuy(id);return a>0&&(!(t>0)||a<=t)?{p:a,k:'A',m}:t>0?{p:t,k:'T'}:null;};
 /* 不可交易道具可以轉成可交易版（遊戲的轉換表）：價值等同可交易版 */
 let CTR=null;const ctrOf=id=>{if(!CTR){CTR={};(((SY().misc||{}).ctrade||{}).tabs||[]).forEach(t=>(t.rows||[]).forEach(r=>{if(r[0]&&r[0].i&&r[1]&&r[1].i)CTR[r[0].i]=[r[1].i,N(r[1].q)||1];}));}return CTR[id];};
-const buySrc=id=>{const b=buySrc0(id);if(b)return b;const c=ctrOf(id);if(c){const t=buySrc0(c[0]);if(t)return{p:t.p*c[1],k:'C',via:c[0],m:t.m};}return null;};
+const buySrc=id=>{if(DRAGON_STATUE_IDS.has(id))return null;const b=buySrc0(id);if(b)return b;const c=ctrOf(id);if(c){const t=buySrc0(c[0]);if(t)return{p:t.p*c[1],k:'C',via:c[0],m:t.m};}return null;};
 function unitCost(m,fee,y,id){let c=N(fee);for(const [mi,q] of m){const v=craftReal(mi,[id],1,false);if(!isFinite(v))return NaN;c+=N(q)*v;}return c/(N(y)||1);}
 const realPrice=id=>{if(MPR[id]!==''&&MPR[id]!=null)return N(MPR[id]);const b=buySrc(id);return b?b.p:0;};
 function craftReal(id,path,depth,self){const r=depth<6&&!path.includes(id)&&(self||!buyIt(id,depth))?recipeFor(id):null;
@@ -3389,12 +3393,13 @@ function vStatue(){const L=SY().statue||[];
     const chips=(a,u)=>a.sort((p,q)=>p.lv-q.lv).map(o=>`<a class="lvc${u?' ut':''}" href="#${esc(o.id)}">${o.lv?'Lv'+o.lv:esc(nm(o.e))}${u?' <small>不可交易</small>':''}</a>`).join('');
     const st=it.filter(o=>o.lv&&!ut(o)),stU=it.filter(o=>o.lv&&ut(o)),root=it.filter(o=>!o.lv);
     return`<div class="prow">${m?`<a class="pico stico" href="#${esc(x.mon)}">${icon(m,48,'face')||icon(m,48)}</a>`:''}<div class="pbody"><div class="phead">${m?`<a class="pname" href="#${esc(x.mon)}">${esc(nm(m))}</a>`:`<span class="pname">${esc(x.ko)}</span>`}</div>
-      ${st.length||stU.length?`<div class="small muted stl">${icon((st[0]||stU[0]).e,22)}石像（${st.length} 個等級）</div><div class="lvcs">${chips(st)}${chips(stU,1)}</div>`:''}</div></div>`;};
+      ${st.length||stU.length?`<div class="small muted stl">${icon((st[0]||stU[0]).e,22)}石像（${new Set(it.filter(o=>o.lv).map(o=>o.lv)).size} 個等級）</div><div class="lvcs">${chips(st)}${chips(stU,1)}</div>`:''}</div></div>`;};
   const roots=L.flatMap(x=>x.l.filter(([lv])=>!lv).map(([,id])=>[x.mon,id])).filter(([,id])=>get(id));
-  const grp=c=>L.filter(x=>{const m=x.mon&&get(x.mon);return m&&m.cat===c&&x.l.some(([lv])=>lv);});
-  return`${crumb([['幻獸・神獸石像']])}<h1>幻獸・神獸石像</h1><p class="lead">石像封印了幻獸或者神獸的力量，等級由 Lv100 到 Lv200，是合成上一級神獸的材料。神獸紅利 ＝ 用來合成的石像等級平均。麒麟沒有石像，是用 4 隻神獸合成。</p>
+  const grp=c=>L.filter(x=>x.l.some(([lv])=>lv)&&(c==='幻獸'?OLD_FEY.has(x.mon):c==='神獸'?SACRED_STATUE_SPECIES.has(x.mon):DRAGON_FEY.has(x.mon)));
+  return`${crumb([['幻獸・神獸石像']])}<h1>幻獸・神獸石像</h1><p class="lead" data-notr>${mwText('普通幻獸及四神獸可封印Lv100–200石像（每10級向下取整）。四神獸用3種不同普通幻獸石像；麒麟用4種神獸石像。四種新幻獸龍只能在Lv200以上封印為Lv200不可交易石像，屬覺醒武器材料，不可取代普通幻獸石像。','Classic mythical and four divine beasts seal as Lv100–200 statues (round down to tens). Divine beasts need 3 distinct classic mythical statues; Kirin needs all 4 divine statues. New dragon beasts seal only at Lv200+ as untradeable Lv200 statues for awakened weapons, never as classic statue substitutes.','기존 환수와 4신수는 Lv100–200 석상 (10레벨 단위 내림). 신수는 서로 다른 기존 환수 석상 3개, 기린은 신수 석상 4개 필요. 신환수룡은 Lv200 이상에서만 봉인, 각성 무기용 거래불가 Lv200 석상이며 기존 환수 석상 대체 불가.')}</p>
   ${section(`幻獸石像（${grp('幻獸').length}）`,`<div class="plist">${grp('幻獸').map(card).join('')}</div>`)}
   ${section(`神獸石像（${grp('神獸').length}）`,`<div class="plist">${grp('神獸').map(card).join('')}</div>`)}
+  ${section(`<span data-notr>${mwText('新幻獸龍石像','New dragon beast statues','신환수룡 석상')}（${grp('龍').length}）</span>`,`<div class="plist">${grp('龍').map(card).join('')}</div><p data-notr class="small muted"><a href="https://www.gersang.co.kr/news/notice.gs?GSbid=1004&amp;GScid=&amp;GSserKey=&amp;GSserType=&amp;page=16" target="_blank" rel="noopener noreferrer">${mwText('韓服封印規則公告','Official Korean sealing update','한국 공식 봉인 공지')}</a></p>`) }
   ${section(`神獸之根源（${roots.length}）`,`<p class="small muted" style="margin:0 0 8px">神獸之根源是合成神獸的材料，不是石像；麒麟沒有石像，只有根源。</p>${rows(roots.map(([mon,id])=>row(id,mon&&get(mon)?chip(nm(get(mon))):'')))}`)}
   <div class="bar"><a class="btn" href="#bonus">去紅利計算 ›</a></div>`;}
 const CTN=['力量','敏捷','智力','體力','打擊抵抗','法術抵抗','屬性攻擊力'];
@@ -3585,6 +3590,7 @@ const INDIA={guD81:['guU01','guU100','guU59','guU11'],guD115:['guU02','guU13','g
 const INDIA_MONSTER_TRAINING=new Set(['guF3','guF9','guF2','guF14','guD79','guF15','guD78','guF4','guF1']);
 function ruleOf(id){const e=get(id);if(!e)return{t:'base'};const fr=(e.from||[]).filter(x=>get(x.id));
   if(id==='guF40')return{t:'base',fixed:500};
+  if(OLD_FEY.has(id))return{t:'base',nameplate:true};
   if(id==='guH47')return{t:'base',fixed:0,certRef:true};
   if(e.summon&&!(e.from||[]).length&&CERT_MERC[e.summon]===id)return{t:'base',certUnknown:true};
   if(e.cat==='主角'&&/^guB1[0-9]$/.test(id)&&fr.length===1)return{t:'job',mainSecond:true,d:5,alts:fr.map(x=>({...x,lv:250}))};
@@ -3596,12 +3602,13 @@ function ruleOf(id){const e=get(id);if(!e)return{t:'base'};const fr=(e.from||[])
   const lg=fr.filter(x=>x.k==='傳說');if(lg.length)return{t:'legend',kids:lg};
   const cb=fr.filter(x=>x.k==='合成');
   if(cb.length){if(id==='guT79')return{t:'sum',d:30,kids:cb};if(e.cat==='轉職怪物')return e.nat==='印度'?{t:'sum',d:10,kids:cb}:{t:'avg',kids:cb};
+    if(DRAGON_FEY.has(id))return{t:'sum',d:30,kids:cb,dragon:true};
     if(e.cat==='凶獸'||e.cat==='幻獸')return{t:'sum',d:30,kids:cb,unsure:e.cat==='幻獸'};
     return{t:'sum',d:10,kids:cb,unsure:!['四天王','明王'].includes(e.cat)};}
   const alts=fr.filter(x=>JOBK.includes(x.k));if(!alts.length)return{t:'base'};
   return{t:'job',d:e.cat==='凶獸'?10:5,alts,unsure:e.cat==='明王'||e.cat==='怪物'};}
-const STL=v=>Math.max(100,Math.min(200,Math.round((N(v)||100)/10)*10));
-const RULE_TXT=r=>({base:r.certUnknown?mwText('證書紅利未確認（暫按0估算，可手填）','Certificate bonus unverified (estimate assumes 0; enter actual bonus)','증서 보너스 미확인 (0으로 추정, 직접 입력)'):r.certRef?mwText('證書僱用紅利 0（韓服參考）','Certificate hire bonus 0 (KR reference)','증서 고용 보너스 0 (한국 참고)'):r.fixed?mwText('固定僱用紅利 ＋'+r.fixed,'Fixed hire bonus +'+r.fixed,'고정 고용 보너스 +'+r.fixed):'沒有前置，紅利 0（可以自己填已知紅利）',job:r.sameJob?mwText('職業書換國籍／職業：保留原一轉等級及紅利，不額外取得轉職紅利（韓服參考；十匙一飯另計）','Job book changes nationality/job: retains first-job level and bonus; no extra promotion bonus (KR reference; nationality-change bonus separate)','직업서 국적·직업 변경: 1차 레벨·보너스 승계, 전직 보너스 추가 없음 (한국 참고; 십시일반 별도)'):r.mainSecond?mwText('二轉維持 Lv250；韓服參考計算為一轉總能力 ÷ 5（國際服待實測）','Second job retains Lv250; KR reference estimates first-job total stats / 5 (Global unverified)','2차 전직 Lv250 유지; 한국 참고 계산식은 1차 총 스탯 / 5 (국제 서버 미검증)'):r.india?(r.monster?mwText('紅利 ＝ 前置怪物等級（Lv100以上）','Bonus = prerequisite monster level (Lv100+)','보너스 = 재료 몬스터 레벨 (Lv100 이상)'):'紅利 ＝ 用來轉的四國傭兵等級（要 Lv100 以上）'):`紅利 ＝ 前置兵總能力 ÷ ${r.d}`,legend:mwText('紅利 ＝ 四個材料純能力（不含白衣）合計 ÷ 20 ＋ 白衣紅利合計 ÷ 4','Bonus = total pure stats (excluding Rebirth) / 20 + total Rebirth bonus / 4','보너스 = 백의 제외 순수 스탯 합계 / 20 + 백의 스탯 합계 / 4'),sum:`紅利 ＝ 材料總能力合計 ÷ ${r.d}`,avg:'紅利 ＝ 材料等級平均',statue:`紅利 ＝ ${r.n} 個${r.lab}等級平均（石像只有 Lv100、110…200，每 10 級一種）`})[r.t]+(r.unsure?'（這條公式未有官方資料證實）':'');
+const STL=v=>Math.max(100,Math.min(200,Math.floor((N(v)||100)/10)*10));
+const RULE_TXT=r=>({base:r.nameplate?mwText('命牌直接僱用，沒有合成前置（紅利按0估算）','Direct nameplate hire, no fusion prerequisites (0 bonus estimate)','명패 직접 고용, 합성 재료 없음 (보너스 0 추정)'):r.certUnknown?mwText('證書紅利未確認（暫按0估算，可手填）','Certificate bonus unverified (estimate assumes 0; enter actual bonus)','증서 보너스 미확인 (0으로 추정, 직접 입력)'):r.certRef?mwText('證書僱用紅利 0（韓服參考）','Certificate hire bonus 0 (KR reference)','증서 고용 보너스 0 (한국 참고)'):r.fixed?mwText('固定僱用紅利 ＋'+r.fixed,'Fixed hire bonus +'+r.fixed,'고정 고용 보너스 +'+r.fixed):'沒有前置，紅利 0（可以自己填已知紅利）',job:r.sameJob?mwText('職業書換國籍／職業：保留原一轉等級及紅利，不額外取得轉職紅利（韓服參考；十匙一飯另計）','Job book changes nationality/job: retains first-job level and bonus; no extra promotion bonus (KR reference; nationality-change bonus separate)','직업서 국적·직업 변경: 1차 레벨·보너스 승계, 전직 보너스 추가 없음 (한국 참고; 십시일반 별도)'):r.mainSecond?mwText('二轉維持 Lv250；韓服參考計算為一轉總能力 ÷ 5（國際服待實測）','Second job retains Lv250; KR reference estimates first-job total stats / 5 (Global unverified)','2차 전직 Lv250 유지; 한국 참고 계산식은 1차 총 스탯 / 5 (국제 서버 미검증)'):r.india?(r.monster?mwText('紅利 ＝ 前置怪物等級（Lv100以上）','Bonus = prerequisite monster level (Lv100+)','보너스 = 재료 몬스터 레벨 (Lv100 이상)'):'紅利 ＝ 用來轉的四國傭兵等級（要 Lv100 以上）'):`紅利 ＝ 前置兵總能力 ÷ ${r.d}`,legend:mwText('紅利 ＝ 四個材料純能力（不含白衣）合計 ÷ 20 ＋ 白衣紅利合計 ÷ 4','Bonus = total pure stats (excluding Rebirth) / 20 + total Rebirth bonus / 4','보너스 = 백의 제외 순수 스탯 합계 / 20 + 백의 스탯 합계 / 4'),sum:r.dragon?mwText('三隻轉職怪物總能力 ÷ 30（韓服參考；國際服待實測）','Three promoted monsters’ total stats / 30 (KR reference; Global unverified)','전직 몬스터 3마리 총 스탯 / 30 (한국 참고; 국제 서버 미검증)'):`紅利 ＝ 材料總能力合計 ÷ ${r.d}`,avg:'紅利 ＝ 材料等級平均',statue:mwText('紅利 ＝ '+r.n+' 個不同'+r.lab+'等級平均（Lv100–200，每10級一種）','Bonus = average level of '+r.n+' distinct '+(r.n===4?'divine beast':'classic mythical beast')+' statues (Lv100–200, every 10 levels)','보너스 = 서로 다른 '+r.n+'개 '+(r.n===4?'신수':'기존 환수')+' 석상 레벨의 평균 (Lv100–200, 10레벨 단위)')})[r.t]+(r.unsure?'（這條公式未有官方資料證實）':'');
 const BONUS_CERT_200={guD58:'gi7329',guD55:'gi7330',guD57:'gi7331',guD56:'gi7332'};
 const BN=()=>C.b.n=C.b.n||{};
 const stOf=p=>BN()[p]||(BN()[p]={});
@@ -3625,8 +3632,10 @@ function bonusOf(n){const s=stOf(n.p);if(hasB(s))return Math.floor(N(s.B));const
   if(r.t==='avg')return Math.floor(n.kids.reduce((a,k)=>a+lvOf(k),0)/n.kids.length);
   if(r.t==='statue'){const ss=s.s||[];let t=0;for(let i=0;i<r.n;i++)t+=STL(ss[i]);return Math.floor(t/r.n);}
   return 0;}
+const statueIsReady=n=>!!stOf(n.p).statueReady;
+const statueExtraExp=n=>n.r.t==='statue'&&n.r.n===4&&!statueIsReady(n)?12*expAt(100):0;
 function expOf(n,root){const s=stOf(n.p);let c=root||n.sameLevelAs?0:expAt(lvOf(n));if(hasB(s))return c;
-  if(n.r.t==='statue'){const ss=s.s||[];for(let i=0;i<n.r.n;i++)c+=expAt(STL(ss[i]));}
+  if(n.r.t==='statue'&&!statueIsReady(n)){const ss=s.s||[];for(let i=0;i<n.r.n;i++)c+=expAt(STL(ss[i]));c+=statueExtraExp(n);}
   for(const k of n.kids)c+=expOf(k,false);return c;}
 /* frontiers: arrays of {v,c,a}, v desc, c strictly desc */
 function pareto(p){p.sort((a,b)=>b.v-a.v||a.c-b.c);const o=[];let b=Infinity;for(const x of p)if(x.c<b){o.push(x);b=x.c;}return o;}
@@ -3640,7 +3649,7 @@ const lvF=(lo,hi)=>{const o=[];for(let L=hi;L>=lo;L--)o.push({v:L,c:expAt(L),a:{
 function fB(n,memo){if(memo.has(n.p))return memo.get(n.p);const s=stOf(n.p),r=n.r;let out;
   if(hasB(s))out=[{v:Math.floor(N(s.B)),c:0,a:{fix:1}}];
   else if(r.t==='base')out=[{v:r.fixed||0,c:0,a:{}}];
-  else if(r.t==='statue'){const m=mergeAll(Array(r.n).fill(0).map(()=>pareto([200,190,180,170,160,150,140,130,120,110,100].map(L=>({v:L,c:expAt(L),a:{L}})))));out=pareto(m.map(x=>({v:Math.floor(x.v/r.n),c:x.c,a:{m:x}})));}
+  else if(r.t==='statue'){const ready=statueIsReady(n),m=mergeAll(Array.from({length:r.n},(_,j)=>pareto((ready?[STL((s.s||[])[j])]:[200,190,180,170,160,150,140,130,120,110,100]).map(L=>({v:L,c:ready?0:expAt(L),a:{L}})))));out=pareto(m.map(x=>({v:Math.floor(x.v/r.n),c:x.c+statueExtraExp(n),a:{m:x}})));}
   else if(r.t==='avg'){const m=mergeAll(n.kids.map(k=>lvF(k.minL,k.maxL)));out=pareto(m.map(x=>({v:Math.floor(x.v/n.kids.length),c:x.c,a:{m:x}})));}
   else if(r.t==='job'&&r.sameJob){const pts=[];r.alts.forEach((a,ai)=>{const kid=ai===n.ai?n.kids[0]:bnode(a.id,n.p+'>'+a.id,n.minL,n.d+1,a.k);kid.sameLevelAs=n.p;for(const b of fB(kid,memo))pts.push({v:b.v,c:b.c,a:{alt:ai,kid,b}});});out=pareto(pts);}
   else if(r.t==='job'){const pts=[];r.alts.forEach((a,ai)=>{const kid=ai===n.ai?n.kids[0]:bnode(a.id,n.p+'>'+a.id,a.lv,n.d+1,a.k);for(const t of fT(kid,memo))pts.push({v:r.india?N(t.a&&t.a.L):Math.floor(t.v/r.d),c:t.c,a:{alt:ai,kid,t}});});out=pareto(pts);}
@@ -3668,8 +3677,8 @@ function cardHtml(n,root,parent){const i=BNODES.push(n)-1;const s=stOf(n.p),r=n.
   if(n.how==='傳說')ins+=f(mwText('白衣從軍紅利（另計）','Rebirth bonus (separate)','백의종군 보너스 (별도)'),`min="0" max="300" data-bw="${i}"`,s.W,'0');
   if(n.maxL>250)ins+=`<span class="small muted">上限 Lv260</span>`;
   const alt=r.t==='job'&&r.alts.length>1&&!fix?`<label class="bf wide">${r.sameJob?`<span data-notr>${mwText('原一轉主角（選一）','Original first job (choose one)','기존 1차 주인공 (택1)')}</span>`:'<span>前置兵</span>'}<select data-balt="${i}">${r.alts.map((a,j)=>`<option value="${j}" ${j===n.ai?'selected':''}>${esc(nm(get(a.id)))}</option>`).join('')}</select></label>`:'';
-  const st=r.t==='statue'&&!fix?Array(r.n).fill(0).map((_,j)=>f(`石像${j+1}`,`min="100" max="200" step="10" data-bs="${i}" data-j="${j}"`,((s.s||[])[j]??'')===''?'':STL((s.s||[])[j]),'100')).join(''):'';
-  const source=r.t==='legend'?"https://www.gersang.co.kr/news/notice.gs?GSbid=1004&GScid=&GSserKey=&GSserType=&page=32":r.sameJob?"https://gs.mangot5.com/game/gs/mall/web?categoryNo=443&itemName=&offset=36":r.india&&!r.monster?"https://www.gersangjjang.com/yongbing/xunlian.asp":n.e.nat==='印度'&&['1次將帥','2次將帥'].includes(n.e.cat)?"https://www.gersangjjang.com/yongbing/2jiang.asp":r.mainSecond?"https://www.gersangjjang.com/point/index.asp":n.e.cat==='主角'&&r.t==='job'?"https://www.gersang.co.kr/gersang/guide_09.gs":n.id==='guT79'?"https://www.gersang.co.kr/news/notice.gs?GSbid=1004&GScid=&GSserKey=&GSserType=&page=32":['guT113','guF40'].includes(n.id)?"https://www.gersang.co.kr/news/notice.gs?GSbid=1004&GScid=&GSserKey=&GSserType=&page=24":['guF31','guF32','guF33'].includes(n.id)||INDIA_MONSTER_TRAINING.has(n.id)?"https://www.gersangjjang.com/point/budong.asp":'';
+  const st=r.t==='statue'&&!fix?Array(r.n).fill(0).map((_,j)=>f(mwText('石像','Statue','석상')+' '+(j+1),`min="100" max="200" step="10" data-bs="${i}" data-j="${j}"`,((s.s||[])[j]??'')===''?'':STL((s.s||[])[j]),'100')).join('')+`<label class="bf wide" data-notr><span>${mwText('石像已準備好（鎖定等級，不計練等經驗）','Statues already prepared (lock levels; exclude leveling EXP)','석상 준비 완료 (레벨 고정, 육성 경험치 제외)')}</span><input type="checkbox" data-bstatready="${i}" ${statueIsReady(n)?'checked':''}></label><span data-notr class="small muted bf wide">${mwText('已準備石像按目前所填等級計紅利；合成成本仍按全部材料估算。','Prepared statues use the entered levels for bonus; costs still estimate all materials.','준비 완료 석상은 입력 레벨로 보너스 계산; 비용은 전체 재료 기준.')}${r.n===4&&!statueIsReady(n)?' '+mwText('自行封印另計四隻神獸之前共12個最低Lv100幻獸石像。','Self-sealing also includes 12 prerequisite Lv100 mythical beast statues.','직접 봉인 시 신수 4마리의 재료인 Lv100 환수 석상 12개도 포함.') : ''}</span>`:'';
+  const source=r.dragon?'https://www.gersangjjang.com/yongbing/5monster2.asp':r.t==='statue'?'https://www.gersangjjang.com/yongbing/4monster.asp':r.nameplate?'https://gflix.kr/?p=63451':r.t==='legend'?"https://www.gersang.co.kr/news/notice.gs?GSbid=1004&GScid=&GSserKey=&GSserType=&page=32":r.sameJob?"https://gs.mangot5.com/game/gs/mall/web?categoryNo=443&itemName=&offset=36":r.india&&!r.monster?"https://www.gersangjjang.com/yongbing/xunlian.asp":n.e.nat==='印度'&&['1次將帥','2次將帥'].includes(n.e.cat)?"https://www.gersangjjang.com/yongbing/2jiang.asp":r.mainSecond?"https://www.gersangjjang.com/point/index.asp":n.e.cat==='主角'&&r.t==='job'?"https://www.gersang.co.kr/gersang/guide_09.gs":n.id==='guT79'?"https://www.gersang.co.kr/news/notice.gs?GSbid=1004&GScid=&GSserKey=&GSserType=&page=32":['guT113','guF40'].includes(n.id)?"https://www.gersang.co.kr/news/notice.gs?GSbid=1004&GScid=&GSserKey=&GSserType=&page=24":['guF31','guF32','guF33'].includes(n.id)||INDIA_MONSTER_TRAINING.has(n.id)?"https://www.gersangjjang.com/point/budong.asp":'';
   return`<div class="bcard${root?' root':''}"><div class="bhead"><a class="bface" href="#${esc(n.id)}">${icon(n.e,root?64:48,'face')||icon(n.e,root?64:48)}</a><div style="min-width:0"><a href="#${esc(n.id)}" class="bname">${esc(nm(n.e))}</a><div class="chips" style="margin-top:2px">${chip(n.e.cat)}${!root&&n.how?chip(({'傳說':'傳說將帥合成材料','轉職':'轉職前置','合成':'合成材料'}[n.how]||jobKindLabel(n.how))+(n.minL>1?'・要 Lv'+n.minL:''),'cond'):''}</div>${parent?`<div class="small muted">→ 用來做 ${esc(nm(parent.e))}</div>`:''}</div></div>
    <div class="bform small muted">基本能力 ${n.e.base||0}｜${esc(RULE_TXT(r))}${source?` · <a data-notr data-bonus-source href="${esc(source)}" target="_blank" rel="noopener noreferrer">${mwText('公式來源','Formula source','공식 출처')}</a>`:''}</div>
    ${ins||alt||st?`<div class="bins">${ins}${alt}${st}</div>`:''}${certCalcNote(n)}<div class="small out" id="bo-${i}"></div>${fix&&n.kids.length?'<div class="small muted">已填紅利，前置兵不用計。</div>':''}</div>`;}
@@ -3686,15 +3695,17 @@ function certOf(mid){const L=certRecords(mid).filter(r=>!r.test&&!r.untradeable)
 function certCalcNote(n){const L=certRecords(n.id).filter(r=>!r.test);if(!L.length)return'';const actual=L.find(r=>r.id===n.e?.summon);const alt=L.filter(r=>r.id!==actual?.id);let h='';if(actual){h='<div data-cert-bonus="'+actual.id+'" class="small muted" data-notr>'+esc(certBonusText(actual))+' '+certSource(actual)+(actual.known?'':' · '+mwText('預設按0估算；如已知實際紅利請手動輸入','Estimate assumes 0; enter actual bonus if known','기본 0으로 추정; 실제 보너스 입력 가능'))+'</div>';}if(alt.length){h+='<div data-cert-alternatives class="small muted" style="overflow-wrap:anywhere" data-notr>'+mwText('其他僱用證書','Other hire certificates','기타 고용 증서')+'：'+alt.map(r=>'<div><a href="#'+esc(r.id)+'">'+esc(nm(get(r.id)))+'</a><br>'+esc(certBonusText(r))+' '+certSource(r)+'</div>').join('')+'<br>'+mwText('普通合成仍按所選前置計算；證書紅利若不同，請輸入實際已知紅利。','Crafting keeps the selected prerequisites; enter actual known bonus if a certificate differs.','합성은 선택한 재료 기준; 증서 보너스가 다르면 실제 보너스를 입력하세요.')+'</div>';}return h;}
 function synEnts(n){const r=n.r;if(r.t==='base'&&n.e&&n.e.summon&&get(n.e.summon))return[{items:[[n.e.summon,1]]}];if(r.t==='base'){const h=hireItems(n.id);if(h.length)return[{items:h}];}if(r.t==='job')return[r.alts[n.ai]];if(r.t==='statue')return[{items:statueItems(n.id,Array.from({length:r.n||3},(_,j)=>((stOf(n.p).s||[])[j])||100))}];return r.kids||[];}
 let STATM=null;function statIdx(){if(STATM)return STATM;STATM={it:{},root:{},types:{幻獸:[],神獸:[]}};
-  (SY().statue||[]).forEach(x=>{const m=x.mon&&get(x.mon);if(!m)return;const L={};(x.l||[]).forEach(([lv,id])=>{const e=get(id);if(!e||statueUntradeable(e))return;if(!lv){STATM.root[x.mon]=STATM.root[x.mon]||id;return;}L[lv]=id;STATM.it[id]={mon:x.mon,lv};});
-    if(Object.keys(L).length&&STATM.types[m.cat])STATM.types[m.cat].push({mon:x.mon,L});});return STATM;}
+  (SY().statue||[]).forEach(x=>{const m=x.mon&&get(x.mon);if(!m)return;const L={};(x.l||[]).forEach(([lv,id])=>{const e=get(id);if(!e)return;const bound=statueUntradeable(e);if(!lv){if(!bound)STATM.root[x.mon]=STATM.root[x.mon]||id;return;}if(bound){if(DRAGON_FEY.has(x.mon)&&DRAGON_STATUE_IDS.has(id)&&lv===200)STATM.it[id]={mon:x.mon,lv,bound:true,dragon:true};return;}L[lv]=id;STATM.it[id]={mon:x.mon,lv};});
+    if(Object.keys(L).length&&OLD_FEY.has(x.mon))STATM.types['幻獸'].push({mon:x.mon,L});if(Object.keys(L).length&&SACRED_STATUE_SPECIES.has(x.mon))STATM.types['神獸'].push({mon:x.mon,L});});return STATM;}
 const statOf=id=>statIdx().it[id]||null;
 let ROUTE={};const SEAL='gi3506';
-function statueItems(mid,lvs){const r=ruleOf(mid),X=statIdx(),out=[];const n=r.n||3;
-  const T=n===4?X.types['神獸']:X.types['幻獸'];const used=new Set();
-  for(let j=0;j<n;j++){const want=lvs?STL(lvs[j]):0;let best=null,bp=Infinity;
-    for(const t of T){if(used.has(t.mon))continue;const lv=want||Math.min(...Object.keys(t.L).map(Number));const id=t.L[lv];if(!id)continue;const c=synUnit(id);const cc=c>0?c:1e18;if(!best||cc<bp){bp=cc;best={t,id};}}
-    if(best){used.add(best.t.mon);out.push([best.id,1]);}}
+// Small exact assignment: at most 4 species, each once. A greedy pick can pay more when levels differ.
+function chooseStatues(T,levels,price){const prices=new Map(),score=id=>{if(!prices.has(id)){const c=Number(price(id));prices.set(id,c>0&&Number.isFinite(c)?c:null);}return prices.get(id);};let best=null;
+  const walk=(j,used,sel,unknown,cost)=>{if(j===levels.length){if(!best||unknown<best.unknown||(unknown===best.unknown&&cost<best.cost))best={sel:[...sel],unknown,cost};return;}
+    for(const t of T){const id=t.L[levels[j]];if(!id||used.has(t.mon))continue;const c=score(id);used.add(t.mon);sel.push(id);walk(j+1,used,sel,unknown+Number(c===null),cost+(c??0));sel.pop();used.delete(t.mon);}};
+  walk(0,new Set(),[],0,0);return best?best.sel:[];}
+function statueItems(mid,lvs){const r=ruleOf(mid),X=statIdx(),out=[];const n=r.n||3,T=n===4?X.types['神獸']:X.types['幻獸'];
+  const levels=Array.from({length:n},(_,j)=>STL(lvs?.[j]||100));const picked=chooseStatues(T,levels,synUnit);for(const id of picked)out.push([id,1]);
   const rt=X.root[mid];if(rt)out.push([rt,10]);if(get(SEAL))out.push([SEAL,n]);return out;}
 const hireOf=mid=>N(get(mid)&&get(mid).st&&get(mid).st.cost);
 const hireItems=mid=>{const e=get(mid);return e&&e.cat==='怪物'&&!(e.from||[]).length&&N(e.seal)>0&&get('gi853')?[['gi853',N(e.seal)]]:[];};
@@ -3740,20 +3751,20 @@ window.bPick=(b,ev)=>{if(ev){ev.preventDefault();ev.stopPropagation();}
   try{if(!C.b||typeof C.b!=='object')C.b={};C.b.who=b.dataset.bpick;ui.btab=null;try{saveC();}catch(e){}render();}
   catch(e){console.error(e);try{C.b.n={};render();}catch(e2){toast('出錯：'+(e2&&e2.message||e2));return;}toast('已重設紅利計算記錄');}
   requestAnimationFrame(()=>{const x=document.querySelector('.bsel');if(x)x.scrollIntoView({block:'center'});});};
-const BTABS=[['主角','主角'],['四天王','四天王'],['傳說將帥','傳說將帥'],['明王','明王']];
+const BTABS=[['主角','主角'],['四天王','四天王'],['傳說將帥','傳說將帥'],['明王','明王'],['幻獸神獸','幻獸・神獸'],['凶獸','凶獸']];
 function bonusFinals(){if(bonusFinals.c)return bonusFinals.c;const used=new Set();D.mercs.forEach(e=>(e.from||[]).forEach(f=>used.add(f.id)));
   const T=bonusTargets(),o={};BTABS.forEach(([k])=>o[k]=[]);
   T.forEach(([id,e])=>{const fin=!used.has(id);const c=e.cat;
-    if(['主角','四天王','傳說將帥','明王'].includes(c)){if(fin)o[c].push([id,e]);}
+    if(['主角','四天王','傳說將帥','明王'].includes(c)){if(fin)o[c].push([id,e]);}else if(c==='幻獸'||c==='神獸')o['幻獸神獸'].push([id,e]);else if(c==='凶獸')o['凶獸'].push([id,e]);
   });
   if(T.length)bonusFinals.c=o;return o;}
 function vBonus(){const b=C.b;const tgt=b.who&&get(b.who)?b.who:'';BNODES=[];
   const FN=bonusFinals();const tab=ui.btab||(tgt&&BTABS.find(([k])=>FN[k].some(([i])=>i===tgt))||BTABS[0])[0];
-  const pick=`<div class="filters" role="tablist" style="margin:0 0 10px">${BTABS.map(([k,l])=>`<button type="button" data-btab="${k}" onclick="bTab(this,event)" aria-pressed="${k===tab}">${l} <span class="n">${FN[k].length}</span></button>`).join('')}</div>
+  const pick=`<div class="filters" role="tablist" style="margin:0 0 10px">${BTABS.map(([k,l])=>`<button type="button" data-btab="${k}" onclick="bTab(this,event)" aria-pressed="${k===tab}">${k==='幻獸神獸'?`<span data-notr>${mwText('幻獸・神獸','Mythical & divine beasts','환수·신수')}</span>`:l} <span class="n">${FN[k].length}</span></button>`).join('')}</div>
    <div class="bpick">${FN[tab].map(([id,e])=>`<button type="button" class="bpk${id===tgt?' on':''}" data-bpick="${esc(id)}" onclick="bPick(this,event)" title="${esc(nm(e))}" aria-label="${esc(nm(e))}">${icon(e,56,'face')||icon(e,56)}<span class="bpn">${esc(nm(e))}</span></button>`).join('')||'<span class="muted small">沒有角色</span>'}</div>
    ${tgt?`<div class="bsel"><a href="#${esc(tgt)}">${icon(get(tgt),40,'face')||''}</a><div><a class="bname" href="#${esc(tgt)}">${esc(nm(get(tgt)))}</a><div class="small muted">${esc(get(tgt).cat||'')}</div></div></div>${(()=>{const r=ruleOf(tgt);const L=r.kids||r.alts||[];return L.length?`<div class="small muted" style="margin:8px 0 4px">${r.alts?(r.alts.length>1?'前置兵（選一隻）':'前置兵'):'合成兵'}</div><div class="mcl">${L.map(k=>mcell({m:k.id})+(k.lv>1?`<span class="small muted">Lv${k.lv}</span>`:'')).join('')}</div>`:'';})()}`:'<p class="small muted" style="margin:8px 0 0">點擊頭像選最終角色</p>'}`;
   BT=tgt?bnode(tgt,'r:'+tgt,1,0,''):null;
-  return`${crumb([['紅利計算']])}<h1>紅利計算</h1><p class="lead">點擊分頁再點擊頭像選最終角色，會逐層列出它的合成兵和前置兵。每隻兵可以填等級，或者直接填「已知紅利」（例如任務送的將領卷）。一般最高 Lv250；傳說將帥、四天王與明王突破後可達 Lv260。覺醒天王、明王的前置角色須達 Lv260。</p>
+  return`${crumb([['紅利計算']])}<h1>紅利計算</h1><p class="lead">點擊分頁再點擊頭像選角色，會逐層列出它的合成兵和前置兵。每隻兵可以填等級，或者直接填「已知紅利」（例如任務送的將領卷）。一般最高 Lv250；傳說將帥、四天王與明王突破後可達 Lv260。覺醒天王、明王的前置角色須達 Lv260。</p>
   <section class="card">${pick}</section>
   ${BT?`<section class="card" aria-live="polite"><h2>結果</h2><div id="o-bsum"></div>${(BT.r.sameJob||(BT.r.mainSecond&&['guB18','guB19'].includes(BT.id)))?`<p data-notr class="small muted">${mwText('職業書換國籍另有「十匙一飯」紅利：每次5點，累計最多300點，不計入轉職紅利公式。','Nationality changes with job books grant a separate 5-point bonus (cap 300), excluded from promotion bonus calculations.','직업서 국적 변경 시 십시일반 5포인트, 누적 최대 300. 전직 보너스 계산에는 포함하지 않습니다.')} <a href="https://www.gersang.co.kr/news/notice.gs?GSbid=1004&GScid=&GSserKey=&GSserType=&page=32" target="_blank" rel="noopener noreferrer">${mwText('官方公告','Official update','공식 공지')}</a></p>`:''}${BT.r.mainSecond?`<p data-notr class="small muted">${mwText('二轉官方確認保留250級；韓服參考計算器採用一轉總能力 ÷ 5。國際服實際紅利公式仍待實測，以下結果為參考估算。','The official update confirms that Lv250 is retained. A Korean calculator uses first-job total stats / 5; the Global server formula is unverified, so results are estimates.','공식 공지에서 Lv250 유지 확인. 한국 계산기는 1차 총 스탯 / 5 사용; 국제 서버 공식은 미검증이므로 참고 추정치입니다.')} <a href="https://www.gersang.co.kr/news/notice.gs?GSbid=1004&GScid=&GSserKey=&GSserType=&page=24" target="_blank" rel="noopener noreferrer">${mwText('官方公告','Official update','공식 공지')}</a> · <a href="https://www.gersangjjang.com/point/index.asp" target="_blank" rel="noopener noreferrer">${mwText('韓服參考','KR reference','한국 참고')}</a></p>`:''}
     <div class="grid2" style="margin-top:10px">${whiteEligible(BT.e)?ci('b','wh','最終角色白衣從軍（0–300）'):''}${ci('b','tg','目標紅利')}</div>
@@ -3764,7 +3775,7 @@ function vBonus(){const b=C.b;const tgt=b.who&&get(b.who)?b.who:'';BNODES=[];
    <p class="small muted" style="margin:8px 0 0">${mwText('白衣從軍只適用合資格將帥，按使用時等級 ÷ 2；累積上限 300。傳說將帥不能使用，材料白衣紅利按合成公式另計。','Rebirth applies to eligible generals: level / 2, cumulative cap 300. Legendary generals cannot use it; materials’ Rebirth bonus is calculated separately.','백의종군은 해당 장수 레벨 / 2, 누적 최대 300. 전설장수는 사용 불가, 재료 백의 보너스는 별도 계산.')} <a data-notr href="https://gs.mangot5.com/game/gs/mall/web?categoryNo=443" target="_blank" rel="noopener noreferrer">${mwText('官方商城說明','Official shop description','공식 상점 안내')}</a></p></section>
   <details class="fx"><summary>計算規則和資料來源</summary><div class="small" style="display:grid;gap:6px">
    <p style="margin:0">總能力 ＝ 基本能力 ＋ 升級能力點 ＋ 紅利（不計裝備）。升級能力點照遊戲升級表：每級 4 點，Lv120 起每級另加 1–17 點。經驗用同一升級表，一般轉職後由 Lv1 再練，主角二轉維持 Lv250；印度職業書保留一轉等級，不重複計算經驗。等級上限 250；傳說將帥、天王、明王及主角二轉可突破到 260。</p>
-   <p style="margin:0">將帥轉職、改造、覺醒、覺醒四天王：前置兵總能力 ÷ 5。覺醒凶獸：凶獸總能力 ÷ 10。傳說將帥：四個材料（總能力 − 白衣從軍）÷ 20 ＋ 白衣從軍平均。轉職怪物：材料怪物等級平均（印度是總能力 ÷ 10）。凶獸：三隻轉職怪物總能力 ÷ 30。四天王、明王：材料總能力 ÷ 10。神獸：石像等級平均。</p>
+   <p style="margin:0">將帥轉職、改造、覺醒、覺醒四天王：前置兵總能力 ÷ 5。覺醒凶獸：凶獸總能力 ÷ 10。傳說將帥：四個材料（總能力 − 白衣從軍）÷ 20 ＋ 白衣從軍平均。轉職怪物：材料怪物等級平均（印度是總能力 ÷ 10）。凶獸及新幻獸龍：三隻轉職怪物總能力 ÷ 30。四天王、明王：材料總能力 ÷ 10。神獸：石像等級平均。</p>
    <p style="margin:0">簡化：轉職怪物所需的多隻同種怪物當同一等級計。部分怪物公式及主角二轉額外紅利未有資料證實，畫面會註明。</p>
    <p style="margin:0">來源：<a href="https://www.jhnsoft.co.kr/gersang-bonus-stat-calculator/" target="_blank" rel="noopener">거상 보너스스텟 계산기</a>、<a href="https://www.fmkorea.com/895011283" target="_blank" rel="noopener">FM Korea</a>、<a href="https://namu.wiki/w/%EC%B2%9C%ED%95%98%EC%A0%9C%EC%9D%BC%EC%83%81%20%EA%B1%B0%EC%83%81/%ED%99%98%EC%88%98%EA%B3%84%20%EB%AA%AC%EC%8A%A4%ED%84%B0" target="_blank" rel="noopener">나무위키 환수계 몬스터</a>、<a href="https://namu.wiki/w/%EC%B2%9C%ED%95%98%EC%A0%9C%EC%9D%BC%EC%83%81%20%EA%B1%B0%EC%83%81/%EA%B3%A0%EC%9A%A9%EA%B0%80%EB%8A%A5%20%EB%AA%AC%EC%8A%A4%ED%84%B0/%EC%A1%B0%EC%84%A0" target="_blank" rel="noopener">나무위키 고용가능 몬스터</a>。</p></div></details>`;}
 function calcBonus(){const b=C.b;
@@ -3772,14 +3783,14 @@ function calcBonus(){const b=C.b;
     if(i===0){el.innerHTML=`紅利 <b>${B}</b>`;return;}
     el.innerHTML=`紅利 <b>${B}</b>${hasB(s)?'（已填）':''}｜Lv ${lvOf(n)}｜總能力 <b>${totOf(n)}</b><span class="bform"><br>${n.e.base||0} ＋ 升級 ${accAt(lvOf(n))} ＋ 紅利 ${B}｜升級經驗 ${int(n.sameLevelAs?0:expAt(lvOf(n)))}</span>`;});
   if(BT&&$('#o-bsum')){const B=bonusOf(BT),wh=finalWhiteBonus(BT);
-    $('#o-bsum').innerHTML=`<div class="big">${B+wh}</div><div class="small muted">${esc(nm(BT.e))} 最終紅利（${B}${wh?` ＋ 白衣從軍 ${wh}`:''}）</div><table class="bd" style="margin-top:8px"><tr><td>現在設定要練的總經驗</td><td>${int(expOf(BT,true))}</td></tr></table>`;}
+    $('#o-bsum').innerHTML=`<div class="big">${B+wh}</div><div class="small muted">${esc(nm(BT.e))} 最終紅利（${B}${wh?` ＋ 白衣從軍 ${wh}`:''}）</div><table class="bd" style="margin-top:8px"><tr><td data-notr>${mwText('材料培養所需經驗','Material training EXP','재료 육성 경험치')}</td><td>${int(expOf(BT,true))}</td></tr></table>`;}
   const o4=$('#o-b4');if(o4)o4.innerHTML=`<table class="bd"><tr><td>白衣從軍紅利</td><td>${Math.min(300-whitePoints(b.muPrev),whiteSingle(b.mu))}</td></tr><tr><td data-notr>${mwText('累積白衣紅利','Total Rebirth bonus','누적 백의 보너스')}</td><td>${Math.min(300,whitePoints(b.muPrev)+whiteSingle(b.mu))} / 300</td></tr></table>`;
   saveC();}
 const canBrk=e=>!!e&&(['傳說將帥','四天王','明王'].includes(e.cat)||(e.cat==='主角'&&e.base===900));
 function runOpt(mode){if(!BT)return;const msg=$('#o-bopt');
   if(mode==='clr'){const N0=BN(),r=BT.p;for(const k of Object.keys(N0))if(k===r||k.startsWith(r+'>'))delete N0[k];saveC();render();return;}
   if(mode==='brk'){BNODES.forEach(n=>{stOf(n.p).brk=true;});saveC();render();return;}
-  if(mode==='min'){BNODES.forEach(n=>{const s=stOf(n.p);if(!hasB(s)){s.L=n.minL;if(n.r.t==='statue')s.s=Array(n.r.n).fill(100);}});render();return;}
+  if(mode==='min'){BNODES.forEach(n=>{const s=stOf(n.p);if(!hasB(s)){s.L=n.minL;if(n.r.t==='statue'&&!statueIsReady(n))s.s=Array(n.r.n).fill(100);}});render();return;}
   msg.textContent='計緊…';
   setTimeout(()=>{const t0=performance.now();let F;try{F=fB(BT,new Map());}catch(e){msg.textContent='計算失敗：前置兵太多，請將部分前置兵直接填紅利再試。';return;}
     const wh=finalWhiteBonus(BT);let pt;
@@ -5558,7 +5569,8 @@ function onAppInput(e){const t=e.target;
 app.addEventListener('change',e=>{const t=e.target;if(t.dataset.questSummaryScope){const id=t.dataset.questSummaryScope,scope=questSummaryScopes(id).out.find(o=>o.key===t.value),panel=t.closest('[data-quest-summary]');if(scope&&panel){ui.qSummaryScope=ui.qSummaryScope||{};ui.qSummaryScope[id]=scope.key;const out=panel.querySelector('[data-quest-summary-content]');out.dataset.questScope=scope.key;out.dataset.questCount=scope.ids.length;out.innerHTML=questScopeContent(scope);panel.querySelector('[data-quest-summary-count]').textContent=questSummaryCount(scope.ids.length);trAll();}return;}if(t.matches&&t.matches('[data-qlv]')){ui.qlv=t.value;LS.set('gs-qlv',t.value);render();return;}if(t.matches&&t.matches('[data-sellb]')){SELLB=Math.max(0,N(t.value));LS.set('gs-sellb',SELLB);render();return;}if(t.matches&&t.matches('[data-sellm]')){SELLM=t.value;LS.set('gs-sellm',SELLM);render();return;}if(t.dataset&&t.dataset.selln){SELLN[t.dataset.selln]=t.checked?1:0;LS.set('gs-selln',SELLN);render();return;}if(t.dataset&&t.dataset.glv){ui.gLv=t.value;render();return;}if(t.dataset&&t.dataset.rng){const L=H();ui.rng=ui.rng||{};(ui.rng[L]=ui.rng[L]||{})[t.dataset.rng]=t.value;shown[L]=0;render();return;}if(t.dataset&&t.dataset.fcr){ui[t.dataset.fcr]=t.value;render();return;}if(t.dataset&&t.dataset.mwage){const v=t.value.trim();if(v==='')delete MWAGE[t.dataset.mwage];else MWAGE[t.dataset.mwage]=Math.max(100,N(v));LS.set('gs-mwage',MWAGE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mfee){const v=t.value.trim();if(v==='')delete MFEE[t.dataset.mfee];else MFEE[t.dataset.mfee]=N(v);LS.set('gs-mfee',MFEE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mwl){WAGE=N(t.value)||100;WLR=WAGE;LS.set('gs-wage2',WAGE);setTimeout(render,0);return;}if(t.dataset&&t.dataset.mpr&&ui.mid){setTimeout(render,0);}
   if(t.id==='natstart'||t.id==='nathome'||t.id==='natend'){C.nat=C.nat||{};if(t.id==='natend')C.nat.end=t.value;else if(t.id==='natstart')C.nat.start=t.value;else C.nat.home=t.checked;saveC();render();return;}
   if(t.dataset&&t.dataset.cbq){const cid=t.dataset.cbq,i=+t.dataset.i,v=Math.max(1,Math.min(99,N(t.value)||1));t.value=v;comboWrite(cid,d=>{if(d.mons[i])d.mons[i].q=v;});return;}
-  if(t.dataset&&t.dataset.bs&&t.value!==''){t.value=STL(t.value);const s=stOf(BNODES[+t.dataset.bs].p);s.s=s.s||[];s.s[+t.dataset.j]=t.value;calcBonus();}
+  if(t.dataset&&t.dataset.bs){if(t.value!=='')t.value=STL(t.value);const s=stOf(BNODES[+t.dataset.bs].p);s.s=s.s||[];s.s[+t.dataset.j]=t.value;saveC();render();return;}
+  if(t.dataset&&t.dataset.bstatready){const n=BNODES[+t.dataset.bstatready];if(n&&n.r.t==='statue'){stOf(n.p).statueReady=t.checked;saveC();render();}return;}
   if(t.dataset.mingPowerTarget!=null){const T=curTeam(),x=T?.m[Number(t.dataset.mingPowerTarget)];if(mingPowerEligible(x)){const target=t.value;if(target===''||T.m.some(y=>y.id===target&&y.id!==x.id)){x.mingPowerTarget=target;saveT();const y=scrollY;render();scrollTo(0,y);}}return;}
   if(t.dataset.teamTalent){const [i,ti]=t.dataset.teamTalent.split('.').map(Number),x=curTeam()?.m[i];if(x){const max=memberTalentMax(get(x.id)?.tr?.[ti]);if(max>1){x.talents=memberTalentStore(x);x.talents[ti]=Math.max(0,Math.min(max,Math.floor(N(t.value))));saveT();const y=scrollY;render();scrollTo(0,y);}}return;}
   if(t.id==='dteam'){ui.tmi=+t.value;render();return;}
