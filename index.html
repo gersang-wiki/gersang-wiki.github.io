@@ -1761,7 +1761,7 @@ function qTree(id,me,n,seen,pn){seen=seen||new Set();if(seen.has(id))return'';se
   else if(ks.length>1)h+=`<div class="qbranch small muted">完成後可以選 ${ks.length} 條路：</div><ul class="qflow sub">${ks.map(k=>qTree(k,me,n+1,seen,qq.npc)).join('')}</ul></li>`;
   else h+='</li>';return h;}
 function qAll(root){const out=[];const walk=(x,s)=>{if(s.has(x))return;s.add(x);out.push(x);(qKids()[x]||[]).forEach(k=>walk(k,s));};walk(root,new Set());return out;}
-function qSum(ids){const R={kill:{},need:{},hold:{},reward:{},misc:{}};[...new Set(ids)].forEach(qid=>{const q=get(qid);if(!q)return;if(N(q.expAll)>0)R.misc['全隊經驗']=(R.misc['全隊經驗']||0)+N(q.expAll);(q.hold||[]).forEach(x=>{if(!get(x.i))return;const r=R.hold[x.i]=R.hold[x.i]||{n:0,c:0};r.n=Math.max(r.n,N(x.q)||1);r.c++;});['kill','need','reward'].forEach(f=>(q[f]||[]).forEach(x=>{if(!get(x.i))return;const r=R[f][x.i]=R[f][x.i]||{n:0,c:0};r.n+=N(x.q)||1;r.c++;}));
+function qSum(ids){const R={kill:{},killGroups:{},need:{},hold:{},reward:{},misc:{}};[...new Set(ids)].forEach(qid=>{const q=get(qid);if(!q)return;(q.killGroups||[]).forEach(g=>{const key=g.mode+':'+g.key,r=R.killGroups[key]||{...g,n:0,c:0};r.n+=N(g.q);r.c++;R.killGroups[key]=r;});if(N(q.expAll)>0)R.misc['全隊經驗']=(R.misc['全隊經驗']||0)+N(q.expAll);(q.hold||[]).forEach(x=>{if(!get(x.i))return;const r=R.hold[x.i]=R.hold[x.i]||{n:0,c:0};r.n=Math.max(r.n,N(x.q)||1);r.c++;});['kill','need','reward'].forEach(f=>(q[f]||[]).forEach(x=>{if(!get(x.i))return;const r=R[f][x.i]=R[f][x.i]||{n:0,c:0};r.n+=N(x.q)||1;r.c++;}));
     (q.desc||'').split('\n').forEach(l=>{if(!l.startsWith('獎勵：'))return;l.slice(3).split('、').forEach(x=>{const m=x.match(/^(\S+)\s+([\d.]+)/);if(m)R.misc[m[1]]=(R.misc[m[1]]||0)+N(m[2]);});});});return R;}
 function questRequiredValue(id){const a=rewardValue(id),p=townBuy(id);if(a?.guild)return null;if(p>0&&!rewardBound(id)&&(!a||a.estimated||p<a.price))return {price:p,town:true,via:id,reference:false,bound:false};return a;}
 function questRewardQuote(R,required=false){
@@ -1794,11 +1794,14 @@ function questMiscHtml(R,excludeCash=false){
  const l=mwText,labels={'信用':l('信用','Credit','신용도'),'經驗':l('經驗','EXP','경험치'),'全隊經驗':l('全隊經驗','Party EXP','전체 경험치'),'金錢':l('金錢','Money','돈')},ms=Object.entries(R.misc||{}).filter(([k])=>!excludeCash||k!=='金錢');
  return ms.length?`<div data-notr><div class="flabel">${esc(l('其他獎勵','Other rewards','기타 보상'))}</div><dl class="stats">${ms.map(([k,v])=>`<div><dt>${esc(labels[k]||k)}</dt><dd>${int(v)}</dd></div>`).join('')}</dl></div>`:'';
 }
+function questKillGroupsHtml(R){const l=mwText;return Object.values(R.killGroups||{}).map(g=>{const count=g.n??N(g.q),alt=g.mode==='alternatives';return '<div data-notr data-quest-kill-group="'+esc(g.key)+'" style="border:1px solid var(--line);border-radius:8px;padding:8px;margin:5px 0;overflow-wrap:anywhere"><b data-quest-kill-qty="'+count+'">'+esc(alt?l('下列怪物合計擊殺','Combined kills across these targets','다음 대상 합산 처치'):nm(g))+' × '+int(count)+'</b>'+(alt?'<div style="display:grid;gap:5px;margin-top:5px">'+g.ids.map(i=>'<a href="#'+esc(i)+'" style="display:flex;align-items:center;gap:5px">'+icon(get(i),24)+esc(nm(get(i)))+'</a>').join('')+'</div>':'<p class="small muted">'+esc(l('原檔怪物代碼','Native monster ID','원본 몬스터 ID')+' '+g.key+' · '+l('尚未有獨立怪物頁','No independent monster page yet','별도 몬스터 페이지 미등록'))+'</p>')+'</div>';}).join('');}
+function questKillAudit(e){const l=mwText,entries=e.killNativeAudit||[];if(!entries.length)return '';return '<details data-notr data-quest-native-kill style="margin-top:6px"><summary class="small muted">'+esc(l('原檔擊殺條件及變體','Native kill requirements and variants','원본 처치 조건 및 변형'))+'</summary>'+entries.map(x=>'<p class="small" style="overflow-wrap:anywhere">'+esc(x.name+' × '+x.qty+' · '+x.ids.join(', '))+(x.ids.length>1?' · '+esc(l('此條件只計一次數量','Quantity counted once for this condition','이 조건의 수량은 한 번만 합산')):'')+'</p>').join('')+'</details>';}
+
 function qSumHtml(ids){
  const R=qSum(ids),l=mwText,kill=Object.entries(R.kill).sort((a,b)=>b[1].n-a[1].n),reward=questRewardValueHtml(R,true),need=questNeedValueHtml(R,true),mh=questMiscHtml(R,!!reward);
  const empty=txt=>'<p class="small muted" data-notr style="margin:0">'+esc(txt)+'</p>';
  const group=(key,title,html)=>`<div data-quest-summary-group="${key}" style="display:grid;gap:6px;min-width:0"><h3 data-notr style="margin:0;font-size:1rem">${esc(title)}</h3>${html}</div>`;
- const kh=kill.length?rows(kill.map(([i,r])=>row(i,chip('×'+r.n.toLocaleString('en-US'),'cond')+(r.c>1?chip(r.c+' 個任務'):'')))):empty(l('本範圍沒有擊殺要求。','No kills required in this scope.','이 범위에는 처치 요구가 없습니다.'));
+ const kh=(rows(kill.map(([i,r])=>row(i,chip('×'+r.n.toLocaleString('en-US'),'cond')+(r.c>1?chip(r.c+' 個任務'):''))))+questKillGroupsHtml(R))||empty(l('本範圍沒有擊殺要求。','No kills required in this scope.','이 범위에는 처치 요구가 없습니다.'));
  return '<div style="display:grid;gap:14px">'+group('kill',l('要擊殺的怪物','Monsters to defeat','처치할 몬스터'),kh)+group('need',l('任務所需道具','Required quest items','임무 필요 품목'),(need+questHeldHtml(R))||empty(l('本範圍沒有道具要求。','No items required in this scope.','이 범위에는 필요 품목이 없습니다.')))+group('reward',l('任務獎勵','Quest rewards','임무 보상'),reward+mh||empty(l('本範圍沒有獎勵記錄。','No rewards recorded in this scope.','이 범위에는 보상 기록이 없습니다.')))+'</div>';
 }
 
@@ -1871,7 +1874,7 @@ function questDetail(id,e){let b='';
   const T=x=>x?esc(x[lang==='en'?'en':'zh']||x.zh||x.en||''):'';
   b+=section('任務內容',e.task?`<p class="pre" style="margin:0">${T(e.task)}</p>${e.ex?`<p class="pre small muted" style="margin:8px 0 0">${T(e.ex)}</p>`:''}`:'');
   b+=section('任務 NPC／地點',rows([e.npc?row(e.npc,chip('NPC')):'',e.at?row(e.at,chip('地點')):''].filter(Boolean)));
-  b+=section('需要擊殺',pairRows(e.kill,'q'));
+  b+=section('需要擊殺',pairRows(e.kill,'q')+questKillGroupsHtml({killGroups:Object.fromEntries((e.killGroups||[]).map(g=>[g.key,g]))})+questKillAudit(e));
   const one=qSum([id]),need=questNeedValueHtml(one,true),reward=questRewardValueHtml(one,true);
   b+=section('需要道具',(need||pairRows(e.need,'q'))+questHeldHtml(one));
   const remain=(e.desc||'').split(/\r?\n/).filter(line=>!line.startsWith('獎勵：')||!line.slice(3).split('、').every(x=>/^\S+\s+[\d.]+$/.test(x.trim()))).join('\n');
