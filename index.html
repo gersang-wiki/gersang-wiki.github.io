@@ -1716,7 +1716,7 @@ function vDetail(id,t,e){
     b+=choiceBoxSources(id)+krBoxSources(id);
     b+=sdHtml(e)+gfxHtml(e);
     b+=itemBuyHtml(id);
-    b+=itemBattleHtml(id);
+    b+=itemBattleHtml(id)+itemAbyssRewardHtml(id);
     b+=itemSrcHtml(id)+archaeologyDetail(id,'item');
     if(e.eb){const pr=((SY().ench||{}).pre||[]).find(p=>p.sec===id);b+=section('鬼道（咒術磨練）',statDl([['成功率',e.eb.rate?e.eb.rate+'%':''],['需要等級',e.eb.lv||'']])+(pr&&pr.st.length?`<div class="small" style="margin-top:8px">效果：${pr.st.map(([k,v])=>esc(k)+' +'+v).join('、')}</div>`:'')+(e.eb.m.length?`<div class="small muted" style="margin-top:8px">磨練時要的材料：</div>${matsHtml(e.eb.m)}`:'')+`<div class="bar" style="margin-top:8px"><a class="btn" href="#ench">看全部詞綴 ›</a></div>`);}
     const dm=droppedBy(id);
@@ -4934,6 +4934,11 @@ function mercCombo(id){const L=(SY().combo||[]).map(c=>[c,c.sets.filter(([,ms])=
   return section('組合技',L.map(([c,ss])=>`<div class="prow"><div class="pbody"><div class="phead">${icon(c,32)}<a class="pname" href="#cskill">${esc(c.n)}</a></div><div class="small muted">${esc(c.desc)}</div>${ss.map(([nat,ms])=>`<div class="chips" style="margin-top:4px"><span class="chip">${esc(nat==='不限'?'任何國籍':nat)}</span>${ms.filter(m=>m!==id).map(m=>`<a class="chip cbm" href="#${esc(m)}">＋ ${icon(get(m),26,'face')}${esc(nm(get(m)))}</a>`).join('')}</div>`).join('')}</div></div>`).join(''));}
 /* ---------- 深淵 ---------- */
 const MODE={all:'所有難度',easy:'簡單',normal:'普通',hard:'困難'};
+function abyssRewardRows(id){const rows=[];for(const [bi,b] of (SY().abyss||[]).entries())for(const [lv,mode,stage,dr] of b.st)for(const [it,q,p] of dr)if(it===id)rows.push({bi,lv,mode,stage,q,p});return rows;}
+function abyssBossName(bi){return [mwText('暗黑六字明王','Dark Six-Syllable Ming King','암흑육자명왕'),mwText('暗黑馬頭明王','Dark Hayagriva','암흑마두명왕'),mwText('暗黑愛染明王','Dark Aizen','암흑애염명왕'),mwText('暗黑孔雀明王','Dark Peacock Ming King','암흑공작명왕')][bi]||'';}
+function abyssModeName(m){return ({all:mwText('所有難度','All difficulties','모든 난이도'),easy:mwText('簡單','Easy','쉬움'),normal:mwText('普通','Normal','보통'),hard:mwText('困難','Hard','어려움')})[m]||m;}
+function abyssRewardNote(){return mwText('遊戲原檔各獎勵欄的機率；不代表互斥抽取或每場必定獲得，實際發放規則未經驗證。','Probabilities from individual reward slots in the game data; exclusivity and actual award rules are not verified.','게임 원본의 개별 보상 확률입니다. 상호 배타적 추첨 및 실제 지급 규칙은 미확인입니다.');}
+function itemAbyssRewardHtml(id){const rows=abyssRewardRows(id);if(!rows.length)return '';const groups=[...new Set(rows.map(r=>r.bi))];return section(mwText('深淵獎勵來源','Abyss reward sources','심연 보상 출처'),'<div data-notr data-abyss-item-rewards class="plist">'+groups.map(bi=>'<div class="prow"><div class="pbody"><div class="phead"><a href="#abyss" class="pname">'+esc(abyssBossName(bi))+'</a></div>'+rows.filter(r=>r.bi===bi).map(r=>'<div data-abyss-item-row class="small">'+esc(mwText('等級','Level','레벨'))+' '+r.lv+' · '+esc(mwText('第 '+r.stage+' 層','Stage '+r.stage,r.stage+'층'))+' · '+esc(abyssModeName(r.mode))+' · ×'+r.q+' · <b>'+pct(r.p)+'</b></div>').join('')+'</div></div>').join('')+'<p class="small muted">'+esc(abyssRewardNote())+'</p></div>');}
 function vAbyss(){const A=SY().abyss||[];const bi=Math.min(A.length-1,N(ui.abb));const B=A[bi];if(!B)return`${crumb([['深淵']])}<h1>深淵</h1><p class="muted">沒有資料。</p>`;
   const lvs=[...new Set(B.st.map(x=>x[0]))];const lv=lvs.includes(N(ui.abl))?N(ui.abl):lvs[0];
   const modes=['easy','normal','hard'].filter(m=>sorted('monsters').some(([,x])=>(x.aby||[]).some(a=>a[0]===lv&&a[1]===m)));const md=modes.includes(ui.abm)?ui.abm:modes[0];
@@ -4943,7 +4948,7 @@ function vAbyss(){const A=SY().abyss||[];const bi=Math.min(A.length-1,N(ui.abb))
   ${ent.length?`<div class="chips">${ent.map(([id,n])=>`<a class="chip cbm" href="#${esc(id)}">${icon(n,22)}<span>入口：</span><span>${esc(nm(n))}</span></a>`).join('')}</div>`:''}
   <div style="margin-top:10px">${tabsUI('abb',A.map((x,i)=>[String(i),x.n+'（'+x.el+'）']),String(bi))}</div>
   <div style="margin-top:8px">${tabsUI('abl',lvs.map(l=>[String(l),'等級 '+l]),String(lv))}</div>
-  ${section('每層獎勵',`<div class="plist">${B.st.filter(x=>x[0]===lv).map(([l,m,st,dr])=>`<div class="prow"><span class="pico rank">${st}</span><div class="pbody"><div class="phead"><span class="pname">第 ${st} 層</span><span class="chip">${MODE[m]||esc(m)}</span></div>${dr.length?`<div class="pmats">${dr.map(([i,q,p])=>{const x=get(i);return x?`<a href="#${esc(i)}" class="pmat">${icon(x,22)}<span>${esc(nm(x))}</span><b>×${q}　${p}%</b></a>`:'';}).join('')}</div>`:'<div class="small muted">沒有額外獎勵</div>'}</div></div>`).join('')}</div>`)}
+  ${section('每層獎勵',`<p class="small muted" data-notr>${esc(abyssRewardNote())}</p><div class="plist">${B.st.filter(x=>x[0]===lv).map(([l,m,st,dr])=>`<div class="prow"><span class="pico rank">${st}</span><div class="pbody"><div class="phead"><span class="pname">第 ${st} 層</span><span class="chip">${MODE[m]||esc(m)}</span></div>${dr.length?`<div class="pmats">${dr.map(([i,q,p])=>{const x=get(i);return x?`<a href="#${esc(i)}" class="pmat">${icon(x,22)}<span>${esc(nm(x))}</span><b>×${q}　${p}%</b></a>`:'';}).join('')}</div>`:'<div class="small muted">沒有額外獎勵</div>'}</div></div>`).join('')}</div>`)}
   <section class="card"><h2>深淵怪物能力</h2>${tabsUI('abm',modes.map(m=>[m,MODE[m]]),md)}
    <p class="small muted"><span>等級 ${lv}</span>・<span>${MODE[md]}</span>：<span>${mons.length} 隻。</span><span>遊戲檔沒有寫哪隻在哪個明王的深淵，所以這裡列全部。</span></p>
    <div class="tw"><table class="dt"><tr><th>怪物</th><th class="r">生命</th><th class="r">打抗</th><th class="r">法抗</th><th class="r">屬性值</th></tr>${mons.map(([id,x,a])=>`<tr><td><a href="#${esc(id)}">${icon(x,22,'face')||icon(x,22)} ${esc(nm(x))}</a></td><td class="r">${int(a[2])}</td><td class="r">${a[3]}%</td><td class="r">${a[4]}%</td><td class="r">${a[5]}</td></tr>`).join('')}</table></div></section>`;}
