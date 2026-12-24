@@ -1858,6 +1858,7 @@ function questDetail(id,e){let b='';
   const remain=(e.desc||'').split(/\r?\n/).filter(line=>!line.startsWith('獎勵：')||!line.slice(3).split('、').every(x=>/^\S+\s+[\d.]+$/.test(x.trim()))).join('\n');
   b+=section('獎勵',(remain?`<p class="pre" style="margin:0 0 6px">${esc(remain)}</p>`:'')+questMiscHtml(one,!!reward)+(reward||pairRows(e.reward,'q')));
   if(e.koNativeQuest)b+='<p class="small muted" data-notr data-quest-native-title>'+mwText('韓文任務名稱：遊戲原檔','Korean quest title: native game data','한국어 임무명: 원본 게임 데이터')+' · '+esc(e.koNativeQuest.title)+'</p>';
+  if(e.rewardNativeAudit)b+='<p class="small muted" data-notr data-quest-native-reward>'+mwText('道具獎勵已按遊戲原檔完整核對','Item rewards cross-checked with native game data','아이템 보상 원본 게임 데이터 대조')+'</p>';
   if(e.rewardVerified)b+='<p class="small muted" data-notr data-quest-reward-verified>'+mwText('任務獎勵已與國際服更新及原檔核對','Quest rewards cross-checked against Global update and native data','퀘스트 보상 국제 서버 공지 및 원본 대조')+' · <a href="'+esc(e.rewardVerified.source)+'" target="_blank" rel="noopener noreferrer">'+esc(e.rewardVerified.date)+' '+esc(e.rewardVerified.patch)+'</a></p>';
   if(e.tk&&!TALK){loadTalk();b+=`<p class="small muted">載入任務對話中…</p>`;}
     if(TALK&&TALK[id]){e=Object.assign({},e,{talk1:TALK[id][0],talk2:TALK[id][1]});}
