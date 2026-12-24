@@ -1870,12 +1870,13 @@ function vQuestLines(){QCHAPTERS.clear();const q=qv();const cf=ui.qc||'';const m
   ${questRepeatPanel()}
   <p class="small muted" style="margin:0">分類和遊戲任務書一樣：大分類 → 章節 → 任務，按遊戲次序排。每個任務是哪個 NPC 接都寫了。</p>
   ${body||'<p class="muted">沒有符合的任務。</p>'}`;}
+function questOtherConditionHtml(e){const x=e.conditionNative;if(!x)return '';const l=mwText,n=x.qty,labels={Satiety:l('恢復飽度至 '+n,'Restore stamina to '+n,'포만감 '+n+' 회복'),Mercenary:l('雇用 '+n+' 名傭兵','Hire '+n+' mercenaries','용병 '+n+'명 고용'),Book:l('取得 '+n+' 個村莊的商品資訊','Obtain goods information for '+n+' towns','마을 '+n+'곳의 상품 정보 습득'),battlerank:l('通過武道館第 '+n+' 階段','Complete Arena stage '+n,'무도장 '+n+'단계 통과'),Challenge:l('通過武道館挑戰模式第 '+n+' 階段','Complete Arena Challenge stage '+n,'무도장 도전 '+n+'단계 통과'),State:l('完成主角第二次轉職','Complete protagonist second promotion','본캐 2차 전직 완료')};return '<details data-notr data-quest-native-other style="margin-top:6px"><summary class="small muted">'+esc(l('原檔完成條件','Native completion requirement','원본 완료 조건'))+'</summary><p class="small">'+esc(labels[x.type]||x.type+' '+n)+'</p></details>'+(x.sourceConflict?'<p data-notr data-quest-other-conflict class="small muted">'+esc(l('原檔完成條件為第10階段，但韓文原檔標題文字寫15階段。此處沿用國際服任務文字與條件欄10；實際版本差異待確認。','Native completion field says stage 10, but its Korean title text says stage 15. The Global task text and condition field both say 10; this discrepancy has not been verified in-game.','원본 완료 조건은 10단계이나 한국어 원본 제목은 15단계입니다. 국제 서버 임무 문구와 조건값 10을 따르며 실제 차이는 미확인입니다.'))+'</p>':'');}
 function questDetail(id,e){let b='';
   b+=statDl([['需要等級',e.lv],['類型',e.qt],['重置',e.rep]]);
   b+=questSum(id);
 
-  const T=x=>x?esc(x[lang==='en'?'en':'zh']||x.zh||x.en||''):'';
-  b+=section('任務內容',e.task?`<p class="pre" style="margin:0">${T(e.task)}</p>${e.ex?`<p class="pre small muted" style="margin:8px 0 0">${T(e.ex)}</p>`:''}`:'');
+  const T=x=>x?esc(x[lang==='en'?'en':lang==='ko'?'ko':'zh']||x.zh||x.en||''):'';
+  b+=section('任務內容',e.task?`<p class="pre" style="margin:0">${T(e.task)}</p>${e.ex?`<p class="pre small muted" style="margin:8px 0 0">${T(e.ex)}</p>`:''}${questOtherConditionHtml(e)}`:'');
   b+=section('任務 NPC／地點',rows([e.npc?row(e.npc,chip('NPC')):'',e.at?row(e.at,chip('地點')):''].filter(Boolean)));
   b+=section('需要擊殺',pairRows(e.kill,'q')+questKillGroupsHtml({killGroups:Object.fromEntries((e.killGroups||[]).map(g=>[g.key,g]))})+questKillAudit(e));
   const one=qSum([id]),need=questNeedValueHtml(one,true),reward=questRewardValueHtml(one,true);
