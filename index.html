@@ -3581,18 +3581,21 @@ const accAt=L=>{L=Math.max(1,Math.min(ACC.length-1,Math.floor(L)||1));return ACC
 const MAXL=260;
 const expAt=L=>{const r=X.lvm&&X.lvm[L];return r?r[1]:0;};
 const INDIA={guD81:['guU01','guU100','guU59','guU11'],guD115:['guU02','guU13','guU92','guU66'],guD117:['guU86','guU09','guU65','guU55'],guF7:['guU94','guU96','guU90','guU98'],guF5:['guU03','guU12','guU68','guU57'],guF11:['guU05','guU10','guU67','guU58'],guF13:['guU08','guU88','guU56','guU69'],guF34:['guU94','guU58','guU67','guU13'],guF36:['guU01','guU09','guU59','guU65']};
+const INDIA_MONSTER_TRAINING=new Set(['guF3','guF9','guF2','guF14','guD79','guF15','guD78','guF4','guF1']);
 function ruleOf(id){const e=get(id);if(!e)return{t:'base'};const fr=(e.from||[]).filter(x=>get(x.id));
+  if(id==='guF40')return{t:'base',fixed:500};
+  if(INDIA_MONSTER_TRAINING.has(id)&&fr.length===1)return{t:'job',d:1,india:true,monster:true,alts:fr};
   if(!fr.length&&INDIA[id]){const al=INDIA[id].filter(x=>get(x)).map(x=>({id:x,lv:100,k:'轉職'}));if(al.length)return{t:'job',d:1,india:true,alts:al};}
   if(!fr.length){if(e.cat==='神獸'&&id!=='guT79')return/기린/.test(e.ko||'')?{t:'statue',n:4,lab:'神獸石像'}:{t:'statue',n:3,lab:'幻獸石像'};return{t:'base'};}
   const lg=fr.filter(x=>x.k==='傳說');if(lg.length)return{t:'legend',kids:lg};
   const cb=fr.filter(x=>x.k==='合成');
-  if(cb.length){if(e.cat==='轉職怪物')return e.nat==='印度'?{t:'sum',d:10,kids:cb}:{t:'avg',kids:cb};
+  if(cb.length){if(id==='guT79')return{t:'sum',d:30,kids:cb};if(e.cat==='轉職怪物')return e.nat==='印度'?{t:'sum',d:10,kids:cb}:{t:'avg',kids:cb};
     if(e.cat==='凶獸'||e.cat==='幻獸')return{t:'sum',d:30,kids:cb,unsure:e.cat==='幻獸'};
     return{t:'sum',d:10,kids:cb,unsure:!['四天王','明王'].includes(e.cat)};}
   const alts=fr.filter(x=>JOBK.includes(x.k));if(!alts.length)return{t:'base'};
   return{t:'job',d:e.cat==='凶獸'?10:5,alts,unsure:e.cat==='明王'||e.cat==='怪物'};}
 const STL=v=>Math.max(100,Math.min(200,Math.round((N(v)||100)/10)*10));
-const RULE_TXT=r=>({base:'沒有前置，紅利 0（可以自己填已知紅利）',job:r.india?'紅利 ＝ 用來轉的四國傭兵等級（要 Lv100 以上）':`紅利 ＝ 前置兵總能力 ÷ ${r.d}`,legend:'紅利 ＝ 四個材料總能力合計 ÷ 20 ＋ 材料白衣從軍平均',sum:`紅利 ＝ 材料總能力合計 ÷ ${r.d}`,avg:'紅利 ＝ 材料等級平均',statue:`紅利 ＝ ${r.n} 個${r.lab}等級平均（石像只有 Lv100、110…200，每 10 級一種）`})[r.t]+(r.unsure?'（這條公式未有官方資料證實）':'');
+const RULE_TXT=r=>({base:r.fixed?mwText('固定僱用紅利 ＋'+r.fixed,'Fixed hire bonus +'+r.fixed,'고정 고용 보너스 +'+r.fixed):'沒有前置，紅利 0（可以自己填已知紅利）',job:r.india?(r.monster?mwText('紅利 ＝ 前置怪物等級（Lv100以上）','Bonus = prerequisite monster level (Lv100+)','보너스 = 재료 몬스터 레벨 (Lv100 이상)'):'紅利 ＝ 用來轉的四國傭兵等級（要 Lv100 以上）'):`紅利 ＝ 前置兵總能力 ÷ ${r.d}`,legend:'紅利 ＝ 四個材料總能力合計 ÷ 20 ＋ 材料白衣從軍平均',sum:`紅利 ＝ 材料總能力合計 ÷ ${r.d}`,avg:'紅利 ＝ 材料等級平均',statue:`紅利 ＝ ${r.n} 個${r.lab}等級平均（石像只有 Lv100、110…200，每 10 級一種）`})[r.t]+(r.unsure?'（這條公式未有官方資料證實）':'');
 const BN=()=>C.b.n=C.b.n||{};
 const stOf=p=>BN()[p]||(BN()[p]={});
 const hasB=s=>s&&s.B!==''&&s.B!=null&&isFinite(parseFloat(s.B));
@@ -3603,7 +3606,7 @@ function bnode(id,p,minL,depth,how){const r=depth>9?{t:'base'}:ruleOf(id);const 
 const lvOf=n=>{const v=N(stOf(n.p).L);return Math.max(n.minL,Math.min(n.maxL||250,v||n.minL));};
 const totOf=n=>(n.e.base||0)+accAt(lvOf(n))+bonusOf(n);
 function bonusOf(n){const s=stOf(n.p);if(hasB(s))return Math.floor(N(s.B));const r=n.r;
-  if(r.t==='base')return 0;
+  if(r.t==='base')return r.fixed||0;
   if(r.t==='job')return r.india?lvOf(n.kids[0]):Math.floor(totOf(n.kids[0])/r.d);
   if(r.t==='sum')return Math.floor(n.kids.reduce((a,k)=>a+totOf(k),0)/r.d);
   if(r.t==='legend')return Math.floor(n.kids.reduce((a,k)=>a+totOf(k),0)/20)+Math.floor(n.kids.reduce((a,k)=>a+Math.min(300,N(stOf(k.p).W)),0)/4);
@@ -3624,7 +3627,7 @@ function splitM(p,k){const o=[];for(let i=k-1;i>=1;i--){o.unshift(p.a.y);p=p.a.x
 const lvF=(lo,hi)=>{const o=[];for(let L=hi;L>=lo;L--)o.push({v:L,c:expAt(L),a:{L}});return pareto(o);};
 function fB(n,memo){if(memo.has(n.p))return memo.get(n.p);const s=stOf(n.p),r=n.r;let out;
   if(hasB(s))out=[{v:Math.floor(N(s.B)),c:0,a:{fix:1}}];
-  else if(r.t==='base')out=[{v:0,c:0,a:{}}];
+  else if(r.t==='base')out=[{v:r.fixed||0,c:0,a:{}}];
   else if(r.t==='statue'){const m=mergeAll(Array(r.n).fill(0).map(()=>pareto([200,190,180,170,160,150,140,130,120,110,100].map(L=>({v:L,c:expAt(L),a:{L}})))));out=pareto(m.map(x=>({v:Math.floor(x.v/r.n),c:x.c,a:{m:x}})));}
   else if(r.t==='avg'){const m=mergeAll(n.kids.map(k=>lvF(k.minL,k.maxL)));out=pareto(m.map(x=>({v:Math.floor(x.v/n.kids.length),c:x.c,a:{m:x}})));}
   else if(r.t==='job'){const pts=[];r.alts.forEach((a,ai)=>{const kid=ai===n.ai?n.kids[0]:bnode(a.id,n.p+'>'+a.id,a.lv,n.d+1,a.k);for(const t of fT(kid,memo))pts.push({v:r.india?N(t.a&&t.a.L):Math.floor(t.v/r.d),c:t.c,a:{alt:ai,kid,t}});});out=pareto(pts);}
@@ -3647,13 +3650,14 @@ function cardHtml(n,root,parent){const i=BNODES.push(n)-1;const s=stOf(n.p),r=n.
   const f=(l,attr,v,ph)=>`<label class="bf"><span>${l}</span><input type="number" ${attr} value="${esc(v==null?'':v)}" placeholder="${ph}"></label>`;
   let ins='';
   if(!root)ins+=f('等級',`min="${n.minL}" max="${n.maxL}" data-bl="${i}"`,s.L,n.minL>1?'最低 '+n.minL:'1');
-  if(!root)ins+=f(r.t==='base'?'已有紅利':'已知紅利',`min="0" data-bb="${i}"`,s.B,r.t==='base'?'0':'自動');
+  if(!root)ins+=f(r.t==='base'?'已有紅利':'已知紅利',`min="0" data-bb="${i}"`,s.B,r.t==='base'?String(r.fixed||0):'自動');
   if(n.how==='傳說')ins+=f('白衣從軍',`min="0" max="300" data-bw="${i}"`,s.W,'0');
   if(n.maxL>250)ins+=`<span class="small muted">上限 Lv260</span>`;
   const alt=r.t==='job'&&r.alts.length>1&&!fix?`<label class="bf wide"><span>前置兵</span><select data-balt="${i}">${r.alts.map((a,j)=>`<option value="${j}" ${j===n.ai?'selected':''}>${esc(nm(get(a.id)))}</option>`).join('')}</select></label>`:'';
   const st=r.t==='statue'&&!fix?Array(r.n).fill(0).map((_,j)=>f(`石像${j+1}`,`min="100" max="200" step="10" data-bs="${i}" data-j="${j}"`,((s.s||[])[j]??'')===''?'':STL((s.s||[])[j]),'100')).join(''):'';
+  const source=n.id==='guT79'?"https://www.gersang.co.kr/news/notice.gs?GSbid=1004&GScid=&GSserKey=&GSserType=&page=32":['guT113','guF40'].includes(n.id)?"https://www.gersang.co.kr/news/notice.gs?GSbid=1004&GScid=&GSserKey=&GSserType=&page=24":['guF31','guF32','guF33'].includes(n.id)||INDIA_MONSTER_TRAINING.has(n.id)?"https://www.gersangjjang.com/point/budong.asp":'';
   return`<div class="bcard${root?' root':''}"><div class="bhead"><a class="bface" href="#${esc(n.id)}">${icon(n.e,root?64:48,'face')||icon(n.e,root?64:48)}</a><div style="min-width:0"><a href="#${esc(n.id)}" class="bname">${esc(nm(n.e))}</a><div class="chips" style="margin-top:2px">${chip(n.e.cat)}${!root&&n.how?chip(({'傳說':'傳說將帥合成材料','轉職':'轉職前置','合成':'合成材料'}[n.how]||n.how)+(n.minL>1?'・要 Lv'+n.minL:''),'cond'):''}</div>${parent?`<div class="small muted">→ 用來做 ${esc(nm(parent.e))}</div>`:''}</div></div>
-   <div class="bform small muted">基本能力 ${n.e.base||0}｜${esc(RULE_TXT(r))}</div>
+   <div class="bform small muted">基本能力 ${n.e.base||0}｜${esc(RULE_TXT(r))}${source?` · <a data-notr data-bonus-source href="${esc(source)}" target="_blank" rel="noopener noreferrer">${mwText('公式來源','Formula source','공식 출처')}</a>`:''}</div>
    ${ins||alt||st?`<div class="bins">${ins}${alt}${st}</div>`:''}<div class="small out" id="bo-${i}"></div>${fix&&n.kids.length?'<div class="small muted">已填紅利，前置兵不用計。</div>':''}</div>`;}
 let CERTL=null;function certLinks(mid){if(!CERTL){CERTL={};const mz={};[...D.mercs.entries()].forEach(([k,e])=>{if(e&&e.zh&&!mz[e.zh])mz[e.zh]=k;});[...D.items.entries()].forEach(([k,e])=>{const z=String(e&&e.zh||'');if(!/^怪物證書/.test(z)||/\d+日|測試/.test(z))return;const m=z.match(/證書\s*[(（](.+?)[)）]/);const id=m&&mz[m[1].trim()];if(id)(CERTL[id]=CERTL[id]||[]).push(k);});Object.values(CERTL).forEach(a=>a.sort((x,y)=>/不可交易/.test(get(x).zh)-/不可交易/.test(get(y).zh)));}
   const L=CERTL[mid]||[];if(!L.length)return'';return`<p class="small" style="margin:8px 0 0">僱用證書：${L.filter(k=>get(k)).map(k=>`<a href="#${esc(k)}">${icon(get(k),18)} ${esc(nm(get(k)))}</a>`).join('、')}</p>`;}
