@@ -3313,6 +3313,8 @@ function vPro(){const k=ui.pk||'smith';const L=X.pro?X.pro[k]:[];
 
 /* ---------- constellations ---------- */
 const CEF=k=>['力量','敏捷','體力','智力','攻擊力'][k]||('效果 '+k);
+function starGroupName(c){return lang==='ko'?({1:'남방 별자리 (화)',2:'북방 별자리 (물)',3:'서방 별자리 (풍)',4:'동방 별자리 (뇌)',5:'천상 별자리 (땅)'}[c.t]||nm(c)):nm(c);}
+function starSlotName(s){return lang==='ko'?String((s.it&&get(s.it)?.ko)||s.zh).replace(/-\(\+\d+\)$/,''):nm(s);}
 function vStars(){if(!X.const)return`<h1>星宿系統</h1>${statusBox()}`;
   const ti=ui.st||0,c=X.const[ti];const lv=ui.slv=ui.slv||{};const key=s=>c.t+'-'+s.n;
   const sel=ui.ss==null?0:ui.ss;const S=c.slots.find(s=>s.n===sel)||c.slots[0];
@@ -3323,11 +3325,11 @@ function vStars(){if(!X.const)return`<h1>星宿系統</h1>${statusBox()}`;
   for(const s of c.slots){const L=N(lv[key(s)]);if(!L)continue;const r=s.lv[L-1];if(!r)continue;tot[r[2]]=(tot[r[2]]||0)+r[3];for(let i=0;i<L;i++){cost+=s.lv[i][1];ep+=s.lv[i][4];}}
   const curL=N(lv[key(S)]);
   return`${crumb([['星宿系統']])}<h1>星宿系統</h1><p class="lead">五方各有七個星宿，每顆星最高 11 級。點擊星看每級效果，選等級就會為你加總效果和所需數量。</p>
-  <div class="tabs" role="group" aria-label="星宿">${X.const.map((x,i)=>`<button type="button" data-st="${i}" aria-pressed="${i===ti}">${esc(nm(x))}</button>`).join('')}</div>
-  <section class="card" style="display:grid;gap:12px"><div class="svgbox"><svg viewBox="15 50 300 330" role="img" aria-label="${esc(nm(c))} 星宿圖" style="color:var(--ink)">${lines.join('')}${dots}</svg></div>
-   <div class="bar between"><h2 style="margin:0">${esc(nm(S))}</h2><label class="f" style="max-width:160px">選等級<select id="slv">${[...Array(12).keys()].map(i=>`<option value="${i}" ${curL===i?'selected':''}>${i?'Lv '+i:'未開'}</option>`).join('')}</select></label></div>
+  <div class="tabs" role="group" aria-label="${mwText('星宿','Constellation','별자리')}">${X.const.map((x,i)=>`<button type="button" data-st="${i}" aria-pressed="${i===ti}">${esc(starGroupName(x))}</button>`).join('')}</div>
+  <section class="card" style="display:grid;gap:12px"><div class="svgbox"><svg viewBox="15 50 300 330" role="img" aria-label="${esc(starGroupName(c))} ${mwText('星宿圖','constellation chart','별자리 도표')}" style="color:var(--ink)">${lines.join('')}${dots}</svg></div>
+   <div class="bar between"><h2 style="margin:0">${esc(starSlotName(S))}</h2><label class="f" style="max-width:160px">選等級<select id="slv">${[...Array(12).keys()].map(i=>`<option value="${i}" ${curL===i?'selected':''}>${i?'Lv '+i:'未開'}</option>`).join('')}</select></label></div>
    <div class="tw"><table class="dt"><tr><th class="r">等級</th><th>效果</th><th class="r">數值</th><th class="r">Cost</th><th class="r">屬性點數</th><th class="r">充能點數</th></tr>${S.lv.map(r=>`<tr class="${r[0]===curL?'hl':''}"><td class="r">${r[0]}</td><td>${CEF(r[2])}</td><td class="r">+${r[3]}</td><td class="r">${r[1]}</td><td class="r">${r[4]}</td><td class="r">${r[5]}</td></tr>`).join('')}</table></div></section>
-  <section class="card"><h2>${esc(nm(c))} 合計</h2>${Object.keys(tot).length?`<table class="bd">${Object.entries(tot).map(([k,v])=>`<tr><td>${CEF(+k)}</td><td>+${v}</td></tr>`).join('')}<tr><td>Cost 逐級加總</td><td>${cost}</td></tr><tr><td>屬性點數逐級加總</td><td>${ep}</td></tr></table>`:'<p class="muted" style="margin:0">未選任何星的等級。</p>'}
+  <section class="card"><h2>${esc(starGroupName(c))} 合計</h2>${Object.keys(tot).length?`<table class="bd">${Object.entries(tot).map(([k,v])=>`<tr><td>${CEF(+k)}</td><td>+${v}</td></tr>`).join('')}<tr><td>Cost 逐級加總</td><td>${cost}</td></tr><tr><td>屬性點數逐級加總</td><td>${ep}</td></tr></table>`:'<p class="muted" style="margin:0">未選任何星的等級。</p>'}
    <p class="small muted" style="margin:8px 0 0">效果種類由星宿道具的能力對出來（力量、敏捷、體力、智力、攻擊力）；效果 5、6 遊戲檔沒有寫明是什麼，暫時照用編號。</p></section>
   ${section('星宿製作',rows((X.constCreate||[]).map(r=>`<div class="row">${icon(get((r.m[r.m.length-1]||[])[0]),36)}<span class="nm">${esc(nm(r))}<span class="sub">${r.m.map(m=>`${esc(nm(get(m[0])))}×${m[1]}`).join('、')}${r.fee?`，手續費 ${int(r.fee)}`:''}</span></span><span class="side">${chip('+'+r.pt+' 點','cond')}</span></div>`)))}
   ${section('點數兌換',rows((X.constEx||[]).map(r=>row(r.it,r.need?chip(`${r.need} 點`,'cond'):r.money?chip(int(r.money)+' 兩','cond'):''))))}`;}
