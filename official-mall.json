@@ -2,7 +2,7 @@
   "source": "https://www.thegreatmerchant.com/pub/item/item/itemshop.gs",
   "currency": "GP",
   "region": "global",
-  "checked": "2026-12-20T20:32:54+00:00",
+  "checked": "2026-12-24T03:36:01.984Z",
   "rows": [
     {
       "sku": 4,
@@ -1174,6 +1174,432 @@
         "4"
       ],
       "zh": "任務的達人 ×10"
+    },
+    {
+      "sku": 206,
+      "name": "Phoenix Feather",
+      "gp": 3500,
+      "kind": "event",
+      "page": 1,
+      "sale": true,
+      "reason": "活動商品初始不可交易，拍賣價請參考特賣明細",
+      "item": "gi840",
+      "zh": "不死鳥羽毛"
+    },
+    {
+      "sku": 211,
+      "name": "Guest Book for Generals",
+      "gp": 8000,
+      "kind": "event",
+      "page": 1,
+      "sale": true,
+      "reason": "活動商品初始不可交易，拍賣價請參考特賣明細",
+      "item": "gi2224",
+      "zh": "食客名簿-1轉武將倉庫"
+    },
+    {
+      "sku": 212,
+      "name": "Guest Book for Hero",
+      "gp": 8000,
+      "kind": "event",
+      "page": 1,
+      "sale": true,
+      "reason": "活動商品初始不可交易，拍賣價請參考特賣明細",
+      "item": "gi2225",
+      "zh": "食客名簿-2轉武將倉庫"
+    },
+    {
+      "sku": 218,
+      "name": "Versatile",
+      "gp": 16000,
+      "kind": "event",
+      "page": 1,
+      "sale": true,
+      "reason": "活動商品初始不可交易，拍賣價請參考特賣明細",
+      "item": "gi6059",
+      "zh": "多才多藝"
+    },
+    {
+      "sku": 235,
+      "name": "Awaken Stone Package",
+      "gp": 34000,
+      "kind": "event",
+      "page": 1,
+      "sale": true,
+      "reason": "組合商品，內容及估值請參考特賣明細",
+      "refs": [
+        "gi5860"
+      ],
+      "zh": "覺醒石禮包",
+      "ko": "각성석 묶음"
+    },
+    {
+      "sku": 253,
+      "name": "Pocket Expansion Package",
+      "gp": 45000,
+      "kind": "event",
+      "page": 1,
+      "sale": true,
+      "reason": "組合商品，內容及估值請參考特賣明細",
+      "refs": [
+        "gi6211",
+        "gi6278"
+      ],
+      "zh": "袋子擴張禮包",
+      "ko": "가방 확장 묶음"
+    },
+    {
+      "sku": 276,
+      "name": "Legendary Package",
+      "gp": 27000,
+      "kind": "event",
+      "page": 1,
+      "sale": true,
+      "reason": "組合商品，內容及估值請參考特賣明細",
+      "refs": [
+        "gi5860",
+        "gi4637"
+      ],
+      "zh": "傳說禮包",
+      "ko": "전설 묶음"
+    },
+    {
+      "sku": 277,
+      "name": "Comprehensive Gift Set 1",
+      "gp": 44000,
+      "kind": "event",
+      "page": 1,
+      "sale": true,
+      "reason": "組合商品，內容及估值請參考特賣明細",
+      "refs": [
+        "gi844",
+        "gi847",
+        "gi895",
+        "gi6211"
+      ],
+      "zh": "綜合禮包（朝鮮＋中國）",
+      "ko": "종합 묶음 (조선+중국)"
+    },
+    {
+      "sku": 278,
+      "name": "Comprehensive Gift Set 2",
+      "gp": 44000,
+      "kind": "event",
+      "page": 1,
+      "sale": true,
+      "reason": "組合商品，內容及估值請參考特賣明細",
+      "refs": [
+        "gi845",
+        "gi846",
+        "gi895",
+        "gi6211"
+      ],
+      "zh": "綜合禮包（日本＋台灣）",
+      "ko": "종합 묶음 (일본+대만)"
+    },
+    {
+      "sku": 279,
+      "name": "New Santa Set",
+      "gp": 14800,
+      "kind": "event",
+      "page": 1,
+      "sale": true,
+      "reason": "組合商品，內容及估值請參考特賣明細",
+      "refs": [
+        "gi10873",
+        "gi10874"
+      ],
+      "zh": "新聖誕套裝",
+      "ko": "신규 산타 세트"
+    },
+    {
+      "sku": 280,
+      "name": "Blessed Christmas Set",
+      "gp": 14800,
+      "kind": "event",
+      "page": 2,
+      "sale": true,
+      "reason": "組合商品，內容及估值請參考特賣明細",
+      "refs": [
+        "gi12900",
+        "gi12902"
+      ],
+      "zh": "祝福聖誕套裝",
+      "ko": "축복받은 크리스마스 세트"
+    },
+    {
+      "sku": 281,
+      "name": "Winter Veil Set",
+      "gp": 14800,
+      "kind": "event",
+      "page": 2,
+      "sale": true,
+      "reason": "組合商品，內容及估值請參考特賣明細",
+      "refs": [
+        "gi12622",
+        "gi12624"
+      ],
+      "zh": "霜潭套裝",
+      "ko": "겨울 장막 세트"
+    },
+    {
+      "sku": 282,
+      "name": "Christmas Horse",
+      "gp": 14800,
+      "kind": "event",
+      "page": 2,
+      "sale": true,
+      "reason": "活動商品初始不可交易，拍賣價請參考特賣明細",
+      "item": "gi13155",
+      "zh": "聖誕白馬證書(不可交易)"
+    },
+    {
+      "sku": 98,
+      "name": "Awaken Stone",
+      "gp": 5000,
+      "kind": "event",
+      "page": 2,
+      "sale": true,
+      "reason": "活動商品初始不可交易，拍賣價請參考特賣明細",
+      "item": "gi5860",
+      "zh": "覺醒石"
+    },
+    {
+      "sku": 99,
+      "name": "Rebirth",
+      "gp": 5000,
+      "kind": "event",
+      "page": 2,
+      "sale": true,
+      "reason": "活動商品初始不可交易，拍賣價請參考特賣明細",
+      "item": "gi3037",
+      "zh": "白衣從軍"
+    },
+    {
+      "sku": 100,
+      "name": "Bonggiboo",
+      "gp": 6000,
+      "kind": "event",
+      "page": 2,
+      "sale": true,
+      "reason": "活動商品初始不可交易，拍賣價請參考特賣明細",
+      "item": "gi3432",
+      "zh": "解封符"
+    },
+    {
+      "sku": 110,
+      "name": "Red Santa Costume set",
+      "gp": 9800,
+      "kind": "event",
+      "page": 2,
+      "sale": true,
+      "reason": "組合商品，內容及估值請參考特賣明細",
+      "refs": [
+        "gi3020",
+        "gi3016"
+      ],
+      "zh": "紅色聖誕套裝",
+      "ko": "빨간 산타 세트"
+    },
+    {
+      "sku": 111,
+      "name": "Blue Santa Costume set",
+      "gp": 9800,
+      "kind": "event",
+      "page": 2,
+      "sale": true,
+      "reason": "組合商品，內容及估值請參考特賣明細",
+      "refs": [
+        "gi3021",
+        "gi3017"
+      ],
+      "zh": "藍色聖誕套裝",
+      "ko": "파란 산타 세트"
+    },
+    {
+      "sku": 119,
+      "name": "Feather Package",
+      "gp": 10000,
+      "kind": "event",
+      "page": 2,
+      "sale": true,
+      "reason": "組合商品，內容及估值請參考特賣明細",
+      "refs": [
+        "gi840",
+        "gi3634"
+      ],
+      "zh": "羽毛禮包",
+      "ko": "깃털 묶음"
+    },
+    {
+      "sku": 120,
+      "name": "Rebirth Package",
+      "gp": 24000,
+      "kind": "event",
+      "page": 2,
+      "sale": true,
+      "reason": "組合商品，內容及估值請參考特賣明細",
+      "refs": [
+        "gi3037"
+      ],
+      "zh": "白衣從軍禮包",
+      "ko": "백의종군 묶음"
+    },
+    {
+      "sku": 134,
+      "name": "Book of Reincarnation",
+      "gp": 14000,
+      "kind": "event",
+      "page": 3,
+      "sale": true,
+      "reason": "活動商品初始不可交易，拍賣價請參考特賣明細",
+      "item": "gi5131",
+      "zh": "重生之書"
+    },
+    {
+      "sku": 135,
+      "name": "Level Up Package",
+      "gp": 10000,
+      "kind": "event",
+      "page": 3,
+      "sale": true,
+      "reason": "組合商品，內容及估值請參考特賣明細",
+      "refs": [
+        "gi4479",
+        "gi3336",
+        "gi4903",
+        "gi4749"
+      ],
+      "zh": "練級禮包",
+      "ko": "레벨업 묶음"
+    },
+    {
+      "sku": 137,
+      "name": "Battle Package",
+      "gp": 30000,
+      "kind": "event",
+      "page": 3,
+      "sale": true,
+      "reason": "組合商品，內容及估值請參考特賣明細",
+      "refs": [
+        "gi4480",
+        "gi3337",
+        "gi4904",
+        "gi4749",
+        "gi5050",
+        "gi5026",
+        "gi6416"
+      ],
+      "zh": "戰鬥禮包",
+      "ko": "전투 묶음"
+    },
+    {
+      "sku": 139,
+      "name": "Naturalization Paper (Korea)",
+      "gp": 10000,
+      "kind": "event",
+      "page": 3,
+      "sale": true,
+      "reason": "活動商品初始不可交易，拍賣價請參考特賣明細",
+      "item": "gi844",
+      "zh": "歸化誓約(朝鮮)"
+    },
+    {
+      "sku": 140,
+      "name": "Naturalization Paper (Japan)",
+      "gp": 10000,
+      "kind": "event",
+      "page": 3,
+      "sale": true,
+      "reason": "活動商品初始不可交易，拍賣價請參考特賣明細",
+      "item": "gi845",
+      "zh": "歸化誓約(日本)"
+    },
+    {
+      "sku": 141,
+      "name": "Naturalization Paper (China)",
+      "gp": 10000,
+      "kind": "event",
+      "page": 3,
+      "sale": true,
+      "reason": "活動商品初始不可交易，拍賣價請參考特賣明細",
+      "item": "gi847",
+      "zh": "歸化誓約(中國)"
+    },
+    {
+      "sku": 142,
+      "name": "Naturalization Paper (Taiwan)",
+      "gp": 10000,
+      "kind": "event",
+      "page": 3,
+      "sale": true,
+      "reason": "活動商品初始不可交易，拍賣價請參考特賣明細",
+      "item": "gi846",
+      "zh": "歸化誓約(台灣)"
+    },
+    {
+      "sku": 163,
+      "name": "Name Change Request",
+      "gp": 7000,
+      "kind": "event",
+      "page": 3,
+      "sale": true,
+      "reason": "活動商品初始不可交易，拍賣價請參考特賣明細",
+      "item": "gi3760",
+      "zh": "更名許可書"
+    },
+    {
+      "sku": 165,
+      "name": "Book of the Bard",
+      "gp": 10000,
+      "kind": "event",
+      "page": 3,
+      "sale": true,
+      "reason": "活動商品初始不可交易，拍賣價請參考特賣明細",
+      "item": "gi4776",
+      "zh": "職業書 - 樂師"
+    },
+    {
+      "sku": 166,
+      "name": "Book of the Brawler",
+      "gp": 10000,
+      "kind": "event",
+      "page": 3,
+      "sale": true,
+      "reason": "活動商品初始不可交易，拍賣價請參考特賣明細",
+      "item": "gi4775",
+      "zh": "職業書 - 武鬥家"
+    },
+    {
+      "sku": 173,
+      "name": "Guest Book Package",
+      "gp": 20000,
+      "kind": "event",
+      "page": 4,
+      "sale": true,
+      "reason": "組合商品，內容及估值請參考特賣明細",
+      "refs": [
+        "gi2223",
+        "gi2226",
+        "gi2224",
+        "gi2225",
+        "gi2219"
+      ],
+      "zh": "食客名簿禮包",
+      "ko": "객주 묶음"
+    },
+    {
+      "sku": 181,
+      "name": "Vermillion Feather",
+      "gp": 3500,
+      "kind": "event",
+      "page": 4,
+      "sale": true,
+      "reason": "活動商品初始不可交易，拍賣價請參考特賣明細",
+      "item": "gi3634",
+      "zh": "鳳凰之羽"
     }
-  ]
+  ],
+  "regularChecked": "2026-12-20T20:32:54+00:00",
+  "eventChecked": "2026-12-24T03:36:01.984Z"
 }

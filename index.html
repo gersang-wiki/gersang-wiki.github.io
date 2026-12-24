@@ -3001,6 +3001,8 @@ const mallLang=()=>lang==='en'?1:lang==='ko'?2:0;
 const ml=(k,...v)=>MALL_LANG[k][mallLang()].replace(/\{(\d+)\}/g,(_,i)=>String(v[i]??''));
 const mallReason={
  '不可交易':['Untradeable','거래 불가'],
+ '活動商品初始不可交易，拍賣價請參考特賣明細':['Sale items start bound; see sale details for auction references','행사 상품은 처음 거래불가; 할인 상세에서 경매 참고가 확인'],
+ '組合商品，內容及估值請參考特賣明細':['Bundle: see sale details for contents and value','묶음 상품: 할인 상세의 구성 및 가치 참고'],
  '商城商品為綁定版本，不使用可交易版的拍賣價':['This offer is bound; tradable versions are excluded','귀속 상품이라 거래 가능한 버전의 경매가는 제외'],
  '套裝不等於單件服裝，尚未核實所有內容':['Set contents unconfirmed; not the single clothing item','세트 구성 미확인; 단품 의상과 다름'],
  '套裝不等於單件軍服，尚未核實所有內容':['Set contents unconfirmed; not the single uniform','세트 구성 미확인; 군복 단품과 다름'],
@@ -3013,7 +3015,7 @@ const mallReason={
  '尚未找到可核實的相同道具版本':['Exact variant not confirmed','동일 아이템 버전 미확인']
 };
 const mallKo={44:'일일 패키지',59:'사리 세트',60:'공룡잠옷 세트',73:'변신주문서(감시자)',74:'변신주문서(나쁜늑대)',75:'변신주문서(오니)',76:'변신주문서(옥토끼)',77:'변신주문서(팬더)',78:'변신주문서(해골)',79:'변신주문서(화령)',91:'군복 세트',207:'일일 패키지 2',217:'Happy TGM 패키지',270:'광휘의 기린마'};
-const shopKo=r=>mallKo[r.sku]||String(r.item?get(r.item)?.ko||'':'').replace(/^\[M\]\s*/,'').trim();
+const shopKo=r=>r.ko||mallKo[r.sku]||String(r.item?get(r.item)?.ko||'':'').replace(/^\[M\]\s*/,'').trim();
 const shopLabel=r=>lang==='en'?r.name:lang==='ko'?((shopKo(r)&&r.units?shopKo(r)+' ×'+r.units:shopKo(r))||r.name):r.zh||r.name;
 const shopSecondary=r=>lang==='en'?(r.zh||shopKo(r)):r.name===shopLabel(r)?'':r.name;
 const shopReason=r=>r.reason?(mallLang()?(mallReason[r.reason]?.[mallLang()-1]||ml('nomatch')):r.reason):ml(!r.item?'nomatch':r.compare===false?'quantity':!MKT_T?'nofeed':'nolist');
@@ -3061,7 +3063,7 @@ function shopPageUrl(r){
 const shopDetailId=r=>'mall-'+r.kind+'-'+r.sku;
 const shopLink=r=>r.item?'#'+r.item:'#'+shopDetailId(r);
 function shopImage(r){
- const sprite=r.item?icon(get(r.item),36):'';
+ const sprite=r.item?icon(get(r.item),36):r.sale&&r.refs?.length?icon(get(r.refs[0]),36):'';
  return sprite?`<span class="mallpic" aria-hidden="true">${sprite}</span>`:'';
 }
 function shopComparison(r){
@@ -3074,10 +3076,10 @@ function shopComparison(r){
 }
 const shopGp=r=>int(r.gp)+' GP'+(r.units?ml('packgp',r.units):'');
 const shopClose=()=>`<a href="#official-mall">${ml('return')}</a>`;
-const shopChecked=()=>ml('checked')+': '+shopDate(SHOP_FEED.checked)+ml('tz');
+const shopChecked=()=>SHOP_FEED.regularChecked?mwText('一般商城原價快照','Regular shop benchmark','일반 상점 기준가')+': '+shopDate(SHOP_FEED.regularChecked)+' · '+mwText('活動商城核對','Event shop checked','행사 상점 확인')+': '+shopDate(SHOP_FEED.eventChecked)+ml('tz'):ml('checked')+': '+shopDate(SHOP_FEED.checked)+ml('tz');
 function shopOffer(r){
  return `<div class="malloffer" data-notr><div class="mallofferhead">${shopImage(r)}<span class="mallen">${esc(shopLabel(r))}</span><a href="${esc(shopPageUrl(r))}" target="_blank" rel="noopener noreferrer">${ml('official')} ↗</a></div>
- <div class="mallgp"><span class="mallmeta">${ml('gp')}</span><b>${shopGp(r)}</b></div>${shopComparison(r)}</div>`;
+ <div class="mallgp"><span class="mallmeta">${ml('gp')}</span><b>${shopGp(r)}</b></div>${shopComparison(r)}${r.sale?'<a href="#christmas-sale">'+mwText('查看特賣明細','View sale details','할인 상세 보기')+' ›</a>':''}</div>`;
 }
 const shopSearchText=x=>String(x||'').normalize('NFKC').toLowerCase().trim();
 function shopRows(){
@@ -3096,13 +3098,13 @@ function vOfficialMall(){
  const total=SHOP_FEED.rows.length, paired=SHOP_FEED.rows.filter(r=>r.item).length, prices=SHOP_FEED.rows.filter(r=>{const a=shopAuction(r);return a&&!a.stale}).length;
  return `${trail}<h1 data-notr>${ml('title')}</h1><div data-notr>
   <p class="mallstatus">${ml('totals',total,paired,prices)}</p>
-  ${stale?`<p class="warnbox">${ml('oldfeed')}</p>`:''}
+  ${stale?`<p class="warnbox">${ml('oldfeed')}</p>`:''}${SHOP_FEED.eventChecked?`<p class="mallstatus">${mwText('一般商城顯示活動前原價供比較；部分原價商品活動期間暫未顯示於官網。限時特賣採最新官方活動商品價格。','Regular shop shows pre-sale benchmark prices; some regular offers are not currently listed during the sale. Event offers use the current official event prices.','일반 상품은 행사 전 기준가이며 일부 상품은 행사 중 공식 상점에 표시되지 않습니다. 행사는 최신 공식 판매가를 사용합니다.')}</p>`:''}
   <section class="card mallfilters"><label class="f">${ml('search')}<input id="mall-query" type="search" value="${esc(SHOP_UI.query)}" placeholder="${ml('placeholder')}"></label>
   <label class="f">${ml('category')}<select id="mall-kind"><option value="all">${ml('all')}</option>${Object.keys(shopKinds).map(k=>`<option value="${k}" ${SHOP_UI.kind===k?'selected':''}>${ml(k)}</option>`).join('')}</select></label>
   <label class="mallrank"><input id="mall-rank" type="checkbox" ${SHOP_UI.rank?'checked':''}> ${ml('rank')}</label></section>
   <details class="mallinfo"><summary>${ml('method')}</summary>
    <p>${ml('formula',int(MKT_WIN||30))}</p><p data-shop-average>${ml('average')} ${(()=>{const a=shopGpAverage();return a?shopRatioFmt.format(a.ratio)+' '+ml('ratiounit')+' · '+a.count+' '+ml('samples'):''})()}</p>
-   <p>${ml('checked')}: ${esc(shopDate(SHOP_FEED.checked))} · <a href="${SHOP_SOURCE}">${ml('home')}</a>｜${ml('marketupdated')}: ${esc(dated)}${ml('tz')} · ${ml('unmatched',total-paired)}</p>
+   <p>${esc(shopChecked())} · <a href="${SHOP_SOURCE}">${ml('home')}</a>｜${ml('marketupdated')}: ${esc(dated)}${ml('tz')} · ${ml('unmatched',total-paired)}</p>
    ${!SHOP_FEED.rows.some(r=>r.kind!=='catalog')?`<p>${ml('nospecial')}</p>`:''}
   </details><div id="mall-results">${shopRows()}</div></div>`;
 }
