@@ -1829,15 +1829,18 @@ function questFlow(id){const path=qPath(id),root=path[0],q=get(id),ks=qKids()[id
   const total=qSize(root);
   return section('前置和後續',`<div style="display:grid;gap:10px"><div><div class="flabel">前置任務</div>${pre}</div><div><div class="flabel">完成後可以接</div>${next}</div></div>`)
    +(total>1?section(`成條任務線（第 ${path.length} 步，共 ${total} 個任務）`,`<ol class="qflow">${qTree(root,id,1)}</ol>`):'');}
-function vQuestLines(){const q=qv();const cf=ui.qc||'';const my=N(ui.qlv||LS.get('gs-qlv',''));const QC=X.qcat||{};const cn=g=>(QC[g]&&QC[g].zh)||'其他';
-  const G={};sorted('quests').forEach(([id,x])=>{const c=x.cg||[0,99,0,99,0];const a=c[0],b=c[2];const A=G[a]=G[a]||{a,an:c[1],S:{}};const B=A.S[b]=A.S[b]||{b,bn:c[3],L:[]};B.L.push([id,x,c[4]]);});
+const QCHAPTERS=new Map(),QOPEN=new Set();
+function questChapterBody(B){let prev='';const steps=B.L.map((r,k)=>{const x=r[1];const h=(x.npc&&x.npc!==prev&&get(x.npc)?'<li class="qnpc small"><span class="muted">'+mwText('接任務：','Accept quest:','임무 수락:')+'</span> <a href="#'+esc(x.npc)+'"><b>'+esc(nm(get(x.npc)))+'</b></a>'+(x.at&&get(x.at)?' <span class="muted">（'+esc(nm(get(x.at)))+'）</span>':'')+'</li>':'')+'<li>'+qStep(r[0],'',k+1)+'</li>';prev=x.npc||prev;return h;}).join('');return '<ol class="qflow">'+steps+'</ol>'+questRewardValueHtml(qSum(B.L.map(r=>r[0])));}
+function questChapterToggle(ev){const d=ev.target;if(!d?.matches?.('[data-quest-chapter]')||!app.contains(d))return;const key=d.dataset.questChapter;if(!d.open){QOPEN.delete(key);return;}if(!QHIT)QOPEN.add(key);const B=QCHAPTERS.get(key),b=d.querySelector('[data-quest-chapter-body]');if(B&&b&&!b.firstChild){b.innerHTML=questChapterBody(B);if(lang!=='zh'&&typeof trEl==='function')trEl(b);}}
+document.addEventListener('toggle',questChapterToggle,true);
+function vQuestLines(){QCHAPTERS.clear();const q=qv();const cf=ui.qc||'';const my=N(ui.qlv||LS.get('gs-qlv',''));const QC=X.qcat||{};const cn=g=>(QC[g]&&QC[g].zh)||'其他';
+  const G={};sorted('quests').forEach(([id,x])=>{const c=x.cg||[0,99,0,99,0];const a=c[0],b=c[2];const A=G[a]=G[a]||{a,an:c[1],S:{}};const B=A.S[b]=A.S[b]||{a,b,bn:c[3],L:[]};B.L.push([id,x,c[4]]);});
   let tops=Object.values(G).sort((x,y)=>x.an-y.an);
   tops.forEach(A=>{A.list=Object.values(A.S).sort((x,y)=>x.bn-y.bn);A.list.forEach(B=>{B.L.sort((x,y)=>(x[2]-y[2])||(N(x[0].slice(2))-N(y[0].slice(2))));const lv=B.L.map(r=>N(r[1].lv)).filter(v=>v>0);B.lo=lv.length?Math.min(...lv):0;B.hi=lv.length?Math.max(...lv):0;B.hits=q?B.L.filter(r=>hay(r[1]).includes(q)).map(r=>r[0]):[];});});
   QHIT=q;
   const vis=B=>(!q||B.hits.length)&&!(my>0&&B.lo>my);
-  const sec=B=>{const np=[];B.L.forEach(r=>{const n=r[1].npc;if(n&&get(n)&&!np.includes(n))np.push(n);});const first=B.L[0][1];const f=first.npc&&get(first.npc);let prev='';
-    const steps=B.L.map((r,k)=>{const x=r[1];const h=(x.npc&&x.npc!==prev&&get(x.npc)?`<li class="qnpc small"><span class="muted">接任務：</span> <a href="#${esc(x.npc)}"><b>${esc(nm(get(x.npc)))}</b></a>${x.at&&get(x.at)?` <span class="muted">（${esc(nm(get(x.at)))}）</span>`:''}</li>`:'')+`<li>${qStep(r[0],'',k+1)}</li>`;prev=x.npc||prev;return h;}).join('');
-    return`<details class="fx qline"${B.hits.length?' open':''}><summary>${f?icon(f,28):''}<b>${esc(cn(B.b))}</b>　<span class="small">${B.L.length} 個任務${B.lo?'｜'+(B.lo===B.hi?'Lv '+B.lo:'Lv '+B.lo+'–'+B.hi):''}</span>${np.length?`<div class="small muted" style="margin-top:2px">${np.length>1?`<span>${np.length} 個 NPC：</span>`:''}${np.slice(0,4).map(k=>esc(nm(get(k)))).join(' → ')}${np.length>4?' …':''}</div>`:''}${B.hits.length?`<div class="small" style="margin-top:4px">符合搜尋：${B.hits.slice(0,5).map(h=>`<b>${esc(nm(get(h)))}</b>`).join('、')}${B.hits.length>5?'…':''}（已標示）</div>`:''}</summary><ol class="qflow">${steps}</ol>${questRewardValueHtml(qSum(B.L.map(r=>r[0])))}</details>`;};
+  const sec=B=>{const np=[];B.L.forEach(r=>{const n=r[1].npc;if(n&&get(n)&&!np.includes(n))np.push(n);});const first=B.L[0][1],f=first.npc&&get(first.npc),key=B.a+':'+B.b,open=!!B.hits.length||QOPEN.has(key);QCHAPTERS.set(key,B);
+    return `<details class="fx qline" data-quest-chapter="${esc(key)}"${open?' open':''}><summary>${f?icon(f,28):''}<b>${esc(cn(B.b))}</b>　<span class="small">${B.L.length} ${mwText('個任務','quests','개 임무')}${B.lo?'｜'+(B.lo===B.hi?'Lv '+B.lo:'Lv '+B.lo+'–'+B.hi):''}</span>${np.length?`<div class="small muted" style="margin-top:2px">${np.length>1?`<span>${np.length} NPC：</span>`:''}${np.slice(0,4).map(k=>esc(nm(get(k)))).join(' → ')}${np.length>4?' …':''}</div>`:''}${B.hits.length?`<div class="small" style="margin-top:4px">${mwText('符合搜尋：','Search matches: ','검색 결과: ')}${B.hits.slice(0,5).map(h=>`<b>${esc(nm(get(h)))}</b>`).join('、')}${B.hits.length>5?'…':''}（${mwText('已標示','highlighted','강조 표시')}）</div>`:''}</summary><div data-quest-chapter-body>${open?questChapterBody(B):''}</div></details>`;};
   const shown=tops.filter(A=>!cf||String(A.a)===cf);
   const body=shown.map(A=>{const L=A.list.filter(vis);if(!L.length)return'';const n=L.reduce((t,B)=>t+B.L.length,0);return`<h2 style="margin:18px 0 6px">${esc(cn(A.a))}<span class="small muted">（${L.length} 個章節，${n} 個任務）</span></h2>${L.map(sec).join('')}`;}).join('');
   return`<div class="tabs" role="group" aria-label="任務分類"><button type="button" data-qc="" aria-pressed="${!cf}">全部</button>${tops.map(A=>`<button type="button" data-qc="${A.a}" aria-pressed="${cf===String(A.a)}">${esc(cn(A.a))}</button>`).join('')}</div>
@@ -5516,7 +5519,7 @@ function route0(h){
   return['',`${crumb([['找不到']])}<h1>找不到這筆資料</h1>${statusBox()}<p class="muted">可能已經刪除，或者資料還未載入完。</p><p><a href="#home">返回首頁</a></p>`];}
 /* The top search filters a catalogue on list pages and otherwise searches the whole site. */
 let searchRoute='';
-const searchLinks=h=>qv()&&(h==='home'||TYPES[h])?[...app.querySelectorAll('a.row[href^="#"]')]:[];
+const searchLinks=h=>qv()&&(h==='home'||TYPES[h])?[...app.querySelectorAll(h==='quests'?'a.qstep.hit[href^="#"],a.row[href^="#"]':'a.row[href^="#"]')]:[];
 const searchRows=h=>searchLinks(h).filter(a=>a.getClientRects().length);
 function searchGuide(h){
   const q=$('#q'),local=!!TYPES[h];
@@ -5551,7 +5554,7 @@ function searchKeyboard(e){
 
 function render(){ROUTE={};STATM=null;const h=location.hash.replace(/^#/,'')||'home';let cur,html;try{[cur,html]=route(h);}catch(e){console.error(e);cur='';html=`<h1>頁面出錯</h1><p>請截圖這段給開發者：</p><pre class="small" style="white-space:pre-wrap">${esc(String(e&&e.stack||e).slice(0,800))}</pre><p><a href="#home">返回首頁</a></p>`;}
   const active=document.activeElement;
-  const ref=searchRoute===h&&active?.matches('a.row')&&app.contains(active)&&searchRows(h).includes(active)?active.getAttribute('href'):'';
+  const ref=searchRoute===h&&active?.matches('a.row,a.qstep.hit')&&app.contains(active)&&searchRows(h).includes(active)?active.getAttribute('href'):'';
   renderNav(cur);app.innerHTML=html;
   searchRoute=h;
   searchGuide(h);
