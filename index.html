@@ -3339,9 +3339,13 @@ function shopComparison(r){
 const shopGp=r=>int(r.gp)+' GP'+(r.units?ml('packgp',r.units):'');
 const shopClose=()=>`<a href="#official-mall">${ml('return')}</a>`;
 const shopChecked=()=>SHOP_FEED.regularChecked?mwText('一般商城原價快照','Regular shop benchmark','일반 상점 기준가')+': '+shopDate(SHOP_FEED.regularChecked)+' · '+mwText('活動商城核對','Event shop checked','행사 상점 확인')+': '+shopDate(SHOP_FEED.eventChecked)+ml('tz'):ml('checked')+': '+shopDate(SHOP_FEED.checked)+ml('tz');
+function shopListingStatus(r){
+ const a=SHOP_FEED?.listingAudit;if(r?.kind!=='catalog'||!Array.isArray(a?.missing)||!a.missing.includes(r.sku)||!Number.isFinite(Date.parse(a.checked)))return '';
+ return '<span class="mallsource" data-shop-listing-status="not-listed" title="'+esc(shopDate(a.checked))+'">'+mwText('本次官網列表未見（活動前原價）','Not in latest official listing (pre-sale price)','최근 공식 목록에 없음 (행사 전 가격)')+'</span>';
+}
 function shopOffer(r){
  return `<div class="malloffer" data-notr><div class="mallofferhead">${shopImage(r)}<span class="mallen">${esc(shopLabel(r))}</span><a href="${esc(shopPageUrl(r))}" target="_blank" rel="noopener noreferrer">${ml('official')} ↗</a></div>
- <div class="mallgp"><span class="mallmeta">${ml('gp')}</span><b>${shopGp(r)}</b></div>${shopComparison(r)}${r.sale?'<a href="#christmas-sale">'+mwText('查看特賣明細','View sale details','할인 상세 보기')+' ›</a>':''}</div>`;
+ <div class="mallgp"><span class="mallmeta">${ml('gp')}</span><b>${shopGp(r)}</b>${shopListingStatus(r)}</div>${shopComparison(r)}${r.sale?'<a href="#christmas-sale">'+mwText('查看特賣明細','View sale details','할인 상세 보기')+' ›</a>':''}</div>`;
 }
 const shopSearchText=x=>String(x||'').normalize('NFKC').toLowerCase().trim();
 function shopRows(){
@@ -3351,7 +3355,7 @@ function shopRows(){
  if(SHOP_UI.rank){const real=r=>{const a=shopAuction(r);return a&&!a.stale?a.ratio:-1;};matches.sort((a,b)=>real(b)-real(a)||a.sku-b.sku);}
  return `<p class="mallstatus" role="status">${ml('shown',matches.length)}</p>${matches.length?`<div class="mallcolumns" aria-hidden="true"><span>${ml('item')}</span><span>${ml('gp')}</span><span>${ml('column')}</span></div>`:''}<div class="mallgrid">${matches.map(r=>{
  const sub=shopSecondary(r);
- return `<article class="card mallrow" data-shop-sku="${r.sku}"><div class="malltitle">${shopImage(r)}<div class="mallname"><a href="${esc(shopLink(r))}">${esc(shopLabel(r))}</a>${sub?`<span class="mallen">${esc(sub)}</span>`:''}</div></div><div class="mallgp"><b>${shopGp(r)}</b><span class="mallsource">${ml(r.kind)} · <a href="${esc(shopPageUrl(r))}" target="_blank" rel="noopener noreferrer">${ml('official')}</a></span></div>${shopComparison(r)}</article>`}).join('')||`<p class="muted">${ml('noresults')}</p>`}</div>`;
+ return `<article class="card mallrow" data-shop-sku="${r.sku}"><div class="malltitle">${shopImage(r)}<div class="mallname"><a href="${esc(shopLink(r))}">${esc(shopLabel(r))}</a>${sub?`<span class="mallen">${esc(sub)}</span>`:''}</div></div><div class="mallgp"><b>${shopGp(r)}</b><span class="mallsource">${ml(r.kind)} · <a href="${esc(shopPageUrl(r))}" target="_blank" rel="noopener noreferrer">${ml('official')}</a></span>${shopListingStatus(r)}</div>${shopComparison(r)}</article>`}).join('')||`<p class="muted">${ml('noresults')}</p>`}</div>`;
 }
 function vOfficialMall(){
  const trail=crumb([[ml('home')]]);
@@ -3360,6 +3364,7 @@ function vOfficialMall(){
  const total=SHOP_FEED.rows.length, paired=SHOP_FEED.rows.filter(r=>r.item).length, prices=SHOP_FEED.rows.filter(r=>{const a=shopAuction(r);return a&&!a.stale}).length;
  return `${trail}<h1 data-notr>${ml('title')}</h1><div data-notr>
   <p class="mallstatus">${ml('totals',total,paired,prices)}</p>
+  ${SHOP_FEED.listingAudit?`<p class="mallstatus" data-shop-listing-audit>${mwText('官網列表核對','Official listing check','공식 목록 확인')}: ${esc(shopDate(SHOP_FEED.listingAudit.checked))} · ${fmt(SHOP_FEED.listingAudit.foundCount)} ${mwText('項可見','listed','개 표시')} · ${fmt(SHOP_FEED.listingAudit.missing.length)} ${mwText('項原價商品未見於列表；並非確認停售','benchmark offers absent; not confirmed discontinued','개 기준가 상품 미표시 (판매 종료 확인 아님)')}</p>`:''}
   ${stale?`<p class="warnbox">${ml('oldfeed')}</p>`:''}${SHOP_FEED.eventChecked?`<p class="mallstatus">${mwText('一般商城顯示活動前原價供比較；部分原價商品活動期間暫未顯示於官網。限時特賣採最新官方活動商品價格。','Regular shop shows pre-sale benchmark prices; some regular offers are not currently listed during the sale. Event offers use the current official event prices.','일반 상품은 행사 전 기준가이며 일부 상품은 행사 중 공식 상점에 표시되지 않습니다. 행사는 최신 공식 판매가를 사용합니다.')}</p>`:''}
   <section class="card mallfilters"><label class="f">${ml('search')}<input id="mall-query" type="search" value="${esc(SHOP_UI.query)}" placeholder="${ml('placeholder')}"></label>
   <label class="f">${ml('category')}<select id="mall-kind"><option value="all">${ml('all')}</option>${Object.keys(shopKinds).map(k=>`<option value="${k}" ${SHOP_UI.kind===k?'selected':''}>${ml(k)}</option>`).join('')}</select></label>
