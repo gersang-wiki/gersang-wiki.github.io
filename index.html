@@ -1220,8 +1220,12 @@ function weaponStageCard(id,e){
  return section(l('武器強化對照','Weapon upgrade comparison','무기 강화 비교'),'<div style="display:grid;gap:14px">'+blocks.join('')+'</div>'+note,' data-weapon-upgrade data-notr');
 }
 
+const NATIVE_SECOND_JOB_WEAPON=Object.freeze({"guB10":"gi7436","guB11":"gi7437","guB12":"gi7438","guB13":"gi7439","guB14":"gi7440","guB15":"gi7441","guB16":"gi7442","guB17":"gi7443","guB18":"gi7444","guB19":"gi7445"});
+function nativeSecondJobMerc(id){return Object.keys(NATIVE_SECOND_JOB_WEAPON).find(m=>NATIVE_SECOND_JOB_WEAPON[m]===id)||"";}
+function nativeSecondJobSource(id){const m=nativeSecondJobMerc(id);if(!m||!get(m))return "";return "<div data-notr data-native-second-job-source=\""+esc(id)+"\" style=\"margin-top:8px\"><div class=\"small\">"+esc(mwText("完成主角二次轉職時，依所選職業配發的武器（非一般製作配方）。","Weapon granted for the chosen second-advancement class (not a crafting recipe).","주인공 2차 전직 시 선택한 직업에 따라 지급되는 무기입니다(일반 제작법이 아님)."))+"</div>"+row(m,chip("Lv 250","cond"))+"<p class=\"small muted\">"+esc(mwText("職業配發表：遊戲原檔 CharSecondImpact / GiveItem。","Class grant: game data CharSecondImpact / GiveItem.","직업 지급 정보: 게임 데이터 CharSecondImpact / GiveItem."))+"</p></div>";}
+function nativeSecondJobWeaponHtml(id){const w=NATIVE_SECOND_JOB_WEAPON[id];if(!w||!get(w))return "";return section("<span data-notr>"+esc(mwText("二轉配發武器","Second-advancement weapon","2차 전직 지급 무기"))+"</span>","<div data-native-second-job-weapon=\""+esc(id)+"\">"+row(w,chip("Lv 250","cond"))+"<p class=\"small muted\" data-notr>"+esc(mwText("依原檔職業配發表，完成此職業的第二次轉職可取得。","Granted on completing this class’s second advancement, according to the original job table.","원본 직업 지급표에 따라 해당 직업 2차 전직 시 획득합니다."))+"</p></div>");}
 function itemInfo(e,id,weapon=false){const L=(e.desc||'').split('\n');const txt=[],get_=[],kv=[];let kind='';
-  L.forEach(l=>{if(!l.trim())return;if(/^取得：/.test(l)){get_.push(l.slice(3));return;}
+  L.forEach(l=>{if(!l.trim())return;if(nativeSecondJobMerc(id)&&l==="製作：2轉完成任務獎勵")return;if(/^取得：/.test(l)){get_.push(l.slice(3));return;}
     if(l.includes('｜')&&/\d/.test(l)){const p=l.split('｜');if(!/\d/.test(p[0])){kind=p.shift();}p.forEach(x=>{const m=x.trim().match(/^(.*?)\s*(-?[\d.,]+)$/);if(m)kv.push([m[1],m[2]]);else if(x.trim())kv.push([x.trim(),'']);});return;}
     txt.push(l);});
   const g=k=>{const i=kv.findIndex(x=>x[0]===k);if(i<0)return null;const v=kv[i][1];kv.splice(i,1);return v;};
@@ -1240,7 +1244,7 @@ function itemInfo(e,id,weapon=false){const L=(e.desc||'').split('\n');const txt=
     +(q.wt?`<p class="small" style="margin:10px 0 0">武器類型：${esc(q.wt)}（<span>只有用這類武器的傭兵才能裝備</span>）</p>`:'')
     +(get_.length?`<div style="margin-top:12px"><div class="flabel">取得方法</div>${get_.map(x=>`<p class="pre small" style="margin:0 0 4px">${esc(x)}</p>`).join('')}</div>`:'');
   const title=weapon?`<span data-notr>${mwText('武器說明','Weapon description','무기 설명')}</span>`:'說明';
-  return section(title,body,weapon?' data-weapon-description':'');}
+  return section(title,body+nativeSecondJobSource(id),weapon?' data-weapon-description':'');}
 const qty=(arr)=>(arr||[]).map(d=>`${nm(get(d.i||d[0]))}×${d.q||d[1]}`).join('、');
 
 /* ---------- reverse lookups ---------- */
@@ -2105,7 +2109,7 @@ function mercDetail(id,e){let b='';const s=e.st||{};
     +(s.cost?`<p class="small muted" style="margin:8px 0 0">${(e.from||[]).length?'轉職費用':'僱用費用'} ${int(s.cost)} 兩${e.cat==='怪物'&&!(e.from||[]).length&&N(e.seal)>0?`（另外要封印珠 ${e.seal} 個）`:''}${s.credit?`，信用等級 ${s.credit}`:''}</p>`:''));
   b+=section('技能',rows((e.sk||[]).map(k=>{const x=get(k),calc=damageSkillIds(id).includes(k)||Boolean(BOND_DAMAGE_RECEIVERS[k]?.length);return '<div>'+row(k,((e.wsk||[]).includes(k)?chip('專用武器技能'):'')+(calc?chip('可計傷害','hot'):'')+(x?.bond?'<span data-notr>'+chip(mwText('羈絆追加','Bond follow-up','인연 추가'))+'</span>':''),[mpTxt(x),TXT(x&&(x.mdesc||x.desc))].filter(Boolean).join('｜'))+(calc?`<div class="bar" style="margin:0 0 6px"><a class="btn small" href="#damage" data-dmgowner="${esc(id)}" data-dmgskill="${esc(k)}" data-notr>${esc(mwText('用這招計算傷害','Calculate this skill’s damage','이 스킬 피해 계산'))}</a></div>`:'')+'</div>';})));
   if((e.tr||[]).length)b+=mercTraits(id,e.tr);
-  b+=protagonistCommonTraits(id,e);b+=nativeNightmarePassive(id);b+=nativeCombineSkillHtml(id);
+  b+=protagonistCommonTraits(id,e);b+=nativeSecondJobWeaponHtml(id);b+=nativeNightmarePassive(id);b+=nativeCombineSkillHtml(id);
   b+=asceticTotemLinks(id)+improvedTotemLinks(id);
   b+=mwMercWeapons(id)+oldMingMerc(id)+kingMercWeapons(id);
   b+=krAcalaReference(id);
