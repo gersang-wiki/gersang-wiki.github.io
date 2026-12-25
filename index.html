@@ -4236,12 +4236,12 @@ let STATM=null;function statIdx(){if(STATM)return STATM;STATM={it:{},root:{},typ
 const statOf=id=>statIdx().it[id]||null;
 let ROUTE={};const SEAL='gi3506';
 // Small exact assignment: at most 4 species, each once. A greedy pick can pay more when levels differ.
-function chooseStatues(T,levels,price){const prices=new Map(),score=id=>{if(!prices.has(id)){const c=Number(price(id));prices.set(id,c>0&&Number.isFinite(c)?c:null);}return prices.get(id);};let best=null;
+function chooseStatues(T,levels,price){const prices=new Map(),score=id=>{if(!prices.has(id)){const c=price(id);prices.set(id,typeof c==="number"&&Number.isFinite(c)&&c>=0?c:null);}return prices.get(id);};let best=null;
   const walk=(j,used,sel,unknown,cost)=>{if(j===levels.length){if(!best||unknown<best.unknown||(unknown===best.unknown&&cost<best.cost))best={sel:[...sel],unknown,cost};return;}
     for(const t of T){const id=t.L[levels[j]];if(!id||used.has(t.mon))continue;const c=score(id);used.add(t.mon);sel.push(id);walk(j+1,used,sel,unknown+Number(c===null),cost+(c??0));sel.pop();used.delete(t.mon);}};
   walk(0,new Set(),[],0,0);return best?best.sel:[];}
 function statueItems(mid,lvs){const r=ruleOf(mid),X=statIdx(),out=[];const n=r.n||3,T=n===4?X.types['神獸']:X.types['幻獸'];
-  const levels=Array.from({length:n},(_,j)=>STL(lvs?.[j]||100));const picked=chooseStatues(T,levels,synUnit);for(const id of picked)out.push([id,1]);
+  const levels=Array.from({length:n},(_,j)=>STL(lvs?.[j]||100));const picked=chooseStatues(T,levels,synUnitQuote);for(const id of picked)out.push([id,1]);
   const rt=X.root[mid];if(rt)out.push([rt,10]);if(get(SEAL))out.push([SEAL,n]);return out;}
 const hireOf=mid=>N(get(mid)&&get(mid).st&&get(mid).st.cost);
 const hireItems=mid=>{const e=get(mid);return e&&e.cat==='怪物'&&!(e.from||[]).length&&N(e.seal)>0&&get('gi853')?[['gi853',N(e.seal)]]:[];};
@@ -4264,7 +4264,8 @@ function synBatchPlan(list){const occurs=new Map(),prior=MNC,plan={};MNC=plan;tr
  return plan;
  }finally{MNC=prior;}}
 function synAuto(id,n=1){const plan=synBatchPlan([[id,n]]);Object.assign(SYNA,plan);}
-function synUnit(id,n=1){const prior=MNC;MNC=synBatchPlan([[id,n]]);try{const c=craftBatchCost(id,n,SYNP,1,false);return Number.isFinite(c)?c/n:unitPrice(id);}finally{MNC=prior;}}
+function synUnitQuote(id,n=1){if(!Number.isFinite(n)||n<=0)return null;const prior=MNC;MNC=synBatchPlan([[id,n]]);try{const c=craftBatchCost(id,n,SYNP,1,false);return Number.isFinite(c)&&c>=0?c/n:null;}finally{MNC=prior;}}
+function synUnit(id,n=1){return synUnitQuote(id,n)??unitPrice(id);}
 function synItems(n){const mm=new Map();for(const en of synEnts(n))for(const [i,q] of en.items||[])mm.set(i,(mm.get(i)||0)+q);return [...mm];}
 function synOwn(n,memo){if(memo.has(n.p))return memo.get(n.p);let c=hireOf(n.id);for(const [i,q] of synItems(n))c+=synUnit(i,q)*q;for(const k of n.kids)c+=synCost(k,memo).c;memo.set(n.p,c);return c;}
 function synSubtotalText(sum,missing){return mwText(missing?'已知合成小計':'自己合',missing?'Known crafting subtotal':'Craft subtotal',missing?'확인 제작 소계':'제작 소계')+' '+int(Math.round(sum))+' '+mwText('兩','liang','냥')+(missing?' · '+mwText('缺價 '+missing+' 款',missing+' unpriced items','가격 미확인 '+missing+'종'):'');}
