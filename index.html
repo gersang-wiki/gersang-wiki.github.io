@@ -2207,6 +2207,31 @@ function luaText(b){return b.split('\n').map(l=>{l=l.replace(/--.*$/,'').trim();
    .replace(/^return local_CalcDamgeUsingMagicApplyRate\((\w+),\s*siMagicApplyRate\)/,'最終傷害 ＝ $1 × 魔法命中率 ÷ 70').replace(/^return (.*)$/,'結果 ＝ $1');
   return l.replace(/math\.floor/g,'捨去').replace(/math\.min/g,'取最細').replace(/math\.max/g,'取最大').replace(/~=/g,'≠').replace(/==/g,' 等於 ').replace(/\band\b/g,'而且').replace(/\bor\b/g,'或者')
    .replace(/[A-Za-z_]\w*/g,w=>LUAW[w]||camelZh(w)).replace(/\*/g,' × ').replace(/\//g,' ÷ ').replace(/\s+/g,' ');}).filter(Boolean).join('\n');}
+// Native transformation result characters; raw base records, not calculated player combat stats.
+const POSSESSION_FORM_BASE={
+ MIRANG_S:['H19',30160,4625,1000,1000,1000,1000,'T',20,4000,4000,100,34],
+ GODOFSWORD:['H198',34975,5123,5000,1000,3000,200,'A',20,12000,800,500],
+ MIRANG_TEST1:['H239',45222,7139,2000,1000,1000,200,'W',20,4000,800,350,24],
+ MIRANG_TEST2:['H240',45246,7148,3000,1000,1000,200,'F',20,4000,800,600,24],
+ HASUNUSER:['H241',48584,7588,1000,1000,1000,200,'T',40,4000,800,350,22],
+ MIRANG_S_C:['H242',49167,7721,1000,1000,1000,1000,'T',20,4000,4000,100],
+ GODOFSWORD_C:['H243',49191,7730,5000,1000,3000,200,'A',20,12000,800,500],
+ MIRANG_TEST1_C:['H244',49215,7739,2000,1000,1000,200,'W',20,4000,800,350],
+ MIRANG_TEST2_C:['H245',49239,7748,3000,1000,1000,200,'F',20,4000,800,600],
+ JANGGWALO:['H246',49836,7781,1000,1000,1000,1500,'F',40,4000,6000,350],
+ IRON_MARVELOUS:['H247',53982,8263,1000,1000,2500,200,'A',40,10000,800,350,18],
+ HANSANGJA:['H248',71060,9808,1000,1000,2000,500,'W',40,8000,2000,350,11],
+ JONGLIGWON:['H249',75378,10420,1000,1000,1000,1500,'E',10,4000,6000,350,8],
+ SUNGHOON:['H250',80401,11160,1000,1000,1000,1500,'E',10,4000,6000,350]
+};
+function possessionBaseDetail(id,e){
+ const kind=e?.tf&&String(e.fbody||'').match(/GetCharacterKindIndex\("KIND_ON_([A-Z0-9_]+)"\)/)?.[1],v=POSSESSION_FORM_BASE[kind];if(!v)return '';
+ const t=mwText,h=(...a)=>esc(t(...a)),[code,charLine,formulaLine,str,dex,vit,int_,el,av,hp,mp,atk,notice]=v,elem={T:['雷','Lightning','뇌'],A:['風','Wind','풍'],W:['水','Water','수'],F:['火','Fire','화'],E:['土','Earth','지']}[el],stat=[
+ [t('力量','STR','힘'),fmt(str)],[t('敏捷','DEX','민첩성'),fmt(dex)],[t('體力','VIT','생명력'),fmt(vit)],[t('智力','INT','지력'),fmt(int_)],
+ [t('打擊抵抗','Physical resistance','타격저항'),'120%'],[t('法術抵抗','Magic resistance','마법저항'),'120%'],[t('屬性值','Element value','속성값'),t(...elem)+' +'+av],
+ [t('原始生命','Base HP','기본 체력'),fmt(hp)],[t('原始魔力','Base MP','기본 마력'),fmt(mp)],[t('原始裝備攻擊參數','Base equipment damage parameter','기본 장비 공격 매개변수'),fmt(atk)],[t('移動速度參數','Move speed parameter','이동속도 매개변수'),'7']];
+ return section(t('附身形態原始能力（未計角色繼承）','Possession form base stats (before inheritance)','빙의 형태 원본 능력치 (계승 전)'),'<div data-notr data-possession-base="'+esc(code)+'"><p class="small muted">'+h('以下是技能指定的原始變身角色能力表數值，不是玩家變身後最終能力；裝備攻擊參數不等於最終攻擊力。國際服現行的繼承與攻擊力換算仍待驗證。','These are the native base attributes of the form selected by the skill, not the player’s final transformed stats. The equipment damage parameter is not final AttackPower. Current Global inheritance and attack conversion remain unverified.','스킬이 지정한 변신 캐릭터의 원본 기본 능력치이며 실제 플레이어 최종 능력치가 아닙니다. 장비 공격 매개변수는 최종 공격력이 아닙니다. 글로벌 현행 계승과 공격력 환산은 미확인입니다.')+'</p>'+statDl(stat)+(notice?'<p class="small muted" data-possession-historical>'+h('韓服舊版官方公告記載此普通形態會在基礎能力上加上裝備者能力及一半抗性；新手版、活動版及國際服現行規則不在此推定範圍。','A historical Korean official notice states that this ordinary form adds wearer stats and half of wearer resistances to the base. This does not establish the newcomer, event or current Global rules.','한국 과거 공식 공지는 이 일반 형태 기본 능력치에 착용자 능력치와 저항 절반을 더한다고 설명합니다. 초보·이벤트 및 현재 글로벌 규칙을 추정하지 않습니다.')+' <a href="https://www.gersang.co.kr/news/notice.gs?GSbid=1004&amp;GScid=&amp;GSserKey=&amp;GSserType=&amp;page='+notice+'" target="_blank" rel="noopener noreferrer">'+h('韓服公告參考','KR notice reference','한국 공지 참고')+'</a></p>':'')+'<p class="small muted">'+h('原檔：角色能力','Native source: character attributes','원본: 캐릭터 능력치')+' '+esc(code)+' · CharInfo '+charLine+' · Formula '+formulaLine+'</p></div>');}
+
 function tfHtml(w){const t=w&&w.tf;if(!t)return'';const n=TXT(t.n)||t.n.ko||'';
   return`<div style="margin-top:10px"><div class="flabel">附身變身</div><p class="small" style="margin:0 0 6px">裝備後進入戰鬥會自動變身${n?'為<b>'+esc(n)+'</b>':''}，變身後可以用：</p>${rows((t.sk||[]).filter(get).map(k=>{const x=get(k);return row(k,x.f?chip('可計傷害','hot'):'',[mpTxt(x),TXT(x.mdesc)||TXT(x.desc)].filter(Boolean).join('｜'));}))}</div>`;}
 function protOf(e){const fb=String(e&&e.fbody||'');if(!/siProtect\s*=\s*100\s*-\s*\(\s*Level\s*\*\s*siProtectPercent\s*\)/.test(fb))return null;
@@ -2687,6 +2712,7 @@ function skillDetail(id,e){let b='';
   if(plain?.rows?.length)b+=skillPlainEffects(id,plain);
   b+=canonicalWeaponSkillNotes(id);
   if(e.tf)b+=section('附身變身',tfHtml(e).replace(/^<div style="margin-top:10px"><div class="flabel">附身變身<\/div>/,'<div>'));
+  if(e.tf)b+=possessionBaseDetail(id,e);
   b+='</div><div data-skill-stage="relations">';
   b+=asceticTotemLinks(id)+improvedTotemLinks(id);
   if(e.sby&&e.sby.length)b+=section('召喚物技能',`<p class="small" style="margin:0 0 6px">這是召喚物自己的技能，公式用召喚物的能力計。召喚它的技能：</p>${rows(e.sby.filter(get).map(k=>row(k)))}`);
