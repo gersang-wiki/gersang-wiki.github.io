@@ -3099,9 +3099,10 @@ function vCraft(){const L=craftList();const k=ui.ck||'';const q=(ui.cq||'').trim
   <section class="card"><h2>${a.length.toLocaleString('en-US')} 條配方</h2>${rows(a.slice(0,lim).map(r=>row(r.it,chip(r.k)+(r.lv?chip('Lv '+r.lv):''),r.m.map(m=>`${nm(get(m[0]))}${/^\d+$/.test(String(m[1]))?'×'+m[1]:'（'+m[1]+'）'}`).join('、'))))||'<p class="muted" style="margin:0">沒有符合的配方。</p>'}
   ${a.length>lim?`<div class="more"><button type="button" class="btn" data-more="craft">再顯示 100 條</button></div>`:''}</section>`;}
 /* material calculator */
-function altPick(r){if(!r.alt)return r.i;let best=r.i,bp=Infinity;for(const a of r.alt){const p=realPrice(a);if(p>0&&p<bp){bp=p;best=a;}}return best;}
+const altQuotePrice=id=>costFinishedQuote(id)?.p??Infinity;
+function altPick(r){if(!r.alt)return r.i;let best=r.i,bp=Infinity;for(const a of r.alt){const p=altQuotePrice(a);if(p<bp){bp=p;best=a;}}return best;}
 let MFEE=LS.get('gs-mfee',{}),MWAGE=LS.get('gs-mwage',{});const wageOf=id=>MWAGE[id]!=null&&MWAGE[id]!==''?N(MWAGE[id]):WLR;
-function altPickN(r){const P=a=>{const p=realPrice(a);return p>0?p:Infinity;};return [...r.alt].sort((a,b)=>P(a)-P(b)).slice(0,Math.min(+r.q,r.alt.length));}
+function altPickN(r){return [...r.alt].sort((a,b)=>{const A=altQuotePrice(a),B=altQuotePrice(b);return A===B?0:A<B?-1:1;}).slice(0,Math.min(+r.q,r.alt.length));}
 /* 一樣道具有幾種做法（主要配方、專業技能、NPC 兌換、陣法／百濟等）：自動揀每個成本最平的 */
 
 let _dualProcessSrc=null,_dualProcessMap=new Map();
