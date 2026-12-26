@@ -3088,6 +3088,7 @@ function craftList(){if(_craft)return _craft;const L=[];
   if(X.pro)for(const k of ['smith','alchemy','jewelry'])for(const p of X.pro[k])if(D.items.has(p.it))L.push({it:p.it,k:PRO_L[k],m:p.m.map(m=>[m[0],m[1]]),lv:p.lv,n:p.n,fee:p.fee});
   {const seen=new Set(L.map(r=>r.it));for(const [id,n] of D.npcs)for(const r of n.rf||[])if(r[1]&&get(r[1])&&!seen.has(r[1])){seen.add(r[1]);L.push({it:r[1],k:'強化',m:r[3]||[],by:id});}for(const [id,v]of reinfNativeVariants())if(!seen.has(id)){const r=reinfNativeRecipe(id);if(r){seen.add(id);L.push({it:id,k:'強化',m:r.m});}}for(const id of Object.keys((SY().reinf||{}).mat||{}))if(get(id)&&!seen.has(id)){seen.add(id);L.push({it:id,k:'強化成本',m:[]});}for(const [id,rs] of dualProcessRoutes())if(!seen.has(id)){seen.add(id);L.push({it:id,k:'正宗機率加工',m:rs[0].m});}for(let n=8256;n<=8262;n++){const id='gi'+n,r=gemProcessRecipe(id);if(r&&!seen.has(id)){seen.add(id);L.push({it:id,k:'正宗機率加工',m:r.m});}}}
   return _craft=L;}
+function craftMethodLabel(k){return {強化成本:mwText('強化成本','Enhancement cost','강화 비용'),正宗機率加工:mwText('正宗機率加工','Masamune chance processing','마사무네 확률 가공')}[k]||k;}
 function vCraft(){const L=craftList();const k=ui.ck||'';const q=(ui.cq||'').trim().toLowerCase();
   const kinds=[...new Set(L.map(r=>r.k))];
   let a=L.filter(r=>!k||r.k===k);
@@ -3095,9 +3096,9 @@ function vCraft(){const L=craftList();const k=ui.ck||'';const q=(ui.cq||'').trim
   const rk=Object.fromEntries(sorted('items').map(([id],i)=>[id,i]));a.sort((x,y)=>(rk[x.it]||0)-(rk[y.it]||0));
   const lim=shown.craft||100;
   return`${crumb([['製作配方']])}<h1>製作配方</h1><p class="lead">NPC 製作、生產設施和專業技能的所有配方。可以用道具名或者材料名找，例如輸入「鐵」就會找到所有用鐵的配方。</p>
-  <section class="card" style="display:grid;gap:10px"><div class="tabs" role="group" aria-label="製作方法"><button type="button" data-ck="" aria-pressed="${!k}">全部 <span class="small">${L.length}</span></button>${kinds.map(x=>`<button type="button" data-ck="${esc(x)}" aria-pressed="${k===x}">${esc(x)} <span class="small">${L.filter(r=>r.k===x).length}</span></button>`).join('')}</div>
+  <section class="card" style="display:grid;gap:10px"><div class="tabs" role="group" aria-label="製作方法"><button type="button" data-ck="" aria-pressed="${!k}">全部 <span class="small">${L.length}</span></button>${kinds.map(x=>`<button type="button" data-ck="${esc(x)}" aria-pressed="${k===x}">${esc(craftMethodLabel(x))} <span class="small">${L.filter(r=>r.k===x).length}</span></button>`).join('')}</div>
   <label class="f">找道具或者材料<input type="search" id="cq" value="${esc(ui.cq||'')}" placeholder="例：鐵、棉布娃娃"></label></section>
-  <section class="card"><h2>${a.length.toLocaleString('en-US')} 條配方</h2>${rows(a.slice(0,lim).map(r=>row(r.it,chip(r.k)+(r.lv?chip('Lv '+r.lv):''),r.m.map(m=>`${nm(get(m[0]))}${/^\d+$/.test(String(m[1]))?'×'+m[1]:'（'+m[1]+'）'}`).join('、'))))||'<p class="muted" style="margin:0">沒有符合的配方。</p>'}
+  <section class="card"><h2>${a.length.toLocaleString('en-US')} 條配方</h2>${rows(a.slice(0,lim).map(r=>row(r.it,chip(craftMethodLabel(r.k))+(r.lv?chip('Lv '+r.lv):''),r.m.map(m=>`${nm(get(m[0]))}${/^\d+$/.test(String(m[1]))?'×'+m[1]:'（'+m[1]+'）'}`).join('、'))))||'<p class="muted" style="margin:0">沒有符合的配方。</p>'}
   ${a.length>lim?`<div class="more"><button type="button" class="btn" data-more="craft">再顯示 100 條</button></div>`:''}</section>`;}
 /* material calculator */
 const altQuotePrice=id=>costFinishedQuote(id)?.p??Infinity;
