@@ -513,6 +513,7 @@ main:has(.gstree){grid-template-columns:minmax(0,1fr)}main:has(.gstree) .fx,main
 .merc-trait-table tbody th{font-weight:500}
 
 [data-merc-stage] .pmat{min-width:0;max-width:100%;box-sizing:border-box;white-space:normal;flex:0 1 auto}[data-merc-stage] .pmat span{min-width:0;overflow-wrap:anywhere}[data-merc-stage] .pmat b{flex-shrink:0}
+.idxl{font-size:.75rem;opacity:.7;padding:10px 12px;line-height:1.8}.idxl a{color:inherit;margin-right:6px}
 </style>
 
 <style id="reinf-mobile-layout">
@@ -552,6 +553,7 @@ main:has(.gstree){grid-template-columns:minmax(0,1fr)}main:has(.gstree) .fx,main
     <button type="button" data-lang="ko" aria-pressed="false">한</button>
   </div>
   <nav id="nav"></nav>
+<nav class="idxl" aria-label="條目索引"><span>條目索引：</span><a href="w/items.html">道具</a> <a href="w/mercs.html">傭兵</a> <a href="w/monsters.html">怪物</a> <a href="w/skills.html">技能</a> <a href="w/npcs.html">NPC</a> <a href="w/places.html">地點</a> <a href="w/quests.html">任務</a></nav>
 </aside>
 <div>
 <header class="top"><div class="topin">
@@ -588,7 +590,7 @@ const RNG={monsters:[['pr','打擊抵抗','≤'],['mr','法術抵抗','≤'],['h
 const SORTS={monsters:[['nm','名稱'],['exp','經驗值'],['hp','生命'],['ev','掉落期望價值'],['evn','自選賣法價值'],['pr','打擊抵抗（低至高）',1],['mr','法術抵抗（低至高）',1]],mercs:[['nm','名稱'],['base','基本能力']],skills:[['nm','名稱'],['cost','魔力消耗']],quests:[['lv','等級（低至高）',1],['nm','名稱']],combos:[['nm','名稱'],['cexp','經驗值'],['ev','掉落期望價值'],['evn','自選賣法價值']],items:[['nm','名稱'],['ilvd','裝備等級（高至低）'],['ilva','裝備等級（低至高）'],['atk','最大攻擊力'],['drop','掉落率（高至低）'],['pra','拍賣價（低至高）'],['prd','拍賣價（高至低）']]};
 const D={},BASE={},DBD={},SC={};TK.forEach(k=>{D[k]=new Map();BASE[k]={};DBD[k]=[];});
 let baseSrc={},dbSrc={},baseOk=false,ATL={},X={};
-const IMGV='20261217b',BUILD='202612191155';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
+const IMGV='20261217b',BUILD='202612261420';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
