@@ -1518,7 +1518,7 @@ function loadStats(cb){const box=document.getElementById('statbox');if(!box)retu
 
 /* ---------- navigation ---------- */
 const NAVG=[
- ['開始',[['home','首頁'],['fresh','最新更新'],['fav','收藏'],['report','錯誤回報・留言']]],
+ ['開始',[['home','首頁'],['fresh','最新更新'],['changelog','網站更新紀錄'],['fav','收藏'],['report','錯誤回報・留言']]],
  ['圖鑑',[['monsters','怪物'],['mercs','主角・傭兵'],['spirits','精靈'],['skills','技能'],['items','道具'],['npcs','NPC']]],
  ['世界和地圖',[['places','地點'],['towns','城鎮'],['combos','怪物組合'],['tmap','藏寶圖'],['x-ordeal','試煉地下城'],['x-begin','新手村']]],
  ['戰鬥玩法',[['battle','戰鬥模式'],['abyss','深淵'],['x-maze','迷宮'],['x-fable','征服寓言'],['x-huge','巨大頭目']]],
@@ -1536,7 +1536,7 @@ const COST_NAV_DESC={"spirits":["進化路線、效果與材料成本","Evolutio
 function homeNavDesc(k){return COST_NAV_DESC[k]?mwText(...COST_NAV_DESC[k]):k==='x-event'?historicEventDesc():NDESC[k]||(k.startsWith('x-')?(((SY().misc||{})[k.slice(2)]||{}).d||'').split(/[。，]/)[0]:'');}
 const NAVL=Object.fromEntries(NAVG.flatMap(g=>g[1]));
 const navCount=k=>{const S=X.sys||{};return TYPES[k]?D[k].size:k==='craft'?craftList().length:k==='fav'?FAV.length:k==='spirits'?(S.spirits||[]).length:k==='towns'?(S.towns||[]).length:k==='ach'?(S.ach||[]).length:k==='titles'?(S.titles||[]).length:k==='black'?(S.black||[]).length:k==='sets'?tradeSets().length:'';};
-function renderNav(cur){syncMenuText();$('#nav').innerHTML=NAVG.filter(g=>g[0]!=='管理'||isAdm()).map(([g,a])=>`<div class="ngroup"><h3>${g}</h3>${a.map(([k,l])=>{const n=navCount(k);return`<a href="#${k}" ${k===cur?'aria-current="page"':''}><span${['global-events','guild-store','x-event'].includes(k)?' data-notr':''}>${k==='global-events'?esc(geT('title')):k==='guild-store'?esc(guildStoreTitle()):k==='x-event'?esc(historicEventTitle()):l}</span>${n?`<span class="n">${Number(n).toLocaleString('en-US')}</span>`:''}</a>`;}).join('')}</div>`).join('');}
+function renderNav(cur){syncMenuText();$('#nav').innerHTML=NAVG.filter(g=>g[0]!=='管理'||isAdm()).map(([g,a])=>`<div class="ngroup"><h3>${g}</h3>${a.map(([k,l])=>{const n=navCount(k);return`<a href="#${k}" ${k===cur?'aria-current="page"':''}><span${['global-events','guild-store','x-event','changelog'].includes(k)?' data-notr':''}>${k==='global-events'?esc(geT('title')):k==='guild-store'?esc(guildStoreTitle()):k==='x-event'?esc(historicEventTitle()):k==='changelog'?esc(siteChangelogTitle()):l}</span>${n?`<span class="n">${Number(n).toLocaleString('en-US')}</span>`:''}</a>`;}).join('')}</div>`).join('');}
 /* 手機打開目錄時鎖住背景：唔鎖的話 iPhone 有時會拉咗背景而唔係目錄 */
 let NAVY=0;
 const navDesktop=matchMedia('(min-width:980px)');
@@ -1598,6 +1598,28 @@ const TILEIC={monsters:'gmM12',mercs:'guV17',spirits:['uiic',27],skills:'gs34',i
  gskill:['uiic',16],'guild-store':'gi12828',
  bonus:'gi3524',damage:['uiic',13],mats:'gi11351',team:['uiic',19],exp:['uiic',5],farm:'gmM24',gear:['uiic',11],nation:'gi1074'};
 const tileIco=k=>{const v=TILEIC[k];if(!v)return'';const e=Array.isArray(v)?{img:v}:get(v);if(!e)return'';const fld=typeof v==='string'&&/^g[mu]/.test(v)&&e.face?'face':null;return`<span class="tico">${icon(e,40,fld)}</span>`;};
+// SITE CHANGELOG: curated public daily summaries, not raw commits or auction-price refreshes.
+const SITE_CHANGELOG=[
+ {date:'2026-12-26',title:['補全高階怪物技能、寶箱資料與價格工具','High-level monster skills, reward boxes and price tools','고급 몬스터 기술·상자 자료·가격 도구 보완'],rows:[
+  {cat:'data',text:['補齊暗黑明王、那吒天獄、玄天巫女及香巴拉首領原檔技能；修正召喚與傳承資料。','Added native Dark King, Heavenly Vault, Hyun Shaman and Shambhala boss skills; clarified summons and inheritance.','암흑명왕·천옥·현천무녀·샴발라 보스 원본 기술 및 소환·계승 자료를 보완했습니다.'],links:[['gmP51',['暗黑明王','Dark King','암흑명왕']],['gmN198',['天獄首領','Heavenly Vault','천옥 보스']]]},
+  {cat:'data',text:['新增多組怪物組合參考，補充討伐、掃蕩、聖誕、裝備及其他寶箱歷史來源；區分各服資料與未核實機率。','Added monster formation references and historical subjugation, sweep, Christmas and equipment reward sources; separated servers and unverified odds.','몬스터 조합 참고 및 토벌·소탕·성탄절·장비 상자의 과거 출처를 추가하고 서버·미확인 확률을 구분했습니다.'],links:[['combos',['怪物組合','Monster formations','몬스터 조합']],['gi6309',['討伐箱','Subjugation box','토벌 상자']]]},
+  {cat:'tools',text:['成本優先採用可核實商店取得價，清楚區分拍賣、賣店與估值；英靈村祝福、共鳴及解放成本加入等級收益和資源規劃。','Improved cost source selection and distinguished auctions, NPC prices and estimates; added blessing, resonance and ancestor resource planning.','경매·NPC 가격·추정값을 구분하고 영령촌 축복·공명·선조 자원 계획을 보완했습니다.'],links:[['mats',['材料計算','Material calculator','재료 계산']],['soul',['英靈村','Ancestral Sanctum','영령촌']]]},
+  {cat:'fix',text:['修正切換傷害計算角色時殘留專屬裝備與能力值，補充屬性套裝效果；解決任務材料零價及自訂價問題。','Fixed stale exclusive gear and stats when changing damage-calculator characters, clarified elemental sets and corrected zero/custom quest costs.','피해 계산 용병 변경 시 남는 전용 장비·능력치, 속성 세트 및 퀘스트 0원·사용자 가격을 수정했습니다.'],links:[['damage',['傷害計算','Damage calculator','피해 계산']],['quests',['任務','Quests','퀘스트']]]},
+  {cat:'ui',text:['改善全站搜尋、手機選單、城鎮導覽與三語標籤，補齊技能索引入口。','Improved site search, mobile menus, town navigation, three-language labels and skill index links.','전체 검색·모바일 메뉴·마을 탐색·3개 언어 라벨 및 기술 색인을 개선했습니다.'],links:[['skills',['技能圖鑑','Skills','기술 도감']]]}
+ ]},
+ {date:'2026-12-25',title:['修正套裝、加工成本及技能原檔資料','Set bonuses, processing costs and native skills','세트 효과·가공 비용·원본 기술 수정'],rows:[
+  {cat:'fix',text:['套裝效果須兩隻同款戒指才計一件，修正總成本；核對主角二轉保留等級及紅利。','Matching ring pairs now count as one set piece, with corrected totals; clarified retained second-job protagonist level and bonus points.','같은 반지 두 개를 세트 한 부위로 계산하고 비용 및 주인공 2차 전직 레벨·보너스를 수정했습니다.'],links:[['sets',['套裝效果','Set bonuses','세트 효과']],['bonus',['紅利計算','Bonus calculator','보너스 계산']]]},
+  {cat:'tools',text:['幻魂加工等按原檔成功／失敗結果計算期望成本，補充材料轉換、鑲嵌、羈絆御酒及白衣成本。','Added probability-based processing costs, material conversions, socketing, bond-drink and white-uniform costs.','확률 기반 가공 비용, 재료 변환·보석·인연 주류 및 백의종군 비용을 보완했습니다.'],links:[['mats',['材料計算','Material calculator','재료 계산']],['bond',['羈絆','Bonds','인연']]]},
+  {cat:'data',text:['核對傳說、天王、明王與各階將帥普攻及多個首領技能；補充怪物組合、歷史寶箱及新手出席獎勵。','Verified normal attack records for Legendary Commanders, Heavenly Kings, Ming Wang and other mercenaries; expanded monster formations, historical boxes and newcomer rewards.','전설 장수·사천왕·명왕·각 단계 용병의 평타와 보스 기술 및 조합·과거 상자·신규 출석 보상을 보완했습니다.'],links:[['mercs',['傭兵圖鑑','Mercenaries','용병 도감']],['combos',['怪物組合','Monster formations','몬스터 조합']]]},
+  {cat:'ui',text:['統一搜尋結果、製作方式篩選、稱號與成就說明，改善狹窄版面及重複內容。','Localized search, crafting filters, titles and achievement details; improved narrow layouts and removed repeated content.','검색·제작 필터·칭호·업적 설명을 현지화하고 좁은 화면 및 중복 내용을 개선했습니다.'],links:[['ach',['成就','Achievements','업적']],['craft',['製作配方','Recipes','제작법']]]}
+ ]}
+];
+function siteChangelogTitle(){return mwText('網站更新紀錄','Website changelog','위키 업데이트 기록');}
+function siteChangelogRows(){return SITE_CHANGELOG.filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d.date)).slice().sort((a,b)=>b.date.localeCompare(a.date));}
+function siteChangelogCat(k){const c={data:['資料補充','Data additions','자료 보완'],fix:['錯誤修正','Corrections','오류 수정'],tools:['工具改善','Tool improvements','도구 개선'],ui:['介面優化','Interface improvements','UI 개선'],event:['活動及商城','Events & mall','이벤트·상점']}[k];return c?mwText(...c):mwText('其他','Other','기타');}
+function siteChangelogDay(d){const t=mwText;return '<article class="card" data-site-change-day="'+esc(d.date)+'" style="margin:0 0 8px"><h3 style="margin:0 0 8px">'+esc(d.date)+' · '+esc(mwText(...d.title))+'</h3><div class="plist">'+d.rows.map(r=>'<div class="prow" data-site-change-cat="'+esc(r.cat)+'"><div class="pbody" style="min-width:0;overflow-wrap:anywhere"><span class="chip">'+esc(siteChangelogCat(r.cat))+'</span><p class="small" style="margin:6px 0">'+esc(mwText(...r.text))+'</p><div class="chips">'+(r.links||[]).map(([k,l])=>'<a class="chip" href="#'+esc(k)+'">'+esc(mwText(...l))+' ›</a>').join('')+'</div></div></div>').join('')+'</div></article>';}
+function siteChangelogHome(){const t=mwText,L=siteChangelogRows().slice(0,3);if(!L.length)return '';return '<section class="card" data-notr data-site-changelog-home style="margin-top:12px"><div class="bar between" style="flex-wrap:wrap;gap:6px"><h2 style="margin:0">'+esc(siteChangelogTitle())+'</h2><a class="btn small" href="#changelog">'+esc(t('查看全部','View all','전체 보기'))+' ›</a></div><div class="rows">'+L.map(d=>'<a class="row" data-site-home-change="'+esc(d.date)+'" href="#changelog" style="min-width:0"><span class="nm" style="min-width:0;white-space:normal;overflow-wrap:anywhere"><span class="small muted">'+esc(d.date)+'</span><br>'+esc(mwText(...d.title))+'</span></a>').join('')+'</div></section>';}
+function vSiteChangelog(){const t=mwText,L=siteChangelogRows(),months=[...new Set(L.map(d=>d.date.slice(0,7)))];return '<div data-notr data-site-changelog>'+crumb([[siteChangelogTitle()]])+'<h1>'+esc(siteChangelogTitle())+'</h1><p class="lead">'+esc(t('每日整理值得留意的資料補充、錯誤修正、工具與介面改善，不逐次列出更新或例行拍賣價。與遊戲官方改版分開。','Daily highlights of substantive data, correction, tool and interface changes, excluding routine auction price refreshes. Separate from game patch notes.','주요 자료·수정·도구·UI 변경을 일별로 정리하며 정기 경매가 갱신은 제외합니다. 게임 공식 패치와 구분됩니다.'))+'</p><p class="small muted">'+esc(t('目前歷史摘要由2026-12-25開始（可核對版本紀錄的範圍）；日期按Calgary時間。','Verified release history currently starts 2026-12-25; dates use Calgary time.','확인 가능한 버전 기록은 2026-12-25부터이며 날짜는 캘거리 시간입니다.'))+'</p>'+months.map((m,i)=>'<details class="card" data-site-changelog-month="'+m+'"'+(i===0?' open':'')+'><summary style="cursor:pointer;font-weight:700;overflow-wrap:anywhere">'+esc(m)+' · '+int(L.filter(d=>d.date.startsWith(m)).length)+' '+esc(t('日更新','days with updates','일 업데이트'))+'</summary><div style="margin-top:8px">'+L.filter(d=>d.date.startsWith(m)).map(siteChangelogDay).join('')+'</div></details>').join('')+'</div>';}
 function vHome(){
   const q=qv();if(q)return vSearch(q);
   const t1=TK.map(t=>`<a class="tile" href="#${t}">${tileIco(t)}<span class="num">${D[t].size.toLocaleString('en-US')}</span><b>${TYPES[t].l}</b><span>${TDESC[t]}</span></a>`).join('');
@@ -1607,7 +1629,8 @@ function vHome(){
   const rec=RECENT.filter(id=>get(id)).slice(0,8),fav=FAV.filter(id=>get(id)).slice(0,8);
   return`${xmasHomePin()}<div><h1>巨商資料，一站查齊</h1><p class="lead">所有資料直接由台港服和國際服遊戲檔讀出，中英韓對照，全部互相連結。</p></div>
   ${statusBox()}
-  <nav class="quick" aria-label="常用工具">${[['global-events',geT('title')],['official-mall',ml('quick')],['mats','材料計算'],['nation','轉國計算'],['team','我的隊伍'],['damage','傷害計算'],['bonus','紅利計算'],['farm','練功地點'],['exp','經驗計算'],['gear','裝備搜尋'],['sets','套裝效果'],['craft','製作配方']].map(([k,l])=>`<a class="btn small" href="#${k}"${k==='global-events'?' data-notr data-ge-quick':''}>${l}</a>`).join('')}</nav>
+  <nav class="quick" aria-label="常用工具">${[['global-events',geT('title')],['official-mall',ml('quick')],['changelog',siteChangelogTitle()],['mats','材料計算'],['nation','轉國計算'],['team','我的隊伍'],['damage','傷害計算'],['bonus','紅利計算'],['farm','練功地點'],['exp','經驗計算'],['gear','裝備搜尋'],['sets','套裝效果'],['craft','製作配方']].map(([k,l])=>`<a class="btn small" href="#${k}"${k==='global-events'?' data-notr data-ge-quick':k==='changelog'?' data-notr data-site-changelog-quick':''}>${l}</a>`).join('')}</nav>
+  ${siteChangelogHome()}
   ${fav.length?section('我的收藏',`<div class="pmats">${fav.map(id=>`<a class="pmat" href="#${esc(id)}">${icon(get(id),22)}<span>${esc(nm(get(id)))}</span></a>`).join('')}</div>`):''}
   ${rec.length?section('最近看過',`<div class="pmats">${rec.map(id=>`<a class="pmat" href="#${esc(id)}">${icon(get(id),22)}<span>${esc(nm(get(id)))}</span></a>`).join('')}</div>`):''}
   ${X.fresh&&X.fresh.ids.length?section(esc(X.fresh.title),rows(X.fresh.ids.filter(get).slice(0,6).map(id=>row(id,chip(TYPES[typeOf(id)].l))))+`<div class="more"><a class="btn" href="#fresh">查看全部 ${X.fresh.ids.length} 筆新資料</a></div>`):''}
@@ -6658,6 +6681,7 @@ function route0(h){
   if(h==='global-events')return[h,vGlobalEvents()];
   if(h==='x-event')return[h,vMisc('event')];
   if(h==='home')return['home',vHome()];
+  if(h==='changelog')return[h,vSiteChangelog()];
   if(h==='official-mall')return[h,vOfficialMall()];
   if(h==='guild-store')return[h,vGuildStore()];
   if(/^mall-(?:catalog|event|outlet)-\d+$/.test(h))return['trade',vMallOffer(h)];
