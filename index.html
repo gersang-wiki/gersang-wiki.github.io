@@ -6544,7 +6544,7 @@ function route0(h){
   const superseded=COMBO_REPLACEMENTS.get(h);if(superseded)h=superseded.ids.length===1?superseded.ids[0]:superseded.lead;
   if(h==='christmas-sale')return['global-events',vGlobalEvents(true)];
   if(h==='global-events')return[h,vGlobalEvents()];
-  if(h==='x-event'){const base=vMisc('event'), link=`<p data-notr><a class="btn" href="#global-events">${esc(geT('title'))}</a></p>`;const at=base.indexOf('</h1>');return[h,at<0?link+base:base.slice(0,at+5)+link+base.slice(at+5)];}
+  if(h==='x-event')return[h,vMisc('event')];
   if(h==='home')return['home',vHome()];
   if(h==='official-mall')return[h,vOfficialMall()];
   if(h==='guild-store')return[h,vGuildStore()];
