@@ -2116,7 +2116,7 @@ function chainOf(id){const c=[id];let cur=get(id),guard=0;
 function rootOf(id){return chainOf(id)[0];}
 function treeHtml(id,me,seen){seen=seen||new Set();if(seen.has(id))return'';seen.add(id);const e=get(id);if(!e)return'';
   const kids=(e.to||[]).filter(x=>get(x.id)&&!seen.has(x.id));
-  return`<li><a class="node${id===me?' me':''}" href="#${esc(id)}">${icon(e,36,'face')}<span>${esc(nm(e))}</span></a>${kids.length?`<ul>${kids.map(k=>{const oth=k.k==='傳說'?((get(k.id).from||[]).filter(x=>x.k==='傳說'&&x.id!==id&&get(x.id)).map(x=>x.id)):[];return`<li style="list-style:none"><span class="how">${esc(jobKindLabel(k.k))}${k.lv?` Lv ${k.lv}`:''}</span>${treeHtml(k.id,me,seen).replace(/^<li>|<\/li>$/g,'')}${oth.length?`<div class="small muted" style="margin:-4px 0 6px 46px"><span>還要連同：</span>${oth.map(o=>`<a href="#${esc(o)}">${esc(nm(get(o)))}</a>`).join('、')}</div>`:''}</li>`;}).join('')}</ul>`:''}</li>`;}
+  return`<li><a class="node${id===me?' me':''}" href="#${esc(id)}">${icon(e,36,'face')}<span>${esc(nm(e))}</span></a>${kids.length?`<ul>${kids.map(k=>{const oth=k.k==='傳說'?((get(k.id).from||[]).filter(x=>x.k==='傳說'&&x.id!==id&&get(x.id)).map(x=>x.id)):[];return`<li style="list-style:none"><span class="how">${esc(jobKindLabel(k.k))}${k.lv?` Lv ${k.lv}`:''}</span>${treeHtml(k.id,me,seen).replace(/^<li>|<\/li>$/g,'')}${oth.length?`<div class="small muted" style="margin:-4px 0 6px 46px"><span data-notr>${esc(mwText("還要連同：","Also needs: ","함께 필요: "))}</span>${oth.map(o=>`<a href="#${esc(o)}">${esc(nm(get(o)))}</a>`).join(lang==="zh"?"、":", ")}</div>`:''}</li>`;}).join('')}</ul>`:''}</li>`;}
 const TXT=x=>x?(x[lang==='en'?'en':'zh']||x.zh||x.en||''):'';
 
 // Source: awakened Vajra Yacha AbilityStat and ChineseT OnlineText 42655–42668.
@@ -4217,7 +4217,7 @@ function vTowns(){const S=SY();const T=S.towns||[];const nat=ui.tn||'朝鮮';con
   return`${crumb([['城鎮']])}<h1>城鎮</h1><p class="lead">各國城鎮的人口和市場特產。可以搜尋城鎮名或者貨品名，找哪裡可以買。</p>
   ${tabsUI('tn',nats.map(n=>[n,`${n}（${T.filter(t=>t.nat===n).length}）`]),nat)}
   <label class="f">找城鎮或者貨品<input type="search" id="tq" value="${esc(ui.tq||'')}" placeholder="例：漢陽、人參"></label>
-  <section class="card"><div class="plist">${L.map(t=>`<details class="prow tdet"><summary class="phead">${icon(t,54)}<span class="pname">${esc(nm(t))}</span><span class="chip">人口 ${int(t.pop[2])}</span><span class="chip">${t.goods.length} 種特產</span></summary>${matsHtml(t.goods.map(([i,n])=>[i,n]))}<p class="small muted" style="margin:6px 0 0">人口範圍 ${int(t.pop[0])}–${int(t.pop[1])}，貨品數字是市場基本存量。<a href="#town-${esc(t.c)}">打開城鎮頁 ›</a></p></details>`).join('')||'<p class="muted">找不到。</p>'}</div></section>`;}
+  <section class="card"><div class="plist">${L.map(t=>`<details class="prow tdet"><summary class="phead">${icon(t,54)}<span class="pname">${esc(nm(t))}</span><span class="chip">人口 ${int(t.pop[2])}</span><span class="chip">${t.goods.length} 種特產</span></summary>${matsHtml(t.goods.map(([i,n])=>[i,n]))}<p class="small muted" style="margin:6px 0 0">人口範圍 ${int(t.pop[0])}–${int(t.pop[1])}，貨品數字是市場基本存量。<a href="#town-${esc(t.c)}" data-notr>${esc(mwText("打開城鎮頁","Open town detail","마을 상세 보기"))} ›</a></p></details>`).join('')||'<p class="muted">找不到。</p>'}</div></section>`;}
 
 /* ---------- editor ---------- */
 const F={
