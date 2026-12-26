@@ -1547,12 +1547,18 @@ const UTKO=/^(\s*\[[^\]]*\])+|\(\s*(거래불가|귀속)\s*\)|-?\s*(거래불가
 const utKeys=x=>['z'+String(x.zh||'').replace(UTRX,''),'k'+String(x.ko||'').replace(UTKO,''),'e'+String(x.en||'').replace(UTEN,'').toLowerCase()].filter(k=>k.length>1);
 function utTwin(e){if(!isUT(e))return false;if(!UTB){UTB=new Set();for(const [,x] of D.items)if(!isUT(x))for(const k of utKeys(x))UTB.add(k);}return utKeys(e).some(k=>UTB.has(k));}
 const QALIAS={'虎天':'廣目天王','日明王':'金剛夜叉明王'};
+const searchAlias=q=>QALIAS[q]?QALIAS[q].toLowerCase():'';
+const searchMatches=(e,q)=>{const y=hay(e),aq=searchAlias(q);return y.includes(q)||!!(aq&&y.includes(aq));};
+let searchAllScope=null;
+function endSearchAll(){const x=searchAllScope;if(!x)return;searchAllScope=null;if(x.filter===undefined)delete filt[x.t];else filt[x.t]=x.filter;if(x.range===undefined){if(ui.rng)delete ui.rng[x.t];}else (ui.rng=ui.rng||{})[x.t]=x.range;if(x.shown===undefined)delete shown[x.t];else shown[x.t]=x.shown;if(x.t==='quests')ui.qv=x.qv;}
+function beginSearchAll(t){if(!TYPES[t])return;endSearchAll();searchAllScope={t,filter:filt[t],range:ui.rng?.[t],shown:shown[t],qv:ui.qv};filt[t]={};(ui.rng=ui.rng||{})[t]={};shown[t]=0;if(t==='quests')ui.qv='all';}
+
 function qScore(e,q){const ns=[e.zh,e.en,e.ko].filter(Boolean).map(x=>String(x).toLowerCase());const bare=ns.map(x=>sortKey(x));let sc=3;
   if(ns.some(x=>x===q)||bare.some(x=>x===q))sc=0;else if(ns.some(x=>x.startsWith(q))||bare.some(x=>x.startsWith(q)))sc=1;else if(ns.some(x=>x.includes(q)))sc=2;
   if(e.affix||(e.vt&&e.vt!=='原裝')||/^[\[<＜(（【]|\d+級|完美的/.test(String(e.zh||'')))sc+=0.5;return sc+Math.min(String(e.zh||'').length,40)/100;}
-function vSearch(q){let h='';let total=0;let hidUT=0;const aq=QALIAS[q]?QALIAS[q].toLowerCase():'';const secs=[];
-  for(const t of TK){let hit=sorted(t).filter(([,e])=>{const y=hay(e);return y.includes(q)||(aq&&y.includes(aq));}).map(x=>[x,Math.min(qScore(x[1],q),aq?qScore(x[1],aq):9)]).sort((a,b)=>a[1]-b[1]);const best=hit.length?hit[0][1]:9;hit=hit.map(x=>x[0]);const h0=h;h='';if(t==='items'&&!ui.sut){const n=hit.length;hit=hit.filter(([,e])=>!utTwin(e));hidUT=n-hit.length;}total+=hit.length;
-    if(hit.length)h+=section(`${TYPES[t].l}（${hit.length}）`,rows(hit.slice(0,12).map(([id,e])=>row(id,sideFor(t,e),subFor(t,e))))+(hit.length>12?`<div class="more"><a class="btn" href="#${t}" data-keepq="1">在「${TYPES[t].l}」查看全部 ${hit.length} 筆</a></div>`:'')+(t==='items'&&(hidUT||ui.sut)?`<p class="small muted" style="margin:6px 0 0">${ui.sut?'':`已隱藏 ${hidUT} 個不可交易／綁定版本（它們有可以交易的版本）。`}<button type="button" class="btn" data-sut="1">${ui.sut?'隱藏不可交易版本':'顯示不可交易版本'}</button></p>`:''));
+function vSearch(q){let h='';let total=0;let hidUT=0;const aq=searchAlias(q);const secs=[];
+  for(const t of TK){let hit=sorted(t).filter(([,e])=>searchMatches(e,q)).map(x=>[x,Math.min(qScore(x[1],q),aq?qScore(x[1],aq):9)]).sort((a,b)=>a[1]-b[1]);const best=hit.length?hit[0][1]:9;hit=hit.map(x=>x[0]);const h0=h;h='';if(t==='items'&&!ui.sut){const n=hit.length;hit=hit.filter(([,e])=>!utTwin(e));hidUT=n-hit.length;}total+=hit.length;
+    if(hit.length)h+=section(`${TYPES[t].l}（${hit.length}）`,rows(hit.slice(0,12).map(([id,e])=>row(id,sideFor(t,e),subFor(t,e))))+(hit.length>12?`<div class="more"><a class="btn" href="#${t}" data-search-all="${t}" data-keepq="1">在「${TYPES[t].l}」查看全部 ${hit.length} 筆</a></div>`:'')+(t==='items'&&(hidUT||ui.sut)?`<p class="small muted" style="margin:6px 0 0">${ui.sut?'':`已隱藏 ${hidUT} 個不可交易／綁定版本（它們有可以交易的版本）。`}<button type="button" class="btn" data-sut="1">${ui.sut?'隱藏不可交易版本':'顯示不可交易版本'}</button></p>`:''));
     else if(t==='items'&&hidUT)h+=section(`${TYPES[t].l}（0）`,`<p class="small muted" style="margin:0">已隱藏 ${hidUT} 個不可交易／綁定版本（它們有可以交易的版本）。<button type="button" class="btn" data-sut="1">顯示不可交易版本</button></p>`);secs.push([best,h]);h=h0;}
   h=secs.map((x,i)=>[x[0],i,x[1]]).sort((a,b)=>Math.floor(a[0])-Math.floor(b[0])||a[1]-b[1]).map(x=>x[2]).join('');const topExact=secs.some(x=>x[0]<1);
   {const S=SY();const hy=x=>[x.zh,x.en,x.ko].filter(Boolean).join(' ').toLowerCase();const sys=[];
@@ -1642,10 +1648,12 @@ const itemClassText=v=>({'傳說將帥專用':mwText('傳說將帥專用','Legen
 const itemClassChips=e=>[...new Set([...itemCategory(e),...itemSubcategory(e)])].map(v=>'<span data-notr>'+chip(itemClassText(v))+'</span>').join('');
 const facVal=(t,e,k)=>t==='items'&&k==='cat'?itemCategory(e):t==='items'&&k==='sub'?itemSubcategory(e):t==='combos'&&k==='confidence'?comboConfidenceKeys(e):t==='combos'&&k==='sv'?comboServers(e):t==='items'&&k==='slot'?(e.eq&&SLOTN[e.eq.g]?[SLOTN[e.eq.g]]:[]):t==='items'&&k==='vt'?varType(e):t==='items'&&k==='trade'?[(e.lim&128)||/不可交易|交易不可|綁定/.test(e.zh||'')?'不可交易':'可以交易']:t==='items'&&k==='how'?iHow(e):t==='items'&&k==='ilv'?iLvBand(e):t==='monsters'&&k==='mlv'?(mLv(e)?[mLvTxt(e)]:[]):Array.isArray(e[k])&&k!=='sv'?e[k].map(String):k==='lvb'?[lvBand(e.lv)]:k==='sv'?(e.sv||[]):t==='skills'&&k==='calc'?[e.f?'可以計算':'未有公式']:t==='skills'&&k==='tgt'?(e.tg===2?['地面和空中']:e.tg===0&&e.f?['只打地面']:[]):t==='skills'&&k==='ucat'?[...new Set((e.users||[]).map(u=>get(u)&&get(u).cat).filter(Boolean))]:t==='skills'&&k==='who'?[...((e.users||[]).length?['傭兵技能']:[]),...((e.musers||[]).length||e.mon?['怪物技能']:[]),...((e.wi||[]).length?['武器技能']:[])]:(e[k]!=null&&e[k]!==''?[String(e[k])]:[]);
 function vList(t){
-  const q=qv();const f=filt[t]=filt[t]||(t==='skills'?{who:'傭兵技能'}:t==='items'?{trade:'可以交易',vt:'原裝'}:{});let all=sorted(t);
+  const q=qv(),scope=!!(q&&searchAllScope?.t===t);const f=filt[t]=filt[t]||(scope?{}:t==='skills'?{who:'傭兵技能'}:t==='items'?{trade:'可以交易',vt:'原裝'}:{});let all=sorted(t);
   if(t==='skills'&&f.who==='怪物技能')f.ucat='';
   if(t==='items'){if(f.slot){f.cat=f.slot;delete f.slot;f.sub='';}if(f.cat==='付費道具'){f.cat='';f.sub='';f.how='商城／付費道具';}if(f.cat==='使用道具')f.cat='消耗品';if(f.sub==='傭兵專用'&&f.cat&&itemEquipCategory(f.cat)&&![...D.items.values()].some(e=>itemCategory(e).includes(f.cat)&&itemSubcategory(e).includes(f.sub)))f.sub='';if(f.vt==='不可交易版'){f.vt='原裝';f.trade='不可交易';}if(f.sub==='不可交易'){f.sub='';f.trade='不可交易';}if(f.sub===f.cat)f.sub='';}
-  if(q)all=all.filter(([,e])=>hay(e).includes(q));
+  if(q)all=all.filter(([,e])=>searchMatches(e,q));
+  let scopeNote='';if(scope){const t_=mwText;let hidden=0;if(t==='items'&&!ui.sut&&!f.trade&&!f.vt){const before=all.length;all=all.filter(([,e])=>!utTwin(e));hidden=before-all.length;}
+   scopeNote='<p class="small muted" data-notr data-search-all-scope>'+esc(t_('全站搜尋的分類結果，已暫時清除舊篩選。','All matching results in this category; previous filters are temporarily cleared.','이 분류의 전체 검색 결과입니다. 이전 필터는 일시 해제되었습니다.'))+(t==='items'&&!f.trade&&!f.vt?(hidden?' '+esc(t_(hidden+' 個不可交易版本已收起。',hidden+' untradeable variants hidden.',hidden+'개 거래불가 판본 숨김.')):'')+' <button type="button" class="btn small" data-sut="1">'+esc(ui.sut?t_('隱藏不可交易版本','Hide untradeable versions','거래불가 판본 숨기기'):t_('顯示不可交易版本','Show untradeable versions','거래불가 판본 표시'))+'</button>':'')+'</p>';}
   const comboFilterUi=t==='combos'?comboConfidenceFilter(all,f):'';
   let fb='';
   for(const [k,l,dep] of FAC[t].concat([['sv','版本']])){
@@ -1688,14 +1696,14 @@ function vList(t){
   const qtab=t==='quests'?`<div class="tabs" role="group" aria-label="顯示方式"><button type="button" data-qv="lines" aria-pressed="${ui.qv!=='all'&&ui.qv!=='train'}">任務線</button><button type="button" data-qv="all" aria-pressed="${ui.qv==='all'}">全部任務</button><button type="button" data-qv="train" aria-pressed="${ui.qv==='train'}">巨商修練書</button></div>`:'';
   if(t==='places'){const MP=monPlaces();const A=all.filter(([id])=>MP.has(id)),B=all.filter(([id])=>!MP.has(id));
     return`${crumb([[TYPES[t].l]])}<div class="bar between"><h1>${TYPES[t].l}<span class="alt">　${all.length.toLocaleString('en-US')} 筆</span></h1>${!TYPES[t].ro&&canWrite!==false&&db&&(t!=='combos'||canEditComboRecord(e))?`<a class="btn" href="#new-${t}">＋ 新增</a>`:''}</div>
-  ${fb||sortUi?`<details class="fx" ${(ui.fopen==null?innerWidth>=980:ui.fopen)?'open':''} id="fxbox"><summary>篩選${nf?`（已選 ${nf} 項）`:''}</summary><div class="fxin">${fb}${sortUi}${nf?`<div><button type="button" class="btn small" data-fclear>還原預設篩選</button></div>`:''}</div></details>`:''}${statusBox()}
+  ${scopeNote}${fb||sortUi?`<details class="fx" ${(ui.fopen==null?innerWidth>=980:ui.fopen)?'open':''} id="fxbox"><summary>篩選${nf?`（已選 ${nf} 項）`:''}</summary><div class="fxin">${fb}${sortUi}${nf?`<div><button type="button" class="btn small" data-fclear>還原預設篩選</button></div>`:''}</div></details>`:''}${statusBox()}
   <section class="card"><h2>有怪打的地圖（${A.length}）</h2>${rows(A.slice(0,lim).map(([id,e])=>row(id,chip(MP.get(id)+' 種怪','hot'),subFor(t,e))))||'<p class="muted" style="margin:0">沒有符合的地圖。</p>'}
   ${A.length>lim?`<div class="more"><button type="button" class="btn" data-more="${t}">再顯示 100 筆（還有 ${(A.length-lim).toLocaleString('en-US')} 筆）</button></div>`:''}</section>
   <details class="card qsum" ${ui.pnm?'open':''} id="pnm"><summary><h2 style="display:inline;margin:0">沒有怪打的地圖（${B.length}）</h2></summary><div style="margin-top:10px">${rows(B.slice(0,shown.pnm||100).map(([id,e])=>row(id,sideFor(t,e),subFor(t,e))))}${B.length>(shown.pnm||100)?`<div class="more"><button type="button" class="btn" data-more="pnm">再顯示 100 筆</button></div>`:''}</div></details>`;}
   if(t==='quests'&&ui.qv==='train')return`${crumb([['任務','quests'],['巨商修練書']])}<h1>任務</h1>${qtab}${vTrain()}`;
   if(t==='quests'&&ui.qv!=='all')return`${crumb([['任務']])}<h1>任務</h1>${qtab}${statusBox()}${vQuestLines()}`;
   return`${crumb([[TYPES[t].l]])}<div class="bar between"><h1>${TYPES[t].l}<span class="alt">　${all.length.toLocaleString('en-US')} 筆</span></h1>${!TYPES[t].ro&&canWrite!==false&&db?`<a class="btn" href="#new-${t}">＋ 新增</a>`:''}</div>${qtab||''}
-  ${stab}${comboFilterUi}${fb?`<details class="fx" ${(ui.fopen==null?innerWidth>=980:ui.fopen)?'open':''} id="fxbox"><summary>篩選${nf?`（已選 ${nf} 項）`:''}${q?`，關鍵字「${esc($('#q').value.trim())}」`:''}</summary><div class="fxin">${fb}${nf?`<div><button type="button" class="btn small" data-fclear>還原預設篩選</button></div>`:''}</div></details>`:''}${sortUi?`<div class="bar" style="margin:0 0 10px">${sortUi}</div>`:''}
+  ${scopeNote}${stab}${comboFilterUi}${fb?`<details class="fx" ${(ui.fopen==null?innerWidth>=980:ui.fopen)?'open':''} id="fxbox"><summary>篩選${nf?`（已選 ${nf} 項）`:''}${q?`，關鍵字「${esc($('#q').value.trim())}」`:''}</summary><div class="fxin">${fb}${nf?`<div><button type="button" class="btn small" data-fclear>還原預設篩選</button></div>`:''}</div></details>`:''}${sortUi?`<div class="bar" style="margin:0 0 10px">${sortUi}</div>`:''}
   ${statusBox()}${hidN?`<p class="small muted">已收起 ${hidN} 個重複的「商團資訊」和「出口」NPC，在篩選選功能就看得到。</p>`:''}
   <section class="card">${rows(all.slice(0,lim).map(([id,e])=>row(id,sideFor(t,e)+(EQM&&e.eq&&so.startsWith('g_')&&gval(e.eq,so.slice(2))?chip(GSO.find(x=>x[0]===so.slice(2))[1]+' '+gval(e.eq,so.slice(2)),'hot'):''),EQM&&e.eq?gearTxt(e.eq):subFor(t,e))))||'<p class="muted" style="margin:0">沒有符合的資料。</p>'}
   ${all.length>lim?`<div class="more"><button type="button" class="btn" data-more="${t}">再顯示 100 筆（還有 ${(all.length-lim).toLocaleString('en-US')} 筆）</button></div>`:''}</section>`;}
@@ -6551,7 +6559,7 @@ function siteUpdateBanner(){const box=document.getElementById('site-update');if(
 async function checkSiteUpdate(){if(SITE_UPDATE_AVAILABLE||document.visibilityState!=='visible'||!/^https?:$/.test(location.protocol)||Date.now()-SITE_UPDATE_LAST<300000)return;SITE_UPDATE_LAST=Date.now();try{const response=await fetch(siteUpdateUrl(location.href,SITE_UPDATE_LAST,true),{method:'HEAD',cache:'no-store',redirect:'error',credentials:'same-origin'});if(response.ok&&siteIsNewer(document.lastModified,response.headers.get('Last-Modified'))){SITE_UPDATE_AVAILABLE=true;siteUpdateBanner();}}catch(e){}}
 function startSiteUpdate(){if(SITE_UPDATE_STARTED)return;SITE_UPDATE_STARTED=true;setTimeout(checkSiteUpdate,30000);setInterval(checkSiteUpdate,300000);document.addEventListener('visibilitychange',checkSiteUpdate);}
 
-function render(){siteUpdateBanner();ROUTE={};STATM=null;const h=location.hash.replace(/^#/,'')||'home';let cur,html;try{[cur,html]=route(h);}catch(e){console.error(e);cur='';html=`<h1>頁面出錯</h1><p>請截圖這段給開發者：</p><pre class="small" style="white-space:pre-wrap">${esc(String(e&&e.stack||e).slice(0,800))}</pre><p><a href="#home">返回首頁</a></p>`;}
+function render(){siteUpdateBanner();ROUTE={};STATM=null;const h=location.hash.replace(/^#/,'')||'home';if(searchAllScope&&(!qv()||h!==searchAllScope.t))endSearchAll();let cur,html;try{[cur,html]=route(h);}catch(e){console.error(e);cur='';html=`<h1>頁面出錯</h1><p>請截圖這段給開發者：</p><pre class="small" style="white-space:pre-wrap">${esc(String(e&&e.stack||e).slice(0,800))}</pre><p><a href="#home">返回首頁</a></p>`;}
   const active=document.activeElement;
   const ref=searchRoute===h&&active?.matches('a.row,a.qstep.hit')&&app.contains(active)&&searchRows(h).includes(active)?active.getAttribute('href'):'';
   renderNav(cur);app.innerHTML=html;
@@ -6629,6 +6637,7 @@ app.addEventListener('click',async e=>{const t=e.target;let b;
   if((b=t.closest('[data-filt]'))){const ty=H();const ff=filt[ty]=filt[ty]||{};ff[b.dataset.filt]=b.dataset.v;if(ty==='skills'&&b.dataset.filt==='who')ff.ucat='';for(const [k,,dep] of FAC[ty]||[])if(dep===b.dataset.filt)ff[k]='';shown[ty]=0;render();return;}
   if((b=t.closest('[data-more]'))){const k=b.dataset.more;shown[k]=(shown[k]||100)+100;render();return;}
   if((b=t.closest('a[href="#ench-pre"]'))){ui.eg=0;ui.ep='';}
+  if((b=t.closest('[data-search-all]'))){beginSearchAll(b.dataset.searchAll);return;}
   if((b=t.closest('[data-keepq]')))return;
   if((b=t.closest('[data-fav]'))){toggleFav(b.dataset.fav);toast(isFav(b.dataset.fav)?'已加入收藏':'已取消收藏');render();return;}
   if((b=t.closest('[data-clearrecent]'))){RECENT=[];LS.set('gs-recent',[]);render();return;}
