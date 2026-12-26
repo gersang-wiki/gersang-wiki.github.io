@@ -64,6 +64,7 @@ button{font:inherit}
 aside#side{background:var(--surface);border-right:1px solid var(--line);padding:16px 12px 24px;position:fixed;inset:0 auto 0 0;width:268px;max-width:85vw;transform:translateX(-102%);transition:transform .2s;z-index:20;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 body.navlock{position:fixed;left:0;right:0;overflow:hidden}
 aside#side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+@media (max-width:979px){aside#side:not(.open){visibility:hidden}}
 @media (min-width:980px){aside#side{position:sticky;top:0;height:100vh;width:auto;max-width:none;transform:none;transition:none}}
 @media (prefers-reduced-motion:reduce){aside#side{transition:none}}
 .brand{touch-action:manipulation;-webkit-user-select:none;user-select:none;font-family:var(--display);font-size:1.25rem;color:var(--ink);text-decoration:none;white-space:nowrap;display:block;padding:4px 8px 12px}
@@ -554,7 +555,7 @@ main:has(.gstree){grid-template-columns:minmax(0,1fr)}main:has(.gstree) .fx,main
 </aside>
 <div>
 <header class="top"><div class="topin">
-  <button type="button" id="menu" aria-label="打開目錄" aria-expanded="false">☰</button>
+  <button type="button" id="menu" aria-label="打開目錄" aria-controls="side" aria-expanded="false" data-notr>☰</button>
   <a class="mbrand" href="#home"><img src="img/fav96.png" alt="" width="22" height="22" style="vertical-align:-5px;margin-right:5px;border-radius:5px">巨商百科</a>
   <input id="q" type="search" autocomplete="off" placeholder="搜尋怪物、傭兵、技能、道具、地點…" aria-label="搜尋全站">
 </div></header>
@@ -1524,12 +1525,18 @@ const COST_NAV_DESC={"spirits":["進化路線、效果與材料成本","Evolutio
 function homeNavDesc(k){return COST_NAV_DESC[k]?mwText(...COST_NAV_DESC[k]):k==='x-event'?historicEventDesc():NDESC[k]||(k.startsWith('x-')?(((SY().misc||{})[k.slice(2)]||{}).d||'').split(/[。，]/)[0]:'');}
 const NAVL=Object.fromEntries(NAVG.flatMap(g=>g[1]));
 const navCount=k=>{const S=X.sys||{};return TYPES[k]?D[k].size:k==='craft'?craftList().length:k==='fav'?FAV.length:k==='spirits'?(S.spirits||[]).length:k==='towns'?(S.towns||[]).length:k==='ach'?(S.ach||[]).length:k==='titles'?(S.titles||[]).length:k==='black'?(S.black||[]).length:k==='sets'?tradeSets().length:'';};
-function renderNav(cur){$('#nav').innerHTML=NAVG.filter(g=>g[0]!=='管理'||isAdm()).map(([g,a])=>`<div class="ngroup"><h3>${g}</h3>${a.map(([k,l])=>{const n=navCount(k);return`<a href="#${k}" ${k===cur?'aria-current="page"':''}><span${['global-events','guild-store','x-event'].includes(k)?' data-notr':''}>${k==='global-events'?esc(geT('title')):k==='guild-store'?esc(guildStoreTitle()):k==='x-event'?esc(historicEventTitle()):l}</span>${n?`<span class="n">${Number(n).toLocaleString('en-US')}</span>`:''}</a>`;}).join('')}</div>`).join('');}
+function renderNav(cur){syncMenuText();$('#nav').innerHTML=NAVG.filter(g=>g[0]!=='管理'||isAdm()).map(([g,a])=>`<div class="ngroup"><h3>${g}</h3>${a.map(([k,l])=>{const n=navCount(k);return`<a href="#${k}" ${k===cur?'aria-current="page"':''}><span${['global-events','guild-store','x-event'].includes(k)?' data-notr':''}>${k==='global-events'?esc(geT('title')):k==='guild-store'?esc(guildStoreTitle()):k==='x-event'?esc(historicEventTitle()):l}</span>${n?`<span class="n">${Number(n).toLocaleString('en-US')}</span>`:''}</a>`;}).join('')}</div>`).join('');}
 /* 手機打開目錄時鎖住背景：唔鎖的話 iPhone 有時會拉咗背景而唔係目錄 */
-let NAVY=0;function setMenu(o){const was=$('#side').classList.contains('open');$('#side').classList.toggle('open',o);$('#menu').setAttribute('aria-expanded',o);
-  const b=document.body;if(!o&&b.classList.contains('navlock')){b.classList.remove('navlock');b.style.top='';scrollTo(0,NAVY);return;}
-  if(innerWidth>=980||o===was)return;
-  if(o){NAVY=scrollY;b.style.top=-NAVY+'px';b.classList.add('navlock');}else{b.classList.remove('navlock');b.style.top='';scrollTo(0,NAVY);}}
+let NAVY=0;
+const navDesktop=matchMedia('(min-width:980px)');
+function syncMenuText(){const side=$('#side'),menu=$('#menu'),open=!navDesktop.matches&&side.classList.contains('open');side.inert=!navDesktop.matches&&!open;menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?mwText('關閉目錄','Close menu','메뉴 닫기'):mwText('打開目錄','Open menu','메뉴 열기'));side.setAttribute('aria-label',mwText('網站目錄','Site navigation','사이트 메뉴'));}
+function setMenu(o){const side=$('#side'),menu=$('#menu'),body=document.body,mobile=!navDesktop.matches,was=side.classList.contains('open');o=mobile&&!!o;
+  if(!o&&mobile&&side.contains(document.activeElement))menu.focus({preventScroll:true});
+  side.classList.toggle('open',o);syncMenuText();
+  if(!o&&body.classList.contains('navlock')){body.classList.remove('navlock');body.style.top='';scrollTo(0,NAVY);}
+  if(o&&!was){NAVY=scrollY;body.style.top=-NAVY+'px';body.classList.add('navlock');(side.querySelector('[aria-current="page"]')||side.querySelector('a[href]'))?.focus();}
+}
+navDesktop.addEventListener('change',()=>setMenu(false));
 
 /* ---------- status ---------- */
 function statusBox(){
