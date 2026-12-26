@@ -1066,6 +1066,8 @@ function weaponSkillLink(key){
 function legacySkillRow(wsk){
   return wsk&&get(wsk)?`<div class="rows" style="margin-bottom:8px" data-merged-weapon-skill>${weaponSkillLink(wsk)}</div>`:'';
 }
+function weaponDerivedSkillIds(id,e=get(id)){if(!e?.wsk)return [];return [...D.skills].filter(([k,v])=>k!==e.wsk&&v.wi?.includes(id)&&v.via?.includes(e.wsk)).map(([k])=>k);}
+function weaponDerivedSkillHtml(id,e){const L=weaponDerivedSkillIds(id,e);if(!L.length)return '';return section(esc(mwText('附身衍生技能','Possession-related skills','빙의 연계 스킬')),'<div data-notr data-weapon-derived-skills><p class="small muted">'+esc(mwText('依原檔附身技能關聯列出，包含主動、被動或召喚效果；並非全部可直接施放。各技能詳細效果請點入查看。','Linked by native possession-skill relationships, including active, passive or summon effects; not all can be cast directly. Open a skill for details.','원본 빙의 스킬 관계를 기준으로 능동·패시브·소환 효과를 표시합니다. 모두 직접 시전 가능한 것은 아닙니다. 세부 내용은 각 스킬 페이지에서 확인하세요.'))+'</p><div class="rows">'+L.map(weaponSkillLink).join('')+'</div></div>');}
 function itemSkillBlock(e,id,standalone=false){const king=kingItem(id,e),wsk=e.wsk||king?.[5],w=wsk&&get(wsk);
   if(!w||MING_LEGACY_ITEM.has(id)||oldKingItem(id,e))return '';
   if(standalone)return '<div class="rows" data-weapon-skill-link>'+weaponSkillLink(wsk)+'</div>';
@@ -1814,7 +1816,7 @@ function vDetail(id,t,e){
     const price=shopItemPrice(id);
     if(weapon){
       const skill=itemSkillBlock(e,id,true);
-      b+=itemInfo(e,id,true)+section(`<span data-notr>${mwText('武器技能與效果','Weapon skill & effects','무기 스킬과 효과')}</span>`,skill,' data-weapon-skill')+effects+weaponStageCard(id,e)+price;
+      b+=itemInfo(e,id,true)+section(`<span data-notr>${mwText('武器技能與效果','Weapon skill & effects','무기 스킬과 효과')}</span>`,skill,' data-weapon-skill')+weaponDerivedSkillHtml(id,e)+effects+weaponStageCard(id,e)+price;
     }else b+=formula+price+itemInfo(e,id)+effects;
     b+=rewardReferenceHtml(id)+(rewardBound(id)?'':priceHist(id))+varHist(id);
     if(e.lim){
@@ -2694,7 +2696,7 @@ function skillDetail(id,e){let b='';
   if(related.length)b+=section(esc(mwText('相關技能及角色','Related skills and characters','관련 스킬 및 캐릭터')),rows(related.map(k=>row(k))),' data-skill-related data-notr');
 
   b+=section(`會這個技能的角色（${(e.users||[]).length}）`,rows((e.users||[]).filter(get).map(u=>row(u,chip(get(u).cat)))));
-  if((e.wi||[]).length)b+=section(`裝備了就可以用這個技能的武器（${e.wi.length}）`,rows(e.wi.filter(get).map(i=>{const it=get(i);const o=it.eq&&it.eq.only&&get('gu'+it.eq.only);return row(i,o?chip(nm(o)+'專用'):'',it.eq&&it.eq.lv?'需求等級 '+it.eq.lv:'');})));
+  if((e.wi||[]).length){const valid=e.wi.filter(get),derived=valid.filter(i=>get(i).wsk!==id&&e.via?.includes(get(i).wsk)),direct=valid.filter(i=>!derived.includes(i)),link=i=>{const it=get(i),o=it.eq&&it.eq.only&&get('gu'+it.eq.only);return row(i,o?chip(mwText(nm(o)+'專用',nm(o)+' exclusive',nm(o)+' 전용')):'',it.eq&&it.eq.lv?mwText('需求等級 '+it.eq.lv,'Required level '+it.eq.lv,'요구 레벨 '+it.eq.lv):'');};if(direct.length)b+=section(`裝備了就可以用這個技能的武器（${direct.length}）`,rows(direct.map(link)));if(derived.length)b+=section(esc(mwText('相關附身武器（'+derived.length+'）','Related possession weapons ('+derived.length+')','관련 빙의 무기 ('+derived.length+')')),'<div data-notr data-derived-weapon-sources><p class="small muted">'+esc(mwText('此技能與武器的附身效果相關；須依附身、被動或召喚條件生效，非獨立裝備技能。','This skill is related to the weapon’s possession effect. It depends on possession, passive or summon conditions rather than being an independent equipped skill.','이 스킬은 무기의 빙의 효과와 연계되며 빙의·패시브·소환 조건에 따릅니다. 독립 장착 스킬이 아닙니다.'))+'</p>'+rows(derived.map(link))+'</div>');}
   b+=section(`會用這個技能的怪物（${(e.musers||[]).length}）`,rows((e.musers||[]).filter(get).map(u=>row(u,elChip(get(u).el),placeNames(get(u).at)))));
   b+='</div><div data-skill-stage="reference">';
   if(e.koNative)b+=section(esc(mwText('韓文名稱來源','Korean skill name source','한국어 기술명 출처')),'<p class="small" style="margin:0">'+esc(e.koNative.derived?mwText('依國際服原檔指令及註解整理名稱（非正式名稱核實）','Descriptive name derived from global-client order and annotation (not verified official name)','글로벌 클라이언트 명령 및 주석 기반 표기 (공식 기술명 미확인)'):mwText('國際服原檔技能指令註解','Global client skill-order annotation','글로벌 클라이언트 기술 명령 주석'))+' · '+esc(e.koNative.file||'SkillInfo.lua')+' '+esc(e.koNative.order)+' · '+esc(mwText('第 '+e.koNative.line+' 行','line '+e.koNative.line,e.koNative.line+'행'))+'</p>',' data-skill-ko-native data-notr');
