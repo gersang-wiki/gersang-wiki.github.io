@@ -5908,6 +5908,10 @@ function darkKingFieldHtml(id){const d=DARK_KING_FIELD[id];if(!d)return '';const
 }
 // Native trial-only light/dark variants, not the normal Clash monsters.
 const ORDEAL_GHOST_NATIVE={
+ gmO38:[71812,2085,1,false,'light'],gmO39:[71838,2085,1,false,'dark'],
+ gmO41:[71893,2087,2,true,'light'],gmO42:[71920,2087,2,true,'dark'],
+ gmO44:[71979,2089,3,false,'light'],gmO45:[72005,2089,3,false,'dark'],
+ gmO47:[72061,2091,4,false,'light'],gmO48:[72087,2091,4,false,'dark'],
  gmO156:[74921,2314,1,false,'light'],gmO157:[74947,2314,1,false,'dark'],
  gmO159:[75005,2324,2,true,'light'],gmO160:[75032,2324,2,true,'dark'],
  gmO162:[75092,2089,3,false,'light'],gmO163:[75118,2089,3,false,'dark'],
@@ -5917,7 +5921,7 @@ function ordealGhostNativeHtml(id){const d=ORDEAL_GHOST_NATIVE[id];if(!d)return 
  const row=(key,title,formula,detail,source)=>'<div class="prow" data-ordeal-ghost-row="'+key+'"><div class="pbody" style="min-width:0;overflow-wrap:anywhere"><b>'+esc(title)+'</b><p style="margin:5px 0">'+esc(formula)+'</p><p class="small muted" style="margin:4px 0">'+esc(detail)+'</p><p class="small muted" style="margin:4px 0">'+esc(source)+'</p></div></div>';
  return '<section data-notr data-ordeal-ghost="'+id+'" class="card"><h2 style="margin:0 0 8px">'+esc(t('試煉首領原檔技能','Native trial boss skills','시련 보스 원본 스킬'))+'</h2><p class="small muted">'+esc(t('明暗試煉角色專屬資料；與一般激戰香巴拉角色分開。明暗旗標效果、技能施放規則及最終傷害實戰未核實。','Specific to light/dark trial variants, separate from ordinary Clash monsters. Live polarity mechanics, casting rules and final damage are unverified.','빛·어둠 시련 몬스터 전용 자료이며 일반 격전 몬스터와 구분합니다. 명암 플래그 효과·시전 규칙·최종 피해 실전 미확인.')+' · '+element+' · '+polarity)+'</p><div class="plist">'+
  row('basic',t('普通攻擊','Normal attack','일반 공격'),basicType+' · '+(fly?t('空中單位','Airborne unit','공중 유닛'):t('地面單位','Ground unit','지상 유닛')),t('原檔普通攻擊可對空並有抗拉扯旗標；獨立傷害公式及打擊間隔未核實，不套用其他首領技能。','Native normal attack has anti-air and pull-resistance flags. Separate damage formula and hit interval unverified; other boss skills are not substituted.','원본 평타는 대공·끌어당김 무효 플래그가 있습니다. 별도 피해 공식·타격 간격 미확인으로 다른 보스 기술을 대입하지 않습니다.'),'CharInfo '+chr+' · AttackAtbInfo '+atb)+
- row('illusion',t('幻影鬼（更新版）','Illusion Ghost (renewed)','환영귀(리뉴얼)'),atk+' × '+mult+' · '+magic+' · MP 200 · '+t('射程','Range','사거리')+' 30',t('原檔公式：火／水／風參數為攻擊力×3，雷參數為×4。擊退距離參數3、屬性值減少10；原生技能範圍欄1。對空判定、持續時間、實戰命中數及施放間隔未核實。','Native formula: Fire/Water/Wind parameter ATK ×3, Thunder parameter ×4. Knockback distance parameter 3, elemental value reduction 10; native area field 1. Air targeting, duration, real hit count and cast interval unverified.','원본 공식 화·수·풍은 공격력 ×3, 뇌는 ×4. 넉백 거리 값 3, 속성값 감소 10, 원본 범위 값 1. 공중 판정·지속시간·실제 타격 수·시전 간격 미확인.'),'CharAttr 2581 · SkillInfo 8569–8572 · SkillDamgeFormula 9960–9982 · AttackAtbInfo 2253')+'</div></section>';}
+ row('illusion',t('幻影鬼（更新版）','Illusion Ghost (renewed)','환영귀(리뉴얼)'),atk+' × '+mult+' · '+magic+' · MP 200 · '+t('射程','Range','사거리')+' 30',t('原檔公式：火／水／風參數為攻擊力×3，雷參數為×4。擊退距離參數3、屬性值減少10；原生技能範圍欄1。對空判定、持續時間、實戰命中數及施放間隔未核實。','Native formula: Fire/Water/Wind parameter ATK ×3, Thunder parameter ×4. Knockback distance parameter 3, elemental value reduction 10; native area field 1. Air targeting, duration, real hit count and cast interval unverified.','원본 공식 화·수·풍은 공격력 ×3, 뇌는 ×4. 넉백 거리 값 3, 속성값 감소 10, 원본 범위 값 1. 공중 판정·지속시간·실제 타격 수·시전 간격 미확인.'),(chr<73000?'CharAttr 2556 · SkillInfo 8486–8490 · SkillDamgeFormula 9842–9865 · AttackAtbInfo 2220':'CharAttr 2581 · SkillInfo 8569–8572 · SkillDamgeFormula 9960–9982 · AttackAtbInfo 2253'))+'</div></section>';}
 // Three native Wukong raid phases share the same directly assigned skills.
 const WUKONG_RAID_NATIVE={gmK27:[1,49976,'gmK28'],gmK28:[2,49941,'gmK29'],gmK29:[3,49911,null]};
 function wukongRaidNativeHtml(id){const d=WUKONG_RAID_NATIVE[id];if(!d)return '';const [phase,chr,next]=d,t=mwText,atk=t('攻擊力','Attack power','공격력'),both=t('地面及空中','Ground and air','지상 및 공중'),range=t('射程','Range','사거리'),area=t('範圍','Area','범위');
