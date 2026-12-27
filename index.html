@@ -1257,6 +1257,7 @@ function itemInfo(e,id,weapon=false){const L=(e.desc||'').split('\n');const txt=
   return section(title,body,weapon?' data-weapon-description':'');}
 // New item cards enter one of these named stages, never append at an arbitrary point.
 const ITEM_DETAIL_ORDER=['description','market','features','contents','acquisition','cost','uses'];
+function entityDetailStage(key,render){const html=render();return html?'<div data-entity-detail-stage="'+key+'" style="display:contents">'+html+'</div>':'';}
 function itemDetailLayout(layout){return ITEM_DETAIL_ORDER.map(k=>layout[k]?'<div data-item-detail-group="'+k+'" style="display:contents">'+layout[k]+'</div>':'').join('');}
 function itemNativeAcquisitionHtml(e,id){const get_=(e.desc||'').split('\n').filter(l=>/^取得：/.test(l)).map(l=>l.slice(3));const second=nativeSecondJobSource(id);return section(mwText('獲得方法','Acquisition methods','획득 방법'),get_.map(x=>'<p class="pre small" style="margin:0 0 4px">'+esc(x)+'</p>').join('')+second,' data-item-native-acquisition');}
 const qty=(arr)=>(arr||[]).map(d=>`${nm(get(d.i||d[0]))}×${d.q||d[1]}`).join('、');
@@ -1842,37 +1843,47 @@ function placeNpcExchangeHtml(id){
 function vDetail(id,t,e){
   let b='';
   if(t==='monsters'){
+    b+=entityDetailStage('overview',()=>{let b='';
     if(e.face&&e.img)b+=`<section class="card bodycard"><div class="bodyimg">${rotImg(e,140)}</div><div class="bodystat">${statDl([['經驗值',e.exp==null?'':String(e.exp)],['生命',e.hp],['魔力',e.mp==null?'':String(e.mp)],['攻擊力',e.atk],['打擊抵抗',e.pr!=null&&e.pr!==''?e.pr+'%':''],['法術抵抗',e.mr!=null&&e.mr!==''?e.mr+'%':''],['屬性值',e.av==null?'':String(e.av)],['移動',e.move]])}</div></section>`;
     else b+=section('能力',statDl([['經驗值',e.exp==null?'':String(e.exp)],['生命',e.hp],['魔力',e.mp==null?'':String(e.mp)],['攻擊力',e.atk],['打擊抵抗',e.pr!=null&&e.pr!==''?e.pr+'%':''],['法術抵抗',e.mr!=null&&e.mr!==''?e.mr+'%':''],['屬性值',e.av==null?'':String(e.av)],['移動',e.move]]));
-    b+=irangPreNativeHtml(id)+irangMonsterNativeHtml(id);b+=nightmareBasicNativeHtml(id);b+=zodiacArenaNativeHtml(id);b+=templeJsonNativeHtml(id);b+=abyssBasicAttackHtml(ABYSS_BASIC_NATIVE.findIndex(x=>x.id===id),1,true)+abyssSpecialHtml(ABYSS_BASIC_NATIVE.findIndex(x=>x.id===id),1);b+=yajutaBasicAttackHtml(id)+yajutaSpecialNativeHtml(id)+dawnBossNativeHtml(id);b+=corrodedBossNativeHtml(id)+blackmarketBossNativeHtml(id)+clashBossNativeHtml(id)+hyunShamanNativeHtml(id)+nabataNativeHtml(id)+darkKingFieldHtml(id)+ordealGhostNativeHtml(id)+wukongRaidNativeHtml(id)+yellowEmperorNativeHtml(id)+gujiNativeHtml(id)+crazyCompanionNativeHtml(id)+heavenPrisonCompanionNativeHtml(id);if(IRANG_NATIVE[id])b+=irangPhaseLink(id);
     if(e.expNativeConflict){const x=e.expNativeConflict;b+=section(mwText('經驗資料差異','EXP source discrepancy','경험치 출처 차이'),'<p class="small muted" data-notr data-monster-exp-conflict>'+esc(mwText('現有參考 '+int(x.guide)+'；原檔 '+int(x.native)+'。暫保留參考值，國際服實戰尚未核實。','Current reference '+int(x.guide)+'; native file '+int(x.native)+'. Reference retained pending Global live verification.','현재 참고 '+int(x.guide)+'; 원본 '+int(x.native)+'. 글로벌 실전 확인 전 참고값 유지.'))+' · Character List '+x.line+' · <a href="'+esc(x.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(mwText('韓服參考','KR reference','한국 참고'))+'</a></p>');}
     {const v=mLv(e);if(v){const ok=MSK.filter(x=>x[0]>=v[0]).flatMap(x=>x[1]),no=MSK.filter(x=>x[0]<v[0]).flatMap(x=>x[1]);
       b+=section('定類魔法等級',`<p style="margin:0 0 6px"><b>${v[0]} 級</b>${v[1]?'・'+v[1]:''}${v[2]?'<span class="small muted">（遊戲資料沒有寫，按生命估計）</span>':''}</p>`+
         `<p class="small" style="margin:0 0 4px">有效：${ok.length?ok.map(x=>chip(x,'hot')).join(''):'<span class="muted">沒有，全部控制技能都無效</span>'}</p>`+(no.length?`<p class="small" style="margin:0 0 4px">無效（免疫）：${no.map(x=>chip(x)).join('')}</p>`:'')+
         `<p class="small muted" style="margin:6px 0 0">等級是遊戲資料（Character List 的 MonsterType）直接寫，不是用生命計：數字越大，越多控制技能無效。技能表：3 級捕縛術、石垂術；4 級麻痺；5 級混亂術；7 級發驚；8 級冰潔、休戰符；9 級陷阱、組合休戰符、魅惑、毒鳥麻痺、雷電珠、日男武器技能；10 級誘惑（技能對那個等級或以下的怪有效）。武道場裡面的怪全部可以休戰。</p>`);}}
     if((e.aby||[]).length)b+=section('深淵能力',`<div class="tw"><table class="dt"><tr><th>等級</th><th>難度</th><th class="r">生命</th><th class="r">打抗</th><th class="r">法抗</th><th class="r">屬性值</th></tr>${e.aby.map(a=>`<tr><td>${a[0]}</td><td>${MODE[a[1]]||esc(a[1])}</td><td class="r">${int(a[2])}</td><td class="r">${a[3]}%</td><td class="r">${a[4]}%</td><td class="r">${a[5]}</td></tr>`).join('')}</table></div><p class="small muted" style="margin:6px 0 0"><a href="#abyss">看深淵 ›</a></p>`);
+    return b;});
+    b+=entityDetailStage('skills',()=>{let b='';
+    b+=irangPreNativeHtml(id)+irangMonsterNativeHtml(id);b+=nightmareBasicNativeHtml(id);b+=zodiacArenaNativeHtml(id);b+=templeJsonNativeHtml(id);b+=abyssBasicAttackHtml(ABYSS_BASIC_NATIVE.findIndex(x=>x.id===id),1,true)+abyssSpecialHtml(ABYSS_BASIC_NATIVE.findIndex(x=>x.id===id),1);b+=yajutaBasicAttackHtml(id)+yajutaSpecialNativeHtml(id)+dawnBossNativeHtml(id);b+=corrodedBossNativeHtml(id)+blackmarketBossNativeHtml(id)+clashBossNativeHtml(id)+hyunShamanNativeHtml(id)+nabataNativeHtml(id)+darkKingFieldHtml(id)+ordealGhostNativeHtml(id)+wukongRaidNativeHtml(id)+yellowEmperorNativeHtml(id)+gujiNativeHtml(id)+crazyCompanionNativeHtml(id)+heavenPrisonCompanionNativeHtml(id);if(IRANG_NATIVE[id])b+=irangPhaseLink(id);
+    {const ms=(e.msk||[]).filter(get);const nms=new Set(ms.map(k=>(TXT(get(k))||nm(get(k))).slice(0,2)));const db=(e.mdb||[]).filter(x=>!nms.has(TXT(x).slice(0,2)));
+     b+=section(`會用的技能（${ms.length+db.length}）`,rows(ms.map(k=>row(k,get(k).f?chip('有公式','hot'):'',TXT(get(k).mdesc)||TXT(get(k).desc)||'')))+(db.length?`<div class="chips" style="margin-top:8px">${db.map(x=>`<span class="chip cond">${esc(TXT(x))}</span>`).join('')}</div><p class="small muted" style="margin:6px 0 0">以上是怪物圖鑑寫明會用的特殊能力。</p>`:'')+(e.skills?`<p class="pre">${esc(e.skills)}</p>`:''));}
+    return b;});
+    b+=entityDetailStage('locations',()=>{let b='';
     b+=section('出沒地點',rows((e.at||[]).map(p=>{const pl=get(p);return row(p,'',pl&&pl.entry?pl.entry:'');})));
     if((e.mw||[]).length){const K={s:'會召喚',st:'會召喚',sb:'由它召喚出來',w:'同場出現',wc:'同場出現（戰鬥力 1,000 以上）',wt:'同場出現'};const G={};e.mw.forEach(x=>{(G[x[0]]=G[x[0]]||[]).push(x);});
       b+=section('同場出現／召喚',['sb','s','st','w','wc','wt'].filter(k=>G[k]).map(k=>`<div class="small muted" style="margin:6px 0 2px">${K[k]}</div>`+(k==='st'||k==='wt'?`<p style="margin:0 0 4px">${G[k].map(x=>esc(x[1])+' <span class="small muted">'+esc(x[2])+'</span>').join('、')}</p>`:rows(G[k].map(x=>row(x[1],'',placeNames((get(x[1])||{}).at)))))).join('')+`<p class="small muted" style="margin:6px 0 0">資料來源：나무위키（韓服資料）；被召喚或者跟隨其他怪出的怪物，在地圖上未必見到。</p>`+seaHorseSummonNote(id));}
     if((e.atn||[]).length)b+=section('出現條件',`<ul class="small" style="margin:0;padding-left:18px">${e.atn.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${e.hb?'':`<p class="small muted" style="margin:6px 0 0">遊戲怪物圖鑑寫的出現方法（例如打倒某隻頭目之後變身出現）。</p>`}`);
+    return b;});
+    b+=entityDetailStage('encounters',()=>{let b='';
+    {const LC=sorted('combos').filter(([,c])=>comboHasLead(c,id)),OC=sorted('combos').filter(([,c])=>!comboHasLead(c,id)&&((c.mons||[]).some(m=>m.i===id)||COMBO_NATIVE_TRANSFORMS.some(p=>p.includes(id)&&(c.mons||[]).some(m=>m.i===p[0]||m.i===p[1]))));
+     const addB=db&&canWrite!==false?`<div class="bar"><a class="btn" href="#new-combos" data-combolead="${esc(id)}">＋ 新增以這隻為主的怪物組合</a></div>`:'';
+     b+=comboRangeGuideHtml(id)+primordialPartialHtml(id)+chowPartialHtml(id)+nativePeddlerGuideHtml(id);b+=section(`以此怪物為主的怪物組合（${LC.length}）`,(LC.length?LC.map(([x,c])=>comboCard(x,c,id)).join(''):'<p class="small muted" style="margin:0">未有人記錄。</p>')+addB);
+     if(OC.length)b+=section(`作為隊員的怪物組合（${OC.length}）`,OC.map(([x,c])=>comboCard(x,c,id)).join(''));b+=comboSummonMonsterHtml(id);}
+    return b;});
+    b+=entityDetailStage('loot',()=>{let b='';
     {const EV=monEV(e),EM=new Map(EV.L.map(x=>[x.i,x]));
     if(EV.L.length){const top=[...EV.L].sort((a,b)=>b.ev-a.ev).slice(0,3).filter(x=>x.ev/EV.v>=0.01);const ex=N(e.exp);
       b+=section('掉落期望價值',`<div class="big">${int(Math.round(EV.v))} 兩</div><div class="small muted">平均每打一隻</div>${(e.drops||[]).some(d=>!d.p)?`<p class="small muted" data-notr data-drop-ev-partial>${esc(mwText('只計已知掉落率；完整收益尚未確認。','Only known drop rates are included; total value is unconfirmed.','확인된 드랍 확률만 합산하며 전체 기대값은 미확인입니다.'))}</p>`:''}
       <table class="bd" style="margin-top:8px"><tr><td>每 1,000 隻</td><td>${int(Math.round(EV.v*1000))} 兩</td></tr><tr><td>自選賣法（下面勾選「賣 NPC」的賣 NPC，其餘拍賣）</td><td>${int(Math.round(monEV(e,1).v))} 兩／隻</td></tr>${ex?`<tr><td>每 1 點經驗</td><td>${(Math.round(EV.v/ex*100)/100).toLocaleString('en-US')} 兩</td></tr>`:''}${top.length?`<tr><td>主要來源</td><td>${top.map(x=>`${esc(nm(get(x.i)))} ${Math.round(x.ev/EV.v*100)}%`).join(lang==='zh'?'、':', ')}</td></tr>`:''}</table>
       <p class="small muted" style="margin:6px 0 0">期望價值 ＝ 每樣掉落物的掉落率 × 單價，再相加。單價用國際服拍賣所 7 日最低價；城鎮／NPC 有賣的道具沒有人會在拍賣買，所以用賣回給有賣那間 NPC 的價（約城鎮賣價 94%；城鎮價會浮動，這裡用原價估算，想更準確可以在材料計算自己填價）；拍賣所沒有價的用賣 NPC 價。你在材料計算自己填過的單價會優先用。沒有寫掉落率的道具不計。</p>`);}
     b+=section(`掉落道具（${(e.drops||[]).length}）`,rows((e.drops||[]).map(d=>{const x=EM.get(d.i);return `<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0">`+row(d.i,dropRateChip(d)+(d.c?chip(d.c,'cond'):'')+(x&&x.u?chip('每隻 '+(x.ev>=1?int(Math.round(x.ev)):(Math.round(x.ev*100)/100).toLocaleString('en-US'))+' 兩'+(x.k==='N'?'（NPC 價）':x.k==='T'?'（賣店價）':x.k==='C'?'（可交易版價）':'')):'')+(()=>{if(!d.p)return'';const y=npcVal(d.i),pp=parseFloat(d.p)/100;if(!(pp>0)||!x||y.u===x.u)return'';const ev=pp*y.u;return chip('自選 每隻 '+(ev>=1?int(Math.round(ev)):(Math.round(ev*100)/100).toLocaleString('en-US'))+' 兩'+(y.k==='N'?'（NPC 價）':y.k==='T'?'（賣店價）':y.k==='C'?'（可交易版價）':'（拍賣）'),'hot');})())+`</div>${d.p&&sellPrice(d.i)>0?`<label class="small" style="white-space:nowrap"><input type="checkbox" data-selln="${esc(d.i)}" ${sellNpc(d.i)?'checked':''}> 賣 NPC</label>`:''}</div>`;}))+((e.drops||[]).some(d=>d.p)?'<p class="small muted" style="margin:6px 0 0" data-notr>'+esc(mwText('勾選「賣 NPC」＝ 使用賣 NPC 價；不勾選時自訂價優先，城鎮商店有售的道具使用城鎮收購估值，不採用過高的拍賣掛價；其餘道具使用實際拍賣參考價，缺價才用 NPC 賣店估值。逐樣設定全站通用。','Checked NPC sale uses the shop value. Unchecked uses manual prices first; town-shop goods use the town buyback estimate instead of inflated auction listings. Other goods use auction references, or NPC sale estimates when unavailable. Individual choices apply sitewide.','NPC 판매 선택 시 상점 판매가를 사용합니다. 미선택 시 직접 입력가 우선, 마을 상점에서 판매하는 물품은 과도한 경매 호가 대신 마을 매입 추정가를 적용합니다. 나머지는 실제 경매 참고가, 없으면 NPC 판매 추정가를 사용합니다. 품목별 선택은 사이트 전체에 적용됩니다.'))+'</p>'+sellModeUI():'')+((e.drops||[]).some(d=>d.p)?'<p class="small muted" style="margin:6px 0 0">掉落機率由遊戲檔讀出（遊戲以十萬分之幾記錄）。</p>':'')+((e.drops||[]).some(d=>!d.p)?`<p class="small muted" data-notr>${esc(mwText('機率未知：遊戲怪物圖鑑有列出該道具，但角色掉落表沒有提供機率；不納入期望收益。','Rate unknown: the in-game Monster Book lists this item, but no rate is provided in the character drop table; excluded from expected value.','확률 미확인: 몬스터 도감에 등록되어 있으나 캐릭터 드랍 표에 확률이 없어 기대값에서 제외합니다.'))}</p>`:''));}
-    {const LC=sorted('combos').filter(([,c])=>comboHasLead(c,id)),OC=sorted('combos').filter(([,c])=>!comboHasLead(c,id)&&((c.mons||[]).some(m=>m.i===id)||COMBO_NATIVE_TRANSFORMS.some(p=>p.includes(id)&&(c.mons||[]).some(m=>m.i===p[0]||m.i===p[1]))));
-     const addB=db&&canWrite!==false?`<div class="bar"><a class="btn" href="#new-combos" data-combolead="${esc(id)}">＋ 新增以這隻為主的怪物組合</a></div>`:'';
-     b+=comboRangeGuideHtml(id)+primordialPartialHtml(id)+chowPartialHtml(id)+nativePeddlerGuideHtml(id);b+=section(`以此怪物為主的怪物組合（${LC.length}）`,(LC.length?LC.map(([x,c])=>comboCard(x,c,id)).join(''):'<p class="small muted" style="margin:0">未有人記錄。</p>')+addB);
-     if(OC.length)b+=section(`作為隊員的怪物組合（${OC.length}）`,OC.map(([x,c])=>comboCard(x,c,id)).join(''));b+=comboSummonMonsterHtml(id);}
-    {const ms=(e.msk||[]).filter(get);const nms=new Set(ms.map(k=>(TXT(get(k))||nm(get(k))).slice(0,2)));const db=(e.mdb||[]).filter(x=>!nms.has(TXT(x).slice(0,2)));
-     b+=section(`會用的技能（${ms.length+db.length}）`,rows(ms.map(k=>row(k,get(k).f?chip('有公式','hot'):'',TXT(get(k).mdesc)||TXT(get(k).desc)||'')))+(db.length?`<div class="chips" style="margin-top:8px">${db.map(x=>`<span class="chip cond">${esc(TXT(x))}</span>`).join('')}</div><p class="small muted" style="margin:6px 0 0">以上是怪物圖鑑寫明會用的特殊能力。</p>`:'')+(e.skills?`<p class="pre">${esc(e.skills)}</p>`:''));}
+    return b;});
+    b+=entityDetailStage('relations',()=>{let b='';
     b+=section('相關任務',rows(sorted('quests').filter(([,x])=>(x.kill||[]).some(d=>d.i===id)).map(([x,qq])=>{const d=qq.kill.find(r=>r.i===id);return row(x,d.q?chip('擊殺 ×'+d.q,'cond'):'');})));
+    return b;});
     b+=`<div class="bar"><button type="button" class="btn" data-tocalc="${esc(id)}">用這隻怪計傷害</button></div>`;}
-  if(t==='mercs'){b+=mercDetail(id,e)+nativeBasicAttackHtml(id);b+=krSecondSuccessionCard(id,true);const sn=succNativeHtml(id.slice(2));if(sn)b+=section(mwText('英靈村繼承技能（原檔）','Soul Village succession skills (native)','영혼의 마을 계승 스킬 (원본)'),sn+'<a href="#soul" data-tab="soul" data-v="succ">'+esc(mwText('英靈村','Soul Village','영혼의 마을'))+' ›</a>');}
-  if(t==='mercs')b+=mercCombo(id)+mercBond(id)+(e.up&&get(e.up)?section('高級傭兵變身',`<p style="margin:0">可以變身為 <a href="#${esc(e.up)}">${icon(get(e.up),28,'face')} ${esc(nm(get(e.up)))}</a>。<a class="small" href="#x-sup">全部 ›</a></p>`):'')+(e.upf&&get(e.upf)?section('高級傭兵變身',`<p style="margin:0">由 <a href="#${esc(e.upf)}">${icon(get(e.upf),28,'face')} ${esc(nm(get(e.upf)))}</a> 變身而來。<a class="small" href="#x-sup">全部 ›</a></p>`):'');
-  if(t==='mercs'){const L=(SY().battle||{}).merc?.[id];if(L)b+=section(mwText('傭兵試煉（'+mercTrialCount(L.length)+'）','Mercenary trials ('+mercTrialCount(L.length)+')','용병 시련 ('+mercTrialCount(L.length)+')'),mercStageHtml(id,L));const dp=(SY().disp||[]).filter(x=>x.need===id);if(dp.length)b+=section('解鎖的屬性陣法',`<div class="chips">${dp.map(x=>`<a class="chip hot" href="#form" data-tab="fmi" data-v="d${(SY().disp||[]).indexOf(x)}">${esc(x.n)}</a>`).join('')}</div>`);}
-  if(t==='skills'){if(e.twin&&get(e.twin))b+=section('傭兵版本',rows([row(e.twin,'','怪物用的是同一招（或者強化版）')]));b+=skillDetail(id,e);}
+  if(t==='mercs')b+=mercDetail(id,e);
+  if(t==='skills')b+=skillDetail(id,e);
   if(t==='items'){
     const layout={description:'',market:'',features:'',contents:'',acquisition:'',cost:'',uses:''};let primaryAcquisition='';
     const weapon=isWeaponDetail(e,id), oldWeapon=oldKingItem(id,e);
@@ -1935,13 +1946,16 @@ function vDetail(id,t,e){
     layout.acquisition=primaryAcquisition+layout.acquisition+itemSrcHtml(id,'source');
     b+=itemDetailLayout(layout);}
   if(t==='places'){
+    b+=entityDetailStage('overview',()=>{let b='';
     if(e.map)b+=`<section class="card" style="padding:0;overflow:hidden;background:#000"><a href="img/map/${esc(e.map[0])}.jpg" target="_blank" rel="noopener" aria-label="開大圖"><img src="img/map/${esc(e.map[0])}.jpg" width="${e.map[1]}" height="${e.map[2]}" alt="${esc(nm(e))} 小地圖" loading="lazy" style="display:block;width:100%;height:auto"></a></section>`;
     if(e.of&&get(e.of))b+=`<p class="small muted" style="margin:-6px 0 12px">這個是遊戲怪物圖鑑的寫法，即是地圖 <a href="#${esc(e.of)}">${esc(nm(get(e.of)))}</a>。</p>`;
     {const same=e.map?sorted('places').filter(([pid,p])=>pid!==id&&p.map&&p.map[0]===e.map[0]):[];if(same.length)b+=`<p class="small muted" style="margin:-6px 0 12px">遊戲裡面和 ${same.map(([pid,p])=>`<a href="#${esc(pid)}">${esc(nm(p))}</a>`).join('、')} 共用同一張地圖。</p>`;}
     const st=[['地區',e.region],['國家',e.wn]].filter(x=>x[1]);
     if(id==='gp155')b+='<p class="small muted">這張是印度自己的大地圖，和世界地圖（明朝、朝鮮、台灣、日本）分開；由世界地圖或者市街過來。</p>';
     if(st.length||e.parent)b+=`<section class="card">${st.map(x=>`<p style="margin:0"><span class="muted">${x[0]}：</span>${esc(x[1])}</p>`).join('')}${e.parent?rows([row(e.parent,chip('上層地點'))]):''}</section>`;
-    b+=section('進入方法',e.entry?`<p class="pre">${esc(e.entry)}</p>`:'');b+=archaeologyDetail(id,'place')+relicExcavationHtml(id)+placeNpcExchangeHtml(id);
+    return b;});
+    b+=entityDetailStage('access',()=>{let b='';
+    b+=section('進入方法',e.entry?`<p class="pre">${esc(e.entry)}</p>`:'');
     {const out=e.pt||[];const inn=sorted('places').filter(([,p])=>(p.pt||[]).some(x=>x[0]===id)).map(([pid,p])=>[pid,p.pt.find(x=>x[0]===id)]);
      const pr=x=>{const a=[];if(x[1])a.push(chip('Lv '+x[1]+' 以上','cond'));if(x[2])a.push(chip('入場 '+int(x[2])+' 兩'));if(x[3])a.push(chip('地圖傳送 '+int(x[3])+' 兩'));if(x[4]&&get(x[4]))a.push(`<a class="chip" href="#${esc(x[4])}">要 ${esc(nm(get(x[4])))}</a>`);return a.join('');};
      const OW=out.filter(x=>get(x[0]));
@@ -1953,6 +1967,8 @@ function vDetail(id,t,e){
          const dir=go&&co?chip('⇄ 雙向'):go?chip('→ 只可以去'):chip('← 只可以由這裡來');return row(pid,dir+(go?pr(go):co?pr(co[1]):''));})));}
      if(id==='gp0')b+=section(`由哪裡來（${inn.filter(x=>get(x[0])).length}）`,rows(inn.filter(x=>get(x[0])).map(([pid,x])=>row(pid,pr(x)))));}
     b+=section('相連／內部地點',rows(sorted('places').filter(([,p])=>p.parent===id).map(([x])=>row(x))));
+    return b;});
+    b+=entityDetailStage('encounters',()=>{let b='';
     const ms=sorted('monsters').filter(([,m])=>(m.at||[]).includes(id));const msS=new Set(ms.map(x=>x[0]));
     const mrow=([x,m])=>row(x,elChip(m.el)+(m.grade==='Boss'?chip('Boss','cond'):''),[m.exp?`經驗 ${int(m.exp)}`:'',(m.drops||[]).length?`掉落 ${(m.drops||[]).length} 種`:''].filter(Boolean).join('｜'));
     const mz=sorted('monsters').filter(([mid,m])=>!msS.has(mid)&&(m.az||[]).includes(id));
@@ -1962,9 +1978,10 @@ function vDetail(id,t,e){
      if(km.length)b+=section(`內部地點的怪物（${km.length}）`,rows(km.map(([x,m])=>row(x,elChip(m.el)+(m.grade==='Boss'?chip('Boss','cond'):''),(m.at||[]).filter(a=>kids.includes(a)).map(a=>nm(get(a))).join('、')))));
      const pm=new Map();sorted('combos').forEach(([,c])=>{if(!(c.lead&&msS.has(c.lead))&&!comboPlaces(c).includes(id))return;(c.mons||[]).forEach(m=>{if(!msS.has(m.i)&&get(m.i)&&!km.some(x=>x[0]===m.i))pm.set(m.i,c.lead);});});
      if(pm.size)b+=section(`戰鬥時一起出現（${pm.size}）`,rows([...pm].map(([x,l])=>row(x,elChip(get(x).el),get(l)?'和 '+nm(get(l))+' 一隊':''))));}
-    b+=section('這裡的 NPC',rows(sorted('npcs').filter(([,n])=>n.at===id).map(([x,n])=>row(x,'',n.role||''))));
     b+=section('怪物組合',rows(sorted('combos').filter(([,c])=>comboPlaces(c).includes(id)).map(([x,c])=>row(x,comboConfidenceHtml(c)+chip(int(comboExp(c))+(' '+comboExpLabel(c)),comboIsPlaceholder(c)||comboIncomplete(c)||comboExpConflict(c)?'cond':'hot')+comboListValue(c,''),subFor('combos',c)))))+(db&&canWrite!==false?`<div class="bar"><a class="btn" href="#new-combos" data-comboat="${esc(id)}">＋ 新增這裡的怪物組合</a></div>`:'');
-    b+=section('這裡的任務',rows(sorted('quests').filter(([,n])=>n.at===id).map(([x])=>row(x))));}
+    return b;});
+    b+=section('這裡的 NPC',rows(sorted('npcs').filter(([,n])=>n.at===id).map(([x,n])=>row(x,'',n.role||''))));
+    b+=section('這裡的任務',rows(sorted('quests').filter(([,n])=>n.at===id) .map(([x])=>row(x))));b+=archaeologyDetail(id,'place')+relicExcavationHtml(id)+placeNpcExchangeHtml(id);}
   if(t==='quests')b+=questDetail(id,e);
   if(t==='combos'){b+=section(mwText('資料可信度','Formation evidence','편성 출처'),comboConfidenceHtml(e)+comboSourceHtml(e)+(comboIsPlaceholder(e)?comboRangeGuideHtml(e.lead)+primordialPartialHtml(e.lead)+chowPartialHtml(e.lead)+nativePeddlerGuideHtml(e.lead):'')+comboVerificationHtml(e)+(comboIsPlaceholder(e)?'<p class="small muted" data-notr>'+esc(mwText('尚無實際隊員及隻數資料。以下按主怪物 12 隻模擬，經驗和收益不是實測值。','Actual composition and quantities are unknown. EXP and value below model twelve copies of the lead monster, not an observed battle.','실제 편성 및 수량은 미확인입니다. 아래 경험치와 기대값은 대표 몬스터 12마리 가정이며 실측값이 아닙니다.'))+'</p>':''));if(e.lead)b+=section('主怪物',rows([row(e.lead)]));b+=section('地點',rows(comboPlaces(e).map(i=>row(i))));
     b+=section(`怪物隊員（共 ${comboUnitCount(e)} 隻）`,comboCard(id,e,null,true));
@@ -1976,21 +1993,26 @@ function vDetail(id,t,e){
       <p class="small muted" style="margin:6px 0 0">每隻怪物的掉落期望價值 × 隻數，再相加。單價用國際服拍賣所 7 日最低價；城鎮／NPC 有賣的道具沒有人會在拍賣買，所以用賣回給有賣那間 NPC 的價（約城鎮賣價 94%；城鎮價會浮動，這裡用原價估算，想更準確可以在材料計算自己填價）；拍賣所沒有價的用賣 NPC 價。</p>`);}else{b+=section('掉落期望價值',comboValueNote(EV)+comboValueExplain(EV));}}}
   if(t==='npcs'){
     b+=section('所在地點',e.at?rows([row(e.at)]):'');
-    b+=heroSoulCemeteryHtml(id)+npcShopHtml(id)+npcInfluenceHtml(id);
     {const S=SY();const qs=sorted('quests').filter(([,x])=>x.npc===id);const mk=sorted('items').filter(([,x])=>x.by===id);
      const en=((S.ench||{}).npc||[]).find(x=>x.npc===id);const sn=(S.soulNpc||[]).find(x=>x.npc===id);
      const fn=[...(e.fn||[])];if(qs.length&&!fn.includes('任務 NPC'))fn.push('接任務');if(mk.length)fn.push('製作道具');if(sn)fn.push('英靈村祖先');
      const links={'強化':'#upg','裝備進化':'#upg','兌換':'#trade','印章兌換':'#trade','裝備分解':'#trade','黑市商人':'#black','咒術磨練（鬼道）':'#ench','正宗冶煉（舊裝備加工）':'#ench','馬廄（坐騎）':'#mounts','專業技能師傅':'#pro','英靈村':'#soul','英靈村祖先':'#soul','遺物商人':'#relic','深淵入口':'#abyss'};
+    b+=entityDetailStage('functions',()=>{let b='';
      b+=section('可以做什麼',`<div class="chips">${[...new Set(fn)].map(f=>links[f]?`<a class="chip hot" href="${links[f]}">${esc(f)} ›</a>`:`<span class="chip hot">${esc(f)}</span>`).join('')}</div>${e.role?`<p class="small muted pre" style="margin:8px 0 0">${esc(e.role)}</p>`:''}
        ${en?`<p class="small" style="margin:8px 0 0">咒術磨練費用（1–7 級）：${en.cost.map(int).join('／')} 兩；占卜費 ${int(en.fee)} 兩。<a href="#ench">看全部詞綴 ›</a></p>`:''}`);
-     b+=section(`接的任務（${qs.length}）`,rows(qs.map(([x,q])=>row(x,q.lv?chip('Lv '+q.lv,'hot'):'',q.qt||''))));
+    return b;});
+    b+=entityDetailStage('services',()=>{let b='';
+     b+=heroSoulCemeteryHtml(id)+npcShopHtml(id)+npcInfluenceHtml(id);
      {const FCM=new Map((S.formCraft||[]).map(r=>[r[0],r]));const fc=mk.filter(([x])=>FCM.has(x)),oth=mk.filter(([x])=>!FCM.has(x));
       b+=section(`可以製作（${mk.length}）`,(fc.length?`<div class="plist">${fc.map(([it])=>{const [,m,fee,ty]=FCM.get(it);const x=get(it);return`<div class="prow"><span class="pico">${icon(x,36)}</span><div class="pbody"><div class="phead"><a class="pname" href="#${esc(it)}">${esc(nm(x))}</a>${ty&&ty!=='張果老'?`<span class="chip">${esc(ty)}</span>`:x&&x.cat?`<span class="chip">${esc(x.cat)}</span>`:''}${fee?`<span class="chip">${int(fee)} 兩</span>`:''}</div>${matsHtml(m)}</div></div>`;}).join('')}</div>`:'')+(oth.length?rows(oth.map(([x,it])=>row(x,chip(it.cat)))):''));}
      if((e.rf||[]).length)b+=section(`強化（${e.rf.length}）`,`<div class="plist">${e.rf.slice(0,ui.rfAll?9999:30).map(([fr,to,rt,m,fee])=>`<div class="prow"><span class="pico">${icon(get(to),36)}</span><div class="pbody"><div class="phead"><a class="pname" href="#${esc(to)}">${esc(nm(get(to)))}</a><span class="chip hot">成功率 ${rt}%</span>${fee?`<span class="chip">${int(fee)} 兩</span>`:''}</div><div class="small muted">由 <a href="#${esc(fr)}">${esc(nm(get(fr)))}</a> 強化</div>${matsHtml(m)}</div></div>`).join('')}</div>${e.rf.length>30&&!ui.rfAll?`<div class="more"><button type="button" class="btn" data-tab="rfAll" data-v="1">顯示全部 ${e.rf.length} 項</button></div>`:''}`);
      if((e.ex||[]).length)b+=section(`兌換（${e.ex.length}）`,`<div class="plist">${e.ex.map(r=>exRow(r)).join('')}</div>`);
      if((e.ev||[]).length)b+=section(`裝備進化（${e.ev.length}）`,`<div class="plist">${e.ev.map(evRow).join('')}</div>`);
      if((e.dec||[]).length)b+=section(`裝備分解（${e.dec.length}）`,`<div class="plist">${e.dec.map(r=>decRow(r)).join('')}</div>`);
-     if(id===SY().blackNpc)b+=`<div class="bar"><a class="btn" href="#black">看黑市全部道具 ›</a></div>`;}
+     if(id===SY().blackNpc)b+=`<div class="bar"><a class="btn" href="#black">看黑市全部道具 ›</a></div>`;
+    return b;});
+     b+=section(`接的任務（${qs.length}）`,rows(qs.map(([x,q])=>row(x,q.lv?chip('Lv '+q.lv,'hot'):'',q.qt||''))));
+}
   }
   {const nt=t==='items'?String(e.note||'').replace(/^生產設施製作（作業量 [\d,]+）$/,''):e.note;if(nt)b+=`<p class="note pre">${esc(nt)}</p>`;}
   return headHtml(id,t,e)+mergeDetailSharedNotes(b,t)+srcHtml(e);}
@@ -2134,19 +2156,29 @@ function questTimingLabel(q){const t=q.timingNative;if(!t)return '';const l=mwTe
 function questTimingHtml(q){const t=q.timingNative;if(!t)return '';const l=mwText;const note=t.kind==='dailyChain'?l('原檔六步均有時間限制數值 60，欄名寫小時；韓服官方 V30400 明確說明第一步為 60 分鐘，失敗自動刪除任務。後續階段是否重置倒數、國際服實際規則仍待確認。','All six native stages have a raw limit of 60, although the column says hours. Korean official V30400 specifies 60 minutes for the first stage and automatic quest removal on failure. Whether each subsequent stage resets the timer and the Global rules are unverified.','원본 6단계 모두 제한값 60이며 열 제목은 시간입니다. 한국 공식 V30400은 첫 단계 60분 제한 및 실패 시 임무 삭제를 명시합니다. 이후 단계별 타이머 초기화 및 국제 서버 규칙은 미확인입니다.'):l('原檔指定星期及日內時段；韓服攻略的星期相符。國際服時區、實際開放及重置規則尚未實測。','The client specifies a weekday and time window, matching the Korean guide weekday. The Global timezone, availability and reset are not verified in-game.','원본 요일 및 시간대와 한국 공략 요일이 일치합니다. 국제 서버 시간대, 임무 개방 및 초기화는 실측 미확인입니다.');return '<div data-notr data-quest-timing="'+esc(t.kind)+'" style="margin:8px 0;padding:8px;background:var(--sunk);border-radius:8px;overflow-wrap:anywhere"><b>'+esc(questTimingLabel(q))+'</b><p class="small muted" style="margin:4px 0">'+esc(note)+'</p><a class="small" href="'+esc(t.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(l('韓服資料來源','Korean reference','한국 참고 출처'))+'</a></div>';}
 function questExplanationHtml(e,T){if(!e.ex)return '';const t=e.exNativeConflict,l=mwText;if(!t)return '<p class="pre small muted" style="margin:8px 0 0">'+T(e.ex)+'</p>';return '<details data-notr data-quest-explanation-conflict style="margin:8px 0 0"><summary class="small muted">'+esc(l('原檔補充文字與任務目標不一致','Native supplementary text conflicts with the objective','원본 추가 설명과 임무 목표가 불일치합니다.'))+'</summary><p class="pre small" style="margin:6px 0">'+T(e.ex)+'</p><p class="small muted">'+esc(l('原檔 Explanation 文字編號 ','Native Explanation text ID ','원본 Explanation 문구 ID ')+t.textId+' · '+l('以目前任務內容及原檔實際達成條件為準，並非額外擊殺要求。','Use the current objective and actual native completion condition; this is not an additional kill requirement.','현재 목표 및 원본 완료 조건을 따르며 추가 처치 요구가 아닙니다.'))+'</p></details>';}
 function questDetail(id,e){let b='';
+  const T=x=>x?esc(x[lang==='en'?'en':lang==='ko'?'ko':'zh']||x.zh||x.en||''):'';
+    b+=entityDetailStage('overview',()=>{let b='';
   b+=statDl([['需要等級',e.lv],['類型',e.qt],['重置',e.rep]]);
   b+=questTimingHtml(e);
   b+=questSum(id);
 
-  const T=x=>x?esc(x[lang==='en'?'en':lang==='ko'?'ko':'zh']||x.zh||x.en||''):'';
+    return b;});
+    b+=entityDetailStage('task',()=>{let b='';
   b+=section('任務內容',e.task?`<p class="pre" style="margin:0">${T(e.task)}</p>${questExplanationHtml(e,T)}${questOtherConditionHtml(e)}`:'');
   b+=section('任務 NPC／地點',rows([e.npc?row(e.npc,chip('NPC')):'',e.at?row(e.at,chip('地點')):''].filter(Boolean)));
-  b+=section('需要擊殺',pairRows(e.kill,'q')+questKillGroupsHtml({killGroups:Object.fromEntries((e.killGroups||[]).map(g=>[g.key,g]))})+questKillAudit(e));
+    return b;});
   const one=qSum([id]),need=questNeedValueHtml(one,true),reward=questRewardValueHtml(one,true);
+    b+=entityDetailStage('requirements',()=>{let b='';
+  b+=section('需要擊殺',pairRows(e.kill,'q')+questKillGroupsHtml({killGroups:Object.fromEntries((e.killGroups||[]).map(g=>[g.key,g]))})+questKillAudit(e));
   b+=section('需要道具',(need||pairRows(e.need,'q'))+questHeldHtml(one));
+    return b;});
+    b+=entityDetailStage('rewards',()=>{let b='';
   const remain=(e.desc||'').split(/\r?\n/).filter(line=>!line.startsWith('獎勵：')||!line.slice(3).split('、').every(x=>/^\S+\s+[\d.]+$/.test(x.trim()))).join('\n');
   b+=section('獎勵',(remain?`<p class="pre" style="margin:0 0 6px">${esc(remain)}</p>`:'')+questMiscHtml(one,!!reward)+(reward||pairRows(e.reward,'q')));
+    return b;});
+    b+=entityDetailStage('relations',()=>{let b='';
   b+=questFlow(id);
+    return b;});
   if(e.koNativeQuest)b+='<p class="small muted" data-notr data-quest-native-title>'+mwText('韓文任務名稱：遊戲原檔','Korean quest title: native game data','한국어 임무명: 원본 게임 데이터')+' · '+esc(e.koNativeQuest.title)+'</p>';
   if(e.contributionNative)b+='<p class="small muted" data-notr data-quest-contribution-source>'+mwText('貢獻／友好度：遊戲原檔欄位；不折算金錢','Contribution / affinity: native game field; no monetary conversion','기여도 / 우호도: 원본 게임 필드; 금액으로 환산하지 않음')+'</p>';
   if(e.expAllNative)b+='<p class="small muted" data-notr data-quest-expall-source>'+mwText('全隊經驗：遊戲原檔 ExpAll','Party EXP: native game data ExpAll','전체 경험치: 원본 게임 데이터 ExpAll')+'</p>';
@@ -2232,6 +2264,7 @@ const KR_ACALA_AWAKENED_STATS=[[["力量","STR","힘"],1000],[["敏捷","DEX","�
 const KR_ACALA_AWAKENED_TRAITS=[[["現定（暫譯）","Stat transfer (Hyeonjeong)","현정"],["將總能力值的一部分轉移至同隊主角、天王、明王與傳說將帥的主屬性。韓服玩家資料：5級25%；逐級值未核實。","Transfers part of combined stats to the primary stat of eligible units on the wearer’s team. Korean community data gives 25% at rank 5; individual ranks unverified.","총 능력치 일부를 자신의 주인공·사천왕·명왕·전설장수 주 스탯으로 이전. 한국 이용자 자료는 5레벨 25%이며, 레벨별 수치는 미확인."]],[["威壓","Intimidation","위압"],["入場後降低敵方抵抗與屬性值，需現定至少1點；官方屬性降低上限50，5級增加降低比例。來源對精確扣抗不一致。","Reduces enemy resistances and element value on entry; requires one point in Hyeonjeong. Official element reduction cap is 50, and rank 5 raises the reduction rate. Exact resistance reduction differs by source.","입장 후 적 저항과 속성값 감소, 현정 1포인트 필요. 공식 속성값 감소 최대 50, 5레벨에서 감소율 증가. 정확한 저항 감소량은 자료 불일치."]],[["滅業","Karma Fire enhancement","멸업"],["提高業火傷害；逐級倍率尚未核實。","Increases Karma Fire damage; individual rank multipliers unverified.","업화 피해 증가, 레벨별 배율 미확인."]],[["開眼","Awakening the Eye","개안"],["滅業至少1點後提高業火追加傷害，5級施法動作加快30%。","Requires one point in Karma Fire enhancement, adds follow-up damage; rank 5 speeds up the cast animation by 30%.","멸업 1포인트 필요, 업화 추가 피해, 5레벨 시 시전 모션 30% 증가."]]];
 function krAcalaReference(id){if(id!=="guT113")return "";const t=(v)=>esc(mwText(...v)),label=(a,b,c)=>t([a,b,c]),source="https://www.gersang.co.kr/news/notice.gs?GSbid=1001&main=12280&page=1",guide="https://www.gersangjjang.com/yongbing/ming/budong.asp",bonus="https://www.gersangjjang.com/point/budong.asp";const table=(L)=>'<div class="tw"><table class="dt">'+L.map(([k,v])=>'<tr><td>'+t(k)+'</td><td class="r">'+esc(String(v))+'</td></tr>').join("")+'</table></div>';const mat=KR_ACALA_AWAKENED_MATERIALS.map(([key,name,q])=>'<div class="row" data-kr-acala-material>'+(key&&get(key)?'<a href="#'+esc(key)+'" style="display:flex;align-items:center;gap:6px;min-width:0">'+icon(get(key),24)+'<span>'+esc(nm(get(key)))+'</span></a>':'<span>'+t(name)+'</span>')+'<span class="side">×'+q+'</span></div>').join("");return section(mwText("覺醒不動明王（韓服參考）","Awakened Acala (Korea reference)","각성 부동명왕 (한국 참고)"),'<div data-notr data-kr-acala-reference><p class="small muted">'+label("韓服 2026-12-16 V34800 已推出。國際服原檔角色、技能、道具ID及原圖尚未確認；不加入國際服角色或傷害計算索引。下列本服公告與玩家資料分開。","Released in Korea V34800 on Dec 16, 2026. Global unit, skill and item IDs and native sprites are not verified; excluded from Global unit and damage calculation indexes. Official patch and community reference are separated below.","한국 V34800 (2026-12-16) 출시. 글로벌 용병·스킬·아이템 ID 및 원본 이미지 미확인으로 글로벌 용병 및 피해 계산 목록에는 미등록. 공식 공지와 이용자 참고를 구분.")+'</p><h3>'+label("基礎能力（韓服玩家資料）","Base stats (Korean community reference)","기본 능력치 (한국 이용자 참고)")+'</h3>'+table(KR_ACALA_AWAKENED_STATS)+'<h3>'+label("覺醒條件與材料","Awakening requirements and materials","각성 조건 및 재료")+'</h3><p>'+label("普通不動明王 Lv260、信用130。須彌山明王使者。材料種類由正式公告確認，數量採玩家資料；有同名現有道具時只作對照連結。","Acala Lv260, credit 130; Messenger in Sumeru. Material types are official; quantities from community data. Matching existing items are reference links only.","부동명왕 Lv260, 신용 130, 수미산 명왕의 사자. 재료 종류는 공식, 수량은 이용자 참고. 기존 동명 아이템 연결은 참고용.")+'</p><div class="rows">'+mat+'</div><h3>'+label("技能與特性","Skills and talents","스킬 및 특성")+'</h3><p><b>'+label("業火","Karma Fire","업화")+'</b> · '+label("物理傷害，9級或以下怪物有機會暈眩，空中傷害為一半。玩家資料消耗350 MP；實際公式、Hit、間隔和射程未確認。","Physical damage, chance to stun monsters grade 9 or lower, half damage to airborne targets. Community reference: 350 MP; formula, hits, interval and range unverified.","타격 피해, 9등급 이하 몬스터 확률 기절, 공중 피해 50%. 이용자 기준 350 MP; 공식·타수·간격·사거리 미확인.")+'</p><p>'+label("覺醒被動：自身屬性值 +15，具有屬性的所有同隊隊員 +5。","Awakening passive: own element value +15 and +5 to elemental allies on the team.","각성 패시브: 자신 속성값 +15, 속성 보유 아군 +5.")+'</p><div class="rows">'+KR_ACALA_AWAKENED_TRAITS.map(([k,v])=>'<div class="card" data-kr-acala-trait><b>'+t(k)+'</b><p class="small">'+t(v)+'</p></div>').join("")+'</div><p class="small muted">'+label("吸精及覺醒明王寶劍效果另見上方專屬武器韓服參考，避免重複。未確認的攻擊、防禦、生命、魔力、命中公式與圖案不填假值。","Essence Absorption and awakened signature sword are described separately in the Korean weapon reference above. Unverified attack, defense, HP, MP, damage formula and artwork remain blank.","흡정 및 각성 명왕보검은 위의 한국 무기 참고 항목에 별도 기재. 미확인 공격력·방어력·HP·MP·피해 공식·이미지는 임의 입력하지 않음.")+'</p><p class="small"><a href="'+source+'" target="_blank" rel="noopener noreferrer">'+label("韓服正式公告","Official Korean patch","한국 공식 공지")+'</a> · <a href="'+guide+'" target="_blank" rel="noopener noreferrer">'+label("韓服角色和材料參考","Korean unit and materials reference","한국 용병·재료 참고")+'</a> · <a href="'+bonus+'" target="_blank" rel="noopener noreferrer">'+label("韓服紅利公式參考","Korean bonus formula reference","한국 보너스 공식 참고")+'</a></p><a class="btn small" href="#bonus" data-bonusof="guT113">'+label("試算覺醒紅利","Estimate awakening bonus","각성 보너스 계산")+'</a></div>',' data-notr');}
 function mercDetail(id,e){let b='';const s=e.st||{};
+    b+=entityDetailStage('overview',()=>{let b='';
   if(e.cat==='主角')b+=section('主角資料',statDl([['國家',e.nat],['性別',e.sex],['轉職',e.job],['職業',TXT(e.jobn)],['需要等級',s.lv||'']]));
   if(e.face&&e.img)b+=`<section class="card bodycard"><div class="bodyimg">${rotImg(e,120)}</div><div class="bodystat">${e.desc?`<p class="pre" style="margin:0">${esc(TXT(e.desc))}</p>`:''}${e.hire?`<p class="small muted" style="margin:8px 0 0">${esc(e.hire.ko?mwText(e.hire.zh,e.hire.en,e.hire.ko):TXT(e.hire))}</p>`:''}${certLinks(id)}</div></section>`;
   else   b+=section(e.desc||e.hire?'介紹':'',(e.desc?`<p class="pre" style="margin:0">${esc(e.desc[lang==='en'?'en':'zh']||e.desc.zh||e.desc.en||'')}</p>`:'')+(e.hire?`<p class="small muted" style="margin:8px 0 0">${esc(e.hire.ko?mwText(e.hire.zh,e.hire.en,e.hire.ko):TXT(e.hire))}</p>`:'')+certLinks(id));
@@ -2239,13 +2272,24 @@ function mercDetail(id,e){let b='';const s=e.st||{};
   b+=section('基本能力',statDl([['力量',sv(s.str)],['敏捷',sv(s.dex)],['體力',sv(s.vit)],['智力',sv(s.int)],['合計',sv(e.base)],['生命',sv(s.hp)],['魔力',sv(s.mp)],['防禦',sv(s.ac)],['打擊抵抗',rp(s.pr)],['法術抵抗',rp(s.mr)],['攻擊力',s.atk?.length===2?s.atk.join('–'):''],['移動速度',sv(s.spd)],['負重',sv(s.lift)],[statLabel('屬性值','Elemental attribute','속성값'),sv(s.eld)]] )
     +statDl([[statLabel('火屬性抵抗','Fire resistance','화속성 저항'),sv(s.fr)],[statLabel('冰屬性抵抗','Ice resistance','빙속성 저항'),sv(s.ir)],[statLabel('雷屬性抵抗','Thunder resistance','뇌속성 저항'),sv(s.tr)],[statLabel('風屬性抵抗','Wind resistance','풍속성 저항'),sv(s.wr)]])
     +(s.cost?`<p class="small muted" style="margin:8px 0 0">${(e.from||[]).length?'轉職費用':'僱用費用'} ${int(s.cost)} 兩${e.cat==='怪物'&&!(e.from||[]).length&&N(e.seal)>0?`（另外要封印珠 ${e.seal} 個）`:''}${s.credit?`，信用等級 ${s.credit}`:''}</p>`:''));
+    return b;});
+    b+=entityDetailStage('skills',()=>{let b='';
+  b+=nativeBasicAttackHtml(id);
   b+=section('技能',rows((e.sk||[]).map(k=>{const x=get(k),calc=damageSkillIds(id).includes(k)||Boolean(BOND_DAMAGE_RECEIVERS[k]?.length);return '<div>'+row(k,((e.wsk||[]).includes(k)?chip('專用武器技能'):'')+(calc?chip('可計傷害','hot'):'')+(x?.bond?'<span data-notr>'+chip(mwText('羈絆追加','Bond follow-up','인연 추가'))+'</span>':''),[mpTxt(x),TXT(x&&(x.mdesc||x.desc))].filter(Boolean).join('｜'))+(calc?`<div class="bar" style="margin:0 0 6px"><a class="btn small" href="#damage" data-dmgowner="${esc(id)}" data-dmgskill="${esc(k)}" data-notr>${esc(mwText('用這招計算傷害','Calculate this skill’s damage','이 스킬 피해 계산'))}</a></div>`:'')+'</div>';})));
   if((e.tr||[]).length)b+=mercTraits(id,e.tr);
+b+=krSecondSuccessionCard(id,true);const sn=succNativeHtml(id.slice(2));if(sn)b+=section(mwText('英靈村繼承技能（原檔）','Soul Village succession skills (native)','영혼의 마을 계승 스킬 (원본)'),sn+'<a href="#soul" data-tab="soul" data-v="succ">'+esc(mwText('英靈村','Soul Village','영혼의 마을'))+' ›</a>');
   b+=protagonistCommonTraits(id,e);b+=nativeSecondJobWeaponHtml(id);b+=nativeNightmarePassive(id);b+=nativeCombineSkillHtml(id);
   b+=asceticTotemLinks(id)+improvedTotemLinks(id);
+    return b;});
+    b+=entityDetailStage('equipment',()=>{let b='';
   b+=mwMercWeapons(id)+oldMingMerc(id)+kingMercWeapons(id);
   b+=krAcalaReference(id);
+    return b;});
+    b+=entityDetailStage('relations',()=>{let b='';
+  b+=mercCombo(id)+mercBond(id)+(e.up&&get(e.up)?section('高級傭兵變身',`<p style="margin:0">可以變身為 <a href="#${esc(e.up)}">${icon(get(e.up),28,'face')} ${esc(nm(get(e.up)))}</a>。<a class="small" href="#x-sup">全部 ›</a></p>`):'')+(e.upf&&get(e.upf)?section('高級傭兵變身',`<p style="margin:0">由 <a href="#${esc(e.upf)}">${icon(get(e.upf),28,'face')} ${esc(nm(get(e.upf)))}</a> 變身而來。<a class="small" href="#x-sup">全部 ›</a></p>`):'');
+    return b;});
   const fr=(e.from||[]).filter(x=>get(x.id));
+    b+=entityDetailStage('progression',()=>{let b='';
   if(fr.length)b+=section(e.legend?'傳說將帥材料':['guC62','guC63'].includes(id)?'<span data-notr>'+mwText('任一四國一轉主角（選一）','Any of eight first-job characters (choose one)','4국 1차 주인공 중 택1')+'</span>':fr.some(x=>x.k==='訓練')?'<span data-notr>'+mwText('四種訓練素材（選一）','Four training sources (choose one)','훈련 재료 4종 (택1)')+'</span>':'由哪個轉過來',rows(fr.map(x=>row(x.id,(e.legend?(get(x.id).cat?chip(get(x.id).cat):''):chip(jobKindLabel(x.k),'cond'))+(x.lv?chip('Lv '+x.lv):''))))
     +(fr.some(x=>x.items)?`<p class="small muted" style="margin:10px 0 4px">另外需要道具</p>`+rows((['guC62','guC63'].includes(id)?fr.slice(0,1):fr).flatMap(x=>(x.items||[]).map(it=>row(it[0],chip('×'+it[1],'cond'))))):''));
   if(e.summon&&get(e.summon))b+=section('召喚道具',rows([row(e.summon,chip('×1','cond'))]));
@@ -2258,6 +2302,10 @@ function mercDetail(id,e){let b='';const s=e.st||{};
     if(statues.length)b+=section('<span data-notr>'+label+'</span>',`<div data-character-statues="${esc(id)}"><div class="small muted stl" data-notr>${icon(get(statues[0].it),22)}${mwText('石像','Statues','석상')}（${new Set(statues.map(x=>x.lv)).size} ${mwText('個等級','levels','개 레벨')}）</div><div class="lvcs">${statues.map(x=>`<a class="lvc${x.u?' ut':''}" href="#${esc(x.it)}" data-notr data-statue-level="${x.lv}">Lv${x.lv}${x.u?' <small>'+mwText('不可交易','Untradeable','거래불가')+'</small>':''}</a>`).join('')}</div></div>`);
     if(roots.length)b+=section('<span data-notr>'+mwText('神獸之根源','Divine beast roots','신수의 근원')+'</span>',`<div data-character-roots="${esc(id)}">${rows(roots.map(x=>row(x.it,x.u?'<span data-notr>'+chip(mwText('不可交易','Untradeable','거래불가'))+'</span>':'')))}</div>`);
   }
+    return b;});
+    b+=entityDetailStage('trials',()=>{let b='';
+  {const L=(SY().battle||{}).merc?.[id];if(L)b+=section(mwText('傭兵試煉（'+mercTrialCount(L.length)+'）','Mercenary trials ('+mercTrialCount(L.length)+')','용병 시련 ('+mercTrialCount(L.length)+')'),mercStageHtml(id,L));const dp=(SY().disp||[]).filter(x=>x.need===id);if(dp.length)b+=section('解鎖的屬性陣法',`<div class="chips">${dp.map(x=>`<a class="chip hot" href="#form" data-tab="fmi" data-v="d${(SY().disp||[]).indexOf(x)}">${esc(x.n)}</a>`).join('')}</div>`);}
+    return b;});
   b+=`<div class="bar"><a class="btn" href="#bonus" data-bonusof="${esc(id)}">計這個角色的紅利</a>${fr.length||e.summon||ruleOf(id).t==='statue'?`<a class="btn" href="#bonus" data-bonusof="${esc(id)}" data-bsyn="1">計合成成本</a>`:''}${damageSkillIds(id).length?`<a class="btn" href="#damage" data-dmgof="${esc(id)}">用它的技能計傷害</a>`:''}</div>`;
   return b;}
 function vJobs(){const roots=sorted('mercs').filter(([id,e])=>!(e.from||[]).some(x=>JOBK.includes(x.k)&&get(x.id))&&(e.to||[]).some(x=>JOBK.includes(x.k)));
@@ -2795,6 +2843,7 @@ function skillDetail(id,e){let b='';
   if(e.tf)b+=section('附身變身',tfHtml(e).replace(/^<div style="margin-top:10px"><div class="flabel">附身變身<\/div>/,'<div>'));
   if(e.tf)b+=possessionBaseDetail(id,e);
   b+='</div><div data-skill-stage="relations">';
+  if(e.twin&&get(e.twin))b+=section('傭兵版本',rows([row(e.twin,'','怪物用的是同一招（或者強化版）')]));
   b+=asceticTotemLinks(id)+improvedTotemLinks(id);
   if(e.sby&&e.sby.length)b+=section('召喚物技能',`<p class="small" style="margin:0 0 6px">這是召喚物自己的技能，公式用召喚物的能力計。召喚它的技能：</p>${rows(e.sby.filter(get).map(k=>row(k)))}`);
   b+=smnHtml(e);
