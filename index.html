@@ -637,6 +637,8 @@ function srcHtml(e){if(!e.src)return'';const s=SRC[e.src];
   if(s&&s.title)return`<p class="small muted" style="margin:0">資料來源：${esc(s.title)}</p>`;
   if(/^https?:\/\//.test(e.src))return`<p class="small muted" style="margin:0">資料來源：<a href="${esc(e.src)}" target="_blank" rel="noopener">${esc(e.src)}</a></p>`;
   return`<p class="small muted" style="margin:0">資料來源：${esc(e.src)}</p>`;}
+// Specific formation references are already rendered in the evidence card; do not imply an unrelated generic source.
+function detailSourceHtml(t,e){return t==='combos'&&e.src==='w'&&!COMMUNITY_COMBOS.has(e)&&comboSingleSourceHtml(e,e)?'':srcHtml(e);}
 const section=(title,body,extra)=>body?`<section class="card"${extra||''}><h2>${title}</h2>${body}</section>`:'';
 const rows=a=>a.length?`<div class="rows">${a.join('')}</div>`:'';
 const crumb=parts=>`<div class="crumb"><a href="#home">首頁</a>${parts.map(p=>`<span aria-hidden="true">›</span>${p[1]?`<a href="#${p[1]}">${esc(p[0])}</a>`:`<span>${esc(p[0])}</span>`}`).join('')}</div>`;
@@ -2047,7 +2049,7 @@ function vDetail(id,t,e){
 }
   }
   {const nt=t==='items'?String(e.note||'').replace(/^生產設施製作（作業量 [\d,]+）$/,''):e.note;if(nt)b+=`<p class="note pre">${esc(nt)}</p>`;}
-  return headHtml(id,t,e)+mergeDetailSharedNotes(b,t)+srcHtml(e);}
+  return headHtml(id,t,e)+mergeDetailSharedNotes(b,t)+detailSourceHtml(t,e);}
 
 /* ---------- quest flow ---------- */
 let _qk=null;
