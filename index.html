@@ -1840,7 +1840,7 @@ function vDetail(id,t,e){
   if(t==='monsters'){
     if(e.face&&e.img)b+=`<section class="card bodycard"><div class="bodyimg">${rotImg(e,140)}</div><div class="bodystat">${statDl([['經驗值',e.exp==null?'':String(e.exp)],['生命',e.hp],['魔力',e.mp==null?'':String(e.mp)],['攻擊力',e.atk],['打擊抵抗',e.pr!=null&&e.pr!==''?e.pr+'%':''],['法術抵抗',e.mr!=null&&e.mr!==''?e.mr+'%':''],['屬性值',e.av==null?'':String(e.av)],['移動',e.move]])}</div></section>`;
     else b+=section('能力',statDl([['經驗值',e.exp==null?'':String(e.exp)],['生命',e.hp],['魔力',e.mp==null?'':String(e.mp)],['攻擊力',e.atk],['打擊抵抗',e.pr!=null&&e.pr!==''?e.pr+'%':''],['法術抵抗',e.mr!=null&&e.mr!==''?e.mr+'%':''],['屬性值',e.av==null?'':String(e.av)],['移動',e.move]]));
-    b+=irangPreNativeHtml(id)+irangMonsterNativeHtml(id);b+=abyssBasicAttackHtml(ABYSS_BASIC_NATIVE.findIndex(x=>x.id===id),1,true)+abyssSpecialHtml(ABYSS_BASIC_NATIVE.findIndex(x=>x.id===id),1);b+=yajutaBasicAttackHtml(id)+yajutaSpecialNativeHtml(id)+dawnBossNativeHtml(id);b+=corrodedBossNativeHtml(id)+blackmarketBossNativeHtml(id)+clashBossNativeHtml(id)+hyunShamanNativeHtml(id)+nabataNativeHtml(id)+darkKingFieldHtml(id)+ordealGhostNativeHtml(id)+wukongRaidNativeHtml(id)+yellowEmperorNativeHtml(id)+gujiNativeHtml(id)+crazyCompanionNativeHtml(id)+heavenPrisonCompanionNativeHtml(id);if(IRANG_NATIVE[id])b+=irangPhaseLink(id);
+    b+=irangPreNativeHtml(id)+irangMonsterNativeHtml(id);b+=nightmareBasicNativeHtml(id);b+=abyssBasicAttackHtml(ABYSS_BASIC_NATIVE.findIndex(x=>x.id===id),1,true)+abyssSpecialHtml(ABYSS_BASIC_NATIVE.findIndex(x=>x.id===id),1);b+=yajutaBasicAttackHtml(id)+yajutaSpecialNativeHtml(id)+dawnBossNativeHtml(id);b+=corrodedBossNativeHtml(id)+blackmarketBossNativeHtml(id)+clashBossNativeHtml(id)+hyunShamanNativeHtml(id)+nabataNativeHtml(id)+darkKingFieldHtml(id)+ordealGhostNativeHtml(id)+wukongRaidNativeHtml(id)+yellowEmperorNativeHtml(id)+gujiNativeHtml(id)+crazyCompanionNativeHtml(id)+heavenPrisonCompanionNativeHtml(id);if(IRANG_NATIVE[id])b+=irangPhaseLink(id);
     if(e.expNativeConflict){const x=e.expNativeConflict;b+=section(mwText('經驗資料差異','EXP source discrepancy','경험치 출처 차이'),'<p class="small muted" data-notr data-monster-exp-conflict>'+esc(mwText('現有參考 '+int(x.guide)+'；原檔 '+int(x.native)+'。暫保留參考值，國際服實戰尚未核實。','Current reference '+int(x.guide)+'; native file '+int(x.native)+'. Reference retained pending Global live verification.','현재 참고 '+int(x.guide)+'; 원본 '+int(x.native)+'. 글로벌 실전 확인 전 참고값 유지.'))+' · Character List '+x.line+' · <a href="'+esc(x.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(mwText('韓服參考','KR reference','한국 참고'))+'</a></p>');}
     {const v=mLv(e);if(v){const ok=MSK.filter(x=>x[0]>=v[0]).flatMap(x=>x[1]),no=MSK.filter(x=>x[0]<v[0]).flatMap(x=>x[1]);
       b+=section('定類魔法等級',`<p style="margin:0 0 6px"><b>${v[0]} 級</b>${v[1]?'・'+v[1]:''}${v[2]?'<span class="small muted">（遊戲資料沒有寫，按生命估計）</span>':''}</p>`+
@@ -5778,6 +5778,19 @@ const ABYSS_BASIC_NATIVE=[
  {id:'gmP89',atb:'LOVECOLOR',type:'m',chr:80059,attr:2475},
  {id:'gmP91',atb:'PEACOCK',type:'p',chr:80114,attr:2479}
 ];
+// The six character IDs have distinct normal-attack references in CharInfo. Numeric
+// 86/87 lack a matched AttackAtbInfo damage row; do not infer their attack type.
+const NIGHTMARE_BASIC_NATIVE={
+ gmK170:{code:'ATTACKATB_EVILSPRIT_YEOMOK_ATK',chr:53353,atb:1858,type:'m'},
+ gmK171:{code:'ATTACKATB_EVILSPRIT_JEONI_ATK',chr:53379,atb:1860,type:'m'},
+ gmL19:{code:'87',chr:56308},gmL20:{code:'86',chr:56336,air:true},
+ gmI177:{code:'ATTACKATB_JINMYO_ATK_FIRE',chr:46635,atb:1706,type:'m'},
+ gmI178:{code:'ATTACKATB_JINMYO_ATK_THUNDER',chr:46661,atb:1708,type:'m'}
+};
+function nightmareBasicNativeHtml(id){const x=NIGHTMARE_BASIC_NATIVE[id];if(!x)return '';const t=mwText,unknown=t('未核實','Unverified','미확인'),tr=(k,v)=>'<tr><td>'+esc(k)+'</td><td>'+esc(v)+'</td></tr>';
+ const type=x.type==='m'?t('法術','Magic','마법'):unknown,unit=x.air?t('空中單位','Flying unit','공중 유닛'):t('地面單位','Ground unit','지상 유닛'),source='CharInfo '+x.chr+(x.atb?' · AttackAtbInfo '+x.atb:'');
+ return '<section class="card" data-notr data-nightmare-basic="'+id+'" data-nightmare-basic-type="'+(x.type||'unknown')+'"><h2>'+esc(t('普通攻擊（原檔）','Basic attack (native data)','일반 공격 (원본 자료)'))+'</h2><table class="bd">'+tr(t('傷害屬性','Damage type','피해 유형'),type)+tr(t('角色類型','Unit type','유닛 유형'),unit)+tr(t('角色攻擊旗標','Character attack flag','캐릭터 공격 플래그'),t('有對空旗標','Anti-air flag present','대공 공격 플래그 있음'))+tr(t('原檔傷害公式、MP、射程及打擊次數','Native damage formula, MP, range and hit count','원본 피해 공식, MP, 사거리 및 타격 횟수'),unknown)+'</table><p class="small muted">'+esc(x.atb?t('原檔確認普通攻擊的法術傷害分類；不代表全部特殊技能均為同類型。','Native data confirms the magic classification of the basic attack only, not every special skill.','원본은 일반 공격이 마법 피해임을 확인하나 모든 특수 스킬에 적용되지 않습니다.'):t('原檔以數字索引指定普通攻擊；尚未找到對應傷害分類，不套用其他首領的法術屬性。','The native basic attack uses a numeric reference; its damage classification is not yet matched. Other bosses’ magic classifications are not extrapolated.','원본 일반 공격은 숫자 인덱스를 사용하며 피해 분류는 미확인입니다. 다른 보스의 마법 속성을 적용하지 않습니다.'))+'</p><p class="small muted" style="overflow-wrap:anywhere">'+esc(source+' · '+x.code)+'</p></section>';
+}
 function abyssBasicAttackHtml(bi,lv=1,detail=false){
  const x=ABYSS_BASIC_NATIVE[bi],e=x&&get(x.id),deep=lv===2?x?.deep:null;if(!x||!e||lv===2&&!deep)return '';
  const t=mwText,damage=k=>k==='p'?t('打擊','Physical','타격'):t('法術','Magic','마법'),tr=(k,v)=>'<tr><td>'+esc(k)+'</td><td>'+esc(v)+'</td></tr>';
