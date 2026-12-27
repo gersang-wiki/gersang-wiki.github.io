@@ -4875,6 +4875,7 @@ function mingTransfer(L){
 function trOk(L){const d=C.d,mon=get(d.mon),z=L.z;const own=L.mid===d.who;
   const zone=damageTargetZone(d),explicit={'guD57.1.0':'air','guT65.1.0':'air','guV16.1.0':'ground','guV16.1.1':'air','guV09.3.1':'air','guV09.2.1':'air','guV15.0.0':'air','guV15.0.1':'air'}[L.key];
   if(explicit&&zone!==explicit)return explicit==='air'?mwText('僅對空中目標','Airborne targets only','공중 대상 전용'):mwText('僅對地面目標','Ground targets only','지상 대상 전용');
+  if(L.key==='guV27.3.2')return mwText('忿天此項只增加爆炸傷害；目前計算不含爆炸，亦未核實先斬或出血適用，不計入本次傷害。','This Heaven Wrath bonus increases explosion damage only; explosions are not included here, and application to slash or bleed is unverified. Excluded from this calculation.','분천의 이 효과는 폭발 피해만 증가시킵니다. 폭발은 이 계산에서 제외되며 선참·출혈 적용도 미확인입니다.');
   if(L.key==='guV28.2.0')return mwText('庇護原文只提高普通攻擊；未核實殲滅追加傷害同享此加成，不計入技能公式。','Protection explicitly enhances normal attacks; application to the Annihilation proc is unverified and excluded from skill damage.','가호 원문은 일반 공격 강화이며 섬멸 추가 피해 적용은 미확인으로 스킬 피해에 반영하지 않습니다.');
   if(L.key==='guT87.1.0'&&(!own||d.sk!=='gs491'))return mwText('庇護只增加保佑的寒氣傷害','Blessing increases only Guardianship cold damage','가호는 가호 스킬의 냉기 피해만 증가');
   if(L.key==='guV09.3.1'&&(!own||d.sk!=='gs801'))return mwText('只計自身天宮雷擊','Own Celestial Smite only','자신의 천궁뇌격 전용');
