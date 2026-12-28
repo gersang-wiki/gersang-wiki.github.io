@@ -1469,9 +1469,9 @@ function comboRangeValueChips(id,x,qs){
  const r=comboRangeValue(id,x,qs),l=mwText;
  if(r.blocked)return '<span data-notr data-range-value-unavailable>'+chip(l('收益待核實（參考地點不同）','Value unverified (different reference location)','가치 미확인 (다른 참고 지역)'),'cond')+'</span>';
  if(!r.ev.priced)return '<span data-notr data-range-value-unavailable>'+comboValueNote(r.ev)+chip(l('收益資料不足','Value data insufficient','가치 정보 부족'),'cond')+'</span>';
- return '<span data-notr data-range-value data-min="'+esc(Math.round(r.lo))+'" data-max="'+esc(Math.round(r.hi))+'" data-allocations="'+r.count+'" style="display:flex;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%">'+comboValueChips(null,'',true,r)+'</span>';
+ return comboValueChips(null,'',true,r);
 }
-function comboPartialValueChips(id,at,q){const ev=comboEV({lead:id,at,src:'w',sourceKind:'guide',mons:[{i:id,q}]}),label=mwText('已知首領估值 ','Known lead value ','대표 몬스터 확인 가치 ');return '<span data-notr data-partial-value>'+comboValueChips(null,'',true,{ev,lo:ev.v,hi:ev.v,label})+'</span>'+chip(mwText('其他隊員收益未確認','Companion value unverified','동반 몬스터 가치 미확인'),'cond');}
+function comboPartialValueChips(id,at,q){const ev=comboEV({lead:id,at,src:'w',sourceKind:'guide',mons:[{i:id,q}]}),label=mwText('已知首領估值 ','Known lead value ','대표 몬스터 확인 가치 ');return comboValueChips(null,'',true,{ev,lo:ev.v,hi:ev.v,label,partial:true})+chip(mwText('其他隊員收益未確認','Companion value unverified','동반 몬스터 가치 미확인'),'cond');}
 function comboRangeEndpointCards(id,x,variant,LC=[]){
  const t=mwText,ep=comboRangeEndpoints(x);
  return ep.map((qs,i)=>{const match=LC.find(([,c])=>comboRangeMatchesEndpoint(c,id,x,qs));if(match)return '<p class="small muted" data-range-merged><a href="#'+esc(match[0])+'">'+esc(nm(match[1]))+'</a> · '+esc(t('相同數量已記錄於上方，不重複列出；韓服僅範圍參考。','Matching counts are already recorded above; no duplicate row. KR source is range-only.','동일 수량은 위에 기록되어 중복 표시하지 않습니다. 한국 자료는 범위 참고만 제공.'))+'</p>';let lo=0,hi=0;const rows=x.groups.map((g,j)=>{const q=qs[j],values=g.ids.map(k=>N(get(k)?.exp)),a=q*Math.min(...values),b=q*Math.max(...values);lo+=a;hi+=b;return g.ids.length===1?comboMemberRow('',{lead:id,mons:[]},id,false,{i:g.ids[0],q},j,true,a):comboReferenceMemberRow(id,g.ids,'×'+q,int(a)+(a!==b?'–'+int(b):''),t('以下種類合計','Combined candidates','아래 종류 합계'));}).join('');
@@ -1505,9 +1505,11 @@ function comboListValue(c,so){const custom=so==='evn',ev=comboEV(c,custom?1:0);
  const unit=mwText('兩','nyang','냥');
  return '<span class="combo-list-value" data-notr data-combo-list-value="'+(custom?'custom':'default')+'"'+(ev.priced?' data-value="'+Math.round(ev.v)+'"':'')+'>'+ (ev.priced?chip(prefix+' '+int(Math.round(ev.v))+' '+unit,'hot'): '')+comboValueNote(ev)+'</span>';}
 function comboValueChips(c,so,compact=false,reference=null){const ev=reference?.ev||comboEV(c),n=compact?null:comboEV(c,1);
- const prefix=reference?(reference.label||mwText('每場參考估值 ','Reference value / battle ','전투당 참고 가치 ')):ev.phase?mwText('已知編隊 ','Known formation ','확인 편성 '):mwText('每場 ','Per battle ','전투당 ');
+ const prefix=reference?.label||(ev.phase?mwText('已知編隊 ','Known formation ','확인 편성 '):mwText('每場 ','Per battle ','전투당 '));
  const v=reference?int(Math.round(reference.lo))+(Math.round(reference.lo)!==Math.round(reference.hi)?'–'+int(Math.round(reference.hi)):''):int(Math.round(ev.v));
- return (ev.priced?chip(prefix+v+' '+(reference?mwText('兩','nyang','냥'):'兩'),so==='ev'?'hot':''):'')+(!compact&&n?.priced?chip(mwText('自選賣法 ','Custom sale ','사용자 판매 ')+prefix+int(Math.round(n.v))+' 兩',so==='evn'?'hot':''):'')+comboValueNote(ev);}
+ const unit=mwText('兩','Gold','냥'),valueTag=ev.priced?chip(prefix+v+' '+unit,so==='ev'?'hot':''):'';
+ const valueAttrs=reference?(reference.partial?' data-notr data-partial-value':' data-notr data-range-value data-min="'+esc(Math.round(reference.lo))+'" data-max="'+esc(Math.round(reference.hi))+'" data-allocations="'+esc(reference.count)+'"'):' data-notr';
+ return (valueAttrs?valueTag.replace('<span ','<span'+valueAttrs+' '):valueTag)+(!compact&&n?.priced?chip(mwText('自選賣法 ','Custom sale ','사용자 판매 ')+prefix+int(Math.round(n.v))+' '+unit,so==='evn'?'hot':'').replace('<span ','<span data-notr '):'')+comboValueNote(ev);}
 function comboValueExplain(EV){const a=[];
  if(EV.phase)a.push(mwText('原檔：首領變身前有掉落表、經驗為 0；變身後無額外掉落表、經驗 1,500,000。已知首領掉落與經驗各計一次，另計已知隊員；未確認額外階段或召喚收益。','Native data: the pre-transformation boss has drops and 0 EXP; the transformed boss has no additional drop table and 1,500,000 EXP. Count the boss loot and EXP once each, plus known members. Extra phases or summons remain unconfirmed.','원본 데이터: 변신 전 보스는 드랍과 경험치 0, 변신 후는 추가 드랍표 없이 경험치 1,500,000. 보스 드랍과 경험치를 각각 한 번, 확인된 동료를 별도로 계산합니다. 추가 단계와 소환은 미확인입니다.'));
  else if(EV.opening)a.push(mwText('目前只有開場編隊，未確認全場掉落及後續階段，不列全場收益。','Only the opening formation is known; full-battle drops and later stages are unconfirmed.','초기 편성만 알려져 있으며 전체 드랍과 이후 단계는 미확인입니다.'));
