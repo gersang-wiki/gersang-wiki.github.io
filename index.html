@@ -1807,11 +1807,11 @@ function vList(t){
   const q=qv(),scope=!!(q&&searchAllScope?.t===t);const f=filt[t]=filt[t]||(scope?{}:t==='skills'?{who:'傭兵技能'}:t==='items'?{trade:'可以交易',vt:'原裝'}:{});let all=sorted(t);
   if(t==='skills'&&f.who==='怪物技能')f.ucat='';
   if(t==='items'){if(f.slot){f.cat=f.slot;delete f.slot;f.sub='';}if(f.cat==='付費道具'){f.cat='';f.sub='';f.how='商城／付費道具';}if(f.cat==='使用道具')f.cat='消耗品';if(f.sub==='傭兵專用'&&f.cat&&itemEquipCategory(f.cat)&&![...D.items.values()].some(e=>itemCategory(e).includes(f.cat)&&itemSubcategory(e).includes(f.sub)))f.sub='';if(f.vt==='不可交易版'){f.vt='原裝';f.trade='不可交易';}if(f.sub==='不可交易'){f.sub='';f.trade='不可交易';}if(f.sub===f.cat)f.sub='';}
-  if(q)all=all.filter(([,e])=>searchMatches(e,q));if(t==='quests'&&ui.qv==='all'&&f.accept)all=all.filter(([,e])=>questAcceptMatches(e,f.accept));
+  if(q)all=all.filter(([,e])=>searchMatches(e,q));const questLocUI=t==='quests'&&ui.qv!=='train'?questLocationFilterHtml(all):'';if(t==='quests'&&f.accept){f.accept=questAcceptFilterValue();if(ui.qv==='all')all=all.filter(([,e])=>questAcceptMatches(e,f.accept));}
   let scopeNote='';if(scope){const t_=mwText;let hidden=0;if(t==='items'&&!ui.sut&&!f.trade&&!f.vt){const before=all.length;all=all.filter(([,e])=>!utTwin(e));hidden=before-all.length;}
    scopeNote='<p class="small muted" data-notr data-search-all-scope>'+esc(t_('全站搜尋的分類結果，已暫時清除舊篩選。','All matching results in this category; previous filters are temporarily cleared.','이 분류의 전체 검색 결과입니다. 이전 필터는 일시 해제되었습니다.'))+(t==='items'&&!f.trade&&!f.vt?(hidden?' '+esc(t_(hidden+' 個不可交易版本已收起。',hidden+' untradeable variants hidden.',hidden+'개 거래불가 판본 숨김.')):'')+' <button type="button" class="btn small" data-sut="1">'+esc(ui.sut?t_('隱藏不可交易版本','Hide untradeable versions','거래불가 판본 숨기기'):t_('顯示不可交易版本','Show untradeable versions','거래불가 판본 표시'))+'</button>':'')+'</p>';}
   const comboFilterUi=t==='combos'?comboConfidenceFilter(all,f):'';
-  let fb='';
+  let fb=t==='quests'&&ui.qv==='all'?questLocUI:'';
   for(const [k,l,dep] of FAC[t].concat([['sv','版本']])){
     if((k==='confidence'&&t==='combos')||(t==='skills'&&(k==='who'||k==='ucat')))continue;
     if(dep&&!f[dep])continue;
@@ -1849,7 +1849,7 @@ function vList(t){
   const FDEF=t==='skills'?{who:'傭兵技能'}:t==='items'?{trade:'可以交易',vt:'原裝'}:{};const nf=Object.entries(f).filter(([k,v])=>v&&v!==FDEF[k]).length+Object.keys(FDEF).filter(k=>f[k]==='').length;
   const ucs=t==='skills'&&f.who!=='怪物技能'?(()=>{const c=new Map();for(const [,e] of sorted('skills').filter(([,e])=>(!q||hay(e).includes(q))&&(!f.who||facVal('skills',e,'who').includes(f.who))))for(const v of facVal(t,e,'ucat'))c.set(v,(c.get(v)||0)+1);return MCAT.filter(x=>c.has(x)).map(x=>[x,c.get(x)]);})():[];
   const stab=t==='skills'?`<div class="tabs" role="group" aria-label="技能類別">${[['傭兵技能','傭兵技能'],['武器技能','武器技能'],['怪物技能','怪物技能'],['','全部']].map(([v,l])=>`<button type="button" data-filt="who" data-v="${v}" aria-pressed="${(f.who||'')===v}">${l}</button>`).join('')}</div>${ucs.length?`<div class="filters" aria-label="兵種類別" style="margin:8px 0"><button type="button" data-filt="ucat" data-v="" aria-pressed="${!f.ucat}">全部兵種</button>${ucs.map(([v,n])=>`<button type="button" data-filt="ucat" data-v="${esc(v)}" aria-pressed="${f.ucat===v}">${esc(v)} <span class="n">${n}</span></button>`).join('')}</div>`:''}`:'';
-  const qtab=t==='quests'?`<div class="tabs" role="group" aria-label="顯示方式"><button type="button" data-qv="lines" aria-pressed="${ui.qv!=='all'&&ui.qv!=='train'}">任務線</button><button type="button" data-qv="all" aria-pressed="${ui.qv==='all'}">全部任務</button><button type="button" data-qv="train" aria-pressed="${ui.qv==='train'}">巨商修練書</button></div>${ui.qv==='train'?'':questLocationFilterHtml()}`:'';
+  const qtab=t==='quests'?`<div class="tabs" role="group" aria-label="顯示方式"><button type="button" data-qv="lines" aria-pressed="${ui.qv!=='all'&&ui.qv!=='train'}">任務線</button><button type="button" data-qv="all" aria-pressed="${ui.qv==='all'}">全部任務</button><button type="button" data-qv="train" aria-pressed="${ui.qv==='train'}">巨商修練書</button></div>`:'';
   if(t==='places'){const MP=monPlaces();const A=all.filter(([id])=>MP.has(id)),B=all.filter(([id])=>!MP.has(id));
     return`${crumb([[TYPES[t].l]])}<div class="bar between"><h1>${TYPES[t].l}<span class="alt">　${all.length.toLocaleString('en-US')} 筆</span></h1>${!TYPES[t].ro&&canWrite!==false&&db&&(t!=='combos'||canEditComboRecord(e))?`<a class="btn" href="#new-${t}">＋ 新增</a>`:''}</div>
   ${scopeNote}${fb||sortUi?`<details class="fx" ${(ui.fopen==null?innerWidth>=980:ui.fopen)?'open':''} id="fxbox"><summary>篩選${nf?`（已選 ${nf} 項）`:''}</summary><div class="fxin">${fb}${sortUi}${nf?`<div><button type="button" class="btn small" data-fclear>還原預設篩選</button></div>`:''}</div></details>`:''}${statusBox()}
@@ -1857,7 +1857,7 @@ function vList(t){
   ${A.length>lim?`<div class="more"><button type="button" class="btn" data-more="${t}">再顯示 100 筆（還有 ${(A.length-lim).toLocaleString('en-US')} 筆）</button></div>`:''}</section>
   <details class="card qsum" ${ui.pnm?'open':''} id="pnm"><summary><h2 style="display:inline;margin:0">沒有怪打的地圖（${B.length}）</h2></summary><div style="margin-top:10px">${rows(B.slice(0,shown.pnm||100).map(([id,e])=>row(id,sideFor(t,e),subFor(t,e))))}${B.length>(shown.pnm||100)?`<div class="more"><button type="button" class="btn" data-more="pnm">再顯示 100 筆</button></div>`:''}</div></details>`;}
   if(t==='quests'&&ui.qv==='train')return`${crumb([['任務','quests'],['巨商修練書']])}<h1>任務</h1>${qtab}${vTrain()}`;
-  if(t==='quests'&&ui.qv!=='all')return`${crumb([['任務']])}<h1>任務</h1>${qtab}${statusBox()}${vQuestLines()}`;
+  if(t==='quests'&&ui.qv!=='all')return`${crumb([['任務']])}<h1>任務</h1>${qtab}<details class="fx" ${(ui.fopen==null?innerWidth>=980:ui.fopen)?'open':''} id="fxbox"><summary>篩選${f.accept?'（已選 1 項）':''}</summary><div class="fxin">${questLocUI}${f.accept?'<div><button type="button" class="btn small" data-fclear>還原預設篩選</button></div>':''}</div></details>${statusBox()}${vQuestLines()}`;
   return`${crumb([[TYPES[t].l]])}<div class="bar between"><h1>${TYPES[t].l}<span class="alt">　${all.length.toLocaleString('en-US')} 筆</span></h1>${!TYPES[t].ro&&canWrite!==false&&db?`<a class="btn" href="#new-${t}">＋ 新增</a>`:''}</div>${qtab||''}
   ${scopeNote}${stab}${comboFilterUi}${fb?`<details class="fx" ${(ui.fopen==null?innerWidth>=980:ui.fopen)?'open':''} id="fxbox"><summary>篩選${nf?`（已選 ${nf} 項）`:''}${q?`，關鍵字「${esc($('#q').value.trim())}」`:''}</summary><div class="fxin">${fb}${nf?`<div><button type="button" class="btn small" data-fclear>還原預設篩選</button></div>`:''}</div></details>`:''}${sortUi?`<div class="bar" style="margin:0 0 10px">${sortUi}</div>`:''}
   ${statusBox()}${hidN?`<p class="small muted">已收起 ${hidN} 個重複的「商團資訊」和「出口」NPC，在篩選選功能就看得到。</p>`:''}
@@ -2288,11 +2288,60 @@ const QUEST_FIELD_LOCATIONS={
 function questAcceptLocation(e){const n=e?.npc&&get(e.npc),r=QUEST_ACCEPT_MAP[e?.npc];if(r&&get(r[0]))return {map:r[0],x:r[1],y:r[2],field:r[0]==='gp0'?QUEST_FIELD_LOCATIONS[e.npc]||null:null,native:true};return n?.at&&get(n.at)?{map:n.at,native:false,field:null}:null;}
 function questAcceptMapLabel(i){return i==='gp0'?mwText('野外主地圖','Main world map','필드 메인 지도'):nm(get(i)||{});}
 function questAcceptLocationLabel(e){const p=questAcceptLocation(e);return p?(p.field?mwText(...p.field.slice(1)):questAcceptMapLabel(p.map)):mwText('接取位置未確認','Acceptance location unverified','수락 위치 미확인');}
+// Filter grouping only: exact NPC map and coordinates remain unchanged on quest details.
+const QUEST_ACCEPT_AREAS={
+ gosu:[['高手洞窟','Gosu Cave','고수동굴'],['gp1','gp3','gp4']],
+ ishizuchi:[['石鎚山','Mt. Ishizuchi','이시즈치산'],['gp8','gp9','gp10','gp11','gp12','gp71','gp341']],
+ hotspring:[['溫泉','Hotspring','일본눈온천'],['gp14','gp15']],
+ geoje:[['巨濟海底洞窟','Geoje Sea Cave','거제해저동굴'],['gp21','gp22']],
+ datun:[['大屯山','Mt. Datun','대둔산'],['gp30','gp31']],
+ millennium:[['千年湖','Thousand Year Lake','천년호'],['field:millennium','gp43','gp44','gp109']],
+ pirate:[['海底洞窟','Pirate Cave','해적동굴'],['gp45','gp46']],
+ infernous:[['幽冥界','Infernous','유명계'],['gp47','gp48','gp49','gp50','gp51','gp52','gp292']],
+ ghost:[['鬼曲城','Ghost Castle','귀곡성'],['gp32','gp56','gp293']],
+ ryung:[['隆山','Mt. Ryung','륭산'],['gp58','gp59','gp60','gp61','gp73']],
+ xiaoling:[['小玲的住宅','Xiaoling’s Home','샤오링의저택'],['gp63','gp64','gp69']],
+ chow:[['冰雪神神殿','Chow Temple','신전'],['gp80','gp81','gp82','gp83']],
+ halloween:[['萬聖節副本','Halloween Dungeon','할로윈 이벤트 던전'],['gp87','gp88','gp278']],
+ strange:[['詭異的洞窟','Strange Cave','수상한동굴'],['gp116','gp117']],
+ pao:[['破奧之塔','Pao Tower','파오의탑'],['field:pao','gp118','gp119']],
+ stone:[['石窟','Stone Cave','석굴던전'],['gp156','gp157']],
+ taj:[['泰姬瑪哈陵','Taj Mahal','타지마할'],['gp158','gp159','gp160']],
+ sun:[['太陽神廟','Sun Mosque','태양사원'],['gp162','gp163','gp164']],
+ frozen:[['冰宮','Frozen Castle','빙궁'],['gp167','gp168','gp169']],
+ gyerim:[['桂林','Gyerim','계림'],['gp170','gp171']],
+ forest:[['野獸林','Monster Forest','야수림'],['gp173','gp174']],
+ deva:[['提婆的寺院','Deva Temple','데바사원'],['gp177','gp178','gp179','gp180','gp181']],
+ ice:[['冰城','Ice Castle','얼음성'],['gp186','gp187','gp188']],
+ king:[['帝王的陵寢','King’s Tomb','왕의무덤'],['field:emperor','gp273','gp274','gp275','gp279','gp280']],
+ nightmare:[['噩夢之痕','Crack of Nightmare','악몽의틈'],['gp304','gp305']],
+ nightmareRoot:[['噩夢的根源','Root of Nightmare','악몽의근원'],['gp311','gp312']],
+ kuanglu:[['匡廬山','Mt. Gwangryu','광려산'],['field:kuanglu-entry','field:kuanglu-inner','gp307','gp327']],
+ undergroundTemple:[['匡廬山地下神殿','Mt. Gwangryu Underground Temple','광려산 지하신전'],['gp349','gp350']],
+ heavenlyPrison:[['匡廬山北側-香巴拉天獄','North of Mt. Gwangryu - Celestial Prison','샴발라천옥'],['gp367','gp368']],
+ valor:[['勇猛的試驗場','Valor Grounds','시험장'],['gp374','gp375']],
+ shambhala:[['激戰香巴拉','Shambhala Cataclysm','격전의샴발라'],['gp382','gp383']],
+ blackMarket:[['黑色商團黑市','Black Market','검은상단암시장'],['gp387','gp388']],
+ ember:[['紅焰城樓','Emberfall Pavilion','홍염의누각'],['gp389','gp390']],
+ blackcamp:[['黑色商團野營地','Dark Guild Campground','검은상단의 풍산 야영지'],['field:blackcamp','gp62','gp75']],
+ daegwalyoung:[['大觀嶺','Daegwalyoung','대관령'],['gp5','gp6','gp7','gp55']],
+ halla:[['漢拏山','Mt. Halla','한라산'],['gp13','gp74']]
+};
+const QUEST_ACCEPT_AREA_KEY=new Map(Object.entries(QUEST_ACCEPT_AREAS).flatMap(([k,[,members]])=>members.map(id=>[id,'area:'+k])));
+const questAcceptGroupKey=k=>QUEST_ACCEPT_AREA_KEY.get(k)||k;
+function questAcceptFilterKeys(e){return [...new Set(questAcceptKeys(e).map(questAcceptGroupKey))];}
+function questAcceptFacetLabel(k,e){const area=k.startsWith('area:')&&QUEST_ACCEPT_AREAS[k.slice(5)];if(area)return mwText(...area[0]);return k.startsWith('field:')?mwText('野外：','Field: ','필드: ')+(Object.values(QUEST_FIELD_LOCATIONS).find(x=>'field:'+x[0]===k)?mwText(...Object.values(QUEST_FIELD_LOCATIONS).find(x=>'field:'+x[0]===k).slice(1)):questAcceptLocationLabel(e)):k==='unknown'?mwText('接取位置未確認','Acceptance location unverified','수락 위치 미확인'):questAcceptMapLabel(k);}
 function questAcceptKeys(e){const p=questAcceptLocation(e);return p?(p.field?[p.map,'field:'+p.field[0]]:[p.map]):['unknown'];}
-function questAcceptMatches(e,v){return !v||questAcceptKeys(e).includes(v);}
-function questAcceptFilterValue(){return filt.quests?.accept||'';}
-function questLocationFilterHtml(){const t=mwText,all=sorted('quests'),cnt=new Map(),labels=new Map(),value=questAcceptFilterValue();for(const [,e] of all){const p=questAcceptLocation(e);for(const k of questAcceptKeys(e)){cnt.set(k,(cnt.get(k)||0)+1);labels.set(k,k.startsWith('field:')?questAcceptLocationLabel(e):p?questAcceptMapLabel(k):questAcceptLocationLabel(e));}}const vals=[...cnt.keys()].sort((a,b)=>a==='gp0'?-1:b==='gp0'?1:labels.get(a).localeCompare(labels.get(b),lang==='ko'?'ko':lang==='en'?'en':'zh-Hant'));return '<div class="card" data-notr data-quest-accept-filter style="margin:8px 0;padding:9px"><label style="display:grid;gap:5px">'+esc(t('接取地點','Quest acceptance location','임무 수락 위치'))+'<select data-quest-accept-location style="width:100%;min-width:0;max-width:100%"><option value="">'+esc(t('所有接取地點','All acceptance locations','전체 수락 위치'))+' ('+all.length+')</option>'+vals.map(k=>'<option value="'+esc(k)+'"'+(k===value?' selected':'')+'>'+esc((k.startsWith('field:')?t('野外：','Field: ','필드: '):'')+labels.get(k))+' ('+cnt.get(k)+')</option>').join('')+'</select></label>'+(value?'<p class="small muted" data-quest-accept-count>'+esc(t('符合地點：','Matching quests: ','해당 위치 임무: '))+int(cnt.get(value)||0)+'</p>':'')+'</div>';}
-document.addEventListener('change',ev=>{const el=ev.target;if(!el.matches?.('[data-quest-accept-location]'))return;(filt.quests=filt.quests||{}).accept=el.value;shown.quests=0;if(el.value)ui.qv='all';render();});
+function questAcceptMatches(e,v){return !v||questAcceptFilterKeys(e).includes(v)||questAcceptKeys(e).includes(v);}
+function questAcceptFilterValue(){return questAcceptGroupKey(filt.quests?.accept||'');}
+function questLocationFilterHtml(all=sorted('quests')){
+ const t=mwText,cnt=new Map(),labels=new Map(),value=questAcceptFilterValue(),label=t('接取地點','Quest acceptance location','임무 수락 위치');
+ for(const [,e] of all)for(const k of questAcceptFilterKeys(e)){cnt.set(k,(cnt.get(k)||0)+1);labels.set(k,questAcceptFacetLabel(k,e));}
+ if(value&&!cnt.has(value)){cnt.set(value,0);labels.set(value,questAcceptFacetLabel(value,{}));}
+ const vals=[...cnt.entries()].sort((a,b)=>Number(b[0]===value)-Number(a[0]===value)||b[1]-a[1]||labels.get(a[0]).localeCompare(labels.get(b[0]),lang==='ko'?'ko':lang==='en'?'en':'zh-Hant'));
+ const btn=(v,name,n)=>`<button type="button" data-filt="accept" data-v="${esc(v)}" aria-pressed="${value===v}">${esc(name)} <span class="n">${int(n)}</span></button>`;
+ return `<div class="fgroup" data-notr data-quest-accept-filter><span class="flabel">${esc(label)}</span><div class="filters" aria-label="${esc(label)}">${btn('',t('全部','All','전체'),all.length)}${vals.map(([k,n])=>btn(k,labels.get(k),n)).join('')}</div></div>`;
+}
 function questAcceptDetail(id,e){const p=questAcceptLocation(e),t=mwText,h=(...a)=>esc(t(...a)),npc=e.npc&&get(e.npc);return section('<span data-notr>'+h('接取任務','Quest acceptance','임무 수락')+'</span>','<div data-notr data-quest-accept-detail>'+(npc?rows([row(e.npc,chip(t('接取 NPC','Quest giver','수락 NPC')))]):'')+(p?rows([row(p.map,chip(t('接取地圖','Acceptance map','수락 지도')),p.field?questAcceptLocationLabel(e):'')])+'<p class="small" data-quest-accept-location-label>'+h('接取位置：','Acceptance location: ','수락 위치: ')+esc(questAcceptLocationLabel(e))+(p.native?' · '+h('原檔座標','Native map coordinates','원본 지도 좌표')+' ('+p.x+', '+p.y+')':'')+'</p>':'<p class="small muted">'+h('接取地點未確認','Acceptance location not verified','수락 위치 미확인')+'</p>')+(p&&e.at&&e.at!==p.map?'<p class="small muted" data-quest-area-separate>'+h('原任務分類地點（不一定是接取位置）：','Existing quest area (not necessarily the acceptance location): ','기존 임무 분류 지역 (수락 위치와 다를 수 있음): ')+'<a href="#'+esc(e.at)+'">'+esc(nm(get(e.at)||{}))+'</a></p>':'')+(QUEST_REMOTE_ACHIEVEMENT[id]?'<p class="small muted" data-quest-remote-accept>'+h('原檔有遠程接取成就欄；尚未核實實際開放條件。','Native data includes a remote-acceptance achievement field; actual availability requirements unverified.','원본 원격 수락 업적 필드가 있으며 실제 조건은 미확인입니다.')+'</p>':'')+(p?.native?'<p class="small muted">'+h('接取 NPC 及位置已對照 Quest、MapNPC 原檔。','Quest giver and location matched against native Quest and MapNPC records.','Quest·MapNPC 원본으로 수락 NPC 및 위치를 대조했습니다.')+'</p>':'')+'</div>');}
 
 function questDetail(id,e){let b='';
