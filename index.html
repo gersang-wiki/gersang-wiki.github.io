@@ -1004,7 +1004,7 @@ function daewhuiFormula(mode){
   const panel=(name,coeff,mp,time,air,pull,extras=[],calc='')=>`<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><h3 class="flabel" style="margin:0 0 6px">${esc(name)}</h3>
     <p class="formula" style="margin:0 0 8px;white-space:normal;overflow-wrap:anywhere">${esc(formula(...coeff))}</p>
     <dl class="stats">${line(l('法力消耗','MP cost','마법력 소모'),mp)}${line(l('射程','Cast range','시전 거리'),tiles(20))}${line(l('命中對象','Targets','명중 대상'),both)}${line(l('技能持續時間','Skill duration','스킬 지속시간'),sec(time))}${air?line(l('空中傷害（相對地面）','Air damage (% of ground)','공중 피해 (지상 대비)'),air+'%'):''}${pull?line(l('拉怪範圍','Pull radius','끌어당기는 범위'),tiles(pull)):''}${extras.map(([k,v])=>line(k,v)).join('')}</dl>
-    ${calc?`<div class="bar" style="margin-top:8px"><a class="btn pri" href="#damage" data-dmgskill="${calc}">${esc(l('用這個公式計算傷害','Calculate with this formula','이 공식으로 피해 계산'))}</a></div>`:''}</div>`;
+    ${calc?`<div class="bar" style="margin-top:8px"><a class="btn pri" href="#damage" data-dmgskill="${calc}">${esc(l('用此公式計算最終傷害','Calculate final damage with this formula','이 공식의 최종 피해 계산'))}</a></div>`:''}</div>`;
   const base=panel(l('未裝備明王戟｜颶風','Without the spear | Gust','명왕극 미착용 | 돌풍'),DAEWHUI_DAMAGE.gs527.coef,300,7,DAEWHUI_DAMAGE.gs527.air,3,[],'gs527');
   const equipped=panel(l('裝備普通明王戟｜強化暴風','With the Basic Ming Wang Spear | Enhanced squall','기본 대위덕명왕극 착용 | 강화 돌풍'),DAEWHUI_DAMAGE.daewhui_spear_squall.coef,300,4,DAEWHUI_DAMAGE.daewhui_spear_squall.air,4,[],'daewhui_spear_squall');
   const extra=panel(l('高級明王戟｜天海追加暴風','Advanced Ming Wang Spear | Additional squall','고급 대위덕명왕극 | 추가 돌풍'),DAEWHUI_DAMAGE.gshdaewhui_high_spear.coef,500,4,0,0,[
@@ -3432,7 +3432,9 @@ function nativeWeaponCard(key,skillPage=false){
   const terms=(coeff.terms||[['ap',ap],[s,n],['lv',lv]]).filter(([,v])=>v).map(([k,v])=>word(k)+' × '+v).join(' + ');
   return extra==='magic'?'('+terms+') × '+l('法力充沛率','Magic application rate','마력충만율')+' ÷ 70':terms;
  };
+ const seenCalc=new Set([key]);
  const body=data.map(([caption,coeff,props={},hint,calcKey])=>{
+  const showBranchCalc=Boolean(calcKey&&skillPage&&damageOwners(calcKey).length&&!nativeInlineTalent(key)&&!seenCalc.has(calcKey));if(showBranchCalc)seenCalc.add(calcKey);
   const verifiedTarget=Object.hasOwn(NATIVE_TARGET,key)&&data.length===1&&coeff?['ground','air','both'][NATIVE_TARGET[key]]:null;
   const ordered={...props};if(key==='gshsamurai_angerenergy'){delete ordered.target;}if(skillPage&&coeff&&NATIVE_ATTACK_ATTR[key])ordered.nativeAttackAttr=NATIVE_ATTACK_ATTR[key];if(verifiedTarget&&!Object.hasOwn(ordered,'target')&&!Object.hasOwn(ordered,'scope'))ordered.target=verifiedTarget;
   const order=['nativeAttackAttr','reqLv','mp','mpf','hpf','range','area','areaF','target','scope','duration','durationF','effect','tick','ticks','delay','delayStart','cooldown','ongoingMP','ongoingMPF','mpGap','healGap','damageTime','damageWindow','bonusF','damageF','nativeDamageParameter','healf','summonMPF','searchArea','transformF'];
@@ -3441,7 +3443,7 @@ function nativeWeaponCard(key,skillPage=false){
   return '<div style="padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere">'+
    (caption?'<h3 class="flabel" style="margin:0 0 6px">'+esc(l(caption[1],caption[0],caption[2]))+'</h3>':'')+
    (coeff?'<p class="formula" style="margin:0 0 7px;white-space:normal;overflow-wrap:anywhere">'+esc(formula(coeff))+'</p>':'')+
-   statDl(facts)+(calcKey&&skillPage&&damageOwners(calcKey).length&&!nativeInlineTalent(key)?'<div class="bar"><a class="btn pri" href="#damage" data-dmgskill="'+esc(calcKey)+'">'+esc(l('用這個公式計算傷害','Calculate with this formula','이 공식으로 피해 계산'))+'</a></div>':'')+(hint?'<p class="small" style="margin:5px 0 0">'+esc(mwTri(hint))+'</p>':'')+'</div>';
+   statDl(facts)+(showBranchCalc?'<div class="bar"><a class="btn pri" href="#damage" data-dmgskill="'+esc(calcKey)+'">'+esc(l('用此公式計算最終傷害','Calculate final damage with this formula','이 공식의 최종 피해 계산'))+'</a></div>':'')+(hint?'<p class="small" style="margin:5px 0 0">'+esc(mwTri(hint))+'</p>':'')+'</div>';
  }).join('');
  const calc=skillPage&&damageOwners(key).length?specialDamageLink(key):'';
  return section(skillPage?esc(l('技能公式與數值','Skill formulas and values','스킬 공식 및 수치')):title,(skillPage&&title!==l('技能公式與時間','Skill formulas and timing','스킬 공식과 시간')?'<p class="flabel" style="margin:0 0 4px">'+esc(title)+'</p>':'')+body+calc+'<p class="small muted" style="margin:8px 0 0">'+esc(note+(skillPage&&NATIVE_ATTACK_ATTR[key]&&data.some(r=>r[1])?' '+l('傷害屬性取自原檔 AttackAtbInfo；法力充沛率是公式倍率，並非傷害屬性。','Damage attribute is from native AttackAtbInfo; magic application rate is a formula multiplier, not a damage type.','피해 속성은 원본 AttackAtbInfo 기준이며 마력충만율은 피해 종류가 아닌 공식 배율입니다.') : ''))+'</p>',' data-native-weapon="'+esc(key)+'" data-notr');
