@@ -2753,6 +2753,12 @@ const SKILL_PLAIN={"gshdamage_up1":{"referenceNote":true,"summary":["\u5c08\u5c6
   ]
  }
 };
+// The original BattleOrder labels these as reserved ultimate commands. Release/activation is not proved by a client entry.
+const SECOND_JOB_ULTIMATE_NATIVE={gshgunner_losesight:1561,gshsamurai_angerenergy:1567,gshgrandmaster_adamant:1581,gshprophet_savior:1589,gshascetic_spirituality:1599,gshbeastmaster_wideexplosion:1607,gshbattlemaster_fight:1613,gshdancer_greatblessing:1619};
+function secondJobUltimateNote(id){
+ const line=SECOND_JOB_ULTIMATE_NATIVE[id];if(!line)return '';const t=(...a)=>esc(mwText(...a)),passive=id==='gshsamurai_angerenergy';
+ return '<p class="note" data-notr data-second-job-ultimate="'+line+'">'+t('原檔保留的二轉終極技能指令。現行國際服是否已開放、解鎖條件及實戰施放方式尚未核實；下方數值僅為遊戲原檔設定。','Reserved second-job ultimate command in client data. Current Global availability, unlock conditions and actual casting are unverified; values below are native settings only.','원본에 남아 있는 2차 전직 궁극기 명령입니다. 현재 글로벌 서버의 개방 여부·해금 조건·실제 시전 방식은 미확인으로 아래 수치는 원본 설정만 표시합니다.')+(passive?' '+t('BattleOrder 明列被動、無獨立選取目標；500 MP 與射程18為原檔欄位，不代表需主動按鍵。','BattleOrder marks this as passive, with no independent target; 500 MP and range 18 are native fields, not proof of an active cast.','BattleOrder는 패시브·독립 대상 없음으로 표기합니다. MP 500과 거리 18은 원본 설정값이며 능동 시전을 뜻하지 않습니다.'):'')+' <span class="small muted">BattleOrder '+line+' · <a href="https://gs.mangot5.com/game/gs/notice/detail?contentNo=44111" target="_blank" rel="noopener">'+t('台港正式改版參考','Taiwan/Hong Kong release reference','대만·홍콩 정식 업데이트 참고')+'</a></span></p>';
+}
 function skillPlainIntro(id,c){
  return section(esc(mwText('技能說明','How the skill works','스킬 설명')),'<p style="margin:0;line-height:1.6;overflow-wrap:anywhere">'+esc(mwTri(c.summary))+'</p>',' data-skill-plain="'+esc(id)+'" data-notr');
 }
@@ -2930,6 +2936,7 @@ function skillDetail(id,e){let b='';
   const d=TXT(e.mdesc)||TXT(e.desc);
   if(plain)b+=skillPlainIntro(id,plain);
   else b+=section(esc(mwText('技能說明','How the skill works','스킬 설명')),'<p class="pre" style="margin:0;overflow-wrap:anywhere">'+esc(d||mwText('尚未核實完整技能說明。','The full skill description is not yet verified.','전체 스킬 설명은 아직 확인되지 않았습니다.'))+'</p>'+(e.mdesc&&e.desc&&String(TXT(e.desc)).trim()!==String(TXT(e.mdesc)).trim()?'<p class="pre small muted" style="margin:8px 0 0;overflow-wrap:anywhere">'+esc(TXT(e.desc))+'</p>':''),' data-skill-plain="'+esc(id)+'" data-notr');
+  b+=secondJobUltimateNote(id);
   if(e.alt)b+=`<p class="small muted" style="margin:0 0 8px"><span>遊戲技能表裡面叫</span>「<span>${esc(e.alt)}</span>」<span>，這裡用特性描述裡面的叫法。</span></p>`;
   if(e.unoff)b+=`<p class="note" style="margin:0 0 10px" data-notr>${(e.users||[]).length?mwText("遊戲內未顯示獨立技能名稱；名稱由本站按原檔資料整理，並非官方技能名稱。","The game does not display a separate skill name; this label is derived from client data, not an official skill name.","게임 내 별도 스킬명이 표시되지 않습니다. 원본 자료를 바탕으로 한 비공식 명칭입니다."):(e.sby||[]).some(pid=>{const parent=get(pid);return !!(parent?.users?.length||parent?.wi?.length||parent?.via?.length)})?mwText("玩家召喚物可使用此技能，並非角色可直接施放的招式；遊戲內未必顯示獨立技能名稱。","A player summon can use this skill; it is not cast directly by the character. The game may not display a separate skill name.","플레이어 소환수가 사용하는 기술이며 캐릭터가 직접 시전하지 않습니다. 게임에서 별도 스킬명이 표시되지 않을 수 있습니다."):mwText("怪物專用技能，遊戲內不顯示名稱；名稱由本站按遊戲內部代號整理，並非官方名稱。","Monster-only skill; its name is not displayed in-game. This label is derived from the internal identifier, not an official name.","몬스터 전용 스킬로 게임 내 명칭이 표시되지 않습니다. 내부 식별자 기반 비공식 명칭입니다.")}</p>`;
   if(e.pas)b+=`<p class="note" style="margin:0 0 10px">這是被動／自動技能：遊戲裡沒有技能按鈕，戰鬥時會自動發動。</p>`;
@@ -3271,10 +3278,10 @@ function nativeWeaponCard(key,skillPage=false){
  };
  const body=data.map(([caption,coeff,props={},hint,calcKey])=>{
   const verifiedTarget=Object.hasOwn(NATIVE_TARGET,key)&&data.length===1&&coeff?['ground','air','both'][NATIVE_TARGET[key]]:null;
-  const ordered={...props};if(skillPage&&coeff&&NATIVE_ATTACK_ATTR[key])ordered.nativeAttackAttr=NATIVE_ATTACK_ATTR[key];if(verifiedTarget&&!Object.hasOwn(ordered,'target')&&!Object.hasOwn(ordered,'scope'))ordered.target=verifiedTarget;
+  const ordered={...props};if(key==='gshsamurai_angerenergy'){delete ordered.target;}if(skillPage&&coeff&&NATIVE_ATTACK_ATTR[key])ordered.nativeAttackAttr=NATIVE_ATTACK_ATTR[key];if(verifiedTarget&&!Object.hasOwn(ordered,'target')&&!Object.hasOwn(ordered,'scope'))ordered.target=verifiedTarget;
   const order=['nativeAttackAttr','reqLv','mp','mpf','hpf','range','area','areaF','target','scope','duration','durationF','effect','tick','ticks','delay','delayStart','cooldown','ongoingMP','ongoingMPF','mpGap','healGap','damageTime','damageWindow','bonusF','damageF','nativeDamageParameter','healf','summonMPF','searchArea','transformF'];
   const rank=k=>order.includes(k)?order.indexOf(k):order.length;
-  const facts=Object.entries(ordered).sort(([a],[b])=>rank(a)-rank(b)).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>[esc(word(k)),['target','scope','nativeAttackAttr'].includes(k)?word(v):['mpf','hpf','damageF','nativeDamageParameter','healf','bonusF','summonMPF','ongoingMPF','areaF','searchArea','transformF','durationF'].includes(k)?mwTri(v):['range','area'].includes(k)?tile(v):['duration','effect','tick','delay','cooldown','healGap','damageTime','damageWindow','delayStart','mpGap'].includes(k)?sec(v):v]);
+  const facts=Object.entries(ordered).sort(([a],[b])=>rank(a)-rank(b)).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>[esc(key==='gshsamurai_angerenergy'&&k==='mp'?l('原檔 MP 參數','Native MP parameter','원본 MP 설정'):key==='gshsamurai_angerenergy'&&k==='range'?l('原檔射程參數','Native range parameter','원본 사거리 설정'):word(k)),['target','scope','nativeAttackAttr'].includes(k)?word(v):['mpf','hpf','damageF','nativeDamageParameter','healf','bonusF','summonMPF','ongoingMPF','areaF','searchArea','transformF','durationF'].includes(k)?mwTri(v):['range','area'].includes(k)?tile(v):['duration','effect','tick','delay','cooldown','healGap','damageTime','damageWindow','delayStart','mpGap'].includes(k)?sec(v):v]);
   return '<div style="padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere">'+
    (caption?'<h3 class="flabel" style="margin:0 0 6px">'+esc(l(caption[1],caption[0],caption[2]))+'</h3>':'')+
    (coeff?'<p class="formula" style="margin:0 0 7px;white-space:normal;overflow-wrap:anywhere">'+esc(formula(coeff))+'</p>':'')+
