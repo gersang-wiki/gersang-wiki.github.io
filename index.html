@@ -3848,7 +3848,7 @@ function guildStoreHtml(page=false){const s=SY().guildStore;if(!s?.rows?.length)
 function rewardValue(id){
  if(id==='gi12828')return guildTokenQuote();
  const bound=rewardBound(id),via=bound?REWARD_TRADE_EQUIVALENT[id]:id;const face=faceOf(get(id));if(face>0)return{price:face,via:id,face:true,reference:false,bound:false};
- if(via&&!rewardBound(via)){const a=shopAuction({item:via,gp:1});if(a&&!a.stale)return {...a,via,reference:bound||['gi5131','gi10655'].includes(id),bound};}
+ if(via&&!rewardBound(via)){const a=shopAuction({item:via,gp:1});if(a&&!a.stale){const sharedName=auctionSharedNameIds(via);return {...a,via,reference:bound||['gi5131','gi10655'].includes(id)||sharedName.length>0,bound,sharedName};}}
  const own=shopUnitGp(id),other=via&&shopUnitGp(via),source=own?id:other?via:null;
  const est=source?shopGpEstimate(own||other,source):null;return est?{...est,bound}:null;
 }
@@ -3859,7 +3859,7 @@ function rewardValueText(a){
  if(a?.guild)return fmt(a.total)+' '+mwText('兩（當週兌換節省）','taels (weekly exchange savings)','냥 (주간 교환 절감)')+' · '+mwText('受每款限購約束；非現金價值','Each item cap applies; not cash value','품목별 한도 적용; 현금 가치 아님');
  if(!a)return mwText('未有可靠拍賣價','No verified auction price','확인된 경매가 없음');
  if(a.estimated)return '≈'+fmt(a.price)+' '+mwText('兩（GP 估值）','taels (GP estimate)','냥 (GP 추정)')+' · '+shopRatioFmt.format(a.gp)+' GP × '+shopRatioFmt.format(a.ratio)+' '+ml('ratiounit')+' ('+shopGpMethod(a)+' · '+a.count+' '+mwText('款樣本','item samples','개 표본')+')';
- if(a.face)return fmt(a.price)+' '+mwText('兩（兌換面額）','taels (face value)','냥 (교환 액면가)');return fmt(a.price)+' '+mwText('兩','taels','냥')+' · '+a.date+' · '+mwText(a.basis.startsWith('7')?'7 日最低':'30 日最低',a.basis.startsWith('7')?'7-day low':'30-day low',a.basis.startsWith('7')?'7일 최저가':'30일 최저가');
+ if(a.face)return fmt(a.price)+' '+mwText('兩（兌換面額）','taels (face value)','냥 (교환 액면가)');return fmt(a.price)+' '+mwText('兩','taels','냥')+' · '+a.date+' · '+mwText(a.basis.startsWith('7')?'7 日最低':'30 日最低',a.basis.startsWith('7')?'7-day low':'30-day low',a.basis.startsWith('7')?'7일 최저가':'30일 최저가')+auctionSharedNameLabel(a.sharedName);
 }
 function rewardReferenceHtml(id){
  if(id==='gi12828'){const t=mwText,q=guildTokenQuote(5);return section('<span data-notr>'+esc(t('商團信物兌換參考','Guild token exchange reference','상단 증표 교환 참고가'))+'</span>','<div data-notr>'+(q?'<p><b>'+esc(t('5個信物的每週兌換節省','Weekly savings from 5 tokens','증표 5개 주간 교환 절감'))+'：'+int(q.total)+' '+esc(t('兩','taels','냥'))+'</b></p>'+guildPlanHtml(q):'')+'<a class="btn pri" href="#guild-store">'+esc(t('查看商團商店','Open guild store','상단 상점 보기'))+'</a></div>');}
@@ -4026,7 +4026,8 @@ const unitPrice=id=>{if(removedUpgradeItem(id))return 0;if(MPR[id]!==''&&MPR[id]
 const AUCTION_SHARED_IDS=[['gi107','gi5215'],['gi4795','gi10888'],['gi2597','gi3626'],['gi70','gi4582'],['gi1157','gi6917']];
 function auctionSharedNameIds(id){return AUCTION_SHARED_IDS.find(p=>p.includes(id))?.filter(k=>k!==id&&get(k))||[];}
 function auctionSharedNameQuote(id,b){const k=b?.k==='C'?b.via:id;return !costManual(id)&&b?.m&&!b.purchase&&['A','C'].includes(b.k)&&auctionSharedNameIds(k).length>0;}
-function auctionSharedNameText(id,b){if(!auctionSharedNameQuote(id,b))return '';const k=b.k==='C'?b.via:id,other=auctionSharedNameIds(k).map(x=>nm(get(x))).join(' / ');return ' · '+mwText('同英文名拍賣參考（'+other+'；不能確認版本）','Shared-name auction reference ('+other+'; variant unverified)','동일 영문명 경매 참고가 ('+other+'; 버전 미확인)');}
+function auctionSharedNameLabel(ids){const other=(ids||[]).filter(x=>get(x)).map(x=>nm(get(x))).join(' / ');return other?' · '+mwText('同英文名拍賣參考（'+other+'；不能確認版本）','Shared-name auction reference ('+other+'; variant unverified)','동일 영문명 경매 참고가 ('+other+'; 버전 미확인)'):'';}
+function auctionSharedNameText(id,b){if(!auctionSharedNameQuote(id,b))return '';const k=b.k==='C'?b.via:id;return auctionSharedNameLabel(auctionSharedNameIds(k));}
 function ambNote(id){const e=get(id);if(!e||!e.en)return'';const k=String(e.en).trim().toLowerCase(),verified=auctionSharedNameIds(id),o=verified.length?verified:[];if(!verified.length)for(const [x,y] of D.items)if(x!==id&&y.en&&String(y.en).trim().toLowerCase()===k&&y.zh!==e.zh&&MKT[x])o.push(x);
   if(!o.length)return '';const t=mwText,links=o.map(x=>'<a href="#'+esc(x)+'">'+esc(nm(get(x)))+'</a>').join(' / ');return '<p class="small" data-notr data-auction-shared-name="'+(verified.length?'verified':'possible')+'" style="margin:4px 0;color:var(--warn,#e0b050);overflow-wrap:anywhere">⚠ '+esc(t('國際服同英文名：','Identical English market name: ','국제 서버 동일 영문명: '))+esc(e.en)+' · '+links+'。'+esc(verified.length?t('掃描紀錄同時對應這些版本；保留原掛單價格，但只可作同名參考，不能確認實際道具版本。','Recorded listings matched these variants together; recorded prices are retained as shared-name references, not verified variant prices.','스캔 기록에서 이 버전들이 함께 매칭되었습니다. 기록 가격은 동일 이름 참고가이며 개별 버전의 확인 가격이 아닙니다.'):t('同名可能指另一版本；請核對掛單。','The same name may refer to another variant; verify the listing.','같은 이름이 다른 버전일 수 있으므로 매물을 확인하세요.'))+'</p>';}
 const TIERL=['最初就整到','要升級到第 1 階段','要升級到第 2 階段','要升級到第 3 階段'];
