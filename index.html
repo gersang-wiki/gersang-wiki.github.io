@@ -1281,7 +1281,17 @@ function itemInfo(e,id,weapon=false){const L=(e.desc||'').split('\n');const txt=
 // New item cards enter one of these named stages, never append at an arbitrary point.
 const ITEM_DETAIL_ORDER=['description','market','features','contents','acquisition','cost','uses'];
 function entityDetailStage(key,render){const html=render();return html?'<div data-entity-detail-stage="'+key+'" style="display:contents">'+html+'</div>':'';}
-function itemDetailLayout(layout){return ITEM_DETAIL_ORDER.map(k=>layout[k]?'<div data-item-detail-group="'+k+'" style="display:contents">'+layout[k]+'</div>':'').join('');}
+// A single item cost group needs only one identical calculator entry. Keep distinct items and acquisition shortcuts.
+function uniqueItemCostLinks(html,id){
+ if(!html||!id)return html;
+ const re=/<div class="bar"[^>]*>\s*<a\b([^>]*)>[^<]*<\/a>\s*<\/div>/g;
+ const own=[...html.matchAll(re)].filter(m=>m[1].includes('href="#mats"')&&m[1].includes('data-matsof="'+esc(id)+'"'));
+ if(own.length<2)return html;
+ const rank=m=>m[1].includes('data-process-compare=')?2:m[1].includes('class="btn pri"')?1:0;
+ const keep=own.reduce((a,b)=>rank(b)>rank(a)?b:a),drop=new Set(own.filter(m=>m!==keep).map(m=>m.index));
+ return html.replace(re,(full,attrs,offset)=>drop.has(offset)?'':full);
+}
+function itemDetailLayout(layout,id){return ITEM_DETAIL_ORDER.map(k=>{const h=k==='cost'?uniqueItemCostLinks(layout[k],id):layout[k];return h?'<div data-item-detail-group="'+k+'" style="display:contents">'+h+'</div>':'';}).join('');}
 // Original item descriptions identify these eight manual-to-base-weapon pairs.
 // Korean historical notices are not evidence of present Global shop availability.
 const NATIVE_WEAPON_MANUALS=Object.fromEntries(Array.from({length:8},(_,i)=>['gi'+(3635+i),'gi'+(3659+i)]));
@@ -2118,7 +2128,7 @@ function vDetail(id,t,e){
     layout.acquisition+=section('任務獎勵',rows(qg.map(([x])=>row(x,chip('任務')))));
     if(!((itemSources().S[id]||[]).length)&&!((itemSources().U[id]||[]).length)&&!buyMap().get(id)&&!guildItemOffers(id).length&&!GUILD_DUNGEON_ITEMS[id]&&!(SY().ticket||[]).some(x=>x[0]===id||x[1]===id)&&!(SY().starst||{})[id]&&!((SY().reinf||{}).mat||{})[id]&&!dm.length&&!mk&&!statOf(id)&&!po.length&&!ui2.length&&!qn.length&&!qg.length&&!pu.length&&!pg.length&&!NATIVE_MANUAL_WEAPONS[id]&&!NATIVE_WEAPON_MANUALS[id])layout.uses+=`<p class="note">這件道具暫時未有掉落、製作或者用途的連結資料。</p>`;
     layout.acquisition=primaryAcquisition+retiredUpgradeHtml(id)+layout.acquisition+itemSrcHtml(id,'source');
-    b+=itemDetailLayout(layout);}
+    b+=itemDetailLayout(layout,id);}
   if(t==='places'){
     b+=entityDetailStage('overview',()=>{let b='';
     if(e.map)b+=`<section class="card" style="padding:0;overflow:hidden;background:#000"><a href="img/map/${esc(e.map[0])}.jpg" target="_blank" rel="noopener" aria-label="開大圖"><img src="img/map/${esc(e.map[0])}.jpg" width="${e.map[1]}" height="${e.map[2]}" alt="${esc(nm(e))} 小地圖" loading="lazy" style="display:block;width:100%;height:auto"></a></section>`;
