@@ -2441,6 +2441,7 @@ function questDetail(id,e){let b='';
   b+=questFlow(id);
     return b;});
   if(e.koNativeQuest)b+='<p class="small muted" data-notr data-quest-native-title>'+mwText('韓文任務名稱：遊戲原檔','Korean quest title: native game data','한국어 임무명: 원본 게임 데이터')+' · '+esc(e.koNativeQuest.title)+'</p>';
+  if(e.nativeQuestTranslation)b+='<p class="small muted" data-notr data-quest-localized-translation>'+esc(mwText('中文及英文任務名稱為原檔韓文名稱的百科翻譯；英、韓對話由現有中文原文翻譯，並非官方譯文。','Chinese and English quest titles are wiki translations of native Korean titles; English and Korean dialogue translations use the existing Chinese source, not official localizations.','중국어·영어 임무명은 한국어 원본의 위키 번역이며 영어·한국어 대사는 기존 중국어 원문 번역입니다. 공식 번역이 아닙니다.'))+'</p>';
   if(e.contributionNative)b+='<p class="small muted" data-notr data-quest-contribution-source>'+mwText('貢獻／友好度：遊戲原檔欄位；不折算金錢','Contribution / affinity: native game field; no monetary conversion','기여도 / 우호도: 원본 게임 필드; 금액으로 환산하지 않음')+'</p>';
   if(e.expAllNative)b+='<p class="small muted" data-notr data-quest-expall-source>'+mwText('全隊經驗：遊戲原檔 ExpAll','Party EXP: native game data ExpAll','전체 경험치: 원본 게임 데이터 ExpAll')+'</p>';
   if(e.needNativeAudit)b+='<p data-notr data-quest-native-need class="small muted">'+mwText('交付／持有條件：遊戲原檔回收欄核對','Delivery / possession requirements: native consumption flag checked','제출 / 소지 조건: 원본 회수 여부 대조')+'</p>';
