@@ -1497,12 +1497,14 @@ function comboConfidenceKeys(c){const k=comboConfidenceKey(c),kr=COMBO_KR_MATCHE
 function comboConfidenceHtml(c){return comboConfidenceKeys(c).map(k=>'<span data-notr data-combo-confidence="'+k+'"'+(k==='confirmed'?' data-combo-global-confirmed':'')+'>'+chip(comboConfidenceName(k),k==='confirmed'?'hot':'cond')+'</span>').join(' ');}
 let COMBO_LIST_RANGE_MATCHES=new WeakSet();
 function comboListEvidenceKeys(c){const keys=comboConfidenceKeys(c);return COMBO_LIST_RANGE_MATCHES.has(c)&&!keys.includes('korean')?[...keys,'korean']:keys;}
+function comboListRefNames(m,details={}){const total=details.qs?.reduce((a,b)=>a+b,0),hasTotal=Number.isSafeInteger(total),v=details.variantCount>1?details.variant:null,ep=details.sameCount?details.endpoint:null;
+ const zh=[hasTotal?total+'隻':'',v?'編隊'+v:'',ep?'版本'+ep:''].filter(Boolean).join('・'),en=[hasTotal?total+' monsters':'',v?'formation '+v:'',ep?'variant '+ep:''].filter(Boolean).join(' · '),ko=[hasTotal?total+'마리':'',v?'편성 '+v:'',ep?'종류 '+ep:''].filter(Boolean).join(' · ');
+ return {zh:(m.zh||m.en)+' 組合'+(zh?'（'+zh+'）':''),en:(m.en||m.zh)+' party'+(en?' ('+en+')':''),ko:(m.ko||m.zh)+' 조합'+(ko?' ('+ko+')':'')};}
 function comboListRefRows(base=sorted('combos')){
  const byLead=new Map();for(const pair of base){const c=pair[1];if(!byLead.has(c.lead))byLead.set(c.lead,[]);byLead.get(c.lead).push(pair);}
  const refs=[],hide=new Set();COMBO_LIST_RANGE_MATCHES=new WeakSet();
- const add=(id,at,kind,groups,details={})=>{const m=get(id);if(!m)return;const suffix=details.variantText||'';
-  const title=(n,term,suf)=>n+' '+term+(suf?' '+suf:'');
-  const e={lead:id,at,sv:['kr'],src:'w',sourceKind:'guide',zh:title(m.zh||m.en,'組合（韓服參考）',suffix),en:title(m.en||m.zh,'party (KR reference)',suffix),ko:title(m.ko||m.zh,'조합 (한국 참고)',suffix),aka:m.aka||[],_listRef:{kind,groups,...details}};
+ const add=(id,at,kind,groups,details={})=>{const m=get(id);if(!m)return;
+  const e={lead:id,at,sv:['kr'],src:'w',sourceKind:'guide',...comboListRefNames(m,details),aka:[...(m.aka||[]),'韓服參考','KR reference','한국 참고'],_listRef:{kind,groups,...details}};
   refs.push(['ref:'+id+':'+kind+':'+(details.variant||0)+':'+(details.endpoint||0),e]);hide.add(id);
  };
  for(const [id] of D.monsters){
@@ -1510,7 +1512,7 @@ function comboListRefRows(base=sorted('combos')){
   for(let vi=0;vi<variants.length;vi++){const x=comboRangeGuide(id,variants[vi]);if(!x)continue;hide.add(id);
    const qs=comboRangeEndpoints(x);for(let ei=0;ei<qs.length;ei++){const q=qs[ei],same=(byLead.get(id)||[]).find(([,c])=>comboRangeMatchesEndpoint(c,id,x,q));if(same){COMBO_LIST_RANGE_MATCHES.add(same[1]);continue;}
     const groups=x.groups.map((g,i)=>({ids:g.ids,q:q[i]}));const lo=groups.reduce((n,g)=>n+g.q*Math.min(...g.ids.map(k=>N(get(k)?.exp))),0),hi=groups.reduce((n,g)=>n+g.q*Math.max(...g.ids.map(k=>N(get(k)?.exp))),0);
-    add(id,x.at,'range',groups,{x,qs:q,lo,hi,variant:vi+1,endpoint:ei+1,variantText:(variants.length>1?(vi+1)+' · ':'')+q.reduce((a,b)=>a+b,0)+' · '+(ei+1)});
+    add(id,x.at,'range',groups,{x,qs:q,lo,hi,variant:vi+1,endpoint:ei+1,variantCount:variants.length,sameCount:qs.filter(a=>a.reduce((u,v)=>u+v,0)===q.reduce((u,v)=>u+v,0)).length>1});
    }
   }
   const p=primordialPartialGuide(id);if(p)add(id,p.at,'primordial',[{ids:[id],q:1},{ids:['gmI11'],q:4},{ids:p.pool,q:2}],{x:{at:p.at,url:p.url,groups:[{ids:[id]},{ids:['gmI11']},{ids:p.pool}]},qs:[1,4,2],lo:p.min,hi:p.max});
