@@ -1273,8 +1273,20 @@ function itemInfo(e,id,weapon=false){const L=(e.desc||'').split('\n');const txt=
 const ITEM_DETAIL_ORDER=['description','market','features','contents','acquisition','cost','uses'];
 function entityDetailStage(key,render){const html=render();return html?'<div data-entity-detail-stage="'+key+'" style="display:contents">'+html+'</div>':'';}
 function itemDetailLayout(layout){return ITEM_DETAIL_ORDER.map(k=>layout[k]?'<div data-item-detail-group="'+k+'" style="display:contents">'+layout[k]+'</div>':'').join('');}
-function itemNativeAcquisitionHtml(e,id){const get_=itemNativeLineParts(e).acquisition;const second=nativeSecondJobSource(id);return section(mwText('獲得方法','Acquisition methods','획득 방법'),get_.map(x=>'<p class="pre small" style="margin:0 0 4px">'+esc(x)+'</p>').join('')+second,' data-item-native-acquisition');}
-function itemNativeUsesHtml(e,id){const part=itemNativeLineParts(e),known=new Set(questsNeed(id).map(([,q])=>String(q.zh||'').trim())),unmapped=[...new Set(part.questNames)].filter(x=>!known.has(x));const l=mwText;let body='';
+// Original item descriptions identify these eight manual-to-base-weapon pairs.
+// Korean historical notices are not evidence of present Global shop availability.
+const NATIVE_WEAPON_MANUALS=Object.fromEntries(Array.from({length:8},(_,i)=>['gi'+(3635+i),'gi'+(3659+i)]));
+const NATIVE_MANUAL_WEAPONS=Object.fromEntries(Object.entries(NATIVE_WEAPON_MANUALS).map(([a,b])=>[b,a]));
+function nativeWeaponManualAcquisition(e,id){
+  const manual=NATIVE_WEAPON_MANUALS[id],weapon=NATIVE_MANUAL_WEAPONS[id],t=(...v)=>esc(mwText(...v));
+  if(!manual&&!weapon)return '';
+  let body=manual?'<p class="small">'+t('使用相應的武器教材可取得此基礎武器。','Use the corresponding weapon manual to obtain this basic weapon.','해당 무기교본을 사용하면 기본 무기를 얻을 수 있습니다.')+'</p>'+rows([row(manual,'')]):'<p class="small">'+t('原檔列為官網商城道具，但這是舊取得說明，不代表現時國際商城有售。','Native data lists this as a web shop item; that older description does not establish current Global shop availability.','원본은 웹 상점 아이템으로 표시하지만 과거 획득 설명이며 현재 글로벌 상점 판매를 보장하지 않습니다.')+'</p>';
+  body+='<p class="small muted">'+t('韓服：2009-04-23 公告確認對應教材可換成基本武器；2026-10-01 起停止販賣，已持有的教材仍可使用。國際服現時取得渠道、商城價格及實際使用數量未確認。','Korea: the 2009-04-23 notice confirms manual conversion to the corresponding basic weapon; sales ended on 2026-10-01, and previously owned manuals remain usable. Current Global availability, shop price and exact use quantity are unverified.','한국: 2009-04-23 공지에서 교본을 해당 기본 무기로 바꾸는 기능을 확인했습니다. 2026-10-01 판매 종료 후 보유 교본은 계속 사용할 수 있습니다. 현재 글로벌 획득 경로·상점 가격·정확한 사용 수량은 미확인입니다.')+'</p><p class="small muted"><a href="https://gersang.co.kr/shop/notice.gs?GSbid=1001&amp;GScid=17&amp;GSserKey=&amp;GSserType=&amp;page=16" target="_blank" rel="noopener">'+t('韓服推出公告','Korean launch notice','한국 출시 공지')+'</a> · <a href="https://www.gersang.co.kr/shop/notice.gs?GSuid=9697" target="_blank" rel="noopener">'+t('韓服停售公告','Korean discontinuation notice','한국 판매 종료 공지')+'</a></p>';
+  return section('<span data-notr>'+t('獲得方法','Acquisition methods','획득 방법')+'</span>','<div data-native-weapon-manual-acquisition data-notr>'+body+'</div>',' data-item-native-acquisition');
+}
+function nativeWeaponManualUse(id){const w=NATIVE_MANUAL_WEAPONS[id];if(!w)return '';const t=mwText;return '<div data-native-weapon-manual-use data-notr><p class="small muted">'+esc(t('使用教材取得專用基礎武器','Use this manual to obtain the corresponding class weapon','교본 사용 시 해당 직업 기본 무기 획득'))+'</p>'+rows([row(w,'')])+'</div>';}
+function itemNativeAcquisitionHtml(e,id){const manual=nativeWeaponManualAcquisition(e,id);if(manual)return manual;const get_=itemNativeLineParts(e).acquisition;const second=nativeSecondJobSource(id);return section(mwText('獲得方法','Acquisition methods','획득 방법'),get_.map(x=>'<p class="pre small" style="margin:0 0 4px">'+esc(x)+'</p>').join('')+second,' data-item-native-acquisition');}
+function itemNativeUsesHtml(e,id){const part=itemNativeLineParts(e),known=new Set(questsNeed(id).map(([,q])=>String(q.zh||'').trim())),unmapped=[...new Set(part.questNames)].filter(x=>!known.has(x));const l=mwText;let body=nativeWeaponManualUse(id);
   if(part.quest&&(!known.size||unmapped.length))body+='<p class="small muted" data-notr>'+esc(unmapped.length?l('原檔標為任務所需道具；以下舊名稱尚未與現有任務完全對應。','Native data marks a required quest item; the following older names are not fully matched to current quest records.','원본에서 임무 필요 아이템으로 분류하며 다음 이전 명칭은 현재 임무 자료와 완전히 매칭되지 않습니다.'):l('原檔標為任務所需道具，具體任務尚未核實。','Native data marks a required quest item, but the specific quest is unverified.','원본에서 임무 필요 아이템으로 분류하나 구체적인 임무는 미확인입니다.'))+'</p>'+unmapped.map(x=>'<p class="small pre" data-native-quest-label>'+esc(x)+'</p>').join('');
   const ordinaryUses=part.uses.filter(x=>x!=='明王覺醒');
   if(ordinaryUses.length)body+='<div class="chips" data-notr>'+ordinaryUses.map(x=>chip(x==='精靈升級材料'?l('精靈升級材料','Spirit upgrade material','정령 강화 재료'):l('覺醒明王專用武器材料','Awakened Wisdom King weapon material','각성 명왕 전용 무기 재료'),'cond')).join('')+'</div>';
@@ -1998,7 +2010,7 @@ function vDetail(id,t,e){
       .concat(qn.map(([x,qq])=>{const d=qq.need.find(r=>r.i===id);return row(x,chip('任務需要')+(d.q?chip('×'+d.q,'cond'):''));}))));
     layout.uses+=itemNativeUsesHtml(e,id);
     layout.acquisition+=section('任務獎勵',rows(qg.map(([x])=>row(x,chip('任務')))));
-    if(!((itemSources().S[id]||[]).length)&&!((itemSources().U[id]||[]).length)&&!buyMap().get(id)&&!(SY().ticket||[]).some(x=>x[0]===id||x[1]===id)&&!(SY().starst||{})[id]&&!((SY().reinf||{}).mat||{})[id]&&!dm.length&&!mk&&!statOf(id)&&!po.length&&!ui2.length&&!qn.length&&!qg.length&&!pu.length&&!pg.length)layout.uses+=`<p class="note">這件道具暫時未有掉落、製作或者用途的連結資料。</p>`;
+    if(!((itemSources().S[id]||[]).length)&&!((itemSources().U[id]||[]).length)&&!buyMap().get(id)&&!(SY().ticket||[]).some(x=>x[0]===id||x[1]===id)&&!(SY().starst||{})[id]&&!((SY().reinf||{}).mat||{})[id]&&!dm.length&&!mk&&!statOf(id)&&!po.length&&!ui2.length&&!qn.length&&!qg.length&&!pu.length&&!pg.length&&!NATIVE_MANUAL_WEAPONS[id]&&!NATIVE_WEAPON_MANUALS[id])layout.uses+=`<p class="note">這件道具暫時未有掉落、製作或者用途的連結資料。</p>`;
     layout.acquisition=primaryAcquisition+retiredUpgradeHtml(id)+layout.acquisition+itemSrcHtml(id,'source');
     b+=itemDetailLayout(layout);}
   if(t==='places'){
