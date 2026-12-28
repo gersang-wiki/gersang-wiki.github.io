@@ -2129,7 +2129,7 @@ function vDetail(id,t,e){
     if(st.length||e.parent)b+=`<section class="card">${st.map(x=>`<p style="margin:0"><span class="muted">${x[0]}：</span>${esc(x[1])}</p>`).join('')}${e.parent?rows([row(e.parent,chip('上層地點'))]):''}</section>`;
     return b;});
     b+=entityDetailStage('access',()=>{let b='';
-    b+=section('進入方法',e.entry?`<p class="pre">${esc(e.entry)}</p>`:'');
+    {const unlocks=sorted('quests').filter(([,q])=>q.permitNative?.map===id),l=mwText;b+=section('進入方法',(e.entry?`<p class="pre">${esc(e.entry)}</p>`:'')+(unlocks.length?`<div data-notr data-place-quest-permit><div class="flabel">${esc(l('原檔任務解鎖','Native quest unlock','원본 임무 입장 해금'))}</div>${rows(unlocks.map(([qid,q])=>row(qid,chip(l('完成任務','Complete quest','임무 완료')))))}<p class="small muted">${esc(l('遊戲原檔 GetTicket 紀錄；不代表唯一入場方法或已確認現行各服規則。','Native GetTicket record; not necessarily the only entry method or a verified current server rule.','원본 GetTicket 기록이며 유일한 입장 방법 또는 현행 서버 검증 규칙은 아닙니다.'))}</p></div>`:''));}
     {const out=e.pt||[];const inn=sorted('places').filter(([,p])=>(p.pt||[]).some(x=>x[0]===id)).map(([pid,p])=>[pid,p.pt.find(x=>x[0]===id)]);
      const pr=x=>{const a=[];if(x[1])a.push(chip('Lv '+x[1]+' 以上','cond'));if(x[2])a.push(chip('入場 '+int(x[2])+' 兩'));if(x[3])a.push(chip('地圖傳送 '+int(x[3])+' 兩'));if(x[4]&&get(x[4]))a.push(`<a class="chip" href="#${esc(x[4])}">要 ${esc(nm(get(x[4])))}</a>`);return a.join('');};
      const OW=out.filter(x=>get(x[0]));
