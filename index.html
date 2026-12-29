@@ -709,12 +709,12 @@ const MW_ITEM=new Map(MW_WEAPON.flatMap(w=>[[w.base,[w,false]],[w.trueId,[w,true
 const MW_OWNER=new Map(MW_WEAPON.map(w=>[w.owner,w]));
 const mwText=(zh,en,ko)=>lang==='en'?en:lang==='ko'?ko:zh;
 const mwTri=a=>mwText(...a);
-const mwRegion=s=>s==='kr'?mwText('韓服已確認','Verified on Korea','한국 서버 확인'):mwText('台服已確認','Verified on Taiwan','대만 서버 확인');
+const mwRegion=s=>s==='gl'?mwText('國際服已確認','Verified on Global','글로벌 서버 확인'):s==='kr'?mwText('韓服已確認','Verified on Korea','한국 서버 확인'):mwText('台服已確認','Verified on Taiwan','대만 서버 확인');
 function mwItemBadges(id,e){
   const rec=MW_ITEM.get(id);
   if(!rec||!rec[1])return svChips(e);
   const source=rec[0].trueSource;
-  return `<span data-notr>${chip(mwRegion(source),'cond')}</span>`;
+  return `<span data-notr>${['gi13269','gi13270'].includes(id)?chip(mwRegion('gl'),'cond'):''}${chip(mwRegion(source),'cond')}</span>`;
 }
 function mwSkillLabel(id){if(MING_LEGACY_ITEM.has(id))return `<span data-notr>${mwText('武器技能（裝備觸發）','Weapon-triggered skill','무기 착용 시 발동')}</span>`;return MW_ITEM.has(id)?
   `<span data-notr>${mwText('共用武器技能','Shared weapon skill','공통 무기 스킬')}</span>`:'武器技能（裝備了就可以用）';}
@@ -783,13 +783,14 @@ function mwItemEffects(id){
     ${asc?`<p class="small muted" style="margin:0 0 6px">${esc(req)}</p>${mwTraitComparisons(w)}<p class="small muted" style="margin:0 0 8px">${esc(single)} ${esc(unknown)}</p>`:''}
     ${source==='kr'?`<p class="small" style="margin:0 0 8px">${esc(notTw)}</p>`:''}
     <p class="small" style="margin:0">${esc(mwRegion(source))} · <a href="${esc(MW_SOURCE[source])}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>
+    ${asc&&['gi13269','gi13270'].includes(id)?` · ${esc(mwRegion('gl'))} <a href="https://www.thegreatmerchant.com/board/bbsPatch.gs?GSbid=18202&amp;GSuid=148&amp;page=1" target="_blank" rel="noopener noreferrer">${esc(mwText('V34411（2026-11-19）','V34411 (2026-11-19)','V34411 (2026-11-19)'))}</a>`:''}
     ${get(other)?` · <a href="#${esc(other)}">${esc(nm(get(other)))}</a>`:''}
     ${get(MING_PREV.get(w.base))?` · <a href="#${esc(MING_PREV.get(w.base))}">${esc(nm(get(MING_PREV.get(w.base))))}</a>`:''}</p></div>`,` data-mw-effects="${esc(id)}" data-notr`);
 }
 function mwMercWeapons(id){
   const w=MW_OWNER.get(id);
   if(!w)return '';
-  const a=[w.base,w.trueId].filter(get).map((item,i)=>row(item,`<span data-notr>${chip(mwRegion(i?w.trueSource:w.baseSource),'cond')}</span>`));
+  const a=[w.base,w.trueId].filter(get).map((item,i)=>row(item,`<span data-notr>${chip(mwRegion(i?w.trueSource:w.baseSource),'cond')}${i&&['gi13269','gi13270'].includes(item)?chip(mwRegion('gl'),'cond'):''}</span>`));
   return section(mwText('專屬武器強化','Signature weapon upgrades','전용 무기 강화'),rows(a),' data-mw-owner data-notr');
 }
 
@@ -2127,7 +2128,7 @@ function vDetail(id,t,e){
     if(e.eb){const pr=((SY().ench||{}).pre||[]).find(p=>p.sec===id);layout.cost+=section('鬼道（咒術磨練）',statDl([['成功率',e.eb.rate?e.eb.rate+'%':''],['需要等級',e.eb.lv||'']])+(pr&&pr.st.length?`<div class="small" style="margin-top:8px">效果：${pr.st.map(([k,v])=>esc(k)+' +'+v).join('、')}</div>`:'')+(e.eb.m.length?`<div class="small muted" style="margin-top:8px">磨練時要的材料：</div>${matsHtml(e.eb.m)}`:'')+enchantAffixCostHtml(pr)+`<div class="bar" style="margin-top:8px"><a class="btn" href="#ench">看全部詞綴 ›</a></div>`);}
     const dm=droppedBy(id);
     primaryAcquisition+=section(`哪裡掉落（${dm.length} 隻怪物）`,rows(dm.map(([mid,m])=>{const d=m.drops.find(x=>x.i===id);
-      return row(mid,elChip(m.el)+dropRateChip(d)+(d.c?chip(d.c,'cond'):''),placeNames(m.at)?'地點：'+placeNames(m.at):'地點未有資料');})));
+      return row(mid,elChip(m.el)+dropRateChip(d)+(d.c?chip(d.c,'cond'):''),placeNames(m.at)?'地點：'+placeNames(m.at):'地點未有資料');}))+(['gi13324','gi13325','gi13326','gi13327'].includes(id)?'<p class="small muted" data-notr data-corrupted-official-drop>'+esc(mwText('國際服 V34411 確認此怪物掉落該道具；機率為遊戲原檔數值，非官方公告公布。','Global V34411 confirms this drop; its rate is from native data, not published in the patch.','글로벌 V34411에서 해당 몬스터의 드롭 확인. 확률은 게임 원본 수치이며 공식 공지에서 공개하지 않았습니다.'))+' · <a href="https://www.thegreatmerchant.com/board/bbsPatch.gs?GSbid=18202&amp;GSuid=148&amp;page=1" target="_blank" rel="noopener noreferrer">'+esc(mwText('官方公告','Official notice','공식 공지'))+'</a></p>':''));
     const pg=proGather(id);
     if(pg.length)primaryAcquisition+=section('採集',`<table class="dt"><tr><th>技能</th><th class="r">需要等級</th><th class="r">費用</th></tr>${pg.map(([k,p])=>`<tr><td><a href="#pro">${PRO_L[k]}</a></td><td class="r">${p.lv}</td><td class="r">${int(p.fee)}</td></tr>`).join('')}</table>`);
     const mk=(e.recipe||[]).length||e.by,po=proOf(id);
