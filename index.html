@@ -1417,6 +1417,15 @@ function reconcileComboDefaults(m,cloudIds=new Set()){
  // Only Airavata is explicitly listed as summon-only; Ananta also has an independent formation.
  for(const [id,c] of m){if(comboSummonIds(c).includes('gmD235')&&get('gmD235')?.at?.includes(c.at)){if(!evidence.has('gmD235'))evidence.set('gmD235',[]);evidence.get('gmD235').push([id,c]);}}
  for(const [id,c] of m){if(!id.startsWith('cbd-')||cloudIds.has(id)||!comboIsPlaceholder(c))continue;const matches=(evidence.get(c.lead)||[]).filter(([,x])=>!c.at||x.at===c.at);if(matches.length){m.delete(id);replaced.set(id,{lead:c.lead,ids:matches.map(([k])=>k)});}}
+ // A native transformation is one encounter. Only collapse duplicated static simulations;
+ // preserve all player reports, guides, and the canonical (initial-form) default.
+ for(const [initial,final] of COMBO_NATIVE_TRANSFORMS){
+  const a='cbd-'+initial,b='cbd-'+final,rawA=BASE.combos[a],rawB=m.get(b);
+  if(cloudIds.has(a)||cloudIds.has(b)||!comboIsPlaceholder(rawA)||!comboIsPlaceholder(rawB)||rawA.at!==rawB.at)continue;
+  const sig=comboFormationSignature(rawA);if(!sig||sig!==comboFormationSignature(rawB))continue;
+  const ids=m.has(a)?(comboIsPlaceholder(m.get(a))?[a]:[]):(replaced.get(a)?.ids||[]).filter(k=>m.has(k));
+  if(ids.length){m.delete(b);replaced.set(b,{lead:initial,ids});}
+ }
  // Older shared links to the removed static defaults retain a useful destination.
  for(const [lead,rows] of evidence){const old='cbd-'+lead;if(!m.has(old)&&!cloudIds.has(old)&&!replaced.has(old))replaced.set(old,{lead,ids:rows.map(([id])=>id)});}
  COMBO_REPLACEMENTS=replaced;
@@ -1804,7 +1813,10 @@ const utKeys=x=>['z'+String(x.zh||'').replace(UTRX,''),'k'+String(x.ko||'').repl
 function utTwin(e){if(!isUT(e))return false;if(!UTB){UTB=new Set();for(const [,x] of D.items)if(!isUT(x))for(const k of utKeys(x))UTB.add(k);}return utKeys(e).some(k=>UTB.has(k));}
 const QALIAS={'虎天':'廣目天王','日明王':'金剛夜叉明王'};
 const searchAlias=q=>QALIAS[q]?QALIAS[q].toLowerCase():'';
-const searchMatches=(e,q)=>{const y=hay(e),aq=searchAlias(q);return y.includes(q)||!!(aq&&y.includes(aq));};
+const searchMatches=(e,q)=>{const y=hay(e),aq=searchAlias(q),match=v=>v.includes(q)||!!(aq&&v.includes(aq));if(match(y))return true;
+ // Keep collapsed after-form names searchable without creating a second result.
+ const p=e?.mons&&comboNativeBefore(e.lead),old=p&&BASE.combos['cbd-'+p[1]],redirect=p&&COMBO_REPLACEMENTS.get('cbd-'+p[1]);
+ return !!(old&&redirect?.ids.some(id=>D.combos.get(id)===e)&&match(hay(old)));};
 let searchAllScope=null;
 function endSearchAll(){const x=searchAllScope;if(!x)return;searchAllScope=null;if(x.filter===undefined)delete filt[x.t];else filt[x.t]=x.filter;if(x.range===undefined){if(ui.rng)delete ui.rng[x.t];}else (ui.rng=ui.rng||{})[x.t]=x.range;if(x.shown===undefined)delete shown[x.t];else shown[x.t]=x.shown;if(x.t==='quests')ui.qv=x.qv;}
 function beginSearchAll(t){if(!TYPES[t])return;endSearchAll();searchAllScope={t,filter:filt[t],range:ui.rng?.[t],shown:shown[t],qv:ui.qv};filt[t]={};(ui.rng=ui.rng||{})[t]={};shown[t]=0;if(t==='quests')ui.qv='all';}
