@@ -72,6 +72,12 @@
   "announcements": [
     {
       "title": "Exp Boost Event",
+      "url": "https://www.thegreatmerchant.com/board/bbsNotice.gs?GSbid=95801&GSuid=10611&page=1",
+      "published": "2026-12-30",
+      "followup": false
+    },
+    {
+      "title": "Exp Boost Event",
       "url": "https://www.thegreatmerchant.com/board/bbsNotice.gs?GSbid=95801&GSuid=10609&page=1",
       "published": "2026-12-22",
       "followup": false
@@ -101,5 +107,5 @@
       "followup": true
     }
   ],
-  "updatedAt": "2026-12-22T07:14:25Z"
+  "updatedAt": "2026-12-30T08:34:22Z"
 }
