@@ -2158,7 +2158,7 @@ function vDetail(id,t,e){
      const EL=(ENCHB['e'+id]||[]).slice().sort((a,b)=>(get(a).affix.g-get(b).affix.g)||String(get(a).affix.n).localeCompare(get(b).affix.n));
      const SL=(ENCHB['s'+id]||[]).slice().sort((a,b)=>(get(a).sock-get(b).sock)||String(nm(get(a))).localeCompare(nm(get(b))));
      layout.features+=varSection(id,EL,SL);}
-    if((e.shape||[]).some(x=>x[1].length))layout.features+=section('外型強化能力',`<div class="tw"><table class="dt"><tr><th class="r">強化</th><th>能力</th></tr>${e.shape.map(([lv,st])=>`<tr><td class="r">+${lv}</td><td>${st.map(([k,v])=>`${esc(k)} +${v}`).join('、')||'–'}</td></tr>`).join('')}</table></div>`);
+    if((e.shape||[]).some(x=>x[1].length))layout.features+=section('外型強化能力',`<div class="tw"><table class="dt"><tr><th class="r">強化</th><th>能力</th></tr>${e.shape.map(([lv,st])=>`<tr><td class="r">+${lv}</td><td>${st.map(([k,v])=>`${esc(k==='屬性傷害'&&['J','V','X'].includes(e.eq?.g)?'屬性值':k)} +${v}`).join('、')||'–'}</td></tr>`).join('')}</table></div>`);
     {const ss=itemSets().get(id);if(ss)layout.features+=`<section class="card"><h2>套裝效果</h2><div style="display:grid;gap:8px">${ss.map(st=>setCard(st,true,id)).join('')}</div></section>`;}
     {const J=(SY().jewel||{})[id];if(J&&J.length){const KL={s:'力量',d:'敏捷',v:'體力',i:'智力',el:'屬性值',lel:'地屬性值',atk:'傷害 %',dr:'傷害減少 %',cp:'爆擊率 %',cd:'爆擊傷害 %'};
       layout.features+=section(`寶石鑲嵌版本（${J.length}）`,`<div class="tw"><table class="dt"><tr><th>前綴</th><th>額外能力</th></tr>${J.map(([p,st])=>`<tr><td>${esc(p)}</td><td>${Object.entries(st).map(([k,v])=>`${KL[k]||k} +${fmt(v)}`).join('、')||'<span class="muted">有孔，未鑲寶石</span>'}</td></tr>`).join('')}</table></div>`);}}
