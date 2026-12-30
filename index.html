@@ -2656,6 +2656,7 @@ b+=krSecondSuccessionCard(id,true);const sn=succNativeHtml(id.slice(2));if(sn)b+
     b+=entityDetailStage('progression',()=>{let b='';
   if(fr.length)b+=section(e.legend?'傳說將帥材料':['guC62','guC63'].includes(id)?'<span data-notr>'+mwText('任一四國一轉主角（選一）','Any of eight first-job characters (choose one)','4국 1차 주인공 중 택1')+'</span>':fr.some(x=>x.k==='訓練')?'<span data-notr>'+mwText('四種訓練素材（選一）','Four training sources (choose one)','훈련 재료 4종 (택1)')+'</span>':'由哪個轉過來',rows(fr.map(x=>row(x.id,(e.legend?(get(x.id).cat?chip(get(x.id).cat):''):chip(jobKindLabel(x.k),'cond'))+(x.lv?chip('Lv '+x.lv):''))))
     +(fr.some(x=>x.items)?`<p class="small muted" style="margin:10px 0 4px">另外需要道具</p>`+rows((['guC62','guC63'].includes(id)?fr.slice(0,1):fr).flatMap(x=>(x.items||[]).map(it=>row(it[0],chip('×'+it[1],'cond'))))):''));
+  if(ruleOf(id).t==='statue')b+=statueHireHtml(id);
   if(e.summon&&get(e.summon))b+=section('召喚道具',rows([row(e.summon,chip('×1','cond'))]));
   const r=rootOf(id);
   if(get(r)&&(get(r).to||[]).length)b+=section('完整轉職路線',`<div class="tree"><ul>${treeHtml(r,id)}</ul></div>`);
@@ -5109,9 +5110,19 @@ function chooseStatues(T,levels,price){const prices=new Map(),score=id=>{if(!pri
   const walk=(j,used,sel,unknown,cost)=>{if(j===levels.length){if(!best||unknown<best.unknown||(unknown===best.unknown&&cost<best.cost))best={sel:[...sel],unknown,cost};return;}
     for(const t of T){const id=t.L[levels[j]];if(!id||used.has(t.mon))continue;const c=score(id);used.add(t.mon);sel.push(id);walk(j+1,used,sel,unknown+Number(c===null),cost+(c??0));sel.pop();used.delete(t.mon);}};
   walk(0,new Set(),[],0,0);return best?best.sel:[];}
-function statueItems(mid,lvs){const r=ruleOf(mid),X=statIdx(),out=[];const n=r.n||3,T=n===4?X.types['神獸']:X.types['幻獸'];
+// Same statue recipe metadata for guide and cost tool, without selecting a level in the guide.
+function statueHireRecipe(mid){const r=ruleOf(mid);if(r.t!=='statue')return null;const X=statIdx(),n=r.n||3;return {n,T:n===4?X.types['神獸']:X.types['幻獸'],root:X.root[mid],seal:SEAL};}
+function statueHireHtml(mid){const r=statueHireRecipe(mid);if(!r)return '';const l=mwText,credit=get(mid)?.st?.credit||100;
+ const guide=r.n===4?l('四種神獸石像各1個','One statue from each of the four divine beasts','신수 4종 석상 각 1개'):l('四種普通幻獸石像中，選3種不同種類，各1個','Choose 3 distinct types of the 4 classic mythical beast statues, one each','기존 환수 석상 4종 중 서로 다른 3종, 각 1개');
+ const options=r.T.map(t=>row(t.mon,chip('×1','cond'),l('石像','Statue','석상')+' Lv100–200'));
+ const materials=[[r.root,10],[r.seal,r.n]].filter(([i])=>get(i)).map(([i,q])=>row(i,chip('×'+q,'cond')));
+ const head='<div data-notr class="small muted">'+esc(l('信用等級','Credit level','신용등급'))+' '+credit+'+ · <a href="#gn164">'+esc(nm(get('gn164')))+' </a></div>';
+ const body=head+'<p data-notr class="small" style="margin:8px 0">'+esc(guide)+'</p><div data-statue-hire-options>'+rows(options)+'</div><p data-notr class="small muted" style="margin:10px 0 4px">'+esc(l('另外需要道具','Additional materials','추가 재료'))+'</p><div data-statue-hire-materials>'+rows(materials)+'</div><div class="bar"><a class="btn" href="#statue" data-notr>'+esc(l('查看石像及等級','Browse statues and levels','석상 및 레벨 보기'))+'</a></div><p data-notr class="small muted"><a href="https://www.gersang.co.kr/info/hire_animal.gs" target="_blank" rel="noopener noreferrer">'+esc(l('韓服官方僱用指南','Official Korean hiring guide','한국 공식 고용 안내'))+'</a></p>';
+ return section('<span data-notr>'+esc(l('僱用／合成方法','Hiring / fusion method','고용 / 합성 방법'))+'</span>',body,' data-statue-hire="'+esc(mid)+'"');
+}
+function statueItems(mid,lvs){const r=statueHireRecipe(mid);if(!r)return [];const out=[],{n,T,root,seal}=r;
   const levels=Array.from({length:n},(_,j)=>STL(lvs?.[j]||100));const picked=chooseStatues(T,levels,synUnitQuote);for(const id of picked)out.push([id,1]);
-  const rt=X.root[mid];if(rt)out.push([rt,10]);if(get(SEAL))out.push([SEAL,n]);return out;}
+  if(root)out.push([root,10]);if(get(seal))out.push([seal,n]);return out;}
 const hireOf=mid=>N(get(mid)&&get(mid).st&&get(mid).st.cost);
 const hireItems=mid=>{const e=get(mid);return e&&e.cat==='怪物'&&!(e.from||[]).length&&N(e.seal)>0&&get('gi853')?[['gi853',N(e.seal)]]:[];};
 function routeQuote(L,fee=0,price=synUnitQuote){const m=new Map();for(const [i,q] of L)if(Number.isFinite(q)&&q>0)m.set(i,(m.get(i)||0)+q);let known=fee,unknown=0;for(const [i,q] of m){const p=price(i,q);if(typeof p==='number'&&Number.isFinite(p)&&p>=0)known+=p*q;else unknown++;}return {known,unknown};}
