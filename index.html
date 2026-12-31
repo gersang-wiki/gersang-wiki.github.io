@@ -595,7 +595,7 @@ const RNG={monsters:[['pr','打擊抵抗','≤'],['mr','法術抵抗','≤'],['h
 const SORTS={monsters:[['nm','名稱'],['exp','經驗值'],['hp','生命'],['ev','掉落期望價值'],['evn','自選賣法價值'],['pr','打擊抵抗（低至高）',1],['mr','法術抵抗（低至高）',1]],mercs:[['nm','名稱'],['base','基本能力']],skills:[['nm','名稱'],['cost','魔力消耗']],quests:[['lv','等級（低至高）',1],['nm','名稱']],combos:[['nm','名稱'],['cexp','經驗值'],['ev','掉落期望價值'],['evn','自選賣法價值']],items:[['cat','類別'],['nm','名稱'],['ilvd','裝備等級（高至低）'],['ilva','裝備等級（低至高）'],['atk','最大攻擊力'],['drop','掉落率（高至低）'],['pra','拍賣價（低至高）'],['prd','拍賣價（高至低）']]};
 const D={},BASE={},DBD={},SC={};TK.forEach(k=>{D[k]=new Map();BASE[k]={};DBD[k]=[];});
 let baseSrc={},dbSrc={},baseOk=false,ATL={},X={};
-const IMGV='20261217b',BUILD='202612302332';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
+const IMGV='20261217b',BUILD='202612302355';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1739,7 +1739,7 @@ function loadReports(){const box=document.getElementById('rptbox');if(!box)retur
     if(lang!=='zh'&&typeof trEl==='function')trEl(box);
   }).catch(st=>{if(st===400||st===401||st===403)admSet(0);box.innerHTML='<p class="note">密碼不正確，或者連不上伺服器。</p>';if(lang!=='zh'&&typeof trEl==='function')trEl(box);});}
 document.addEventListener('submit',e=>{if(e.target.id!=='admform')return;e.preventDefault();try{localStorage.setItem('gs-admk',document.getElementById('adm-k').value.trim());}catch(x){}ui.rptAll=document.getElementById('adm-all').checked;loadReports();});
-document.addEventListener('change',e=>{if(e.target.id==='adm-all'){ui.rptAll=e.target.checked;loadReports();}});
+document.addEventListener('change',e=>{if(e.target.id==='timpf'){const f=e.target.files&&e.target.files[0];if(f){const r=new FileReader();r.onload=()=>{const x=$('#timp');if(x){x.value=String(r.result||'');toast(mwText('已讀入檔案，請選擇加入或取代。','File loaded. Choose add or replace.','파일을 읽었습니다. 추가 또는 교체를 선택하세요.'));}};r.readAsText(f);}e.target.value='';return;}if(e.target.id==='adm-all'){ui.rptAll=e.target.checked;loadReports();}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rptdone]');if(!b)return;
   fetch(SB_URL+'/rest/v1/rpc/gs_report_done',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:admKey(),p_id:+b.dataset.rptdone,p_done:b.dataset.v==='1'})}).then(()=>loadReports());});
 document.addEventListener('submit',e=>{if(e.target.id!=='admstat')return;e.preventDefault();try{localStorage.setItem('gs-admk',document.getElementById('adm-k').value.trim());}catch(x){}const was=isAdm();loadStats(()=>{if(!was)render();});});
@@ -6226,12 +6226,24 @@ function npcShopHtml(id){const L=(SY().shops||[]).filter(sh=>sh.npc.includes(id)
 
 /* ---------- 我的隊伍 ---------- */
 let TEAMS=LS.get('gs-teams',[]);const saveT=()=>{LS.set('gs-teams',TEAMS);cloudSave();};
+/* 隊伍存檔保護：格式版本、自動備份、匯出／匯入。
+   改隊伍資料格式時：TEAM_FMT 加一，並在 TEAM_MIG 加上「舊版→新版」的轉換，舊存檔才不會讀壞。 */
+const TEAM_FMT=1,TBAK_K='gs-teams-bak',TBAK_N=5;
+const TEAM_MIG={/* 2:(teams)=>teams.map(...) */};
+function teamsValid(a){return Array.isArray(a)&&a.every(t=>t&&typeof t==='object'&&Array.isArray(t.m));}
+function teamsMigrate(a,v){v=Math.max(1,Math.floor(Number(v)||1));let t=a;while(v<TEAM_FMT){const f=TEAM_MIG[v+1];if(f)t=f(t);v++;}return t;}
+function teamsBackups(){const b=LS.get(TBAK_K,[]);return Array.isArray(b)?b.filter(x=>x&&teamsValid(x.d)):[];}
+function teamsBackup(why){try{if(!TEAMS.length)return;const s=JSON.stringify(TEAMS),b=teamsBackups();if(b[0]&&JSON.stringify(b[0].d)===s)return;b.unshift({t:Date.now(),v:TEAM_FMT,why:why||'',d:JSON.parse(s)});LS.set(TBAK_K,b.slice(0,TBAK_N));}catch(e){}}
+function teamsReplace(a,why){teamsBackup(why||'before');TEAMS=a;ui.tmi=0;ui.tdc=-1;try{if(C.d&&C.d.tid!=null){clearTeamSupport(C.d);saveC();}}catch(e){}saveT();teamsBackup('after');}
+(()=>{try{const v=Number(LS.get('gs-teams-v',1))||1;if(!teamsValid(TEAMS)){const r=localStorage.getItem('gs-teams');if(r)localStorage.setItem('gs-teams-raw-'+Date.now(),r);TEAMS=[];}
+  else if(v<TEAM_FMT){teamsBackup('v'+v);TEAMS=teamsMigrate(TEAMS,v);LS.set('gs-teams',TEAMS);}
+  if(v<=TEAM_FMT)LS.set('gs-teams-v',TEAM_FMT);teamsBackup('open');}catch(e){}})();
 /* 雲端同步：存在用家自己的私人資料（data/users/<id>/state），換版本、換裝置都不會沒有 */
 let UDOC=null,cloudT=0,cloudOk=false;
-function cloudSave(){if(!UDOC)return;clearTimeout(cloudT);cloudT=setTimeout(()=>{try{UDOC.set(JSON.parse(JSON.stringify({teams:TEAMS,mpr:MPR,calc:C,t:Date.now()}))).catch(()=>{});}catch(e){}},800);}
+function cloudSave(){if(!UDOC)return;clearTimeout(cloudT);cloudT=setTimeout(()=>{try{UDOC.set(JSON.parse(JSON.stringify({teams:TEAMS,tv:TEAM_FMT,mpr:MPR,calc:C,t:Date.now()}))).catch(()=>{});}catch(e){}},800);}
 async function cloudInit(){if(!db||!user)return;let id='';try{id=await user.id();}catch(e){}if(!id)return;UDOC=db.doc('data/users/'+id+'/state');
   try{const snap=await UDOC.get();let v=snap&&snap.exists?(snap.data()||{}):{};try{v=JSON.parse(JSON.stringify(v));}catch(e){v={};}let changed=false;
-    if(Array.isArray(v.teams)&&v.teams.length){TEAMS=v.teams;LS.set('gs-teams',TEAMS);changed=true;}
+    if(Array.isArray(v.teams)&&v.teams.length&&teamsValid(v.teams)&&!(Number(v.tv)>TEAM_FMT)){const ct=teamsMigrate(v.teams,v.tv);if(JSON.stringify(ct)!==JSON.stringify(TEAMS)){teamsBackup('cloud');TEAMS=ct;LS.set('gs-teams',TEAMS);teamsBackup('cloud');changed=true;}}
     if(v.mpr&&typeof v.mpr==='object'&&!Object.keys(MPR).length){MPR=v.mpr;LS.set('gs-mprice',MPR);changed=true;}
     if(v.calc&&typeof v.calc==='object'&&!(C.d&&C.d.who)&&!(C.b&&C.b.who)){C={...C,...v.calc};LS.set('gs-calc2',C);changed=true;}
     cloudOk=true;if(!(Array.isArray(v.teams)&&v.teams.length)&&(TEAMS.length||Object.keys(MPR).length))cloudSave();if(changed&&!editing())render();}catch(e){}}
@@ -6282,7 +6294,7 @@ function updateTeamProgression(t){const T=curTeam();if(!T)return;const P=T.progr
 
 function vTeam(){const T=curTeam(),l=mwText;
   const head=`${crumb([['我的隊伍']])}<h1>我的隊伍</h1><p class="lead">記錄自己的傭兵組合和等級、紅利、裝備，資料會儲存在這部裝置。傷害計算可以一鍵載入，輸出兵和隊友會自動填好。</p>`;
-  if(!T)return head+`<section class="card">${toolHeading('inputs','建立隊伍','Create a team','부대 생성')}<p style="margin:0 0 10px">未有隊伍。</p><button type="button" class="btn pri" data-tnew="1">＋ 建立第一隊</button></section>`;
+  if(!T)return head+`<section class="card">${toolHeading('inputs','建立隊伍','Create a team','부대 생성')}<p style="margin:0 0 10px">未有隊伍。</p><button type="button" class="btn pri" data-tnew="1">＋ 建立第一隊</button></section>${teamBackupUI()}`;
   const mercs=sorted('mercs').filter(([id])=>!T.m.some(x=>x.id===id));
   return head+`<div class="bar"><div class="tabs team-manager-tabs" role="group" data-notr>${TEAMS.map((t,i)=>`<button type="button" data-tab="tmi" data-v="${i}" aria-pressed="${Number(ui.tmi)===i}">${esc(t.n||l("隊伍 "+(i+1),"Team "+(i+1),"부대 "+(i+1)))}</button>`).join("")}</div><button type="button" class="btn" data-tnew="1">＋ 新隊伍</button></div>
   <section class="card team-manager" data-team-manager style="display:grid;gap:10px">${toolHeading('inputs','隊伍設定','Team settings','부대 설정')}<div class="grid2"><label class="f" data-notr>${esc(l("隊名","Team name","부대 이름"))}<input type="text" id="tname" value="${esc(T.n||'')}" maxlength="20"></label></div>
@@ -6295,8 +6307,17 @@ function vTeam(){const T=curTeam(),l=mwText;
     <div class="bar"><button type="button" class="btn pri" data-tuse="${i}" data-notr>${esc(l("用來計傷害","Calculate damage","피해 계산"))}</button><button type="button" class="btn" data-tme="${i}" aria-expanded="${ui.tme===i}" data-notr>${ui.tme===i?l('收起','Collapse','접기'):l('裝備、能力及特性','Gear, stats & talents','장비, 능력치, 특성')}</button><button type="button" class="btn" data-tup="${i}" ${i?'':'disabled'} aria-label="${esc(l("上移","Move up","위로"))}">↑</button><button type="button" class="btn" data-trm="${i}" data-notr>${esc(l("移除","Remove","제거"))}</button></div>${ui.tme===i?memberEditor(x,i):''}</div></div>`;}).join('')||'<p class="muted small">未有隊員。</p>'}</div>
    ${pkUI('tmm',l('新增隊員','Add member','대원 추가'),mercs,l('搜尋傭兵','Search mercenaries','용병 검색'))}
    <div class="bar"><button type="button" class="btn" data-tdel="1">刪除這隊</button></div></section>
+   ${teamBackupUI()}
   <p class="small muted" data-notr data-team-storage>${esc(l("在隊員的裝備、能力及特性面板修改，或從傷害計算儲存至隊伍。","Edit members here, or save changes from the damage calculator.","대원을 여기서 수정하거나 피해 계산기에서 저장할 수 있습니다."))} ${esc(UDOC?l("已同步至帳戶。","Synced to your account.","계정에 동기화됨."):l("只儲存在此瀏覽器。清除資料或更換裝置會失去記錄。","Stored in this browser only. Clearing browser data or changing devices removes access to these records.","이 브라우저에만 저장됩니다. 데이터 삭제 또는 기기 변경 시 기록에 접근할 수 없습니다."))}</p>`;}
 
+function teamBackupUI(){const l=mwText,b=teamsBackups(),f=t=>{try{return new Date(t).toLocaleString(lang==='zh'?'zh-HK':lang==='ko'?'ko-KR':'en-CA',{hour12:false});}catch(e){return'';}};
+  return`<section class="card" data-team-backup data-notr style="display:grid;gap:10px">${toolHeading('inputs','備份及搬遷','Backup & transfer','백업 및 이전')}
+   <p class="small muted" style="margin:0">${esc(l('網站會自動保留最近 '+TBAK_N+' 個版本的隊伍資料。匯出的檔案可以自己留底，或者在另一部裝置匯入。','The site keeps the last '+TBAK_N+' versions of your teams automatically. Export a file to keep your own copy or move it to another device.','최근 '+TBAK_N+'개 버전의 부대 데이터를 자동으로 보관합니다. 파일로 내보내 직접 보관하거나 다른 기기에서 가져올 수 있습니다.'))}</p>
+   <div class="bar"><button type="button" class="btn" data-texp="file" ${TEAMS.length?'':'disabled'}>${esc(l('匯出檔案','Export file','파일 내보내기'))}</button><button type="button" class="btn" data-texp="copy" ${TEAMS.length?'':'disabled'}>${esc(l('複製匯出代碼','Copy export code','내보내기 코드 복사'))}</button><label class="btn">${esc(l('選擇匯入檔案','Choose file to import','가져올 파일 선택'))}<input type="file" id="timpf" accept=".json,application/json,text/plain" hidden></label></div>
+   <label class="f">${esc(l('或貼上匯出代碼','Or paste an export code','또는 내보내기 코드 붙여넣기'))}<textarea id="timp" rows="3" spellcheck="false" style="width:100%;font-family:monospace;font-size:.75rem"></textarea></label>
+   <div class="bar"><button type="button" class="btn" data-timp="add">${esc(l('加到現有隊伍','Add to my teams','기존 부대에 추가'))}</button><button type="button" class="btn" data-timp="rep">${esc(l('取代全部隊伍','Replace all teams','모든 부대 교체'))}</button></div>
+   ${b.length?`<div class="small"><b>${esc(l('自動備份','Automatic backups','자동 백업'))}</b>${b.map((x,i)=>`<div class="bar" style="justify-content:space-between;align-items:center;border-top:1px solid var(--line,#8883);padding-top:6px;margin-top:6px"><span>${esc(f(x.t))}｜${esc(l(x.d.length+' 隊',x.d.length+(x.d.length===1?' team':' teams'),x.d.length+'개 부대'))}｜${esc(x.d.map(t=>t.n||'').filter(Boolean).slice(0,3).join('、'))}</span><button type="button" class="btn small" data-trst="${i}">${esc(ui.trc===i?l('再點擊一次確認還原','Click again to restore','한 번 더 눌러 복원'):l('還原','Restore','복원'))}</button></div>`).join('')}</div>`:''}
+  </section>`;}
 function memberTalentMax(t){const n=Math.max(0,...(t?.st||[]).map(v=>v.length));return Number.isInteger(t?.rankMax)&&t.rankMax>0?Math.min(n,t.rankMax):n;}
 function memberTalentRank(x,ti){const t=get(x.id)?.tr?.[ti],max=memberTalentMax(t);return Math.max(0,Math.min(max,Math.floor(Object.hasOwn(x,'talents')?N(x.talents?.[ti]):max)));}
 function memberTalentStore(x){const m=get(x.id),out={};(m?.tr||[]).forEach((t,ti)=>{if(memberTalentMax(t)>1)out[ti]=memberTalentRank(x,ti);});return out;}
@@ -8170,6 +8191,17 @@ app.addEventListener('click',async e=>{const t=e.target;let b;
   if((b=t.closest('[data-ss]'))){ui.ss=+b.dataset.ss;render();return;}
   if((b=t.closest('[data-mpick]'))){ui.mid=b.dataset.mpick;ui.mq='';pickerReset('mats:search');LS.set('gs-mrec',[ui.mid,...LS.get('gs-mrec',[]).filter(x=>x!==ui.mid)].slice(0,8));render();return;}
   if((b=t.closest('[data-tnew]'))){TEAMS.push({n:'隊伍 '+(TEAMS.length+1),m:[]});ui.tmi=TEAMS.length-1;saveT();render();return;}
+  if((b=t.closest('[data-texp]'))){const l=mwText,txt=JSON.stringify({app:'gersang-wiki-teams',v:TEAM_FMT,t:Date.now(),teams:TEAMS});
+    if(b.dataset.texp==='file'){const a=document.createElement('a'),d=new Date();a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='gersang-teams-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
+    else (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(l('已複製匯出代碼','Export code copied','내보내기 코드를 복사했습니다'))).catch(()=>{const x=$('#timp');if(x){x.value=txt;x.select();}toast(l('請手動複製方格內的代碼','Copy the code in the box manually','칸 안의 코드를 직접 복사하세요'));});return;}
+  if((b=t.closest('[data-timp]'))){const l=mwText,x=$('#timp');let j=null;try{j=JSON.parse((x?.value||'').trim());}catch(e){}
+    let a=Array.isArray(j)?j:j&&j.app==='gersang-wiki-teams'?j.teams:null;const v=Array.isArray(j)?1:Number(j?.v)||1;
+    if(!teamsValid(a)||!a.length){toast(l('代碼無效，請貼上完整的匯出代碼。','Invalid code. Paste the full export code.','잘못된 코드입니다. 전체 내보내기 코드를 붙여넣으세요.'));return;}
+    if(v>TEAM_FMT){toast(l('這份資料來自較新版本，請重新整理頁面後再試。','This data is from a newer version. Reload the page and try again.','새 버전의 데이터입니다. 페이지를 새로 고친 후 다시 시도하세요.'));return;}
+    a=teamsMigrate(JSON.parse(JSON.stringify(a)),v);
+    if(b.dataset.timp==='add'){teamsBackup('before');TEAMS=TEAMS.concat(a);saveT();teamsBackup('after');}else teamsReplace(a,'before');
+    toast(l('已匯入 '+a.length+' 隊','Imported '+a.length+(a.length===1?' team':' teams'),a.length+'개 부대를 가져왔습니다'));render();return;}
+  if((b=t.closest('[data-trst]'))){const i=Number(b.dataset.trst),x=teamsBackups()[i];if(!x)return;if(ui.trc!==i){ui.trc=i;render();return;}ui.trc=-1;teamsReplace(teamsMigrate(JSON.parse(JSON.stringify(x.d)),x.v),'before');toast(mwText('已還原','Restored','복원했습니다'));render();return;}
   if((b=t.closest('[data-tdel]'))){const T=curTeam();if(!T)return;if(ui.tdc!==ui.tmi){ui.tdc=ui.tmi;b.textContent='再點擊一次確認刪除「'+(T.n||'隊伍')+'」';return;}damageTeamDeleted(ui.tmi);TEAMS.splice(ui.tmi,1);ui.tmi=0;ui.tdc=-1;saveT();render();return;}
   if((b=t.closest('[data-trm]'))){if(damageRosterRemove(+b.dataset.trm)){saveT();render();}return;}
   if((b=t.closest('[data-tup]'))){const T=curTeam(),i=+b.dataset.tup;if(i>0){[T.m[i-1],T.m[i]]=[T.m[i],T.m[i-1]];if(ui.tme===i)ui.tme=i-1;else if(ui.tme===i-1)ui.tme=i;saveT();render();}return;}
