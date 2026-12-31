@@ -595,7 +595,7 @@ const RNG={monsters:[['pr','打擊抵抗','≤'],['mr','法術抵抗','≤'],['h
 const SORTS={monsters:[['nm','名稱'],['exp','經驗值'],['hp','生命'],['ev','掉落期望價值'],['evn','自選賣法價值'],['pr','打擊抵抗（低至高）',1],['mr','法術抵抗（低至高）',1]],mercs:[['nm','名稱'],['base','基本能力']],skills:[['nm','名稱'],['cost','魔力消耗']],quests:[['lv','等級（低至高）',1],['nm','名稱']],combos:[['nm','名稱'],['cexp','經驗值'],['ev','掉落期望價值'],['evn','自選賣法價值']],items:[['cat','類別'],['nm','名稱'],['ilvd','裝備等級（高至低）'],['ilva','裝備等級（低至高）'],['atk','最大攻擊力'],['drop','掉落率（高至低）'],['pra','拍賣價（低至高）'],['prd','拍賣價（高至低）']]};
 const D={},BASE={},DBD={},SC={};TK.forEach(k=>{D[k]=new Map();BASE[k]={};DBD[k]=[];});
 let baseSrc={},dbSrc={},baseOk=false,ATL={},X={};
-const IMGV='20261217b',BUILD='202612311213';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
+const IMGV='20261217b',BUILD='202612311339';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1465,7 +1465,7 @@ function comboGuideRegion(c){ if(c.at==='gp119'&&['gmE146','gmE152','gmE153'].in
 }
 function comboGuideRegions(c){return [...new Set(comboSources(c).map(comboGuideRegion).filter(Boolean))];}
 function comboGuideRegionLabel(c){const L=comboGuideRegions(c);return L.length?mwText('韓服參考區域：','Korean guide area: ','한국 공략 지역: ')+L.join(' / '):'';}
-const COMBO_UNFIXED_GUIDE=Object.freeze({"gmI136|https://www.gersangjjang.com/monster/lei1.asp|gmI136:10":"unknown","gmI135|https://www.gersangjjang.com/monster/lei1.asp|gmI134:3,gmI135:3,gmI137:2,gmI138:2":"unknown","gmN30|https://www.gersangjjang.com/monster/shoo2.asp|gmN30:6,gmN31:3,gmN40:1":"multiple","gmN33|https://www.gersangjjang.com/monster/feng2.asp|gmN33:6,gmN34:3,gmN38:1":"multiple"});
+const COMBO_UNFIXED_GUIDE=Object.freeze({"gmI135|https://www.gersangjjang.com/monster/kuanglu2.asp|gmI134:5,gmI135:4,gmI136:1":"unknown","gmI136|https://www.gersangjjang.com/monster/lei1.asp|gmI136:10":"unknown","gmI135|https://www.gersangjjang.com/monster/lei1.asp|gmI134:3,gmI135:3,gmI137:2,gmI138:2":"unknown","gmN30|https://www.gersangjjang.com/monster/shoo2.asp|gmN30:6,gmN31:3,gmN40:1":"multiple","gmN33|https://www.gersangjjang.com/monster/feng2.asp|gmN33:6,gmN34:3,gmN38:1":"multiple"});
 function comboUnfixedGuideType(c){if(c.at||c.src!=='w'||c.sourceKind!=='guide'||!c.sv?.includes('kr'))return '';return COMBO_UNFIXED_GUIDE[c.lead+'|'+c.sourceUrl+'|'+(c.mons||[]).map(m=>m.i+':'+m.q).sort().join(',')]||'';}
 function comboUnfixedGuide(c){if(comboPlaces(c).length)return '';const L=comboSources(c).map(comboUnfixedGuideType);return L.includes('multiple')?'multiple':L.includes('unknown')?'unknown':'';}
 function comboUnfixedGuideLabel(c){const type=comboUnfixedGuide(c);return type==='multiple'?mwText('韓服參考：香巴拉天獄1、2層；確切編隊樓層未確認。','KR guide: Shambhala Prison floors 1 and 2; exact formation floor unconfirmed.','한국 참고: 샴발라 천옥 1·2층; 정확한 편성 층 미확인.'):type==='unknown'?mwText('韓服攻略未列此編隊的確切地點。','Korean guide does not identify the exact location of this formation.','한국 공략에 이 편성의 정확한 위치가 명시되지 않았습니다.'):'';}
