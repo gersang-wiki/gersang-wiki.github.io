@@ -37,3 +37,5 @@
   - `gs-teams` 讀到不是隊伍陣列時，原始內容另存為 `gs-teams-raw-<時間>`，不會直接丟掉。
   - 雲端同步多存 `tv`（格式版本）。
 - commit ae84a98aa：首頁標題；道具列表預設 `cat` 排序（活動道具最尾）；`ensureI18N()` 延遲載入 `i18n.json`。
+
+- 2026-12-31: Distinguish general NPC buyback vs stocking-town buyback; global player 2026-12-26 Battle Axe ~1.09M, KR weapon normal-price refs gi244/245/424/81/428 and KR dated Songoyoin town figures. Other town prices remain clearly provisional (legacy 94%); no change to buy/auction records, user saved pricing or game Bot.
