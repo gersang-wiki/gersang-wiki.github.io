@@ -9,13 +9,13 @@
 <meta name="apple-mobile-web-app-title" content="巨商百科">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="巨商百科">
-<meta property="og:title" content="巨商百科 Gersang Wiki">
+<meta property="og:title" content="巨商百科｜巨商 Gersang 資料庫：傭兵、道具、怪物、傷害計算">
 <meta property="og:description" content="巨商（Gersang）百科：道具、傭兵、怪物、地圖、任務、合成材料和成本計算、國際服拍賣所價格，中文／English／한국어。Gersang (Great Merchant) wiki: items, mercenaries, monsters, maps, quests, crafting calculator and auction prices.">
 <meta property="og:url" content="https://gersang-wiki.github.io/">
 <meta property="og:image" content="https://gersang-wiki.github.io/img/og.png">
 
 <meta name="theme-color" content="#0f5c4c">
-<title>巨商百科 Gersang Wiki</title>
+<title>巨商百科｜巨商 Gersang 資料庫：傭兵、道具、怪物、傷害計算</title>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"巨商百科","alternateName":["Gersang Wiki","Great Merchant Wiki","巨商全能百科","거상 백과"],"url":"https://gersang-wiki.github.io/","image":"https://gersang-wiki.github.io/img/logo512.png"}</script>
 
 <meta name="google-site-verification" content="7JdlUZ7yTsF1lcj7rFJZoz7nVN6ZvqbbNweE4ITvBB8">
@@ -592,10 +592,10 @@ const FAC={monsters:[['nat','地區'],['zone','地圖區域','nat'],['el','屬�
   mercs:[['cat','類別'],['job','轉職','cat'],['nat','國家']],skills:[['who','類別'],['ucat','兵種類別'],['calc','傷害公式'],['tgt','攻擊對象']],
   items:[['cat','分類'],['sub','細分類','cat'],['vt','道具狀態'],['trade','交易'],['how','取得方法'],['ilv','裝備等級']],places:[['region','類型']],combos:[['confidence','可信度']],quests:[['qt','類型'],['lvb','等級']],npcs:[['fn','功能'],['nat','國家']]};
 const RNG={monsters:[['pr','打擊抵抗','≤'],['mr','法術抵抗','≤'],['hp','生命','≤'],['exp','經驗值','≥']]};
-const SORTS={monsters:[['nm','名稱'],['exp','經驗值'],['hp','生命'],['ev','掉落期望價值'],['evn','自選賣法價值'],['pr','打擊抵抗（低至高）',1],['mr','法術抵抗（低至高）',1]],mercs:[['nm','名稱'],['base','基本能力']],skills:[['nm','名稱'],['cost','魔力消耗']],quests:[['lv','等級（低至高）',1],['nm','名稱']],combos:[['nm','名稱'],['cexp','經驗值'],['ev','掉落期望價值'],['evn','自選賣法價值']],items:[['nm','名稱'],['ilvd','裝備等級（高至低）'],['ilva','裝備等級（低至高）'],['atk','最大攻擊力'],['drop','掉落率（高至低）'],['pra','拍賣價（低至高）'],['prd','拍賣價（高至低）']]};
+const SORTS={monsters:[['nm','名稱'],['exp','經驗值'],['hp','生命'],['ev','掉落期望價值'],['evn','自選賣法價值'],['pr','打擊抵抗（低至高）',1],['mr','法術抵抗（低至高）',1]],mercs:[['nm','名稱'],['base','基本能力']],skills:[['nm','名稱'],['cost','魔力消耗']],quests:[['lv','等級（低至高）',1],['nm','名稱']],combos:[['nm','名稱'],['cexp','經驗值'],['ev','掉落期望價值'],['evn','自選賣法價值']],items:[['cat','類別'],['nm','名稱'],['ilvd','裝備等級（高至低）'],['ilva','裝備等級（低至高）'],['atk','最大攻擊力'],['drop','掉落率（高至低）'],['pra','拍賣價（低至高）'],['prd','拍賣價（高至低）']]};
 const D={},BASE={},DBD={},SC={};TK.forEach(k=>{D[k]=new Map();BASE[k]={};DBD[k]=[];});
 let baseSrc={},dbSrc={},baseOk=false,ATL={},X={};
-const IMGV='20261217b',BUILD='202612261420';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
+const IMGV='20261217b',BUILD='202612302332';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2006,6 +2006,7 @@ function vList(t){
   let hidN=0;if(t==='npcs'&&!f.fn&&!q){const b=all.length;all=all.filter(([,e])=>!(e.fn||[]).some(x=>x==='商團資訊'||x==='出口'));hidN=b-all.length;}
   let so=sortBy[t]||(SORTS[t]?SORTS[t][0][0]:'nm');if(String(so).startsWith('g_')&&!EQM)so='nm';const asc=SORTS[t]&&(SORTS[t].find(x=>x[0]===so)||[])[2];
   if(t==='items'&&so.startsWith('g_')){const k=so.slice(2);const V=new Map(all.map(([id,e])=>[id,e.eq?gval(e.eq,k):-1]));all=[...all].sort((a,b)=>V.get(b[0])-V.get(a[0])||N((b[1].eq||{}).lv)-N((a[1].eq||{}).lv));}
+  else if(t==='items'&&so==='cat'){const ev=e=>/^(EVT|\[活動\]|\[EVT\])|活動禮盒|活動用/.test(e.zh||'')?1:0;const ci=e=>{const c=itemCategory(e)[0];const i=CATS.indexOf(c);return i<0?CATS.length:i;};const K=new Map(all.map(([id,e])=>[id,[ev(e),ci(e),-(iLv(e)||0)]]));all=[...all].sort((a,b)=>{const x=K.get(a[0]),y=K.get(b[0]);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2];});}
   else if(t==='items'&&so!=='nm'){const big=1e18;const val=([k,e])=>so==='ilvd'||so==='ilva'?(iLv(e)||(so==='ilva'?big:-1)):so==='atk'?(N((e.eq||{}).mx)||-1):so==='drop'?((dropInfo(k)||{}).p||-1):(()=>{const m=mkt(k);const v=m&&m.src!=='NPC'?N(m.p):0;return v>0?v:(so==='pra'?big:-1);})();
     const up=so==='ilva'||so==='pra';const V=new Map(all.map(x=>[x[0],val(x)]));all=[...all].sort((a,b)=>up?V.get(a[0])-V.get(b[0]):V.get(b[0])-V.get(a[0]));}
   else if(so==='ev'||so==='evn'||so==='cexp'){const nn=so==='evn'?1:0;const C=t==='combos'&&so!=='cexp'?new Map(all.map(([k,e])=>[k,comboListSortValue(e,nn)])):null;const V=new Map(all.map(([k,e])=>[k,so==='cexp'?comboListSortExp(e):C?C.get(k).v:monEV(e,nn).v]));all=[...all].sort((a,b)=>(t==='combos'?Number(comboIsPlaceholder(a[1]))-Number(comboIsPlaceholder(b[1])):0)||(t==='combos'?Number(!!a[1]._listRef)-Number(!!b[1]._listRef):0)||(t==='combos'?Number(comboIncomplete(a[1]))-Number(comboIncomplete(b[1])):0)||(C?Number(!C.get(a[0]).priced)-Number(!C.get(b[0]).priced):0)||V.get(b[0])-V.get(a[0]));}
@@ -8079,7 +8080,7 @@ function render(){siteUpdateBanner();ROUTE={};STATM=null;const h=location.hash.r
   searchRoute=h;
   searchGuide(h);
   if(ref){const match=searchRows(h).find(a=>a.getAttribute('href')===ref);(match||$('#q')).focus({preventScroll:true});}
-  document.title=(cur==='global-events'?geT('title')+'｜':cur==='combos'?mwText('怪物組合','Monster groups','몬스터 조합')+'｜':NAVL[cur]&&cur!=='home'?NAVL[cur]+'｜':'')+'巨商百科';
+  document.title=(cur==='global-events'?geT('title')+'｜':cur==='combos'?mwText('怪物組合','Monster groups','몬스터 조합')+'｜':NAVL[cur]&&cur!=='home'?NAVL[cur]+'｜':'')+(cur==='home'?'巨商百科｜巨商 Gersang 資料庫：傭兵、道具、怪物、傷害計算':'巨商百科');
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
   try{if(h==='bonus'){calcBonus();if(ui.bsyn){ui.bsyn=0;requestAnimationFrame(()=>{const x=document.getElementById('synbox');if(x)x.scrollIntoView({block:'start'});});}}}catch(e){console.error(e);toast('紅利計算出錯：'+(e&&e.message||e));}if(h==='damage'||h.startsWith('damage-special-'))calcDamage();if(h==='exp')calcExp();scheduleWideTableHints();setTimeout(()=>buildToc(h),60);
   if(ui.enchgo&&h==='ench'){const n=ui.enchgo;ui.enchgo='';const el=[...document.querySelectorAll('[data-affix]')].find(x=>x.dataset.affix===n);if(el){el.classList.add('flash');setTimeout(()=>el.scrollIntoView({block:'center'}),60);}}}
@@ -8097,10 +8098,11 @@ document.addEventListener('keydown',searchKeyboard);
 $('#q').addEventListener('input',e=>{if(e.isComposing||IME)return;onQ();});
 $('#q').addEventListener('compositionstart',()=>{IME=true;});
 $('#q').addEventListener('compositionend',()=>{IME=false;onQ();});
-document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.lang;LS.set('gs-lang',lang);if(editing()){document.querySelectorAll('.lang button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.lang===lang));}else render();trAll();});
+document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.lang;LS.set('gs-lang',lang);if(lang!=='zh')ensureI18N();if(editing()){document.querySelectorAll('.lang button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.lang===lang));}else render();trAll();});
 /* ---------- 介面翻譯（英文／韓文） ---------- */
 let I18N=null,TRRE={};const CJKR=/[一-鿿]/;
-fetch('i18n.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{I18N=j;trAll();}).catch(()=>{});
+let I18NP=null;function ensureI18N(){if(I18N||I18NP)return;I18NP=fetch('i18n.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{I18N=j;trAll();}).catch(()=>{I18NP=null;});}
+if(lang!=='zh')ensureI18N();
 let NMAP=null;function nmap(l){if(!NMAP){if(!(D.items&&D.items.size))return {};NMAP={en:{},ko:{}};for(const t of Object.keys(D))if(D[t] instanceof Map)for(const e of D[t].values())if(e&&e.zh&&CJKR.test(e.zh)){if(e.en&&!NMAP.en[e.zh])NMAP.en[e.zh]=e.en;if(e.ko&&!NMAP.ko[e.zh])NMAP.ko[e.zh]=e.ko;}}return NMAP[l]||{};}
 function trRe(l){if(TRRE[l])return TRRE[l];const T=new Map();const add=(k,v)=>{if(k.length<2||k.length>40||k.includes('#')||v==null||CJKR.test(v)&&l==='en')return;const c=k[0];if(!T.has(c))T.set(c,[]);T.get(c).push([k,v]);};
   const N=nmap(l);for(const [k,v] of Object.entries(N))add(k,v);if(l==='en'&&I18N.eng)for(const [k,v] of Object.entries(I18N.eng))add(k,v);for(const [k,v] of Object.entries(I18N[l]))add(k,v);
