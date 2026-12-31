@@ -595,7 +595,7 @@ const RNG={monsters:[['pr','打擊抵抗','≤'],['mr','法術抵抗','≤'],['h
 const SORTS={monsters:[['nm','名稱'],['exp','經驗值'],['hp','生命'],['ev','掉落期望價值'],['evn','自選賣法價值'],['pr','打擊抵抗（低至高）',1],['mr','法術抵抗（低至高）',1]],mercs:[['nm','名稱'],['base','基本能力']],skills:[['nm','名稱'],['cost','魔力消耗']],quests:[['lv','等級（低至高）',1],['nm','名稱']],combos:[['nm','名稱'],['cexp','經驗值'],['ev','掉落期望價值'],['evn','自選賣法價值']],items:[['cat','類別'],['nm','名稱'],['ilvd','裝備等級（高至低）'],['ilva','裝備等級（低至高）'],['atk','最大攻擊力'],['drop','掉落率（高至低）'],['pra','拍賣價（低至高）'],['prd','拍賣價（高至低）']]};
 const D={},BASE={},DBD={},SC={};TK.forEach(k=>{D[k]=new Map();BASE[k]={};DBD[k]=[];});
 let baseSrc={},dbSrc={},baseOk=false,ATL={},X={};
-const IMGV='20261217b',BUILD='202612311006';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
+const IMGV='20261217b',BUILD='202612311040';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -5826,8 +5826,6 @@ function vDamage(){const d=C.d;damageScenarioEnsure(d);d.eq=d.eq||{};repairDamag
   <details class="fx"><summary>自己改對手數值</summary><div class="grid2">${sel('eel','對手屬性',elo)}${ci('d','eav','對手屬性值',mon?String(N(mon.av)):'0')}${ci('d','res','對手抵抗（留空跟資料）',mon?String(N(d.dt==='p'?mon.pr:mon.mr)):'0')}</div></details></section>
  <section class="card" style="display:grid;gap:10px"><h2 style="margin:0">二、輸出兵和技能</h2>
   ${teamBar()}
-  <div data-damage-member-picker>${pkUI('tm',mwText('加入隊友','Add teammate','아군 추가'),sorted('mercs').filter(([id])=>id!==d.who&&!(d.tm||[]).includes(id)))}</div>
-  <div data-damage-team-neutral style="display:grid;gap:6px">${damageEffectsGroup(d,'setup')}</div>
   <div data-damage-output-tab-slot>${damageOutputTabs(d)}</div>
   ${who?`<div class="row">${icon(who,44,'face')}<span class="nm">${esc(nm(who))}<span class="sub">${esc(who.cat||'')}${R.el?'｜'+R.el+'屬性':''}</span></span><button type="button" class="btn" data-dclr="who">換</button></div>`:pkUI('who','找傭兵（只列有傷害技能的）',mercs)}
   <div data-primary-skill-slot>${singleDamageSkillUI(d)}</div>${possessionContextHtml(d)}
@@ -5848,7 +5846,12 @@ function vDamage(){const d=C.d;damageScenarioEnsure(d);d.eq=d.eq||{};repairDamag
   <details class="fx" ${N(d.x_s)||N(d.x_d)||N(d.x_v)||N(d.x_i)?'open':''}><summary>其他能力加成（如意寶珠、星宿、稱號、英靈村、隊友轉移等）</summary><div class="grid2">${ci('d','x_s','力量 ＋')}${ci('d','x_d','敏捷 ＋')}${ci('d','x_v','體力 ＋')}${ci('d','x_i','智力 ＋')}</div></details>
   <details class="fx"><summary>自己填總能力（會蓋過上面計法）</summary><div class="grid2">${ci('d','o_str','力量')}${ci('d','o_dex','敏捷')}${ci('d','o_vit','體力')}${ci('d','o_int','智力')}${ci('d','o_mn','最小攻擊力')}${ci('d','o_mx','最大攻擊力')}</div></details>
   ${tigerWeaponControl(d)}<div id="d-stat"></div></section>
- <section class="card" style="display:grid;gap:10px"><h2 data-notr style="margin:0">${esc(mwText("四、減益（敵方扣抗、受傷增幅）","4. Debuffs (resistance and damage taken)","4. 약화 (저항 감소 및 받는 피해 증가)"))}</h2>
+ <section class="card" data-damage-team-setup style="display:grid;gap:10px"><h2 data-notr style="margin:0">${esc(mwText('四、隊員設定','4. Teammates','4. 아군 설정'))}</h2>
+  <p data-notr class="small muted" style="margin:0">${esc(mwText('在此加入本次計算的隊員；有減益或增益效果的隊員在下方相應分類設定。其他隊員可在此設定等級、裝備和能力。','Add teammates for this calculation here. Configure debuff or buff effects in the corresponding sections below. Set other teammates’ level, gear and stats here.','이번 계산에 사용할 아군을 추가하세요. 약화·강화 효과는 아래 해당 항목에서 설정하고, 그 외 아군은 여기서 레벨·장비·능력치를 설정합니다.'))}</p>
+  <div data-damage-member-picker>${pkUI('tm',mwText('加入隊友','Add teammate','아군 추가'),sorted('mercs').filter(([id])=>id!==d.who&&!(d.tm||[]).includes(id)))}</div>
+  <div data-damage-team-neutral style="display:grid;gap:6px">${damageEffectsGroup(d,'setup')}</div>
+ </section>
+ <section class="card" style="display:grid;gap:10px"><h2 data-notr style="margin:0">${esc(mwText("五、減益（敵方扣抗、受傷增幅）","5. Debuffs (resistance and damage taken)","5. 약화 (저항 감소 및 받는 피해 증가)"))}</h2>
   <div class="small muted" data-notr>${esc(mwText('扣抗武器與咒術師：自動讀取隊伍等級、裝備及技能。同類鏡／鈴及咒術師扣抗只計最高值，不疊加。','Curse weapons and shamans: read team levels, gear and skills automatically. Only the strongest equivalent mirror/bell or shaman curse applies.','저항 감소 무기 및 주술사: 부대 레벨·장비·스킬 자동 적용. 동일 계열 거울·방울·주술사 효과는 가장 높은 값만 적용.'))}</div>
   <div data-curse-team-members style="display:grid;gap:6px">${damageEffectsGroup(d,'debuff')}</div>
   <details class="fx" data-external-curse ${app.querySelector('[data-external-curse]')?.open?'open':''}><summary data-notr>${esc(mwText('額外扣抗來源（非隊伍，可選）','External curse sources (optional)','외부 저항 감소 (선택)'))} <span class="small muted">(${d.wd.length})</span></summary><div style="display:grid;gap:8px;margin-top:8px">
@@ -5856,7 +5859,7 @@ function vDamage(){const d=C.d;damageScenarioEnsure(d);d.eq=d.eq||{};repairDamag
   <div class="bar"><button type="button" class="btn" data-dwa="1">＋ 加扣抗武器</button></div>
 </div></details>
   ${ci('d','red','其他扣抗')}</section>
- <section class="card" style="display:grid;gap:10px"><h2 style="margin:0">五、增益</h2>
+ <section class="card" style="display:grid;gap:10px"><h2 data-notr style="margin:0">${esc(mwText("六、增益","6. Buffs","6. 강화"))}</h2>
   <div data-buff-team-members style="display:grid;gap:6px">${damageEffectsGroup(d,'buff')}</div>
   ${possessionContextHtml(d,true)}${d.simTeam?'<div data-sim-team-settings>'+teamFxUI({...damageContextTeam(d),simEditor:true})+teamProgressionUI(damageContextTeam(d))+'</div>':''}
   <div class="grid2">${ci('d','atkp','攻擊力 ＋')}${ci('d','dmgp','傷害 ＋%')}${sel('mel','我方屬性',elo)}${ci('d','mav','屬性值 ＋（裝備以外）')}${ci('d','ext','追加傷害 %')}</div></section>
@@ -6536,8 +6539,11 @@ function damageMemberCategories(d,mid){
  const own=mid===d.who,L=trLines(mid),TS=tmSkills(mid),self=own?[]:L.filter(x=>['pct','atk','xn'].includes(x.fx.k)&&!x.team||x.fx.k==='stp'&&x.fx.self),shared=L.filter(x=>!self.includes(x)),debuff=shared.filter(x=>damageTraitCategory(x)==='debuff'),buff=shared.filter(x=>damageTraitCategory(x)==='buff');
  const curse=curseTeamMemberIds(d).includes(mid),ownShred=own&&!!ownShredSkill();
  const hasDebuff=!!(debuff.length||(!own&&TS.length)||curse||ownShred||mid==='guV16'||mid==='guT112');
- const hasBuff=!!(buff.length||['guV26','guV27','guV28','guV29','guT93','guT112'].includes(mid)||!own&&mid==='guT113');
- return {debuff,buff,self,TS,hasDebuff,hasBuff,primary:hasDebuff?'debuff':hasBuff?'buff':'setup'};
+ const isMain=get(mid)?.cat==='主角'||((X.grp||{}).C_Main||[]).includes(codeOf(mid));
+ const source=!own&&isMain?teamClothingAttack(damageContextTeam(d),d.who):null;
+ const clothing=source?.owner===mid?source:null;
+ const hasBuff=!!(buff.length||clothing||['guV26','guV27','guV28','guV29','guT93','guT112'].includes(mid)||!own&&mid==='guT113');
+ return {debuff,buff,self,TS,clothing,hasDebuff,hasBuff,primary:hasDebuff?'debuff':hasBuff?'buff':'setup'};
 }
 function damageSupportMemberCard(d,mid,i,category){
  const C=damageMemberCategories(d,mid),current=mid===d.who,primary=C.primary===category,showEdit=primary&&!current,l=mwText,L=category==='debuff'?C.debuff:category==='buff'?C.buff:[],store=current?d.tr:d.tt;
@@ -6549,6 +6555,7 @@ function damageSupportMemberCard(d,mid,i,category){
   ${cut?teamCurseHtml(d,mid)+shamanWeaponHtml(d,mid):''}
   ${cut?(current?ownShredControl():C.TS.length?`<div class="small muted">${esc(l('攻擊技能扣抗','Skill resistance reduction','공격 스킬 저항 감소'))}</div>${C.TS.map(tmSkRow).join('')}`:''):''}
   ${L.length?`<div class="small muted">${esc(title)}</div>${L.map(x=>trRow(x,store)).join('')}`:''}
+  ${boost&&C.clothing?'<div class="small muted" data-notr data-member-clothing-atk="'+esc(mid)+'">'+esc(mwText('主角服裝・傭兵攻擊','Main clothing · mercenary ATK','주인공 의복 · 용병 공격력'))+' +'+fmt(C.clothing.atk)+' · '+esc(nm(get(C.clothing.id)))+'</div>':''}
   ${boost?damageMemberPassiveHtml(d,mid):''}
   ${boost&&!current?xferUI(mid)+(d.simTeam?mingPowerEditor(damageContextTeam(d)?.m.find(x=>x.id===mid)||{id:mid},i,damageContextTeam(d)):''):''}
   ${cut&&mid==='guV16'?predationControl(d):''}
@@ -6599,7 +6606,7 @@ function teamBar(){const d=C.d,ix=damageTeamIndex(d),T=d.simTeam?damageContextTe
   return`<div class="card damage-team" data-notr data-damage-team-bar style="display:grid;gap:8px;padding:10px;background:var(--sunk)"><div class="bar between"><b>${esc(l("本次計算隊伍","Calculation team","계산 부대"))}</b><a class="small" href="#team">${esc(l("管理 ›","Manage ›","관리 ›"))}</a></div>
   ${d.simTeam?`<p class="small muted" style="margin:0">${esc(l("只使用本頁設定；匯入的是副本，不會自動改動我的隊伍。","Uses this page only. Imports are copies and never update My Team automatically.","이 페이지 설정만 사용. 불러온 부대는 복사본이며 내 부대를 자동 수정하지 않습니다."))}${d.simTeam.n?" · "+esc(d.simTeam.n):""}</p>`:""}
   ${T?`${TEAMS.length?`<select id="dteam" aria-label="${esc(l("匯入我的隊伍","Import my team","내 부대 불러오기"))}"><option value="">${esc(l("匯入我的隊伍（選填）","Import my team (optional)","내 부대 불러오기 (선택)"))}</option>${TEAMS.map((t,i)=>`<option value="${i}" ${""}>${esc(teamName(t,i))}</option>`).join("")}</select>`:""}
-   <div class="chips damage-team-members">${T.m.map((x,i)=>{const m=get(x.id),selected=x.id===d.who,choice=eligible.find(r=>r.i===i),q=cfg.rows[x.id],on=selected||!!(multi&&q?.on),name=nm(m)+(x.lv?' Lv'+x.lv:'');if(!m)return '';return '<span data-multi-roster-member="'+esc(x.id)+'" style="min-width:0;max-width:100%">'+(choice&&eligible.length>=2?'<label class="chip'+(on?' hot':'')+'" style="gap:4px;display:flex;align-items:center;max-width:100%;white-space:normal;overflow-wrap:anywhere"><input type="checkbox" aria-label="'+esc(l('計入 '+nm(m),'Include '+nm(m),'포함 '+nm(m)))+'" data-multi-member="'+esc(x.id)+'" data-multi-field="on" '+(on?'checked':'')+(selected&&!multi?' disabled':'')+'>'+ (icon(m,20,'face')||icon(m,20))+'<span>'+esc(name)+'</span></label>':choice?'<button type="button" class="chip'+(selected?' hot':'')+'" aria-pressed="'+selected+'" data-sim-use="'+esc(x.id)+'">'+(icon(m,20,'face')||icon(m,20))+'<span>'+esc(name)+'</span></button>':'<span class="chip" style="opacity:.7;white-space:normal">'+(icon(m,20,'face')||icon(m,20))+'<span>'+esc(name)+'</span></span>')+'</span>';}).join('')||'<span class="small muted">'+esc(l('隊伍未有隊員','Team has no members','부대에 대원 없음'))+'</span>'}</div><div class="small muted">${esc(l('勾選輸出兵，點下方各兵分頁設定技能、能力及裝備。可直接加入隊友，按減益和增益分區設定；無須修改「我的隊伍」。','Check attackers, add allies directly, and configure debuffs and buffs separately without editing My Team.','공격 용병을 체크하고 아군을 추가한 뒤 약화와 강화를 각각 설정하세요. 내 부대 수정은 필요 없습니다.'))}${multi?' '+esc(l('各分頁保留本次試算設定，共用即時隊友扣抗；可另行儲存目前分頁至隊伍。','Each tab retains its trial settings and shares live teammate debuffs. Save the current tab to your team separately.','각 탭은 계산 설정을 유지하고 현재 아군 저항 감소를 공유합니다. 현재 탭을 부대에 별도 저장 가능.')):''}</div><label class="small damage-team-fx"><input type="checkbox" data-tfx="1" ${d.tfx?"checked":""}> <span>${esc(l("計入本次隊伍裝備、精靈和陣型加成","Include team equipment, spirit and formation bonuses","부대 장비·정령·진형 보너스 적용"))}${src.length?"（"+esc(src.join(" · "))+"）":""}</span></label>`:`<div class="small muted">${esc(l("未有隊伍，點擊下面按鈕就會用現在這隻兵開一隊。","No teams yet. Use the button below to create one with this mercenary.","부대가 없습니다. 아래 버튼으로 현재 용병을 포함한 부대를 만들 수 있습니다."))}</div>`}
+   <div class="chips damage-team-members">${T.m.map((x,i)=>{const m=get(x.id),selected=x.id===d.who,choice=eligible.find(r=>r.i===i),q=cfg.rows[x.id],on=selected||!!(multi&&q?.on),name=nm(m)+(x.lv?' Lv'+x.lv:'');if(!m)return '';return '<span data-multi-roster-member="'+esc(x.id)+'" style="min-width:0;max-width:100%">'+(choice&&eligible.length>=2?'<label class="chip'+(on?' hot':'')+'" style="gap:4px;display:flex;align-items:center;max-width:100%;white-space:normal;overflow-wrap:anywhere"><input type="checkbox" aria-label="'+esc(l('計入 '+nm(m),'Include '+nm(m),'포함 '+nm(m)))+'" data-multi-member="'+esc(x.id)+'" data-multi-field="on" '+(on?'checked':'')+(selected&&!multi?' disabled':'')+'>'+ (icon(m,20,'face')||icon(m,20))+'<span>'+esc(name)+'</span></label>':choice?'<button type="button" class="chip'+(selected?' hot':'')+'" aria-pressed="'+selected+'" data-sim-use="'+esc(x.id)+'">'+(icon(m,20,'face')||icon(m,20))+'<span>'+esc(name)+'</span></button>':'<span class="chip" style="opacity:.7;white-space:normal">'+(icon(m,20,'face')||icon(m,20))+'<span>'+esc(name)+'</span></span>')+'</span>';}).join('')||'<span class="small muted">'+esc(l('隊伍未有隊員','Team has no members','부대에 대원 없음'))+'</span>'}</div><div class="small muted">${esc(l('勾選輸出兵，點下方各兵分頁設定技能、能力及裝備。加入隊員及效果設定見下方隊員、減益和增益區；無須修改「我的隊伍」。','Check attackers and select their tabs to configure skills, stats and gear. Add allies and configure effects in the teammate, debuff and buff sections below, without editing My Team.','공격 용병을 체크하고 아래 탭에서 스킬·능력치·장비를 설정하세요. 아군 추가와 효과는 아래 아군·약화·강화 항목에서 설정하세요. 내 부대 수정은 필요 없습니다.'))}${multi?' '+esc(l('各分頁保留本次試算設定，共用即時隊友扣抗；可另行儲存目前分頁至隊伍。','Each tab retains its trial settings and shares live teammate debuffs. Save the current tab to your team separately.','각 탭은 계산 설정을 유지하고 현재 아군 저항 감소를 공유합니다. 현재 탭을 부대에 별도 저장 가능.')):''}</div><label class="small damage-team-fx"><input type="checkbox" data-tfx="1" ${d.tfx?"checked":""}> <span>${esc(l("計入本次隊伍裝備、精靈和陣型加成","Include team equipment, spirit and formation bonuses","부대 장비·정령·진형 보너스 적용"))}${src.length?"（"+esc(src.join(" · "))+"）":""}</span></label>`:`<div class="small muted">${esc(l("未有隊伍，點擊下面按鈕就會用現在這隻兵開一隊。","No teams yet. Use the button below to create one with this mercenary.","부대가 없습니다. 아래 버튼으로 현재 용병을 포함한 부대를 만들 수 있습니다."))}</div>`}
    ${d.who?`<div class="bar"><button type="button" class="btn" data-tsave="1">${esc(l("儲存這隻兵至","Save this member to","이 용병 저장:"))} ${esc(ix!=null&&TEAMS[ix]?teamName(TEAMS[ix],ix):l("新隊伍","New team","새 부대"))}</button></div>`:""}</div>`;}
 /* ---------- 戰鬥模式 ---------- */
 const pct=v=>(Math.round(v*1000)/1000)+'%';
