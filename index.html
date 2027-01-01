@@ -595,7 +595,7 @@ const RNG={monsters:[['pr','打擊抵抗','≤'],['mr','法術抵抗','≤'],['h
 const SORTS={monsters:[['nm','名稱'],['exp','經驗值'],['hp','生命'],['ev','掉落期望價值'],['evn','自選賣法價值'],['pr','打擊抵抗（低至高）',1],['mr','法術抵抗（低至高）',1]],mercs:[['nm','名稱'],['base','基本能力']],skills:[['nm','名稱'],['cost','魔力消耗']],quests:[['lv','等級（低至高）',1],['nm','名稱']],combos:[['nm','名稱'],['cexp','經驗值'],['ev','掉落期望價值'],['evn','自選賣法價值']],items:[['cat','類別'],['nm','名稱'],['ilvd','裝備等級（高至低）'],['ilva','裝備等級（低至高）'],['atk','最大攻擊力'],['drop','掉落率（高至低）'],['pra','拍賣價（低至高）'],['prd','拍賣價（高至低）']]};
 const D={},BASE={},DBD={},SC={};TK.forEach(k=>{D[k]=new Map();BASE[k]={};DBD[k]=[];});
 let baseSrc={},dbSrc={},baseOk=false,ATL={},X={};
-const IMGV='20261217b',BUILD='202612311852';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
+const IMGV='20261217b',BUILD='202612311922';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1649,6 +1649,7 @@ const usedInItems=i=>sorted('items').filter(([,x])=>(x.recipe||[]).some(d=>d.i==
 const questsNeed=i=>sorted('quests').filter(([,x])=>(x.need||[]).some(d=>d.i===i));
 const questsHold=i=>sorted('quests').filter(([,x])=>(x.hold||[]).some(d=>d.i===i));
 const questsGive=i=>sorted('quests').filter(([,x])=>(x.reward||[]).some(d=>d.i===i));
+function questRewardSourceRows(id,qg=questsGive(id)){return rows(qg.map(([x,qq])=>{const d=qq.reward.find(r=>r.i===id);return row(x,chip('任務')+(d?.q?chip('×'+d.q,'cond'):''));}));}
 const PRO_L={smith:'鍛造',alchemy:'煉金',jewelry:'珠寶',herb:'採藥',ore:'採礦'};
 const proOf=i=>{const r=[];if(!X.pro)return r;for(const k of ['smith','alchemy','jewelry'])for(const p of X.pro[k])if(p.it===i)r.push([k,p]);return r;};
 const proUse=i=>{const r=[];if(!X.pro)return r;for(const k of ['smith','alchemy','jewelry'])for(const p of X.pro[k])if(p.m.some(m=>m[0]===i))r.push([k,p]);return r;};
@@ -2215,7 +2216,7 @@ function vDetail(id,t,e){
       .concat(qn.map(([x,qq])=>{const d=qq.need.find(r=>r.i===id);return row(x,chip('任務需要')+(d.q?chip('×'+d.q,'cond'):''));}))
       .concat(qh.map(([x,qq])=>{const d=qq.hold.find(r=>r.i===id);return row(x,chip(mwText('需持有（不回收）','Required in inventory (not consumed)','소지 조건 (회수하지 않음)'),'cond')+(d.q?chip('×'+d.q,'cond'):''));}))));
     layout.uses+=itemNativeUsesHtml(e,id);
-    layout.acquisition+=section('任務獎勵',rows(qg.map(([x])=>row(x,chip('任務')))));
+    layout.acquisition+=section('任務獎勵',questRewardSourceRows(id,qg));
     if(!((itemSources().S[id]||[]).length)&&!((itemSources().U[id]||[]).length)&&!buyMap().get(id)&&!guildItemOffers(id).length&&!GUILD_DUNGEON_ITEMS[id]&&!(SY().ticket||[]).some(x=>x[0]===id||x[1]===id)&&!(SY().starst||{})[id]&&!((SY().reinf||{}).mat||{})[id]&&!dm.length&&!mk&&!statOf(id)&&!po.length&&!ui2.length&&!qn.length&&!qh.length&&!qg.length&&!pu.length&&!pg.length&&!NATIVE_MANUAL_WEAPONS[id]&&!NATIVE_WEAPON_MANUALS[id])layout.uses+=`<p class="note">這件道具暫時未有掉落、製作或者用途的連結資料。</p>`;
     layout.acquisition=primaryAcquisition+retiredUpgradeHtml(id)+layout.acquisition+itemSrcHtml(id,'source');
     b+=itemDetailLayout(layout,id);}
