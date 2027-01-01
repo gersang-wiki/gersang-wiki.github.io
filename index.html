@@ -587,6 +587,8 @@ const ED=TK.filter(t=>!TYPES[t].ro);
 const SV={tw:'台港服',kr:'韓服',gl:'國際服'};
 const ELS=['火','水','風','雷','土'];
 const CATS=['武器','盔甲','頭盔','手套','腰帶','鞋子','戒指','飾物','護符','寶珠・星宿石','外型裝備','使用道具','消耗品','材料','咒術秘訣','匠人技術','貿易品','工具','付費道具','製作','其他'];
+// Canonical rendered slot categories; keep legacy editor categories unchanged.
+const ITEM_SORT_CATS=['武器','盔甲','衣服','頭盔','手套','腰帶','鞋子','戒指','項鍊','耳環','手環','綁腿','飾物','護符','寶珠・星宿石','外型','外型裝備','氣息','使用道具','消耗品','材料','咒術秘訣','匠人技術','貿易品','工具','付費道具','製作','其他'];
 const MCAT=['主角','傭兵','1次將帥','2次將帥','改造將帥','覺醒將帥','傳說將帥','明王','四天王','怪物','轉職怪物','幻獸','凶獸','神獸'];
 const FAC={monsters:[['nat','地區'],['zone','地圖區域','nat'],['el','屬性'],['mlv','定類魔法等級'],['grade','階級'],['move','類型']],
   mercs:[['cat','類別'],['job','轉職','cat'],['nat','國家']],skills:[['who','類別'],['ucat','兵種類別'],['calc','傷害公式'],['tgt','攻擊對象']],
@@ -595,7 +597,7 @@ const RNG={monsters:[['pr','打擊抵抗','≤'],['mr','法術抵抗','≤'],['h
 const SORTS={monsters:[['nm','名稱'],['exp','經驗值'],['hp','生命'],['ev','掉落期望價值'],['evn','自選賣法價值'],['pr','打擊抵抗（低至高）',1],['mr','法術抵抗（低至高）',1]],mercs:[['nm','名稱'],['base','基本能力']],skills:[['nm','名稱'],['cost','魔力消耗']],quests:[['lv','等級（低至高）',1],['nm','名稱']],combos:[['nm','名稱'],['cexp','經驗值'],['ev','掉落期望價值'],['evn','自選賣法價值']],items:[['cat','類別'],['nm','名稱'],['ilvd','裝備等級（高至低）'],['ilva','裝備等級（低至高）'],['atk','最大攻擊力'],['drop','掉落率（高至低）'],['pra','拍賣價（低至高）'],['prd','拍賣價（高至低）']]};
 const D={},BASE={},DBD={},SC={};TK.forEach(k=>{D[k]=new Map();BASE[k]={};DBD[k]=[];});
 let baseSrc={},dbSrc={},baseOk=false,ATL={},X={};
-const IMGV='20261217b',BUILD='202701011355';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
+const IMGV='20261217b',BUILD='202701011427';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2023,7 +2025,7 @@ function vList(t){
   let hidN=0;if(t==='npcs'&&!f.fn&&!q){const b=all.length;all=all.filter(([,e])=>!(e.fn||[]).some(x=>x==='商團資訊'||x==='出口'));hidN=b-all.length;}
   let so=sortBy[t]||(SORTS[t]?SORTS[t][0][0]:'nm');if(String(so).startsWith('g_')&&!EQM)so='nm';const asc=SORTS[t]&&(SORTS[t].find(x=>x[0]===so)||[])[2];
   if(t==='items'&&so.startsWith('g_')){const k=so.slice(2);const V=new Map(all.map(([id,e])=>[id,e.eq?gval(e.eq,k):-1]));all=[...all].sort((a,b)=>V.get(b[0])-V.get(a[0])||N((b[1].eq||{}).lv)-N((a[1].eq||{}).lv));}
-  else if(t==='items'&&so==='cat'){const ev=e=>/^(EVT|\[活動\]|\[EVT\])|活動禮盒|活動用/.test(e.zh||'')?1:0;const ci=e=>{const c=itemCategory(e)[0];const i=CATS.indexOf(c);return i<0?CATS.length:i;};const K=new Map(all.map(([id,e])=>[id,[ev(e),ci(e),-(iLv(e)||0)]]));all=[...all].sort((a,b)=>{const x=K.get(a[0]),y=K.get(b[0]);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2];});}
+  else if(t==='items'&&so==='cat'){const ev=e=>/^(EVT|\[活動\]|\[EVT\])|活動禮盒|活動用/.test(e.zh||'')?1:0;const ci=e=>{const c=itemCategory(e)[0];const i=ITEM_SORT_CATS.indexOf(c);return i<0?ITEM_SORT_CATS.length:i;};const K=new Map(all.map(([id,e])=>[id,[ev(e),ci(e),-(iLv(e)||0)]]));all=[...all].sort((a,b)=>{const x=K.get(a[0]),y=K.get(b[0]);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2];});}
   else if(t==='items'&&so!=='nm'){const big=1e18;const val=([k,e])=>so==='ilvd'||so==='ilva'?(iLv(e)||(so==='ilva'?big:-1)):so==='atk'?(N((e.eq||{}).mx)||-1):so==='drop'?((dropInfo(k)||{}).p||-1):(()=>{const m=mkt(k);const v=m&&m.src!=='NPC'?N(m.p):0;return v>0?v:(so==='pra'?big:-1);})();
     const up=so==='ilva'||so==='pra';const V=new Map(all.map(x=>[x[0],val(x)]));all=[...all].sort((a,b)=>up?V.get(a[0])-V.get(b[0]):V.get(b[0])-V.get(a[0]));}
   else if(so==='ev'||so==='evn'||so==='cexp'){const nn=so==='evn'?1:0;const C=t==='combos'&&so!=='cexp'?new Map(all.map(([k,e])=>[k,comboListSortValue(e,nn)])):null;const V=new Map(all.map(([k,e])=>[k,so==='cexp'?comboListSortExp(e):C?C.get(k).v:monEV(e,nn).v]));all=[...all].sort((a,b)=>(t==='combos'?Number(comboIsPlaceholder(a[1]))-Number(comboIsPlaceholder(b[1])):0)||(t==='combos'?Number(!!a[1]._listRef)-Number(!!b[1]._listRef):0)||(t==='combos'?Number(comboIncomplete(a[1]))-Number(comboIncomplete(b[1])):0)||(C?Number(!C.get(a[0]).priced)-Number(!C.get(b[0]).priced):0)||V.get(b[0])-V.get(a[0]));}
