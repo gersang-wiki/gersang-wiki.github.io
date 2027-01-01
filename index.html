@@ -595,7 +595,7 @@ const RNG={monsters:[['pr','打擊抵抗','≤'],['mr','法術抵抗','≤'],['h
 const SORTS={monsters:[['nm','名稱'],['exp','經驗值'],['hp','生命'],['ev','掉落期望價值'],['evn','自選賣法價值'],['pr','打擊抵抗（低至高）',1],['mr','法術抵抗（低至高）',1]],mercs:[['nm','名稱'],['base','基本能力']],skills:[['nm','名稱'],['cost','魔力消耗']],quests:[['lv','等級（低至高）',1],['nm','名稱']],combos:[['nm','名稱'],['cexp','經驗值'],['ev','掉落期望價值'],['evn','自選賣法價值']],items:[['cat','類別'],['nm','名稱'],['ilvd','裝備等級（高至低）'],['ilva','裝備等級（低至高）'],['atk','最大攻擊力'],['drop','掉落率（高至低）'],['pra','拍賣價（低至高）'],['prd','拍賣價（高至低）']]};
 const D={},BASE={},DBD={},SC={};TK.forEach(k=>{D[k]=new Map();BASE[k]={};DBD[k]=[];});
 let baseSrc={},dbSrc={},baseOk=false,ATL={},X={};
-const IMGV='20261217b',BUILD='202612311720';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
+const IMGV='20261217b',BUILD='202612311810';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -609,7 +609,7 @@ const typeOf=id=>{const f=find(id);return f?f[0]:null;};
 const sorted=t=>SC[t+'|'+lang]||(SC[t+'|'+lang]=[...D[t].entries()].sort((a,b)=>{const p=(a[1][lang]?0:1)-(b[1][lang]?0:1);if(p)return p;const x=nm(a[1]),y=nm(b[1]),u=sortKey(x),v=sortKey(y);return u<v?-1:u>v?1:x<y?-1:x>y?1:0;}));
 function sortKey(t){return String(t||'').replace(/^(?:\s*(?:[\[\(（【<＜〈][^\]\)）】>＞〉]{0,24}[\]\)）】>＞〉]|[「『」』+＋\-]|\d+(?:[.,]\d+)?\s*(?:級|등급|단계)?))+\s*/,'').toLowerCase()||String(t||'');}
 const HC=new WeakMap();
-const hay=e=>{let h=HC.get(e);if(h==null){h=[e.zh,e.en,e.ko,e.role,e.region,e.cat,...(e.aka||[])].filter(Boolean).join(' ').toLowerCase();HC.set(e,h);}return h;};
+const hay=e=>{let h=HC.get(e);if(h==null){h=[e.zh,e.en,e.ko,e.role,e.region,e.cat,typeof e.alt==='string'?e.alt:'',...(e.aka||[])].filter(Boolean).join(' ').toLowerCase();HC.set(e,h);}return h;};
 const qv=()=>$('#q').value.trim().toLowerCase();
 const N=v=>{const n=parseFloat(v);return isFinite(n)?n:0;};
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('en-US');
@@ -1828,7 +1828,7 @@ let searchAllScope=null;
 function endSearchAll(){const x=searchAllScope;if(!x)return;searchAllScope=null;if(x.filter===undefined)delete filt[x.t];else filt[x.t]=x.filter;if(x.range===undefined){if(ui.rng)delete ui.rng[x.t];}else (ui.rng=ui.rng||{})[x.t]=x.range;if(x.shown===undefined)delete shown[x.t];else shown[x.t]=x.shown;if(x.t==='quests')ui.qv=x.qv;}
 function beginSearchAll(t){if(!TYPES[t])return;endSearchAll();searchAllScope={t,filter:filt[t],range:ui.rng?.[t],shown:shown[t],qv:ui.qv};filt[t]={};(ui.rng=ui.rng||{})[t]={};shown[t]=0;if(t==='quests')ui.qv='all';}
 
-function qScore(e,q){const ns=[e.zh,e.en,e.ko].filter(Boolean).map(x=>String(x).toLowerCase());const bare=ns.map(x=>sortKey(x));let sc=3;
+function qScore(e,q){const ns=[e.zh,e.en,e.ko,typeof e.alt==='string'?e.alt:''].filter(Boolean).map(x=>String(x).toLowerCase());const bare=ns.map(x=>sortKey(x));let sc=3;
   if(ns.some(x=>x===q)||bare.some(x=>x===q))sc=0;else if(ns.some(x=>x.startsWith(q))||bare.some(x=>x.startsWith(q)))sc=1;else if(ns.some(x=>x.includes(q)))sc=2;
   if(e.affix||(e.vt&&e.vt!=='原裝')||/^[\[<＜(（【]|\d+級|完美的/.test(String(e.zh||'')))sc+=0.5;return sc+Math.min(String(e.zh||'').length,40)/100;}
 function vSearch(q){let h='';let total=0;let hidUT=0;const aq=searchAlias(q);const secs=[];
