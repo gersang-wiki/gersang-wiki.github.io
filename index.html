@@ -600,7 +600,7 @@ const RNG={monsters:[['pr','打擊抵抗','≤'],['mr','法術抵抗','≤'],['h
 const SORTS={monsters:[['nm','名稱'],['exp','經驗值'],['hp','生命'],['powa','戰力（低至高）',1],['powd','戰力（高至低）'],['ev','掉落期望價值'],['evn','自選賣法價值'],['pr','打擊抵抗（低至高）',1],['mr','法術抵抗（低至高）',1]],mercs:[['nm','名稱'],['base','基本能力'],['msight','視野（高至低）'],['mrange','普通攻擊1射程（高至低）']],skills:[['nm','名稱'],['cost','魔力消耗']],quests:[['lv','等級（低至高）',1],['nm','名稱']],combos:[['nm','名稱'],['cexp','經驗值'],['powa','戰力下限（低至高）',1],['powd','戰力下限（高至低）'],['ev','掉落期望價值'],['evn','自選賣法價值']],items:[['cat','類別'],['nm','名稱'],['ilvd','裝備等級（高至低）'],['ilva','裝備等級（低至高）'],['atk','最大攻擊力'],['drop','掉落率（高至低）'],['pra','拍賣價（低至高）'],['prd','拍賣價（高至低）']]};
 const D={},BASE={},DBD={},SC={};TK.forEach(k=>{D[k]=new Map();BASE[k]={};DBD[k]=[];});
 let baseSrc={},dbSrc={},baseOk=false,ATL={},X={};
-const IMGV='20261217b',BUILD='202701020211';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
+const IMGV='20261217b',BUILD='202701020227';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -934,7 +934,7 @@ function koreanFudoEffects(){
 
 /* Daewhui: equipment modifier, cast formula, and advanced extra cast are distinct records. */
 
-function daewhuiControl(mode){
+function daewhuiControl(mode,extra=null){
  if(!['basic','base','high'].includes(mode))return '';
  const l=mwText,high=mode==='high';
  const title=l('附帶效果與特性','Additional effects and talents','추가 효과 및 특성');
@@ -951,9 +951,9 @@ function daewhuiControl(mode){
  const sourceCaveat=l('原檔：角色實際連至地面施放指令；牽引減益 1 秒不等於扣抗 15 秒，亦不代表減速持續時間。範圍值與拉怪半徑分開；判定形狀及實際觸發機率未核實。','Native character data links to the ground-cast order; the 1 s pull debuff is distinct from the 15 s resistance debuff and does not establish slow duration. Area value and pull radius are separate; shape and proc chance are unconfirmed.','원본 캐릭터는 지면 시전 명령에 연결된다. 끌어오기 디버프 1초는 저항 감소 15초와 다르며 감속 시간도 아니다. 범위 값과 끌어오기 반경은 별개이고 판정 형태 및 발동 확률은 미확인이다.');
  const cell=(k,v)=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>';
  const links=[['https://www.gersang.co.kr/news/notice.gs?GSbid=1004&page=28',l('韓服技能推出公告','Official Korean launch notes','한국 출시 공지')],high?['https://gs.mangot5.com/game/gs/notice/detail?contentNo=60435',l('台服追加暴風扣抗更新','Taiwan update for the additional squall','대만 추가 돌풍 적용 공지')]:['https://gs.mangot5.com/game/gs/notice/detail?contentNo=53856',l('台服明王戟公告','Taiwan Basic Spear patch notes','대만 명왕극 공지')]];
- return section(title,'<dl class="skill-effects">'+cell(resist,high?applied:rad)+(high?'':cell(slow,slowInfo)+cell(pull,pullInfo)+(mode==='base'?cell(l('牽引減益時間','Pull-debuff duration','끌어오기 디버프 시간'),pullDebuff)+cell(l('原檔範圍值','Native area value','원본 범위 값'),rawArea):''))+'</dl>'+
+ return section(title,'<dl class="skill-effects">'+cell(resist,high?applied:rad)+(high?'':cell(slow,slowInfo)+cell(pull,pullInfo)+(mode==='base'?cell(l('牽引減益時間','Pull-debuff duration','끌어오기 디버프 시간'),pullDebuff)+cell(l('原檔範圍值','Native area value','원본 범위 값'),rawArea):''))+(extra?extra.lines:'')+'</dl>'+
  (high?'':'<p class="small muted" style="margin:8px 0 0">'+esc(compare)+'</p>'+(mode==='base'?'<p class="small muted" style="margin:8px 0 0" data-daewhui-native-pull>'+esc(sourceCaveat)+'</p>':''))+
- '<p class="small skill-effect-sources">'+links.map(([url,label])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>').join('')+'</p>',' data-daewhui-control="'+esc(mode)+'" data-notr');
+ '<p class="small skill-effect-sources">'+links.map(([url,label])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>').join('')+'</p>'+(extra?extra.footer:''),' data-daewhui-control="'+esc(mode)+'"'+(extra?' data-skill-effects="gshdaewhui_high_spear"':'')+' data-notr');
 }
 
 const DAEWHUI_DAMAGE={
@@ -3141,14 +3141,16 @@ function skillEffectStructured(id,i,fallback){
  const source=e.source?'<p class="small muted"><a href="'+esc(e.source)+'" target="_blank" rel="noopener noreferrer">'+esc(l('韓服攻略參考','Korean guide reference','한국 공략 참고'))+'</a></p>':'';
  return '<div class="skill-structured-effect">'+facts+tables+notes+source+'</div>';
 }
-function skillPlainEffects(id,c){
+function skillPlainEffects(id,c,partsOnly=false){
  const tr=MING_TRANSFER_TRAIT[id];
  const talentIcons={gshgs_hangsam_hwamusin_flame_wave:{1:72,2:73,3:69},gshfrost_shock:{1:24},"gshcrescent":{"1":97,"2":12,"3":98},"gshfrost_dragon":{"1":99,"2":100},"gs431":{"1":12},"gs432":{"1":13},"gs219":{"0":7},"gs220":{"1":10},"gs223":{"1":4},"gs224":{"0":1},"gs376":{"1":2},"gs225":{"1":6},"gs226":{"1":9},"gs227":{"1":0},"gs228":{"1":3},gs346:{0:14,1:15},gsmdebuff_burn:{1:15},gs342:{1:17},gs347:{0:18,1:12},gs348:{0:19,1:20},gs349:{1:16},gshbeastmaster_animalrecall:{1:121},gshbeastmaster_eagle_debuff:{0:122},gshbeastmaster_turnedge:{1:123,2:124},gshbattlemaster_attack_8_directions:{1:142,2:143},gshbattlemaster_curse:{1:144,2:145},gshdancer_paean:{1:147,2:148},gshdancer_purify:{1:149,2:150},gshexorcist_frozendragon_recall:{1:106,2:107},gshexorcist_manatalisman:{0:108,1:109},gshgrandmaster_advance:{1:130,2:131,3:133},gshgrandmaster_training:{0:132},gshascetic_recall_totem:{0:116,1:117},gshascetic_debuff_totem_skill:{1:118,2:119},gsharcher_trap_installation:{1:89,2:90},gsharcher_consecutive_shoot:{0:91,1:92},gshgunner_aimingshot:{1:93,2:94},gshgunner_victorysign:{1:95},gshsamurai_crescent:{1:102,2:103,3:105},gshsamurai_scar:{1:104},gs455:{1:33},gs504:{1:36},gs521:{1:38},gs124:{"1":34},gs125:{"1":37},gs126:{"1":35},gs123:{"1":39},gs454:{"1":17},gs659:{1:40},gs660:{1:41},gs688:{1:42,2:43},gs751:{1:50},gshakbar_buff:{0:51},gs697:{0:44,1:45},gs700:{0:46,1:47},gs699:{1:48,2:49},gs784:{1:52},gs785:{0:53},gs812:{1:54},gs814:{0:55},gs841:{1:60},gs842:{0:61},gs850:{2:75,3:67,4:76},gs852:{1:63,2:82,3:81},gs795:{1:19,2:30,3:20,4:31},gs666:{1:70},gs667:{0:71},gs820:{0:56},gs821:{0:56},gs822:{0:57},gs839:{1:58},gs840:{0:59},gs491:{2:65},gshdarkking_mystery:{3:64},gshprophet_regeneration:{1:135},gshprophet_shield:{0:137}}[id]||{};
  const traitArt=tr?icon({img:['ab0',tr[1]]},24)+' ':'';
  const lines=c.rows.map(([k,v],i)=>'<div><dt>'+(i===0&&traitArt?traitArt:talentIcons[i]!=null?icon({img:['ab0',talentIcons[i]]},24)+' ':'')+esc(mwTri(k))+'</dt><dd>'+skillEffectStructured(id,i,v)+'</dd></div>').join('');
  const official=(c.officialRefs||[]).map(([url,label])=>'<a data-official-skill-reference href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(mwTri(label))+'</a>').join(' · ');
  const link=c.source?'<p class="small skill-effect-sources"><a href="'+esc(c.source)+'" target="_blank" rel="noopener noreferrer">'+esc(c.sourceLabel?mwTri(c.sourceLabel):mwText('韓服官方推出公告','Official Korean launch notes','한국 공식 출시 공지'))+'</a></p>':'';
- return section(esc(mwText('附帶效果與特性','Additional effects and talents','추가 효과 및 특성')),'<dl class="skill-effects">'+lines+'</dl>'+(c.referenceNote?'':'<p class="small muted" style="margin:8px 0 0">'+esc(mwTri(c.note))+'</p>')+link+(official?'<p class="small skill-effect-sources">'+official+'</p>':''),' data-skill-effects="'+esc(id)+'" data-notr');
+ const footer=(c.referenceNote?'':'<p class="small muted" style="margin:8px 0 0">'+esc(mwTri(c.note))+'</p>')+link+(official?'<p class="small skill-effect-sources">'+official+'</p>':'');
+ if(partsOnly)return {lines,footer};
+ return section(esc(mwText('附帶效果與特性','Additional effects and talents','추가 효과 및 특성')),'<dl class="skill-effects">'+lines+'</dl>'+footer,' data-skill-effects="'+esc(id)+'" data-notr');
 }
 function thunderBallDamage(maxHP,grade){
  const hp=Number(maxHP), pct=grade==='le9'?0.05:grade==='10'?0.025:null;
@@ -3333,8 +3335,9 @@ function skillDetail(id,e){let b='';
   }
   if(damageOwners(id).length&&!b.includes('data-dmgskill="'+esc(id)+'"'))b+=specialDamageLink(id);
   b+='</div><div data-skill-stage="effects">';
-  if(daewhui)b+=daewhuiControl(daewhui);
-  if(plain?.rows?.length)b+=skillPlainEffects(id,plain);
+  const mergeDaewhuiEffects=daewhui==='high'&&plain?.rows?.length;
+  if(daewhui)b+=daewhuiControl(daewhui,mergeDaewhuiEffects?skillPlainEffects(id,plain,true):null);
+  if(plain?.rows?.length&&!mergeDaewhuiEffects)b+=skillPlainEffects(id,plain);
   b+=canonicalWeaponSkillNotes(id);
   b+=krSecondSuccessionCard(id);
   if(e.tf)b+=section('附身變身',tfHtml(e).replace(/^<div style="margin-top:10px"><div class="flabel">附身變身<\/div>/,'<div>'));
