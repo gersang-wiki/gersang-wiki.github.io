@@ -600,7 +600,7 @@ const RNG={monsters:[['pr','打擊抵抗','≤'],['mr','法術抵抗','≤'],['h
 const SORTS={monsters:[['nm','名稱'],['exp','經驗值'],['hp','生命'],['powa','戰力（低至高）',1],['powd','戰力（高至低）'],['ev','掉落期望價值'],['evn','自選賣法價值'],['pr','打擊抵抗（低至高）',1],['mr','法術抵抗（低至高）',1]],mercs:[['nm','名稱'],['base','基本能力'],['msight','視野（高至低）'],['mrange','普通攻擊1射程（高至低）']],skills:[['nm','名稱'],['cost','魔力消耗']],quests:[['lv','等級（低至高）',1],['nm','名稱']],combos:[['nm','名稱'],['cexp','經驗值'],['powa','戰力下限（低至高）',1],['powd','戰力下限（高至低）'],['ev','掉落期望價值'],['evn','自選賣法價值']],items:[['cat','類別'],['nm','名稱'],['ilvd','裝備等級（高至低）'],['ilva','裝備等級（低至高）'],['atk','最大攻擊力'],['drop','掉落率（高至低）'],['pra','拍賣價（低至高）'],['prd','拍賣價（高至低）']]};
 const D={},BASE={},DBD={},SC={};TK.forEach(k=>{D[k]=new Map();BASE[k]={};DBD[k]=[];});
 let baseSrc={},dbSrc={},baseOk=false,ATL={},X={};
-const IMGV='20261217b',BUILD='202701020557';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
+const IMGV='20261217b',BUILD='202701020653';let SRC={},lang='zh',db=null,user=null,canWrite=null,load='loading',got={},filt={},sortBy={},shown={},draft=null,busy=false,ui={};
 const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2616,7 +2616,7 @@ function questDetail(id,e){let b='';
 
     return b;});
     b+=entityDetailStage('task',()=>{let b='';
-  b+=section('任務內容',e.task?`<p class="pre" style="margin:0">${esc(questTaskText(id,e))}</p>${questExplanationHtml(id,e,T)}${questOtherConditionHtml(e)}`:'');
+  b+=section('任務內容',e.task?`<p class="pre" style="margin:0">${esc(questTaskText(id,e))}</p>${e.taskNativeObjective?'<p data-notr data-quest-native-objective class="small muted" style="margin:6px 0 0">'+esc(mwText('任務目標：國際服原檔 QuestText（英、韓為百科翻譯）','Objective: Global native QuestText (EN and KO are wiki translations)','임무 목표: 글로벌 원본 QuestText (영어·한국어는 위키 번역)'))+' · ID '+int(e.taskNativeObjective.textId)+'</p>':''}${questExplanationHtml(id,e,T)}${questOtherConditionHtml(e)}`:'');
   b+=questAcceptDetail(id,e);
     return b;});
   const one=qSum([id]),need=questNeedValueHtml(one,true),reward=questRewardValueHtml(one,true);
